@@ -132,7 +132,11 @@ function describirVentana(){
  }
  $('marcaFeria').innerHTML=Array.from({length:12},(_,i)=>`<i class="${registro.casos.includes(i)?'luzFeria':''}"></i>`).join('');
  $('casos').title='Repara las luces de la feria';
- $('contadorCasos').textContent=registro.casos.length+'/12';
+ $('contadorCasos').textContent=registro.casos.length+' de 12 luces';
+ $('lucesTaller').innerHTML=registro.casos.length?'<svg viewBox="0 0 1366 55"><path d="M0 6Q342 65 683 6Q1024 65 1366 6" stroke="#402437" fill="none" stroke-width="3"/>'+Array.from({length:12},(_,i)=>{
+  const u=(i%6+.5)/6,y=6+118*u*(1-u);
+  return '<g transform="translate('+((i+.5)*1366/12)+' '+y+')"><rect x="-4" y="-2" width="8" height="8" fill="#57331b"/><circle cy="11" r="7" stroke="#875637" fill="'+(registro.casos.includes(i)?'#fff2a4" style="filter:drop-shadow(0 0 6px #ffc746)':'#444454')+'"/></g>'
+ }).join('')+'</svg>':'';
  lab.dataset.historia=activa;
  for(let i=0;i<4;i++){
   const b=$('estaciones').children[i],enUso=(i<2?'tren':'tinta')===activa;

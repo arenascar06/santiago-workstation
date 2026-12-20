@@ -23,9 +23,16 @@ function escenario(i){
  }
  return ruta
 }
+const trabajosFeria=['Libera la estrella de papel','Calcula las ruedas del taller móvil','Repara el indicador de calor','Traza la ruta del mensajero','Equilibra la plataforma','Calcula el combustible','Recupera los colores de la feria','Pon en marcha los engranajes','Descifra las luces de Amanda','Organiza las cargas del avión','Ordena el desfile','Ilumina la ventana de Carmen'];
 function casos(){
- detenerSaltos();
- dialogo(`<h2>Los misterios de la feria</h2><p>Cada caso enciende una luz en el taller. Salta a las plataformas, recoge los tres sobres y usa las pistas para reparar el generador. Con 3 luces aparece un cometa y con 6 llega el correo volador. ¡Enciende las 12 para ver el gran final!</p>${registro.casos.length?'<button onclick="verFeria()">Ver mis luces en el taller</button>':''}`+misterios.map((m,i)=>`<button class="paso" onclick="entrarCaso(${i})">${i+1}. ${m.titulo}<b>${registro.casos.includes(i)?'✓ Resuelto':(registro.pistas[i]||[]).length+' / 3'}</b></button>`).join(''))
+ detenerSaltos();callar();
+ const total=registro.casos.length;
+ dialogo(`<h2>Enciende las luces de la feria</h2>
+ <div class="vistaFeria">${maquetaFeria(registro.casos)}</div>
+ <div class="guiaFeria"><span><b>1</b> Busca 3 sobres</span><span><b>2</b> Resuelve el acertijo</span><span><b>3</b> Enciende una luz</span></div>
+ <p class="metaFeria">${total?total+' de 12 luces encendidas.':'¡Se fue la luz! Elige un misterio para reparar la feria.'} ${total<3?'Con 3 verás un cometa.':total<6?'Con 6 llega el correo volador.':total<12?'Con 12 verás el espectáculo final.':'¡La feria ya está lista!'}</p>
+ <div class="listaCasos">${misterios.map((m,i)=>`<button class="paso" onclick="entrarCaso(${i})"><span>${i+1}. ${m.titulo}</span><b>${registro.casos.includes(i)?'★':registro.pistas[i].length===3?'Panel':registro.pistas[i].length+'/3'}</b></button>`).join('')}</div>
+ ${total?'<button class="encender" onclick="verFeria()">Ver las luces en el taller</button>':''}`)
 }
 function entrarCaso(i){
  cancelarMarcha();detenerSaltos();callar();cerrarPanel();
@@ -34,13 +41,13 @@ function entrarCaso(i){
  papeles=ids.map(j=>{let [a,b,y]=plataformas[j];return [(a+b)/2,y,j]});
  
  $('casoTitulo').textContent=(i+1)+' · '+m.titulo;
- $('relato').textContent=m.relato;
+ $('relato').innerHTML='<b>Luz '+(i+1)+' · '+trabajosFeria[i]+'</b> Recoge 3 sobres para abrir el panel de la feria.';
  piso2.innerHTML=plataformas.slice(1).map(([a,b,y])=>`<i style="left:${a}px;top:${y}px;width:${b-a}px"></i>`).join('')+
-  papeles.map(([x,y],n)=>`<b id="pista${n}" style="left:${x-20}px;top:${y-52}px">✉</b>`).join('');
+  papeles.map(([x,y],n)=>`<b id="pista${n}" data-n="${n+1}" style="left:${x-20}px;top:${y-52}px">✉</b>`).join('');
  motorSaltos.reiniciar(i%2?1285:80,662);
  for(const piso of plataformas)motorSaltos.plataforma(...piso);
  orientacion=i%2?-1:1;
- refrescarPistas();mostrarJugador(0);animar()
+ refrescarPistas();mostrarJugador(0);if(registro.pistas[caso].length===3)notaCaso();else animar()
 }
 function refrescarPistas(){
  const encontradas=registro.pistas[caso]||[];
@@ -55,27 +62,45 @@ function mostrarJugador(t){
 }
 function notaCaso(){
  detenerSaltos();const m=misterios[caso],notas=registro.pistas[caso];
- dialogo(`<h2>${m.titulo}</h2><p>${m.relato}</p><div class="anotadas">${m.pistas.map((v,i)=>`<p><b>${i+1}</b>　${notas.includes(i)?v:'Busca otro sobre en la pasarela.'}</p>`).join('')}</div>`+
- (notas.length===3?`<div class="botonera">${m.teclas.map((k,j)=>`<button data-tecla="${j}" onclick="marcar(${j})">${k}</button>`).join('')}</div>
- <p id="codigo" aria-live="polite">Elige ${m.respuesta.length} teclas en orden.</p>
- <button class="encender" id="comprobar" onclick="comprobarCaso()">Probar</button> <button onclick="notaCaso()">Borrar</button> <button onclick="ayudaCaso()">Ayuda de Howard</button>`:`<button onclick="cerrarPanel()">Seguir buscando</button>`));
- codigo=[]
+ codigo=[];
+ dialogo(`<h2>${trabajosFeria[caso]}</h2><p>${m.relato}</p>
+ <div class="anotadas">${m.pistas.map((v,i)=>`<p><b>${i+1}</b>　${notas.includes(i)?v:'Busca otro sobre en la pasarela.'}</p>`).join('')}</div>`+
+ (notas.length===3?`<b>Elige ${m.respuesta.length} respuestas en orden para encender la luz ${caso+1}.</b>
+ <div id="secuencia"></div>
+ <div class="botonera">${m.teclas.map((k,j)=>`<button data-tecla="${j}" onclick="marcar(${j})">${k}</button>`).join('')}</div>
+ <p id="codigo" aria-live="polite">Usa las tres pistas. Puedes cambiar tus respuestas.</p>
+ <button onclick="codigo.pop();pintarSecuencia()">Deshacer</button> <button onclick="notaCaso()">Borrar</button> <button onclick="ayudaCaso()">Ayuda de Howard</button>`:`<button onclick="cerrarPanel()">Seguir buscando</button>`));
+ if(notas.length===3)pintarSecuencia()
 }
 let codigo=[];
+function pintarSecuencia(){
+ const m=misterios[caso];
+ $('secuencia').innerHTML=m.respuesta.map((_,i)=>`<span class="${codigo[i]?'lleno':''}">${codigo[i]||i+1}</span>`).join('');
+ $('codigo').textContent='Elige la respuesta '+(codigo.length+1)+' de '+m.respuesta.length+'.'
+}
 function ayudaCaso(){const t=misterios[caso].ayuda;$('codigo').textContent=t;pistaHoward('pista-'+caso)}
 function marcar(j){
  const m=misterios[caso];if(codigo.length>=m.respuesta.length)codigo=[];
- codigo.push(m.teclas[j]);$('codigo').textContent=codigo.join(' → ')
+ codigo.push(m.teclas[j]);pintarSecuencia();
+ if(codigo.length===m.respuesta.length)comprobarCaso()
 }
 function comprobarCaso(){
  const m=misterios[caso];
- if(JSON.stringify(codigo)!==JSON.stringify(m.respuesta)){
-  $('codigo').textContent='Prueba otro orden. '+m.ayuda;codigo=[];return
+ const error=codigo.findIndex((k,i)=>k!==m.respuesta[i]);
+ if(error!==-1){
+  $('secuencia').children[error].classList.add('incorrecta');
+  $('codigo').textContent='Revisa la casilla '+(error+1)+'. '+m.ayuda;
+  return
  }
- if(!registro.casos.includes(caso))registro.casos.push(caso);
+ const nueva=!registro.casos.includes(caso);
+ if(nueva)registro.casos.push(caso);
  const guardado=saveSession('central.v1',registro);
- dialogo(`<h2>¡Encendiste la luz ${caso+1}!</h2><p>${m.final}</p><p>${registro.casos.length} de 12 casos resueltos. ${guardado?'':'Guardado temporal.'}</p>
- ${caso<11?`<button class="encender" id="siguienteCaso" onclick="entrarCaso(${caso+1})">Siguiente caso</button>`:''} <button onclick="verFeria()">Ver las luces en el laboratorio</button>`);
+ const siguiente=misterios.findIndex((_,j)=>!registro.casos.includes(j));
+ dialogo(`<h2>${nueva?'¡Encendiste la luz '+(caso+1)+'!':'¡Lo resolviste otra vez!'}</h2>
+ <div class="vistaFeria">${maquetaFeria(registro.casos,caso)}</div>
+ <p>${m.final}</p><p>${registro.casos.length} de 12 luces encendidas. ${guardado?'':'El avance es temporal.'}</p>
+ <button class="encender" onclick="verFeria()">Ver las luces en el taller</button>
+ ${siguiente>=0?`<button id="siguienteCaso" onclick="entrarCaso(${siguiente})">Siguiente caso</button>`:''}`);
  pistaHoward('final-'+caso)
 }
 function detenerSaltos(){
@@ -97,7 +122,8 @@ function ciclo2(t){
    let [px,,n]=papeles[i];
    if(motorSaltos.suelo()===n&&Math.abs(motorSaltos.pos_x()-px)<40&&!registro.pistas[caso].includes(i)){
     registro.pistas[caso].push(i);saveSession('central.v1',registro);refrescarPistas();
-    $('relato').textContent='Pista '+(i+1)+' · '+misterios[caso].pistas[i]
+    $('relato').innerHTML='<b>Pista '+(i+1)+'</b> '+misterios[caso].pistas[i];
+    if(registro.pistas[caso].length===3){mostrarJugador(t);notaCaso();return}
    }
   }
  }
@@ -109,7 +135,7 @@ function salirCaso(){
  $('santiago').style.bottom='';refrescarLab()
 }
 window.addEventListener('keydown',e=>{
- if(panel.open||lab.hidden||cur!==-1)return;
+ if(mapa||panel.open||lab.hidden||cur!==-1)return;
  if(caso<0){if(!e.repeat&&e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();saltoLab()}return}
  if(e.key==='Escape'){salirCaso();return}
  if(e.key==='Enter'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();notaCaso();return}

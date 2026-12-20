@@ -120,6 +120,31 @@ async function probar(browser,dir){
   assert.equal(await maquina.locator('[data-slot]').count(),5);
   await maquina.locator('#home').click();
   await mapa();
+  async function comprobarPanel(){
+   await page.locator('#taller').waitFor();
+   assert.equal(await page.locator('#taller [data-open]:visible').count(),8);
+   for(const id of ['#taller','#cards']){
+     const medidas=await page.locator(id).evaluate(n=>[n.scrollWidth-n.clientWidth,n.scrollHeight-n.clientHeight]);
+     assert.ok(medidas.every(d=>d<=1),id+' se desborda '+medidas.join(' × '));
+   }
+  }
+  async function comprobarRegreso(){
+   await page.locator('#taller').waitFor({state:'hidden'});
+   await page.locator('#lab').waitFor();
+  }
+  await comprobarPanel();
+  await page.keyboard.press('Escape');
+  await comprobarRegreso();
+  await page.locator('#mapa').click();
+  await comprobarPanel();
+  await page.locator('#regreso').click();
+  await comprobarRegreso();
+  await page.locator('[data-viaje="tren"]').click();
+  await page.frameLocator('#game').locator('.barraLibro button').first().click();
+  await comprobarRegreso();
+  await page.locator('#mapa').click();
+  await comprobarPanel();
+  for(const id of ['#mapaTren','#mapaTinta','#cielo','#mapaLibre','#sala'])assert(await page.locator(id).isVisible(),id);
  });
  // verificar.html crea una partida artificial y necesita su propio perfil desechable.
  await aislada('verificar',async page=>{

@@ -16,7 +16,7 @@
 #marcaFeria{display:flex;justify-content:center;gap:5px;margin-top:5px}
 #marcaFeria i{border:1px solid #e2a168;background:#462218;height:9px;width:9px;border-radius:50%}
 #marcaFeria i.luzFeria{background:#fff9b7;border-color:#ffd049;box-shadow:0 0 7px #ff9b21}
-#feria{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(#07306a42,transparent 62%);overflow:hidden}
+#feria{position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(#07306a42,transparent 62%);overflow:hidden}
 #feria span,#feria .granFinal{position:absolute;left:var(--x,34%);top:var(--y,30%);font-size:40px;color:#fffac2;text-shadow:0 0 12px #ffbe3c,0 0 23px #ff7219;animation:luz 1.6s ease-in-out var(--d,0s) infinite alternate}
 #feria .granFinal{font-size:88px}
 #feria .cometa,#feria .dirigible{position:absolute;top:26%;left:-60px;animation:cruzar 6s ease-in-out forwards;color:#fffed0;font-size:60px;text-shadow:-40px 20px 15px #fff04c}
@@ -27,3 +27,23 @@
 @media(prefers-reduced-motion:reduce){#feria *{animation:none!important;transition:none!important}}
 
 [hidden]{display:none!important}
+
+.vistaFeria{clear:both;overflow:hidden;border-radius:15px;background:#173141}
+.vistaFeria svg{display:block}
+.guiaFeria,#secuencia{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0}
+.guiaFeria b,.anotadas b{display:inline-grid;place-items:center;width:26px;height:26px;background:#154854;color:#fffada;border-radius:50%}
+#diario .metaFeria{margin:12px 0}
+.listaCasos{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:10px auto}
+#lab #diario .listaCasos button{margin:0;padding:8px 12px;font-size:16px;text-align:left}
+#lab #diario .listaCasos b{color:#ffce72}
+#secuencia span{text-align:center;flex:1;border-radius:10px;padding:10px 4px;border:2px dashed #b59565;background:#ffe6ab;color:#75583b;font-weight:bold}
+#secuencia .lleno{border-style:solid;background:#bce6d1;border-color:#1f7663;color:#143c41}
+#secuencia .incorrecta{background:#ffd0b8;border-color:#a8331d;color:#841d13}
+#lab #contadorCasos{display:block;margin-top:4px;color:#ffda85}
+#lab #relato{display:flex;gap:12px;align-items:center;padding:10px 17px;max-width:1130px}
+#relato b{white-space:nowrap;color:#ffda75}
+#pasarela b:after{content:attr(data-n);font:700 15px 'Segoe UI';position:absolute;right:-9px;top:-10px;background:#11344c;border:2px solid #ffc550;color:white;border-radius:50%;width:22px;text-align:center}
+@media(prefers-reduced-motion:no-preference){#pasarela b{animation:flotarSobre 1.4s ease-in-out infinite alternate}@keyframes flotarSobre{to{transform:translateY(-7px)}}}
+#lucesTaller{position:absolute;top:145px;left:0;right:0;pointer-events:none}
+#lucesTaller svg{width:100%;height:55px;display:block}
+#lab.investigando #lucesTaller{display:none}

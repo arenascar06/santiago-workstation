@@ -61,9 +61,12 @@ async function probar(browser,dir){
    ultimaVez=100;ciclo2(120);detenerSaltos()
   }
  });
- await p.click('#libretaCaso');await foto('panel');
+ await p.waitForSelector('#diario[open] [data-tecla]');await foto('panel');
+ for(const k of [0,1,2])await p.click('[data-tecla="'+k+'"]');
+ assert.equal(await p.locator('#secuencia .incorrecta').count(),1);
  for(const k of [1,2,0])await p.click('[data-tecla="'+k+'"]');
- await p.click('#comprobar');await p.waitForSelector('#siguienteCaso');
+ await p.waitForSelector('#siguienteCaso');await foto('primera-luz');
+ assert.equal(await p.locator('.vistaFeria [data-bombilla]').count(),12);
  await p.click('#siguienteCaso');await p.click('#volverCaso');
  await p.click('#disco');await p.waitForSelector('#contenido');await foto('guardar');assert.match(await p.locator('#contenido').textContent(),/Partida guardada/);await p.click('.salir');
  await p.click('#charla');

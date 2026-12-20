@@ -149,8 +149,8 @@ function abrirDesdeLab(j){
  cerrarPanel();cancelarMarcha();callar();guardarViaje();lab.hidden=true;mapa=false;openGame(j)
 }
 function verMapa(activo){
- cancelarMarcha();mapa=activo;cerrarPanel();lab.hidden=activo;taller.hidden=!activo;draw();
- if(activo)$('regreso').focus();else refrescarLab()
+ cancelarMarcha();callar();mapa=activo;cerrarPanel();lab.inert=activo;taller.hidden=!activo;draw();
+ if(activo)$('regreso').focus();else{refrescarLab();$('mapa').focus()}
 }
 let destinoLab=null,aireLab=false,entradaLab=false,miradaLab=-1,ultimoLab=0,acumLab=0,dibujoLab=0;
 function cancelarMarcha(){
@@ -168,7 +168,7 @@ function caminar(hacia,entrar=false){
  if(!camino)camino=requestAnimationFrame(pasoLab)
 }
 function saltoLab(){
- if(aireLab||lab.hidden||caso>=0||panel.open)return;
+ if(mapa||aireLab||lab.hidden||caso>=0||panel.open)return;
  motorSaltos.reiniciar(x,600);motorSaltos.plataforma(0,1366,600);motorSaltos.paso(0,1);
  aireLab=true;ultimoLab=performance.now();acumLab=0;
  if(!camino)camino=requestAnimationFrame(pasoLab)
@@ -260,14 +260,18 @@ function recuperarManual(){
 }
 function iniciarLab(){
  $('estaciones').innerHTML=estaciones.map(([nombre,x,y],i)=>`<button aria-label="${nombre}" data-puerta="${i}" style="left:${x}px;top:${y}px;${i===4?'height:96px;':''}" onclick="caminar(${i},true)"><span>${nombre}</span></button>`).join('');
- $('mapa').onclick=()=>activa==='cielo'?verMapa(true):abrirLibro(activa,'mapa');$('regreso').onclick=()=>verMapa(false);
+ $('mapa').onclick=()=>verMapa(true);$('regreso').onclick=()=>verMapa(false);
+ $('mapaTren').onclick=()=>abrirLibro('tren','mapa');
+ $('mapaTinta').onclick=()=>abrirLibro('tinta','mapa');
+ $('mapaLibre').onclick=()=>openGame(10);
+ taller.onclick=e=>{if(e.target===taller)verMapa(false)};
  $('consola').onclick=()=>abrirDesdeLab(9);$('disco').onclick=recuperacion;
  $('plan').onclick=elegirMision;$('seguir').onclick=()=>activa==='cielo'?mostrarPlan():abrirLibro(activa);
  $('guia').onclick=()=>{if(!vozActiva)$('charla').click();else narrarEncargo()};
  $('charla').onclick=()=>{vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();refrescarLab();if(vozActiva)narrarEncargo()};
  window.addEventListener('keydown',e=>{
   if(caso>=0||cur!==-1||!$('intro').hidden||panel.open)return;
-  if(e.key==='Escape'&&mapa)verMapa(false);
+  if(mapa){if(e.key==='Escape')verMapa(false);return}
   if(lab.hidden||e.repeat)return;
   if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON')return;
   let d={ArrowLeft:seleccion===4?1:Math.max(0,seleccion-1),ArrowRight:seleccion===4?2:Math.min(3,seleccion+1),ArrowUp:4,ArrowDown:2,Enter:seleccion}[e.key];
@@ -276,5 +280,5 @@ function iniciarLab(){
  taller.hidden=true;lab.hidden=false;refrescarLab()
 }
 function volverAlLab(){
- if(!mapa){lab.hidden=false;taller.hidden=true;refrescarLab()}
+ lab.hidden=false;lab.inert=mapa;taller.hidden=!mapa;refrescarLab()
 }
