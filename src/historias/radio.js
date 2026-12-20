@@ -58,7 +58,9 @@ function radioTema(motivo){
 }
 function radioToma(j,eleccion,creaciones){
   const propias=j.escenarios.filter(e=>creaciones[e.id]).map(e=>e.id);
-  const solicitud=propias.includes(eleccion)||['muestra','libre'].includes(eleccion)?eleccion:propias[0]||'';
+  const encargo=typeof retoCapitulo==='function'?retoCapitulo(j.id):'';
+  const inicial=propias.includes(encargo)?encargo:propias[0]||'';
+  const solicitud=propias.includes(eleccion)||['muestra','libre'].includes(eleccion)?eleccion:inicial;
   const e=j.escenarios.find(z=>z.id===solicitud)||j.escenarios[15];
   const a=creaciones[solicitud];
   if(a){
@@ -119,6 +121,11 @@ function radioSecuencia(mezcla,k,solo=false){
     nota(b?'do':'tin');
     if(!reserva)lectura(op.voz,op.replica);
     return cola;
+  }
+  // A diferencia de las ruedas, el ruido que viene del paquete conserva su velocidad.
+  if(k===1||k===8||k===9&&!reserva){
+    const linea=k===1?'¡Ras, ras! ¿Qué hay en el paquete?':k===8?'¡Ras, ras! El ruido sigue igual.':'¡Ras, ras! La raíz roza el papel.';
+    for(const ms of [270,390])cola.push({z:'ras',ms,vol:1,voz:'',linea});
   }
   // Las entradas pertenecen al capítulo, independientemente de la toma elegida.
   switch(k){
@@ -190,13 +197,27 @@ function radioOnda(t){
     if(ac.state==='suspended')ac.resume().catch(()=>{});
     for(const sonido of [t.z].flat()){
       if(!sonido||sonido==='o')continue;
+      if(sonido==='ras'&&ac.createBuffer){
+        const papel=ac.createBuffer(1,Math.round(ac.sampleRate*.19),ac.sampleRate),pcm=papel.getChannelData(0);
+        let anterior=0;
+        for(let i=0;i<pcm.length;i++){
+          const x=i/pcm.length,ruido=Math.random()-.5;
+          anterior=.76*anterior+.24*ruido;
+          pcm[i]=anterior*Math.sin(Math.PI*x)*(.65+.25*Math.sin(82*x));
+        }
+        const fuente=ac.createBufferSource();
+        fuente.buffer=papel;fuente.connect(ac.destination);radioSonando.add(fuente);
+        fuente.onended=()=>{radioSonando.delete(fuente);fuente.disconnect()};
+        fuente.start();
+        continue;
+      }
       const hz=[262,294,330,349,392,440,494][escala.indexOf(sonido)];
       const [f,fin,onda]=hz?[hz,hz,'triangle']:({
         tin:[895,880,'sine'],toc:[335,105,'triangle'],poc:[176,70,'sine'],rrac:[167,90,'sawtooth'],
         zinn:[965,783,'triangle'],fras:[760,145,'sawtooth']
       })[sonido]||[270,75,'sine'];
       const vol=(typeof sonido==='number'?sonido/4:0.75)*t.vol*(onda==='sawtooth'?0.052:0.26);
-      const o=ac.createOscillator(),g=ac.createGain(),ahora=ac.currentTime,s=t.ms/1000*0.93;
+      const o=ac.createOscillator(),g=ac.createGain(),ahora=ac.currentTime+(t.demora||0),s=t.ms/1000*0.93;
       o.type=onda;o.frequency.setValueAtTime(f,ahora);o.frequency.exponentialRampToValueAtTime(fin,ahora+s*0.52);
       g.gain.setValueAtTime(0,ahora);g.gain.linearRampToValueAtTime(vol,ahora+0.018);g.gain.exponentialRampToValueAtTime(0.0001,ahora+s);
       o.connect(g);g.connect(ac.destination);radioSonando.add(o);
@@ -212,7 +233,7 @@ function radioTextoNota(t){
 function radioMostrar(t,p){
   radioCursor=p;
   const titulo=radioElemento('radioVoz'),frase=radioElemento('radioLinea');
-  titulo.textContent=t.propia?(radioIndice>=9?'Ensayo de Santiago · Lee tu texto':'Santiago · Lee en voz alta'):t.voz||'Banda del tren';
+  titulo.textContent=t.propia?'Santiago · Lee en voz alta':t.voz||(t.z==='ras'?'El paquete':'Banda del tren');
   frase.textContent=t.linea||radioTextoNota(t)+' · '+t.ms+' ms';
   frase.classList.toggle('radioEco',!!t.eco);
   const cursor=radioElemento('radioPartitura');
@@ -305,7 +326,7 @@ function radioConFinal(mezcla){
 }
 function radioUltimaPagina(mezcla){
   const patio=mezcla.marcas[11].eleccion==='TR12-B',golpes=mezcla.marcas[0].eleccion==='TR01-A';
-  const sonido=golpes?'tus dos golpes, toc, toc':'el papel al viento que elegiste';
+  const sonido=golpes?'tus dos golpes, toc, toc':'el sonido de la hoja de papel que elegiste';
   const lugar=patio?'En el patio de la escuela':'En la azotea';
   return `<article class="radioLibroAbierto" aria-label="El final que escribieron Santiago y Vanessa">
     <section class="radioHoja">
@@ -350,7 +371,7 @@ function radioUltimaPagina(mezcla){
     <section class="radioHoja">
       <h2>${lugar}</h2>
       <div class="radioBrote">${radioDestino(patio)}</div>
-      <p>${patio?'Escribiste el destino en el boleto y lo pusiste como cartel en el cantero. El árbol ya da sombra al banco.':'Doblaste el boleto para hacer una maceta. Las hojas ya rozan la antena de la radio.'} Mamá te abraza y te pasa el lápiz. Esta vez firman juntos.</p>
+      <p>${patio?'El boleto se convirtió en un cartel para el jardín de la escuela. ¡Mira la sombra que da el árbol que plantaste!':'El boleto se convirtió en una maceta. ¡La planta que sembraste ya llegó a la antena de la radio!'} Mamá te abraza y te pasa el lápiz. Esta vez firman juntos.</p>
       <strong class="radioFirma">Vanessa y Santiago</strong>
       <button onclick="escucharDecision('TR12','${mezcla.marcas[11].eleccion}')">▷ Volver a oír a Vanessa</button>
     </section>
@@ -430,9 +451,10 @@ function radioPintar(terminada=false){
   const estreno=radioConFinal(mezcla),reserva=radioReserva(mezcla,radioIndice);
   radioTermino=terminada&&estreno;
   radioElemento('radioCierre').textContent=radioTermino?'La última página que escribieron juntos':estreno?'Tu función está lista, Santiago':'Estudio de radio · Ensayo';
-  const vista=radioIndice===11&&estreno?radioDestino(m.eleccion.endsWith('-B')):paisaje('tren',0,partida.decisiones);
+  const vista=reserva?paisaje('tren',0,partida.decisiones):radioIndice===11&&estreno?
+    radioDestino(m.eleccion.endsWith('-B')):escenaCapitulo('tren',radioIndice,{[m.id]:m.eleccion});
   radioElemento('radioMesa').innerHTML=`<div class="radioMarcas" aria-label="Marcas del relato">${mezcla.marcas.map((x,j)=>
-    `<button onclick="radioElegir(${j})" aria-label="${j+1} · ${esc(libro.capitulos.tren[j].titulo)}" aria-pressed="${j===radioIndice}">${j+1}</button>`).join('')}</div>
+    `<button onclick="radioElegir(${j})" aria-label="${j+1} · ${radioReserva(mezcla,j)?'Ensayo':esc(libro.capitulos.tren[j].titulo)}" aria-pressed="${j===radioIndice}">${j+1}</button>`).join('')}</div>
     ${radioTermino?radioUltimaPagina(mezcla):''}
     <div class="radioDos"${radioTermino?' hidden':''}>
       <div class="radioTarjeta">
@@ -442,7 +464,7 @@ function radioPintar(terminada=false){
         <small>○ silencio · ✎ texto · ms milisegundos. Toca una ficha para escuchar ese paso.</small>
       </div>
       <div class="radioTarjeta radioEditor">
-        <div class="radioTitulo"><b>${radioIndice+1} · ${esc(c.titulo)}</b>
+        <div class="radioTitulo"><b>${radioIndice+1} · ${reserva?'Ensayo':esc(c.titulo)}</b>
           ${radioIndice<=Object.keys(partida.decisiones).length?`<button onclick="capituloVista(${radioIndice})">Ver capítulo</button>`:'<button onclick="capituloVista()">Seguir el cuento</button>'}</div>
         ${reserva?'':`<div><b>${esc(op.boton)}</b>${m.ensayo?' · muestra':''}</div>
         <small>${esc(op.efecto)}</small>`}

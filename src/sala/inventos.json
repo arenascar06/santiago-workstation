@@ -1,0 +1,370 @@
+[
+  {
+    "anio": 2000,
+    "nombre": "Memoria USB",
+    "categoria": "Computación",
+    "descripcion": "Antes, para llevar un archivo grande hacían falta varios discos. Esta memoria guarda los datos en un chip diminuto que conserva tu trabajo cuando la desconectas.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2000/"
+  },
+  {
+    "anio": 2000,
+    "nombre": "ASIMO",
+    "categoria": "Robótica",
+    "descripcion": "¿Cómo sube escaleras un robot con dos piernas? ASIMO cambia el peso de un pie al otro y ajusta el equilibrio mientras camina. Un robot con ruedas necesitaría una rampa.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2000/"
+  },
+  {
+    "anio": 2000,
+    "nombre": "PlayStation 2",
+    "categoria": "Videojuegos",
+    "descripcion": "Esta consola usaba un láser para leer discos. Podías cambiar de juego o ver una película en DVD sin cambiar de aparato.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2000/"
+  },
+  {
+    "anio": 2001,
+    "nombre": "iPod",
+    "categoria": "Sonido",
+    "descripcion": "Guardaba música en un pequeño disco duro. Su rueda servía para recorrer una lista de cientos de canciones con un solo dedo.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/"
+  },
+  {
+    "anio": 2001,
+    "nombre": "Mars Odyssey",
+    "categoria": "Exploración",
+    "descripcion": "Esta nave viajó a Marte para hacer mapas desde el espacio. Sus instrumentos detectan señales de hidrógeno en el suelo, una pista para buscar hielo escondido.",
+    "fuente": "NASA",
+    "url": "https://science.nasa.gov/mission/odyssey/"
+  },
+  {
+    "anio": 2002,
+    "nombre": "Roomba",
+    "categoria": "Robótica",
+    "descripcion": "La aspiradora se mueve sola por el piso. Sus sensores detectan obstáculos y desniveles. Al encontrar una silla, cambia de rumbo y sigue limpiando.",
+    "fuente": "iRobot",
+    "url": "https://about.irobot.com/history"
+  },
+  {
+    "anio": 2003,
+    "nombre": "Tienda de música iTunes",
+    "categoria": "Sonido",
+    "descripcion": "¿Y si solo te gustaba una canción de un disco? Esta tienda permitía elegir una pista, descargarla y escucharla después sin internet.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2003/04/28Apple-Launches-the-iTunes-Music-Store/"
+  },
+  {
+    "anio": 2004,
+    "nombre": "Spirit y Opportunity",
+    "categoria": "Exploración",
+    "descripcion": "Estos robots aterrizaron en Marte con cámaras y herramientas. Rasparon rocas para estudiar lo que había debajo del polvo y buscar señales de agua del pasado.",
+    "fuente": "NASA",
+    "url": "https://science.nasa.gov/mission/mars-exploration-rovers-spirit-and-opportunity/"
+  },
+  {
+    "anio": 2004,
+    "nombre": "Firefox 1.0",
+    "categoria": "Computación",
+    "descripcion": "Un navegador convierte instrucciones en páginas que puedes leer. Con las pestañas de Firefox podías dejar abierto un mapa y consultar otra página sin perder el mapa.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/tdih/november/9/"
+  },
+  {
+    "anio": 2005,
+    "nombre": "Arduino",
+    "categoria": "Robótica",
+    "descripcion": "Es una placa que puedes programar para conectar sensores y motores. Por ejemplo, si el sensor detecta poca luz, la placa puede encender una lámpara.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2005/"
+  },
+  {
+    "anio": 2005,
+    "nombre": "Google Maps",
+    "categoria": "Exploración",
+    "descripcion": "En un mapa de papel no caben todos los detalles. Al acercarte en este mapa digital, se cargan partes pequeñas y aparecen calles que antes no se veían.",
+    "fuente": "Google",
+    "url": "https://blog.google/products-and-platforms/products/maps/look-back-15-years-mapping-world/"
+  },
+  {
+    "anio": 2006,
+    "nombre": "Traductor de Google",
+    "categoria": "Comunicación",
+    "descripcion": "La primera versión comparaba traducciones hechas por personas para buscar patrones. Así calculaba qué palabras podían expresar la misma idea en otro idioma.",
+    "fuente": "Google",
+    "url": "https://blog.google/innovation-and-ai/products/google-ai-ml-timeline/"
+  },
+  {
+    "anio": 2006,
+    "nombre": "New Horizons",
+    "categoria": "Espacio",
+    "descripcion": "Esta nave salió rumbo a Plutón en 2006. Nueve años después pasó cerca, tomó fotos y envió los datos por radio desde muy lejos.",
+    "fuente": "NASA",
+    "url": "https://science.jpl.nasa.gov/projects/newhorizons/"
+  },
+  {
+    "anio": 2006,
+    "nombre": "Wii",
+    "categoria": "Videojuegos",
+    "descripcion": "Su control detectaba cómo lo movías. En un partido de tenis virtual podías golpear la pelota con el gesto de una raqueta.",
+    "fuente": "Nintendo",
+    "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/2650/~/what-is-the-difference-between-the-models-of-wii-consoles"
+  },
+  {
+    "anio": 2007,
+    "nombre": "Scratch",
+    "categoria": "Computación",
+    "descripcion": "En lugar de escribir cada instrucción, unes bloques. Puedes darle a un personaje la orden de avanzar diez pasos y repetirla hasta tocar una pared.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2007/"
+  },
+  {
+    "anio": 2007,
+    "nombre": "Kindle",
+    "categoria": "Imagen",
+    "descripcion": "Su pantalla de tinta electrónica refleja la luz como una hoja de papel. La página permanece visible aunque el aparato use muy poca energía entre una página y otra.",
+    "fuente": "Amazon",
+    "url": "https://press.aboutamazon.com/news-releases/news-release-details/introducing-amazon-kindle/"
+  },
+  {
+    "anio": 2007,
+    "nombre": "iPhone",
+    "categoria": "Comunicación",
+    "descripcion": "Reunió teléfono, música y navegación por internet en una pantalla táctil. Al separar dos dedos sobre una foto, la imagen se agranda.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2007/"
+  },
+  {
+    "anio": 2008,
+    "nombre": "T-Mobile G1",
+    "categoria": "Comunicación",
+    "descripcion": "Fue el primer teléfono con Android. Podías instalar aplicaciones y convertir el mismo aparato en un mapa, una agenda o un juego.",
+    "fuente": "Google",
+    "url": "https://blog.google/products-and-platforms/platforms/android/celebrating-sweet-decade-android/"
+  },
+  {
+    "anio": 2009,
+    "nombre": "Telescopio Kepler",
+    "categoria": "Espacio",
+    "descripcion": "Kepler observaba el brillo de muchas estrellas. Si una se veía un poco más oscura cada cierto tiempo, podía ser porque un planeta pasaba frente a ella.",
+    "fuente": "NASA",
+    "url": "https://www.jpl.nasa.gov/missions/kepler/"
+  },
+  {
+    "anio": 2010,
+    "nombre": "iPad",
+    "categoria": "Computación",
+    "descripcion": "En esta tableta, la pantalla también es el control. Para dibujar una curva, el programa sigue los lugares donde toca tu dedo y une los puntos.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2010/"
+  },
+  {
+    "anio": 2011,
+    "nombre": "Siri en el teléfono",
+    "categoria": "Comunicación",
+    "descripcion": "Con el iPhone 4S podías pedir una alarma en voz alta. El asistente interpreta lo que dices, reconoce la hora y le pide al reloj que programe la alarma.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2011/10/04Apple-Launches-iPhone-4S-iOS-5-iCloud/"
+  },
+  {
+    "anio": 2012,
+    "nombre": "Raspberry Pi",
+    "categoria": "Computación",
+    "descripcion": "Es una computadora del tamaño de una tarjeta. Le conectas una pantalla y un teclado para programar. También puede controlar las luces de una maqueta.",
+    "fuente": "Computer History Museum",
+    "url": "https://www.computerhistory.org/timeline/2012/"
+  },
+  {
+    "anio": 2012,
+    "nombre": "Curiosity en Marte",
+    "categoria": "Robótica",
+    "descripcion": "Este laboratorio con ruedas aterrizó en Marte. Puede perforar una roca, recoger el polvo y estudiarlo dentro del robot sin traer la roca a la Tierra.",
+    "fuente": "NASA",
+    "url": "https://www.jpl.nasa.gov/missions/mars-science-laboratory-curiosity-rover-msl/"
+  },
+  {
+    "anio": 2013,
+    "nombre": "Chromecast",
+    "categoria": "Imagen",
+    "descripcion": "Se conecta a un televisor. Eliges un video con el teléfono y el dispositivo lo recibe por la red. Tu teléfono funciona como control remoto.",
+    "fuente": "Google",
+    "url": "https://blog.google/products-and-platforms/devices/google-nest/chromecast-history/"
+  },
+  {
+    "anio": 2014,
+    "nombre": "Apple Watch",
+    "categoria": "Comunicación",
+    "descripcion": "Este reloj, presentado en 2014, puede dar pequeños toques en tu muñeca. Así te avisa de un mensaje sin que tengas que mirar el teléfono.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2014/09/09Apple-Unveils-Apple-Watch-Apples-Most-Personal-Device-Ever/"
+  },
+  {
+    "anio": 2014,
+    "nombre": "Cápsula Orion",
+    "categoria": "Transporte",
+    "descripcion": "En su primer vuelo de prueba regresó a la Tierra a gran velocidad. Un escudo la protegió del calor y los paracaídas frenaron la caída antes de llegar al mar.",
+    "fuente": "NASA",
+    "url": "https://www.nasa.gov/mission/exploration-flight-test-1/"
+  },
+  {
+    "anio": 2015,
+    "nombre": "Raspberry Pi Zero",
+    "categoria": "Computación",
+    "descripcion": "Para que una computadora cupiera en proyectos más pequeños, sus creadores redujeron la placa y usaron conectores diminutos. ¡Cabe en la palma de la mano!",
+    "fuente": "Raspberry Pi",
+    "url": "https://www.raspberrypi.com/news/raspberry-pi-zero/"
+  },
+  {
+    "anio": 2016,
+    "nombre": "AirPods",
+    "categoria": "Sonido",
+    "descripcion": "Estos audífonos reciben el sonido sin un cable. Detectan cuándo te los pones y pueden pausar la música al quitarte uno. El estuche sirve también para cargarlos.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/ca/newsroom/2016/09/07Apple-Reinvents-the-Wireless-Headphone-with-AirPods/"
+  },
+  {
+    "anio": 2017,
+    "nombre": "Google Lens",
+    "categoria": "Imagen",
+    "descripcion": "Puedes señalar una flor con la cámara. El programa compara detalles de la imagen con otros ejemplos para sugerir qué planta podría ser.",
+    "fuente": "Google",
+    "url": "https://blog.google/products-and-platforms/products/search/25-biggest-google-search-updates/"
+  },
+  {
+    "anio": 2017,
+    "nombre": "Cámara TrueDepth",
+    "categoria": "Imagen",
+    "descripcion": "Proyecta puntos de luz invisible sobre la cara. La cámara observa cómo se reparten y obtiene un mapa del relieve, como una maqueta en tres dimensiones.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2017/09/the-future-is-here-iphone-x/"
+  },
+  {
+    "anio": 2018,
+    "nombre": "Parker Solar Probe",
+    "categoria": "Espacio",
+    "descripcion": "Esta sonda se acercó al Sol para estudiar el viento solar. Un escudo recibe la luz intensa mientras los instrumentos de atrás trabajan a la sombra.",
+    "fuente": "NASA",
+    "url": "https://www.nasa.gov/news-release/nasa-ula-launch-parker-solar-probe-on-historic-journey-to-touch-sun/"
+  },
+  {
+    "anio": 2019,
+    "nombre": "Un telescopio del tamaño de la Tierra",
+    "categoria": "Imagen",
+    "descripcion": "En 2019 se publicó la primera imagen de la sombra de un agujero negro. El proyecto EHT combinó las señales de radiotelescopios de distintos lugares como si fueran uno enorme.",
+    "fuente": "NASA",
+    "url": "https://science.nasa.gov/resource/first-image-of-a-black-hole/"
+  },
+  {
+    "anio": 2020,
+    "nombre": "Chip M1",
+    "categoria": "Computación",
+    "descripcion": "En una computadora hay tareas distintas, como hacer cálculos o dibujar imágenes. El M1 reunió varias de esas funciones en un chip que comparte la memoria.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/"
+  },
+  {
+    "anio": 2021,
+    "nombre": "Helicóptero Ingenuity",
+    "categoria": "Robótica",
+    "descripcion": "En Marte el aire es muy poco denso. Para levantar este helicóptero tan liviano, sus dos hélices giraban muy rápido y en sentidos opuestos. En 2021 logró volar allí.",
+    "fuente": "NASA",
+    "url": "https://www.nasa.gov/image-article/little-mars-helicopter-that-could/"
+  },
+  {
+    "anio": 2021,
+    "nombre": "Brazo de Perseverance",
+    "categoria": "Exploración",
+    "descripcion": "En Marte, el robot movió la cámara del brazo para tomar muchas fotos desde distintos ángulos. Al unirlas apareció una sola imagen del robot junto a su helicóptero.",
+    "fuente": "NASA",
+    "url": "https://science.nasa.gov/photojournal/perseverances-selfie-with-ingenuity/"
+  },
+  {
+    "anio": 2022,
+    "nombre": "Misión DART",
+    "categoria": "Espacio",
+    "descripcion": "Una nave chocó a propósito con un pequeño asteroide para cambiar su recorrido. Al medir cuánto tardaba en dar otra vuelta, los científicos comprobaron el efecto del empujón.",
+    "fuente": "NASA",
+    "url": "https://science.nasa.gov/mission/dart/"
+  },
+  {
+    "anio": 2022,
+    "nombre": "Telescopio James Webb",
+    "categoria": "Espacio",
+    "descripcion": "En 2022 se publicaron sus primeras imágenes. Su espejo recoge luz infrarroja, invisible para nuestros ojos. Al convertirla en colores podemos ver estrellas rodeadas de polvo.",
+    "fuente": "NASA",
+    "url": "https://science.nasa.gov/svs/the-james-webb-space-telescope-first-image-release-broadcast-july-12-2022/"
+  },
+  {
+    "anio": 2023,
+    "nombre": "Cápsula de OSIRIS-REx",
+    "categoria": "Exploración",
+    "descripcion": "La nave recogió piedritas y polvo de un asteroide. Una cápsula los trajo a la Tierra en 2023 para que pudieran estudiarlos en un laboratorio.",
+    "fuente": "NASA",
+    "url": "https://science.nasa.gov/blogs/osiris-rex/2023/09/24/capsule-containing-asteroid-bennu-sample-has-landed/"
+  },
+  {
+    "anio": 2024,
+    "nombre": "Satélite PACE",
+    "categoria": "Imagen",
+    "descripcion": "El océano tiene muchos tonos de azul y verde. PACE separa la luz en colores muy precisos para estudiar organismos diminutos desde el espacio.",
+    "fuente": "NASA",
+    "url": "https://www.nasa.gov/news-release/nasa-launches-new-climate-mission-to-study-ocean-atmosphere/"
+  },
+  {
+    "anio": 2025,
+    "nombre": "Satélite Biomass",
+    "categoria": "Exploración",
+    "descripcion": "¿Cómo medir un bosque sin contar cada árbol? Un radar envía ondas que atraviesan las hojas. El eco de los troncos y ramas ayuda a calcular cuánta madera hay.",
+    "fuente": "Agencia Espacial Europea",
+    "url": "https://www.esa.int/Newsroom/Press_Releases/Biomass_launched_to_count_forest_carbon"
+  },
+  {
+    "anio": 2025,
+    "nombre": "Eclipse artificial de Proba-3",
+    "categoria": "Espacio",
+    "descripcion": "Dos satélites vuelan alineados. Uno tapa el disco brillante del Sol y el otro fotografía la luz más débil de su alrededor. En 2025 lograron crear su primer eclipse artificial.",
+    "fuente": "Agencia Espacial Europea",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2025/06/Proba-3_s_artificial_solar_eclipse"
+  },
+  {
+    "anio": 2025,
+    "nombre": "SPHEREx",
+    "categoria": "Imagen",
+    "descripcion": "Este telescopio separa la luz infrarroja en muchas bandas. Así puede hacer un mapa del cielo y buscar señales de agua congelada entre las estrellas.",
+    "fuente": "NASA",
+    "url": "https://www.nasa.gov/news-release/nasa-launches-missions-to-study-sun-universes-beginning/"
+  },
+  {
+    "anio": 2025,
+    "nombre": "Traducción en los AirPods Pro 3",
+    "categoria": "Comunicación",
+    "descripcion": "Los micrófonos captan lo que dice otra persona. Con ayuda del teléfono, los audífonos te permiten escuchar la traducción de la conversación en otro idioma.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/"
+  },
+  {
+    "anio": 2026,
+    "nombre": "AirTag de segunda generación",
+    "categoria": "Exploración",
+    "descripcion": "Para encontrar tu mochila, el teléfono puede indicar hacia dónde caminar y a qué distancia está la etiqueta. Esta versión tiene más alcance y un altavoz más potente.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/"
+  },
+  {
+    "anio": 2026,
+    "nombre": "Satélite Smile",
+    "categoria": "Espacio",
+    "descripcion": "El Sol envía partículas hacia la Tierra. Smile lleva instrumentos que observan cómo chocan con el escudo magnético de nuestro planeta y cómo se forman las auroras.",
+    "fuente": "Agencia Espacial Europea",
+    "url": "https://www.esa.int/articles/about-us/directorates/science/smile/smile-lifts-off-on-quest-to-reveal-earth-s-invisible-shield-against-the-solar-wind"
+  },
+  {
+    "anio": 2026,
+    "nombre": "MacBook Neo",
+    "categoria": "Computación",
+    "descripcion": "Esta computadora portátil usa un chip de la familia de los teléfonos. El mismo tipo de procesador que cabe en tu bolsillo también puede mover aplicaciones en una pantalla grande.",
+    "fuente": "Apple",
+    "url": "https://www.apple.com/newsroom/2026/03/say-hello-to-macbook-neo/"
+  }
+]

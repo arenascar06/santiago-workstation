@@ -29,4 +29,26 @@ for(const [j,tipo] of [[0,'garaje'],[5,'hangar']]){
  assert.equal(ctx.avance('g'+j),5);assert.equal(ctx.capitulo(),12)
 }
 ctx.cielo.resueltos.shift();assert.equal(ctx.capitulo(),0);
+// Cambio de día local, sin fabricar actividad anterior ni duplicar una misión repetida.
+const local={},dia={readSession:(k,d)=>local[k]??d,saveSession:(k,v)=>{local[k]=v;return true}};
+let fecha=[2026,11,19,23,59];
+dia.Date=class extends Date{constructor(){super(...fecha)}};
+vm.runInNewContext(menu.slice(menu.indexOf('const modulosDiario='),menu.indexOf('function progress(j)')),dia);
+assert.equal(dia.bitacoraDiaria().length,0);
+dia.anotarActividad('Garaje');
+dia.anotarActividad('Garaje','misión',8,'Pasaste la misión 8.');
+dia.anotarActividad('Garaje','misión',8,'Pasaste la misión 8.');
+dia.anotarActividad('Garaje','etapa','ruta-03','Terminaste la tercera etapa.');
+fecha=[2026,11,20,0,1];
+dia.anotarActividad('Garaje','misión',8,'Pasaste la misión 8.');
+dia.anotarExperimento('Polea fija','8 cm');
+dia.anotarExperimento('Polea fija','8 cm');
+dia.anotarExperimento('Polea fija','16 cm');
+const [hoy,ayer]=dia.bitacoraDiaria();
+assert.equal(ayer.fecha,'2026-12-19');
+assert.equal(ayer.acciones[0].cantidad,2);
+assert.equal(hoy.fecha,'2026-12-20');
+assert.equal(hoy.acciones[0].cantidad,1);
+assert.equal(hoy.acciones[1].cantidad,2);
+assert.match(hoy.acciones[1].detalle,/16 cm/);
 console.log('12 capítulos hasta el epílogo, 42 objetivos, 48 etapas, 25 retos y estreno comprobados con progreso simulado.');

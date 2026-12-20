@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const libro=require('./catalogo.json');
-const fuente=['avance','escenas','libro','retos','tren','tinta'].map(n=>fs.readFileSync(require.resolve('./'+n+'.js'),'utf8')).join('\n;\n');
+const fuente=['avance','escenas','libro','retos','tren','tinta','radio'].map(n=>fs.readFileSync(require.resolve('./'+n+'.js'),'utf8')).join('\n;\n');
 const dibujos=new Set();
 let juegos=0,series=0,retos=0,tandas=0;
 for(const historia of libro.misiones){
@@ -14,7 +14,7 @@ for(const historia of libro.misiones){
   estadoVozLibro:()=>false,readSession:()=>partida,saveSession:()=>true,
   callar(){},efecto:k=>eventos.push(k),narrarDialogo(){},retratoInvitado:()=>''
  };
- const ctx=vm.createContext({parent,document,libro,structuredClone,window:{scrollTo(){},addEventListener(){}},
+ const ctx=vm.createContext({parent,document,libro,structuredClone,clearTimeout,window:{scrollTo(){},addEventListener(){}},
   pararMusica(){},explicarViaje(){},matchMedia:()=>({matches:true})});
  vm.runInContext(fuente,ctx);
  parent.avanceHistoria=ctx.avanceHistoria;

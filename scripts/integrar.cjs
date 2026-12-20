@@ -28,7 +28,7 @@ const pictogramas=read('laboratorio/iconos.js');
 const navegacion=read('laboratorio/navegacion.css');
 const conIconos=s=>s.replace('</head>',()=>'<style>'+navegacion+'</style></head>').replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictogramas+'</script></body></html>');
 const modules=extras.map((f,j)=>{
- let s=j===11?historias():j===8?cielo():j===9?read(f).replace('@@VIDEOS@@',()=>datos('sala/videos.json')):j?read(f):ensamblar();
+ let s=j===11?historias():j===8?cielo():j===9?read(f).replace('@@INVENTOS@@',()=>datos('sala/inventos.json')):j?read(f):ensamblar();
  if(j===5)s=s.replace('@@TALLER@@',()=>b64('imagenes/garaje/taller.svg'));
  assert(!s.includes('@@'),f+' tiene marcadores pendientes');
  if(j===2)s=s.replace('<script src="entregas.js"></script>',()=>'<script>'+read('rutas/entregas.js')+'</script>');
@@ -49,7 +49,7 @@ const modules=extras.map((f,j)=>{
  s=conIconos(s);
  for(let m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1],{filename:f||'Garaje'});
  assert(!/<(?:img|script|link|audio|video)[^>]+(?:src|href)=["'](?:http|\/\/)/i.test(s));
- if(j!==11)assert(!s.includes('20'+'26'));
+ if(j!==11&&j!==9)assert(!s.includes('20'+'26')); // Biblioteca incluye inventos de 2026.
  return Buffer.from(s).toString('base64')
 });
 let src=conIconos(read('menu.html')).replace('__MODULES__',()=>JSON.stringify(modules)).replace('__INSIGNIAS__',()=>insignias);
@@ -107,8 +107,10 @@ for(let k of ['taller','game','pelicula','cards','ver','skip','oirIntro','save',
 const ctx={window:{addEventListener(){}},innerWidth:1366,innerHeight:768,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},document:{getElementById:k=>v[k]},atob:s=>Buffer.from(s,'base64').toString('latin1')};
 vm.runInNewContext(body,ctx);
 assert.equal(v.total.textContent,'1 / 400');assert(ctx.progress(4)[0]);
+assert.equal(ctx.bitacoraDiaria().length,0);
+ctx.openGame(5);
 const original=JSON.stringify(store);
-ctx.openGame(5);ctx.award(0,2);ctx.award(5,5);ctx.award(5,-1);ctx.award(5,2.5);
+ctx.award(0,2);ctx.award(5,5);ctx.award(5,-1);ctx.award(5,2.5);
 assert.equal(JSON.stringify(store),original);
 ctx.award(5,3);ctx.home();assert.equal(v.total.textContent,'2 / 400');
 assert.equal(store['tallerInventosRemake.logros.v1'],JSON.parse(original)['tallerInventosRemake.logros.v1']);
@@ -118,6 +120,7 @@ for(let j=0;j<modules.length;j++){
  ctx.home();if(j===4)ctx.home();assert(!v.taller.hidden)
 }
 assert.equal(v.total.textContent,'310 / 400');
+assert.equal(ctx.bitacoraDiaria().flatMap(d=>d.acciones).reduce((s,a)=>s+a.cantidad,0),310);
 for(const tipo of ['garaje','hangar'])ctx.saveSession('misiones-'+tipo+'.v1',[6,6,0,51,...Array.from({length:45},(_,i)=>i+6)]);
 ctx.draw();assert.equal(v.total.textContent,'400 / 400');
 const reload={...ctx};vm.runInNewContext(body,reload);

@@ -59,7 +59,8 @@ function prepararPrueba(){
 }
 function pintarPrueba(){
  const {titulo,panel,controles,ayuda,aviso}=pruebaCaso;
- $('instrumento').innerHTML=`<small>PISTA ${pasoCaso+1} DE 3</small><h2>${titulo}</h2><div class="visorCaso">${panel}</div><div class="mandoCaso">${controles}</div>`;
+ $('descripcionCaso').textContent=misterios[caso].pruebas[pasoCaso];
+ $('instrumento').innerHTML=`<small>PRUEBA ${pasoCaso+1} DE 3</small><h2>${titulo}</h2><div class="visorCaso">${panel}</div><div class="mandoCaso">${controles}</div>`;
  $('relato').textContent=aviso||ayuda;
  $('relato').className=aviso?'revisar':'';
  const invento=$('inventoCaso'),v=pruebaCaso.valor;
@@ -75,6 +76,7 @@ function pintarPrueba(){
  }
 }
 function mostrarFinalCaso(){
+ $('descripcionCaso').textContent=misterios[caso].relato;
  $('instrumento').innerHTML='<h2>¡Ya tienes las tres pistas!</h2><button class="encender" onclick="notaCaso()">Abrir panel →</button><button onclick="repetirPruebas()">Volver a investigar</button>';
  $('relato').textContent='Usa lo que descubriste para encender la luz de la feria.';
 }
@@ -102,8 +104,11 @@ $('instrumento').addEventListener('click',e=>{
  }
  registro.pistas[caso].push(pasoCaso);saveSession('central.v1',registro);
  refrescarPistas();efecto('pista');
- $('relato').className='hallazgo';$('relato').textContent='Pista '+(pasoCaso+1)+' • '+misterios[caso].pistas[pasoCaso];
- $('instrumento').innerHTML=`<div class="premioCaso">★</div><h2>¡Encontraste una pista!</h2><p>${misterios[caso].pistas[pasoCaso]}</p>`+
+ const m=misterios[caso],logro=caso===6?pistaLampara(pasoCaso,true):`<p>${m.pistas[pasoCaso]}</p>`;
+ $('relato').className='hallazgo';
+ $('relato').textContent=registro.pistas[caso].length===3?'¡Ya tienes las tres pistas! Ahora úsalas para encender una luz de la feria.':
+  'Guardé esta pista en el panel. En la siguiente prueba podrás descubrir otra.';
+ $('instrumento').innerHTML=`<div class="premioCaso">★</div><h2>Pista ${pasoCaso+1} de 3${caso===6?' · Lámpara '+(pasoCaso+1):''}</h2>${logro}`+
  (registro.pistas[caso].length<3?'<button class="encender" onclick="prepararPrueba()">Siguiente prueba →</button>':'');
  if(registro.pistas[caso].length===3)tiempoCaso=setTimeout(()=>{
   mostrarFinalCaso();if(!panel.open)notaCaso()
@@ -134,10 +139,13 @@ function notaCaso(){
  const m=misterios[caso],notas=registro.pistas[caso];
  codigo=[];
  dialogo(`<h2>${trabajosFeria[caso]}</h2><p>${m.relato}</p>
- <div class="anotadas">${caso===3&&notas.length===3?'<div id="rutaMensajero"></div>':''}${m.pistas.map((v,i)=>`<p><b>${i+1}</b>　${notas.includes(i)?v:'Resuelve la prueba con tu invento.'}</p>`).join('')}</div>`+
- (notas.length===3?`<b>Elige ${m.respuesta.length} respuestas en orden para encender la luz ${caso+1}.</b>
+ <div class="anotadas">${caso===3&&notas.length===3?'<div id="rutaMensajero"></div>':''}${m.pistas.map((v,i)=>{
+  if(caso===6&&notas.includes(i))return `<div class="filaLampara" data-lampara="${i}">Lámpara ${i+1}${pistaLampara(i,false)}</div>`;
+  return `<p><b>${i+1}</b>　${notas.includes(i)?v:'Resuelve la prueba con tu invento.'}</p>`
+ }).join('')}</div>`+
+ (notas.length===3?`<b>Completa las casillas en orden para encender la luz ${caso+1}.</b>
  <div id="secuencia"></div>
- <div class="botonera">${m.teclas.map((k,j)=>`<button data-tecla="${j}" onclick="marcar(${j})">${caso===10?iconoDesfile(k):''}${k}</button>`).join('')}</div>
+ <div class="botonera">${m.teclas.map((k,j)=>`<button data-tecla="${j}" onclick="marcar(${j})">${caso===10?iconoDesfile(k):''}${caso===6?lenteCaso(j):k}</button>`).join('')}</div>
  <p id="codigo" aria-live="polite">Usa las tres pistas. Puedes cambiar tus respuestas.</p>
  <button onclick="codigo.pop();pintarSecuencia()">Deshacer</button> <button onclick="notaCaso()">Borrar</button> <button onclick="ayudaCaso()">Ayuda de Howard</button>`:`<button onclick="cerrarPanel()">Seguir buscando</button>`));
  if(notas.length===3)pintarSecuencia()
@@ -147,8 +155,14 @@ function pintarSecuencia(){
  const m=misterios[caso];
  const mapa=caso===3?mapaMensajero(codigo):null;
  if(mapa)$('rutaMensajero').innerHTML=mapa.html;
- $('secuencia').innerHTML=m.respuesta.map((_,i)=>`<span class="${codigo[i]?'lleno':''}">${codigo[i]||i+1}</span>`).join('');
- $('codigo').textContent=mapa?.error?'Revisa tus flechas antes de seguir.':'Elige la respuesta '+(codigo.length+1)+' de '+m.respuesta.length+'.'
+ $('secuencia').innerHTML=m.casillas.map((titulo,i)=>`<span class="${codigo[i]?'lleno':i===codigo.length?'actual':''}"><small>${titulo}</small>${codigo[i]||'?'}</span>`).join('');
+ if(caso===6)for(const fila of $('diario').querySelectorAll('.filaLampara')){
+  const i=Number(fila.dataset.lampara);
+  fila.classList.toggle('actual',i===codigo.length);
+  fila.querySelector('.vidrioCaso:last-child>span').innerHTML=codigo[i]?lenteCaso(m.teclas.indexOf(codigo[i])):'?'
+ }
+ $('codigo').textContent=mapa?.error?'Revisa tus flechas antes de seguir.':codigo.length===m.casillas.length?'Revisando tus respuestas…':
+  'Elige la respuesta para «'+m.casillas[codigo.length]+'» ('+(codigo.length+1)+' de '+m.casillas.length+').'
 }
 function ayudaCaso(){const t=misterios[caso].ayuda;$('codigo').textContent=t;pistaHoward('pista-'+caso)}
 function marcar(j){
@@ -161,17 +175,18 @@ function comprobarCaso(){
  const error=codigo.findIndex((k,i)=>k!==m.respuesta[i]);
  if(error!==-1){efecto('error');
   $('secuencia').children[error].classList.add('incorrecta');
-  $('codigo').textContent='Revisa la casilla '+(error+1)+'. '+m.ayuda;
+  $('codigo').textContent='Revisa la casilla '+(error+1)+'. '+(caso===6?'El '+codigo[error].toLowerCase()+' no está en ambos filtros. Usa Deshacer y busca el color repetido.':m.ayuda);
   return
  }
  efecto('logro');
  const nueva=!registro.casos.includes(caso);
  if(nueva)registro.casos.push(caso);
+ if(typeof anotarActividad==='function')anotarActividad('Misterios','caso',caso,'Resolviste «'+m.titulo+'».');
  const guardado=saveSession('central.v1',registro);
  const siguiente=misterios.findIndex((_,j)=>!registro.casos.includes(j));
  dialogo(`<h2>${nueva?'¡Encendiste la luz '+(caso+1)+'!':'¡Lo resolviste otra vez!'}</h2>
  <div class="vistaFeria">${maquetaFeria(registro.casos,caso)}</div>
- <p>${m.final}</p><p>${registro.casos.length} de 12 luces encendidas. ${guardado?'':'El avance es temporal.'}</p>
+ <p>${m.final}</p>${caso===6?'<p class="resultadoLuces">Cada filtro dejó pasar el mismo color que su pareja. '+codigo.map((c,i)=>(i+1)+' '+lenteCaso(m.teclas.indexOf(c))).join('　')+'</p>':''}<p>${registro.casos.length} de 12 luces encendidas. ${guardado?'':'El avance es temporal.'}</p>
  <button class="encender" onclick="verFeria()">Ver las luces en el laboratorio</button>
  ${siguiente>=0?`<button id="siguienteCaso" onclick="entrarCaso(${siguiente})">Siguiente caso</button>`:''}`);
  pistaHoward('final-'+caso)

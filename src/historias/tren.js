@@ -521,7 +521,7 @@ const trLexico={
   ],
   PUENTES:[
     ["La carta se mojó","cayó al río","la funda era de plástico"],
-    ["El tren se detuvo","faltaba un riel","aún tenía energía"],
+    ["El tren se detuvo","llovía muy fuerte","aún tenía energía"],
     ["El perro ladró","oyó un ruido","estaba medio dormido"],
     ["La cometa bajó","cesó el viento","la cuerda seguía tensa"],
     ["La radio calló","se agotaron las pilas","el piloto quería más música"],
@@ -542,7 +542,7 @@ const trLexico={
     ["La voz llegó al andén","encendimos el altavoz","había mucho ruido"]
   ],
   PERSPECTIVAS:[
-    ["Germán","guardo","guarda","mapa"],
+    ["La semilla","estiro","estira","raíz"],
     ["Vanessa","leo","lee","carta"],
     ["Carlos","afino","afina","guitarra"],
     ["Carlos","abro","abre","bolsa"],
@@ -564,6 +564,7 @@ const trLexico={
     ["Germán","cuento","cuenta","historia"]
   ],
   CUENTOS:[
+    ["La semilla no tenía dónde crecer.","Santiago la plantó y la regó.","Santiago le preparó una maceta con tierra.","De la tierra salió un brote."],
     ["El farol perdió la luz.","Una luciérnaga entró por la rejilla.","El piloto colgó una luna de papel luminoso.","El andén volvió a brillar."],
     ["El silbato perdió una nota.","Un mirlo le prestó su voz.","Carlos sopló en una botella.","Volvieron a oírse las tres notas."],
     ["La cometa quedó en el tejado.","Un soplo de viento la soltó.","Una escoba le dio un empujón.","El cielo recuperó su cometa."],

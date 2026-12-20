@@ -63,7 +63,8 @@ function marcasExtra(tipo){
 }
 function avanceExtra(tipo,id){
  if(({garaje:0,hangar:5,maquinas:6})[tipo]!==cur)return;
- viaje[tipo]=[...new Set([...marcasExtra(tipo),id])];viaje[tipo]=marcasExtra(tipo);guardarViaje()
+ viaje[tipo]=[...new Set([...marcasExtra(tipo),id])];viaje[tipo]=marcasExtra(tipo);guardarViaje();
+ if(typeof anotarActividad==='function'&&viaje[tipo].includes(id))anotarActividad(modulosDiario[cur],'etapa',id,'Terminaste la etapa '+Number(id.slice(-2))+'.')
 }
 function avance(k){
  if(/^g\d$/.test(k)){
@@ -160,11 +161,11 @@ function miRegalo(){
  const partida=readSession('cielo.v1',{}),piezas=avance('modulos'),entregado=avance('estreno');
  const faltaCarta=!partida?.abierto&&!piezas;
  const titulo=faltaCarta?'Una carta bajo la puerta':entregado?'¡Carmen ya ve las estrellas!':'El regalo para Carmen';
- const historia=faltaCarta?'Amanda le prometió a su abuela que verían juntas las estrellas de la feria. Esta noche no podrán salir de casa. Hay un sobre para ti en el taller.':
+ const historia=faltaCarta?'Amanda le prometió a su abuela que verían juntas las estrellas de la feria. Carmen no puede ir a la feria. Hay un sobre para ti en el taller.':
   entregado?'La luz de tu proyector llegó hasta el techo de Carmen. Gracias a ti, Amanda pudo cumplir su promesa sin que su abuela saliera de casa.':
-  piezas===5?'Ya tienes las cinco piezas. Encájalas en el proyector para que Amanda pueda llevarlo a casa de Carmen.':
+  piezas===5?'Ya tienes las cinco piezas. Elige el lugar y el ritmo de las luces. Pulsa Estrenar para mostrarle el cielo a Carmen.':
   'Construye un proyector que Amanda pueda llevar en bicicleta. Termina una fila de cinco retos en cada sala para conseguir sus piezas.';
- const boton=faltaCarta?'Leer la carta de Amanda':entregado?'Volver a proyectar mi cielo':piezas===5?'Mi invento · Armar el proyector':'Conseguir la siguiente pieza';
+ const boton=faltaCarta?'Leer la carta de Amanda':entregado?'Volver a proyectar mi cielo':piezas===5?'Mi invento · Preparar las luces':'Conseguir la siguiente pieza';
  const n=capitulo();
  dialogo(`<h2>${titulo}</h2><p>${historia}</p>
  <button class="paso sugerido" data-objetivo="0" onclick="${faltaCarta?'abrirDesdeLab(8)':piezas===5?'irObjetivo(11,1)':'irObjetivo(11,0)'}">${insignia('cielo')}<span>${boton}</span><b>${faltaCarta?'':piezas+' / 5'} →</b></button>
@@ -315,10 +316,10 @@ function guardarPartida(){
 function recuperacion(){
  const datos=readLocal('tallerInventosRemake.manual',null);
  if(!datos?.copia||!capitulos[datos.cap]){guardarPartida();return}
- dialogo(`<h2>Partida de Santiago</h2><p>El progreso se guarda al jugar. Puedes actualizar tu copia manual o volver al punto que guardaste en «${capitulos[datos.cap][0]}».</p><button class="encender" onclick="guardarPartida()">Guardar ahora</button> <button onclick="pedirRecuperar()">Recuperar copia</button>`)
+ dialogo(`<h2>Partida de Santiago</h2><p>Tu progreso se guarda automáticamente. «Guardar ahora» reemplaza tu copia anterior. Con «Recuperar copia» volverás al punto guardado en «${capitulos[datos.cap][0]}».</p><button class="encender" onclick="guardarPartida()">Guardar ahora</button> <button onclick="pedirRecuperar()">Recuperar copia</button>`)
 }
 function pedirRecuperar(){
- dialogo('<h2>¿Volver a tu partida guardada?</h2><p>Se reemplazarán los avances y diseños posteriores de esta partida. Puedes cancelar para conservar el progreso actual.</p><button onclick="cerrarPanel()">Cancelar</button> <button onclick="recuperarManual()">Sí, recuperar</button>')
+ dialogo('<h2>¿Volver a tu partida guardada?</h2><p>Perderás los avances y diseños que hiciste después de guardar esa copia. Tu diario se conservará. Pulsa «Cancelar» para seguir como estás.</p><button onclick="cerrarPanel()">Cancelar</button> <button onclick="recuperarManual()">Sí, recuperar</button>')
 }
 function recuperarManual(){
  const datos=readLocal('tallerInventosRemake.manual',null);
@@ -328,11 +329,13 @@ function recuperarManual(){
   dialogo('<h2>No se pudo recuperar</h2><p>La copia está incompleta. Tu partida sigue igual.</p>');return
  }
  try{
+  // Volver a una misión anterior no debe borrar lo que Santiago escribió después.
+  const diario=k=>k==='tallerInventosRemake.sala.diario.v1'||k==='tallerInventosRemake.sala.bitacora.v1';
   for(let i=0;i<localStorage.length;i++){
    const k=localStorage.key(i);
-   if(k!=='tallerInventosRemake.manual'&&/^(?:tallerInventosRemake\.|TallerRemake\.garaje\.v1$|taller\.remake\.)/.test(k))anterior[k]=localStorage.getItem(k)
+   if(!diario(k)&&k!=='tallerInventosRemake.manual'&&/^(?:tallerInventosRemake\.|TallerRemake\.garaje\.v1$|taller\.remake\.)/.test(k))anterior[k]=localStorage.getItem(k)
   }
-  const permitidas=k=>k!=='tallerInventosRemake.manual'&&/^(?:tallerInventosRemake\.|TallerRemake\.garaje\.v1$|taller\.remake\.)/.test(k);
+  const permitidas=k=>!diario(k)&&k!=='tallerInventosRemake.manual'&&/^(?:tallerInventosRemake\.|TallerRemake\.garaje\.v1$|taller\.remake\.)/.test(k);
   for(const k of Object.keys(anterior))if(!Object.hasOwn(copia,k)){
    localStorage.removeItem(k);
    if(localStorage.getItem(k)!==null)throw Error('No se pudo quitar '+k)

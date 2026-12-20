@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PW_PATH||'playwright');
+const invitados=require('../laboratorio/pistas-invitados.json');
 const html=path.resolve(process.argv[2]||path.join(__dirname,'../../dist/El taller de los inventos de Santiago.html'));
 const salida=path.resolve(process.argv[3]||path.join(__dirname,'../../dist/evidencia/relato-cielo.json'));
 if(!/\.json$/i.test(salida))throw Error('El informe debe terminar en .json');
@@ -52,13 +53,48 @@ async function partida(page,caso,estreno){
  assert.equal(datos.estreno,estreno);
  return datos
 }
+async function cartaDeAmanda(page,caso){
+ const f=page.frameLocator('#game'),click=selector=>f.locator(selector).click();
+ const voz=async(clave,selector)=>{
+  const frase=(await f.locator(selector).first().innerText()).trim();
+  const texto=await page.evaluate(k=>pistasHoward[k]?.[0],clave);
+  if(clave in invitados)assert.equal(texto,invitados[clave],clave+' en el catálogo integrado');
+  if(clave==='howard-voz-bitacora'){
+   assert.match(texto,/colocar la tarjeta/i);
+   assert(frase.endsWith(texto),'La guía escrita debe coincidir con la voz de Howard')
+  }else assert.equal(frase,texto,clave+' en pantalla');
+  // Esperar el relevo natural de Amanda a Howard. No avanzar el reloj ni invocar la narración.
+  await page.waitForFunction(k=>!grabacion.paused&&grabacion.currentTime>0&&
+   grabacion.currentSrc==='data:audio/mpeg;base64,'+pistasHoward[k][1],clave,{timeout:clave==='howard-voz-bitacora'?45000:5000});
+  caso.voces.push(clave)
+ };
+ caso.voces=[];
+ caso.paso='Sobre de Amanda';
+ await voz('amanda-sobre','.mensajeCarta p');
+ await click('#carta');
+ caso.paso='Carta de Amanda';
+ await f.locator('.tarjetaPendiente').waitFor();
+ const relato=await f.locator('.cuentoCielo').innerText();
+ assert.doesNotMatch(relato,/\bplanta\b/i);
+ for(const motivo of [/feria/i,/Carmen/i,/proyec|estrellas/i])assert.match(relato,motivo);
+ assert.equal(await f.locator('#carta').innerText(),'Colocar la tarjeta');
+ await enPantalla(f.locator('#carta'));
+ await voz('amanda-carta','.mensajeCarta p');
+ await voz('howard-voz-bitacora','.bitacoraCarta');
+ caso.paso='Colocar la tarjeta';
+ caso.controlTarjeta=caso.height===600?'#carta':'.tocarCarta';
+ await enPantalla(f.locator(caso.controlTarjeta));
+ await click(caso.controlTarjeta);
+ await f.locator('.estrellaPostal').waitFor();
+ await f.locator('.tarjetaPuesta').waitFor();
+ assert.equal(await f.locator('.tarjetaPendiente').count(),0);
+ await voz('amanda-voz-tarjeta','.mensajeCarta p');
+ assert.equal(await f.locator('[data-idea]').count(),3);
+}
 async function regalo(page,caso){
  const f=page.frameLocator('#game'),click=selector=>f.locator(selector).click();
- await click('#carta');
- await f.locator('.tarjetaPendiente').waitFor();
- await click('#carta');
- await f.locator('.estrellaPostal').waitFor();
- assert.equal(await f.locator('[data-idea]').count(),3);
+ await cartaDeAmanda(page,caso);
+ caso.paso='Ensayo';
  // Ensayo con piezas prestadas. El modo manual impide que el tiempo de la máquina afecte al test.
  await click('[data-idea="mesa"]');
  assert.match(await f.locator('#proyectar').innerText(),/Ensayar/);
@@ -153,7 +189,9 @@ async function recorrido(browser,height,ruta){
   await page.locator('[data-viaje="cielo"]').click();
   await page.locator('[data-objetivo="0"]').click();
   const f=page.frameLocator('#game');
-  assert.match(await f.locator('.detalleCarta').innerText(),/Amanda.*Carmen.*Santiago/);
+  const inicio=await f.locator('.cuentoCielo').innerText();
+  assert.doesNotMatch(inicio,/\bplanta\b/i);
+  for(const nombre of ['Amanda','Carmen','Santiago'])assert(inicio.includes(nombre),'Falta '+nombre+' en el inicio');
   if(ruta==='regalo')await regalo(page,caso);
   else await encargos(page,caso);
   assert.equal(new Set(caso.retos).size,25);

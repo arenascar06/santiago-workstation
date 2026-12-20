@@ -144,6 +144,7 @@ function ganarMision(i){
   if(activo())parent.award(0,i-1);
  }else{
   misionesNuevas.add(i);
+  parent.anotarActividad?.('Garaje','misión',i,'Completaste la misión '+i+'.');
   if(parent.saveSession?.(claveMisionesGaraje,[...misionesNuevas])===false)mensaje('El avance solo durará en esta sesión.');
  }
 }

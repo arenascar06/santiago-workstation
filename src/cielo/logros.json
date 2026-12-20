@@ -2,7 +2,7 @@
   {
     "id": "G01",
     "nombre": "Primera luz",
-    "condicion": "Resolver un escenario.",
+    "condicion": "Resuelve tu primer reto.",
     "premio": "Una estrella en la tapa",
     "metrica": "resueltos",
     "umbral": 1
@@ -10,7 +10,7 @@
   {
     "id": "G02",
     "nombre": "Dos caminos",
-    "condicion": "Resolver al menos un escenario en dos salas.",
+    "condicion": "Resuelve un reto en dos salas distintas.",
     "premio": "Doble costura del estuche",
     "metrica": "salas_visitadas",
     "umbral": 2
@@ -18,7 +18,7 @@
   {
     "id": "G03",
     "nombre": "Vuelta al taller",
-    "condicion": "Resolver al menos un escenario en cada sala.",
+    "condicion": "Resuelve un reto en cada sala.",
     "premio": "Mapa plegable",
     "metrica": "salas_visitadas",
     "umbral": 5
@@ -26,7 +26,7 @@
   {
     "id": "G04",
     "nombre": "Una pista a tiempo",
-    "condicion": "Resolver un escenario en un ensayo donde se consultó alguna pista.",
+    "condicion": "Usa una pista y resuelve el reto.",
     "premio": "Lápiz con luz",
     "metrica": "con_pista",
     "umbral": 1
@@ -34,7 +34,7 @@
   {
     "id": "G05",
     "nombre": "Otra idea",
-    "condicion": "Probar en vista previa dos montajes distintos del mismo reto y después resolverlo. No exige fallar.",
+    "condicion": "Pulsa «Ver recorrido» con dos diseños distintos del mismo reto. Después, resuélvelo.",
     "premio": "Papel de calco",
     "metrica": "comparados",
     "umbral": 1
@@ -42,7 +42,7 @@
   {
     "id": "G06",
     "nombre": "Puedo explicarlo",
-    "condicion": "Reabrir la explicación de cinco escenarios resueltos distintos.",
+    "condicion": "Pulsa «Releer» en cinco retos distintos que ya resolviste.",
     "premio": "Cinco marcapáginas",
     "metrica": "relecturas",
     "umbral": 5
@@ -50,7 +50,7 @@
   {
     "id": "G07",
     "nombre": "Segunda mirada",
-    "condicion": "Resolver de nuevo tres escenarios distintos en ensayos nuevos.",
+    "condicion": "Vuelve a resolver tres retos distintos.",
     "premio": "Carrete para repeticiones",
     "metrica": "repetidos",
     "umbral": 3
@@ -58,7 +58,7 @@
   {
     "id": "G08",
     "nombre": "Taller ambulante",
-    "condicion": "Conseguir diez piezas de juegos distintos.",
+    "condicion": "Consigue una pieza en cada uno de diez juegos distintos.",
     "premio": "Caja de viaje",
     "metrica": "piezas",
     "umbral": 10
@@ -66,7 +66,7 @@
   {
     "id": "G09",
     "nombre": "La noche del estreno",
-    "condicion": "Confirmar la proyección con los cinco módulos propios.",
+    "condicion": "Estrena el proyector con las cinco piezas de las salas.",
     "premio": "Cartel de la feria",
     "metrica": "estreno",
     "umbral": 1
@@ -74,7 +74,7 @@
   {
     "id": "G10",
     "nombre": "Mil ventanas",
-    "condicion": "Resolver los mil escenarios distintos.",
+    "condicion": "Resuelve los mil retos.",
     "premio": "Panorama del barrio completo",
     "metrica": "resueltos",
     "umbral": 1000
@@ -82,15 +82,15 @@
   {
     "id": "A-M",
     "nombre": "Disco estelar",
-    "condicion": "Cerrar una misión completa de esta sala.",
-    "premio": "Una chinche en el mapa",
+    "condicion": "Completa una fila de cinco retos en esta sala.",
+    "premio": "Una marca en el mapa",
     "metrica": "misiones_M",
     "umbral": 1
   },
   {
     "id": "Z-M",
     "nombre": "Maestría en matemática",
-    "condicion": "Cerrar las 40 misiones de esta sala.",
+    "condicion": "Completa las 40 misiones de esta sala.",
     "premio": "Marco de Cartografía",
     "metrica": "misiones_M",
     "umbral": 40
@@ -98,7 +98,7 @@
   {
     "id": "A-F",
     "nombre": "Proyector de manivela",
-    "condicion": "Cerrar una misión completa de esta sala.",
+    "condicion": "Completa una fila de cinco retos en esta sala.",
     "premio": "Un aro de latón",
     "metrica": "misiones_F",
     "umbral": 1
@@ -106,7 +106,7 @@
   {
     "id": "Z-F",
     "nombre": "Maestría en física",
-    "condicion": "Cerrar las 40 misiones de esta sala.",
+    "condicion": "Completa las 40 misiones de esta sala.",
     "premio": "Marco de Movimiento",
     "metrica": "misiones_F",
     "umbral": 40
@@ -114,7 +114,7 @@
   {
     "id": "A-Q",
     "nombre": "Láminas de color",
-    "condicion": "Cerrar una misión completa de esta sala.",
+    "condicion": "Completa una fila de cinco retos en esta sala.",
     "premio": "Un vitral de bolsillo",
     "metrica": "misiones_Q",
     "umbral": 1
@@ -122,7 +122,7 @@
   {
     "id": "Z-Q",
     "nombre": "Maestría en química",
-    "condicion": "Cerrar las 40 misiones de esta sala.",
+    "condicion": "Completa las 40 misiones de esta sala.",
     "premio": "Marco de Materia",
     "metrica": "misiones_Q",
     "umbral": 40
@@ -130,7 +130,7 @@
   {
     "id": "A-P",
     "nombre": "Secuenciador de luces",
-    "condicion": "Cerrar una misión completa de esta sala.",
+    "condicion": "Completa una fila de cinco retos en esta sala.",
     "premio": "Una tira perforada",
     "metrica": "misiones_P",
     "umbral": 1
@@ -138,7 +138,7 @@
   {
     "id": "Z-P",
     "nombre": "Maestría en lógica de programación",
-    "condicion": "Cerrar las 40 misiones de esta sala.",
+    "condicion": "Completa las 40 misiones de esta sala.",
     "premio": "Marco de Autómatas",
     "metrica": "misiones_P",
     "umbral": 40
@@ -146,7 +146,7 @@
   {
     "id": "A-I",
     "nombre": "Asistente de figuras",
-    "condicion": "Cerrar una misión completa de esta sala.",
+    "condicion": "Completa una fila de cinco retos en esta sala.",
     "premio": "Una tarjeta con lupa",
     "metrica": "misiones_I",
     "umbral": 1
@@ -154,7 +154,7 @@
   {
     "id": "Z-I",
     "nombre": "Maestría en inteligencia artificial",
-    "condicion": "Cerrar las 40 misiones de esta sala.",
+    "condicion": "Completa las 40 misiones de esta sala.",
     "premio": "Marco de Observatorio",
     "metrica": "misiones_I",
     "umbral": 40
@@ -162,400 +162,400 @@
   {
     "id": "T-M01",
     "nombre": "Sello · La prensa de estrellas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Contador de pulsos»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Contador de pulsos»",
     "metrica": "resueltos_M01",
     "umbral": 20
   },
   {
     "id": "T-M02",
     "nombre": "Sello · La rueda de retazos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Obturador de sectores»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Disco de fracciones»",
     "metrica": "resueltos_M02",
     "umbral": 20
   },
   {
     "id": "T-M03",
     "nombre": "Sello · Estrellas por encargo",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Orla de constelaciones»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Borde de estrellas»",
     "metrica": "resueltos_M03",
     "umbral": 20
   },
   {
     "id": "T-M04",
     "nombre": "Sello · El atlas de los tejados",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Plantilla de coordenadas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Plantilla de coordenadas»",
     "metrica": "resueltos_M04",
     "umbral": 20
   },
   {
     "id": "T-M05",
     "nombre": "Sello · Marcos a la medida",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Marco graduado»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Marco graduado»",
     "metrica": "resueltos_M05",
     "umbral": 20
   },
   {
     "id": "T-M06",
     "nombre": "Sello · La brújula de sombras",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Corona angular»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Rueda de ángulos»",
     "metrica": "resueltos_M06",
     "umbral": 20
   },
   {
     "id": "T-M07",
     "nombre": "Sello · El secreto de las cajas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Calibrador de remaches»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Medidor de remaches»",
     "metrica": "resueltos_M07",
     "umbral": 20
   },
   {
     "id": "T-M08",
     "nombre": "Sello · El bazar de vidrios",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Regla de porcentajes»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Regla de porcentajes»",
     "metrica": "resueltos_M08",
     "umbral": 20
   },
   {
     "id": "T-M09",
     "nombre": "Sello · El cuaderno de destellos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Visor de pruebas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Visor de pruebas»",
     "metrica": "resueltos_M09",
     "umbral": 20
   },
   {
     "id": "T-M10",
     "nombre": "Sello · La ciudad bajo las estrellas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Silueta del barrio»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Silueta del barrio»",
     "metrica": "resueltos_M10",
     "umbral": 20
   },
   {
     "id": "T-F01",
-    "nombre": "Sello · El carro del telón",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Riel sincronizado»",
+    "nombre": "Sello · El carrito del telón",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Riel del carrito»",
     "metrica": "resueltos_F01",
     "umbral": 20
   },
   {
     "id": "T-F02",
     "nombre": "Sello · El balancín de los planetas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Soporte nivelado»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Soporte nivelado»",
     "metrica": "resueltos_F02",
     "umbral": 20
   },
   {
     "id": "T-F03",
     "nombre": "Sello · La grúa del bolsillo",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Elevador plegable»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Elevador plegable»",
     "metrica": "resueltos_F03",
     "umbral": 20
   },
   {
     "id": "T-F04",
     "nombre": "Sello · Relojería de constelaciones",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Transmisión del disco»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Engranajes del disco»",
     "metrica": "resueltos_F04",
     "umbral": 20
   },
   {
     "id": "T-F05",
     "nombre": "Sello · La pista de fieltro",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Freno de láminas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Freno de láminas»",
     "metrica": "resueltos_F05",
     "umbral": 20
   },
   {
     "id": "T-F06",
     "nombre": "Sello · El afinador de luciérnagas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Visor de señales»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Visor de señales»",
     "metrica": "resueltos_F06",
     "umbral": 20
   },
   {
     "id": "T-F07",
     "nombre": "Sello · El telón de interruptores",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Panel de luces»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Panel de luces»",
     "metrica": "resueltos_F07",
     "umbral": 20
   },
   {
     "id": "T-F08",
     "nombre": "Sello · El laberinto de los reflejos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Codo de reflejos»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Espejos de luz»",
     "metrica": "resueltos_F08",
     "umbral": 20
   },
   {
     "id": "T-F09",
     "nombre": "Sello · El teatro de sombras",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Guía de ampliación»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Guía de ampliación»",
     "metrica": "resueltos_F09",
     "umbral": 20
   },
   {
     "id": "T-F10",
     "nombre": "Sello · El faro de las tres luces",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Cabezal tricolor»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Lámpara de tres colores»",
     "metrica": "resueltos_F10",
     "umbral": 20
   },
   {
     "id": "T-Q01",
     "nombre": "Sello · En el cristal de la ventana",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Ventana de niebla»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Ventana de niebla»",
     "metrica": "resueltos_Q01",
     "umbral": 20
   },
   {
     "id": "T-Q02",
     "nombre": "Sello · Sellos diminutos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Juego de sellos»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Juego de sellos»",
     "metrica": "resueltos_Q02",
     "umbral": 20
   },
   {
     "id": "T-Q03",
     "nombre": "Sello · El archivo de las motas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Archivo de partículas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Archivo de partículas»",
     "metrica": "resueltos_Q03",
     "umbral": 20
   },
   {
     "id": "T-Q04",
     "nombre": "Sello · La balanza viajera",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Balanza de bolsillo»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Balanza de bolsillo»",
     "metrica": "resueltos_Q04",
     "umbral": 20
   },
   {
     "id": "T-Q05",
     "nombre": "Sello · El río de las chispas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Separador de escamas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Separador de fichas»",
     "metrica": "resueltos_Q05",
     "umbral": 20
   },
   {
     "id": "T-Q06",
     "nombre": "Sello · La bóveda de cristal",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Borde de cristal»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Borde de cristal»",
     "metrica": "resueltos_Q06",
     "umbral": 20
   },
   {
     "id": "T-Q07",
     "nombre": "Sello · El peine del arcoíris",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Muestrario de bandas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Muestras de tinta»",
     "metrica": "resueltos_Q07",
     "umbral": 20
   },
   {
     "id": "T-Q08",
     "nombre": "Sello · El color de la medianoche",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Comparador de tintes»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Comparador de tintes»",
     "metrica": "resueltos_Q08",
     "umbral": 20
   },
   {
     "id": "T-Q09",
     "nombre": "Sello · El teatro de los átomos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Telón de partículas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Telón de partículas»",
     "metrica": "resueltos_Q09",
     "umbral": 20
   },
   {
     "id": "T-Q10",
     "nombre": "Sello · La piel del cielo",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Estuche de láminas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Estuche de láminas»",
     "metrica": "resueltos_Q10",
     "umbral": 20
   },
   {
     "id": "T-P01",
     "nombre": "Sello · Senderos de chispa",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Riel de la chispa»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Riel de la chispa»",
     "metrica": "resueltos_P01",
     "umbral": 20
   },
   {
     "id": "T-P02",
     "nombre": "Sello · Telar de destellos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Carrete de repetición»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Carrete de repetición»",
     "metrica": "resueltos_P02",
     "umbral": 20
   },
   {
     "id": "T-P03",
     "nombre": "Sello · La rueda de los valores",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Dial de memoria»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Rueda de memoria»",
     "metrica": "resueltos_P03",
     "umbral": 20
   },
   {
     "id": "T-P04",
     "nombre": "Sello · La aduana de los cielos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Compuerta de brillo»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Compuerta de brillo»",
     "metrica": "resueltos_P04",
     "umbral": 20
   },
   {
     "id": "T-P05",
     "nombre": "Sello · Cerraduras de dos ojos",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Pestillo lógico»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Cerradura de señales»",
     "metrica": "resueltos_P05",
     "umbral": 20
   },
   {
     "id": "T-P06",
     "nombre": "Sello · Las campanas de turno",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Reloj de campanas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Reloj de campanas»",
     "metrica": "resueltos_P06",
     "umbral": 20
   },
   {
     "id": "T-P07",
     "nombre": "Sello · El álbum giratorio",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Tambor de páginas»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Álbum de figuras»",
     "metrica": "resueltos_P07",
     "umbral": 20
   },
   {
     "id": "T-P08",
     "nombre": "Sello · Sellos para el firmamento",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Prensa de funciones»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Prensa de funciones»",
     "metrica": "resueltos_P08",
     "umbral": 20
   },
   {
     "id": "T-P09",
     "nombre": "Sello · El centinela de la noche",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Selector de estados»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Selector de estados»",
     "metrica": "resueltos_P09",
     "umbral": 20
   },
   {
     "id": "T-P10",
     "nombre": "Sello · Taller de averías",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Banco de verificación»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Mesa de pruebas»",
     "metrica": "resueltos_P10",
     "umbral": 20
   },
   {
     "id": "T-I01",
     "nombre": "Sello · La lupa de cartón",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Lupa de anotación»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Lupa de anotación»",
     "metrica": "resueltos_I01",
     "umbral": 20
   },
   {
     "id": "T-I02",
     "nombre": "Sello · Vecinos del cielo",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Mapa de vecinos»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Mapa de vecinos»",
     "metrica": "resueltos_I02",
     "umbral": 20
   },
   {
     "id": "T-I03",
     "nombre": "Sello · El árbol de los guiños",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Selector de guiños»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Selector de guiños»",
     "metrica": "resueltos_I03",
     "umbral": 20
   },
   {
     "id": "T-I04",
     "nombre": "Sello · Postales con doble fondo",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Sobre de prueba»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Sobre de prueba»",
     "metrica": "resueltos_I04",
     "umbral": 20
   },
   {
     "id": "T-I05",
     "nombre": "Sello · El timbre de la estrella",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Timbre regulable»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Timbre regulable»",
     "metrica": "resueltos_I05",
     "umbral": 20
   },
   {
     "id": "T-I06",
     "nombre": "Sello · Todas las ventanas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Visor de cobertura»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Medidor de aciertos»",
     "metrica": "resueltos_I06",
     "umbral": 20
   },
   {
     "id": "T-I07",
     "nombre": "Sello · El telar de palabras",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Cinta de versos»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Cinta de versos»",
     "metrica": "resueltos_I07",
     "umbral": 20
   },
   {
     "id": "T-I08",
     "nombre": "Sello · Radio de luciérnagas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Dial de descubrimiento»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Selector de canciones»",
     "metrica": "resueltos_I08",
     "umbral": 20
   },
   {
     "id": "T-I09",
     "nombre": "Sello · La mesa de las pruebas",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Sello de evidencia»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Sello de evidencia»",
     "metrica": "resueltos_I09",
     "umbral": 20
   },
   {
     "id": "T-I10",
     "nombre": "Sello · La llave del relato",
-    "condicion": "Resolver los 20 retos de este banco.",
-    "premio": "Grabado de la pieza «Llave del asistente»",
+    "condicion": "Resuelve los 20 retos de este juego.",
+    "premio": "Dibujo de la pieza «Llave del asistente»",
     "metrica": "resueltos_I10",
     "umbral": 20
   }

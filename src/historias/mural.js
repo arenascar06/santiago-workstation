@@ -26,7 +26,7 @@ function muralTrazos(obra,capa){
 }
 function muralLamina(i,obra,decisiones,creaciones,continuo=false,editor=false){
   const opcion=n=>decisiones['CI'+String(n).padStart(2,'0')]?.endsWith('-B');
-  const muestra=id=>Object.entries(creaciones).find(([k])=>k.startsWith(id+'-'))?.[1]||{};
+  const muestra=id=> (typeof retoCapitulo==='function'&&creaciones[retoCapitulo(id)])||Object.entries(creaciones).find(([k])=>k.startsWith(id+'-'))?.[1]||{};
   const serie=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('');
   const tinta='#153f4e',crema='#fff4d4',rojo='#e4644c',oro='#f8b93c',verde='#5ab99b',azul='#5783bd';
   const p=(d,f='none',s=tinta,w=2.5)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
@@ -145,8 +145,9 @@ function tallerMural(){
   const tintas=['#153f4e','#4967ab','#974c89','#ce5147','#ee952d','#f4c84e','#208572','#fbefcd'];
   const recortes=['sol','estrella','ventana','casa','flor','huella','cometa','nube'];
   let color=tintas[0],tipo='trazo',capa=1,ancho=5,escala=1,tecla=[.5,.5],aviso='';
-  const final=partida.decisiones.CI12,estreno=final==='CI12-A'||final==='CI12-B';
-  let modo=estreno?final:'CI12-A',indice=-1;
+  const formatos={'CI12-A':'Dos páginas juntas','CI12-B':'Un mural continuo'};
+  const estreno=Object.hasOwn(formatos,partida.decisiones.CI12);
+  let modo=estreno?partida.decisiones.CI12:'CI12-A',indice=-1;
   const historial=[];
   const $=s=>document.querySelector('#muralMesa '+s);
   const boton=(label,act,v='',on=false,clase='')=>`<button type="button" class="${clase}" data-mural="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
@@ -171,11 +172,18 @@ function tallerMural(){
   }
   function mostrar(proyeccion,enfocar=''){
     const listo=!!partida.decisiones.CI11;
-    const pie=boton('Guardar','guardar')+boton(estreno?'Cambiar el estreno':listo?'Preparar estreno':'Seguir el cuento',listo?'cerrar':'continuar','',false,'primario');
-    const modoCalle=modo==='CI12-B';
-    const opciones=boton('Dos páginas juntas','modo','CI12-A',!modoCalle)+boton('Un mural continuo','modo','CI12-B',modoCalle);
-    const firma=`<div class="muralFila muralPie"><span role="status">${aviso||(estreno&&proyeccion?'Puedes mirar cada escena por separado o volver a dibujar tu esquina.':estreno?'Puedes cambiar tu esquina. «Mostrar mural» te lleva a la obra completa.':listo?'Dibuja o elige «Preparar estreno» para dejar tu esquina en blanco.':'Ensayo. Vuelve al cuento para descubrir la última esquina del mural.')}</span>${pie}</div>`;
-    const cabecera=`<div class="muralFila muralTitulo"><h2>${proyeccion?(estreno?'¡Inauguraste la ciudad de tinta!':'La ciudad de tinta'):'Tu esquina del mural'}</h2>${proyeccion?opciones+boton('Editar mi esquina','editar'):boton('Mostrar mural','mostrar','',false,'primario')}</div>`;
+    const final=partida.decisiones.CI12,previa=estreno&&proyeccion&&modo!==final;
+    const pie=previa?boton('Volver a mi final','restaurar',final):
+      boton('Guardar','guardar')+boton(estreno?'Ver capítulo 12':listo?'Preparar estreno':'Seguir el cuento',listo?'cerrar':'continuar','',false,'primario');
+    const opciones=Object.entries(formatos).map(([id,nombre])=>boton(nombre,'modo',id,modo===id)).join('')+
+      (previa?boton('Usar este final','guardar','',false,'primario'):'');
+    const ayuda=previa?'Tu final sigue siendo «'+formatos[final]+'». Pulsa «Usar este final» para cambiarlo.':
+      estreno&&proyeccion?'Tu final es «'+formatos[final]+'». Toca el otro formato para probarlo.':
+      estreno?'Puedes cambiar tu esquina. «Mostrar mural» te lleva a la obra completa.':
+      listo?'Dibuja o elige «Preparar estreno» para dejar tu esquina en blanco.':'Ensayo. Vuelve al cuento para descubrir la última esquina del mural.';
+    const firma=`<div class="muralFila muralPie"><span role="status">${aviso||ayuda}</span>${pie}</div>`;
+    const titulo=previa?'Vista previa del final':estreno?'¡Inauguraste la ciudad de tinta!':'La ciudad de tinta';
+    const cabecera=`<div class="muralFila muralTitulo"><h2>${proyeccion?titulo:'Tu esquina del mural'}</h2>${proyeccion?opciones+boton('Editar mi esquina','editar'):boton('Mostrar mural','mostrar','',false,'primario')}</div>`;
     const herramientas=[['trazo','Lápiz'],['trama','Trama'],['mover','Mover'],['goma','Goma']];
     const lateral=`<div class="muralUtiles">
       <div class="muralFila">${herramientas.map(([k,t])=>boton(t,'tipo',k,tipo===k)).join('')}</div>
@@ -211,15 +219,26 @@ function tallerMural(){
           if(obra.marcas.length&&confirm('¿Limpiar únicamente tu esquina?'))cambiar([]);
           break;
         case 'guardar':
-          aviso=guardarHistoria()===false?'No queda espacio para guardar.':'Mural guardado en este dispositivo.';
+          if(previa){
+            partida.decisiones.CI12=modo;
+            partida.version=(partida.version||0)+1;
+            parent.anotarActividad?.('La ciudad de tinta','capítulo','CI12','Elegiste «'+formatos[modo]+'».');
+            aviso=guardarHistoria()===false?'Tu final cambió solo en esta sesión. No se pudo guardar.':'Final guardado · '+formatos[modo];
+          }else aviso=guardarHistoria()===false?'No queda espacio para guardar.':'Mural guardado en este dispositivo.';
           break;
-        case 'escuchar':return escucharDecision('CI12',final);
-        case 'modo':modo=v;indice=-1;break;
+        case 'escuchar':return escucharDecision('CI12',modo);
+        case 'restaurar':
+        case 'modo':
+          if(v===modo)return;
+          modo=v;indice=-1;
+          mostrar(true,`[data-mural="modo"][data-v="${modo}"]`);
+          if(estreno)escucharDecision('CI12',modo);
+          return;
         case 'paso':indice=indice===-1?(+v===1?0:3):(indice+4+(+v))%4;break;
         case 'ir':indice=+v;break;
         case 'todo':indice=-1;break;
         case 'mostrar':indice=-1;return mostrar(true);
-        case 'editar':return mostrar(false);
+        case 'editar':if(previa)modo=final;return mostrar(false);
         case 'cerrar':return cerrar();
         case 'continuar':guardarHistoria();return capituloVista();
       }
@@ -302,5 +321,5 @@ function tallerMural(){
   }
   mostrar(estreno);
   // pagina() detiene el diálogo al cambiar de vista. Reproducirlo aquí una sola vez.
-  if(estreno)escucharDecision('CI12',final);
+  if(estreno)escucharDecision('CI12',modo);
 }

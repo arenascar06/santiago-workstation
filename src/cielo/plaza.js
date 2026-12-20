@@ -44,7 +44,11 @@ function audio(){tonos=!tonos;el('sonido').textContent='Sonidos extra · '+(tono
 function detener(){clearTimeout(temporizador);generacion++}
 let lecturaActiva=null,lineasDialogo=[];
 const hablante=t=>t.canal==='Abuela'?'Carmen':t.canal==='Bitácora'?'Howard':t.voz||t.canal;
+function marcarFrase(indice=-1){
+ for(const p of zona.querySelectorAll('[data-frase]'))p.classList.toggle('leyendoCielo',Number(p.dataset.frase)===indice)
+}
 function callarLectura(){
+ marcarFrase();
  const turno=lecturaActiva;
  lecturaActiva=null;
  if(turno)parent.callar?.();
@@ -65,6 +69,7 @@ function narrar(tomas,origen=null){
  function siguiente(i){
   if(turno!==lecturaActiva)return;
   const aviso=el('vozActual'),t=tomas[i];
+  marcarFrase(t?i:-1);
   if(!t){
    if(aviso)aviso.textContent='';
    lecturaActiva=null;return
@@ -85,12 +90,13 @@ function pantalla(html){
  detener();actual=null;practica=false;zona.innerHTML=html;contador();window.scrollTo(0,0)
 }
 // El siguiente paso se elige por misiones completas, no por la suma de retos sueltos.
-function rumboCielo(r){
+function rumboCielo(r,salaElegida){
  const hechos=new Set(jugador.resueltos);
  let mejor;
  for(const m of misiones){
-  if(r.modulos.includes(m.id[0]))continue;
+  if(salaElegida?m.id[0]!==salaElegida:r.modulos.includes(m.id[0]))continue;
   const faltan=m.escenarios.filter(id=>!hechos.has(id));
+  if(!faltan.length)continue;
   const curso=jugador.intento&&m.escenarios.includes(jugador.ultimo);
   const n=m.escenarios.length-faltan.length,prioridad=n*2+Number(!!curso);
   if(mejor&&prioridad<=mejor.prioridad)continue;
@@ -112,14 +118,14 @@ function botonFeria(f){
  return f.pendiente?`<button id="seguirFeria" onclick="jugar('${f.pendiente}')">Feria · ${f.pendiente} →</button>`:
   '<button id="volverMision" class="oro" onclick="volverALaFeria()">Volver a mi misión</button>'
 }
-function seguirCielo(r){
- const paso=rumboCielo(r);
+function seguirCielo(r,s){
+ const paso=rumboCielo(r,r.modulos.includes(s)?undefined:s);
  if(!paso)return `<button id="seguirCielo" class="oro" onclick="mesa()">${r.m.estreno?'Volver a proyectar':'Estrenar con Carmen'} →</button>`;
  const {id,n}=paso;
  return `<button id="seguirCielo" class="oro" onclick="jugar('${id}')">${miniaturaCielo(niveles.get(id))}<span>${guion.salas[id[0]].modulo}<small>${n}/5 · Ir a ${id} →</small></span></button>`
 }
 function escenaCarta(paso){
- const dibujo=`<svg class="ventanaCarta" viewBox="0 0 620 306" role="img" aria-label="${['La feria de noche y el sobre de Amanda','Una lámpara, una tarjeta con un agujero y la planta de Carmen','La luz pasa por el agujero y forma una estrella junto a la planta'][paso]}">
+ const dibujo=`<svg class="ventanaCarta" viewBox="0 0 620 306" role="img" aria-label="${['La feria de noche y el sobre de Amanda','Una lámpara y una tarjeta con un agujero frente a la ventana','La luz pasa por la tarjeta y forma una estrella en la ventana'][paso]}">
  <defs><linearGradient id="cieloPostal" x2="0" y2="1"><stop stop-color="#112a4b"/><stop offset="1" stop-color="#5c5883"/></linearGradient></defs>
  <rect width="620" height="306" rx="18" fill="url(#cieloPostal)"/>
  ${serie(48).map(i=>`<circle cx="${(127*i+26)%608}" cy="${(17*i+7)%173}" r="${i%4===0?2:1}" fill="#ffe699"/>`).join('')}
@@ -150,7 +156,7 @@ function propuestasCielo(){
   return `<button data-idea="${idea}" onclick="jugar('${id}')">${miniaturaCielo(niveles.get(id))}<span>${titulo}<small>${texto}</small></span></button>`
  };
  return `<h3>¿Qué probará primero Santiago?</h3><div class="planesCarta">
- ${reto('M01','Hacer estrellas','Perfora el disco en la prensa.','prensa')}
+ ${reto('M01','Probar la prensa','Usa sellos para llegar al número.','prensa')}
  ${reto('F08','Guiar la luz','Sigue el rayo en los espejos.','luz')}
  <button data-idea="mesa" onclick="mesa()"><svg viewBox="0 0 96 74" aria-hidden="true"><rect width="96" height="74" rx="11" fill="#204961"/><path d="M50 39 91 6v40Z" fill="#fff696"/><rect x="8" y="22" rx="8" width="44" height="35" fill="#eda247"/><circle cx="29" cy="39" r="12" fill="#fff7cd"/><path d="M29 31v16m-8-8h16" stroke="#20656d" stroke-width="4"/><path d="M51 30h7v19h-7" fill="#8fd9d0"/></svg><span>Probar la caja<small>Ensaya con el proyector.</small></span></button></div>`
 }
@@ -159,14 +165,14 @@ function carta(paso=0){
  const tomas=[
   [{...textos[0],clave:'amanda-sobre'}],
   [{canal:'Amanda',texto:textos.slice(1,4).map(t=>t.texto).join(' '),clave:'amanda-carta'},guion.apertura[1].tomas[2]],
-  [{canal:'Amanda',texto:'¡Ahí está! Una lámpara, un agujero y una caja. ¿Me ayudas a hacer un proyector que pueda llevar en bicicleta?'}]
+  [guion.apertura[1].tomas[7]]
  ][paso];
- const titulo=['La promesa de Amanda','Desde su cama, Carmen solo ve la planta','¡Una estrella en la ventana!'];
- const detalle=['Amanda prometió mostrarle a su abuela las estrellas de la feria. Pero desde la cama, Carmen solo ve una planta. Las estrellas no caben en la bicicleta de Amanda. Por eso le pide ayuda a Santiago.','Al abrir el sobre, Santiago encuentra una tarjeta con un agujerito. ¿Qué pasará si la luz lo atraviesa? Toca la tarjeta para probar.','Santiago tiene un plan. Si un agujero dibuja una estrella, un disco con muchos agujeros puede llenar de estrellas el techo de Carmen.'];
+ const titulo=['La promesa de Amanda','¿Cómo llevamos las estrellas a casa de Carmen?','¡Una estrella en la ventana!'];
+ const detalle=['Santiago encuentra un sobre al entrar al taller. Ábrelo para descubrir qué quiere hacer Amanda por su abuela Carmen.','Dentro del sobre hay una tarjeta con un agujerito. ¿Qué aparecerá en la ventana si la luz pasa por él?','Santiago propone una caja con una luz y agujeritos para las estrellas. Completa una fila de cinco retos por sala para armarla.'];
  pantalla(`<article class="carta sobre cuentoCielo"><small>EL CIELO DE BOLSILLO　·　${paso+1} DE 3</small>
  <h2>${titulo[paso]}</h2>
  <div class="paginaCarta"><div>${escenaCarta(paso)}<p class="detalleCarta">${detalle[paso]}</p></div>
- <div class="mensajeCarta">${retrato('Amanda')}<div><strong>Amanda</strong><p>${tomas[0].texto}</p>${paso===1?`<p class="bitacoraCarta"><b>Bitácora</b>　${tomas[1].texto}</p>`:''}</div>
+ <div class="mensajeCarta">${retrato('Amanda')}<div><strong>Amanda</strong><p data-frase="0">${tomas[0].texto}</p>${paso===1?`<p data-frase="1" class="bitacoraCarta"><b>Howard</b>　${tomas[1].texto}</p>`:''}</div>
  <div class="fila mandosVoz">${controlesVoz('repetirCarta')}</div></div></div>
  ${paso===2?propuestasCielo():''}
  <div class="fila accionesCarta"><button class="primario" id="carta" onclick="${paso===2?'plaza()':'carta('+(paso+1)+')'}">${['Abrir la carta','Colocar la tarjeta','Explorar la plaza'][paso]}</button>${paso<2?'<button onclick="plaza()">Omitir</button>':'<button onclick="carta(1)">Ver cómo pasa la luz</button>'}</div></article>`)
@@ -187,40 +193,41 @@ function plaza(s=puerta){
  puerta=s;const r=resumen(jugador),v=guion.salas[s];
  if(!jugador.abierto){jugador.abierto=true;guardar()}
  const feria=encargoCielo();
- pantalla(`<div class="barra barraPlaza"><div><small>LA PLAZA DE LOS CINCO PORTALES</small><h2>El regalo para Carmen</h2></div><div class="fila"><button onclick="carta()">Carta de Amanda</button>${feria?botonFeria(feria):jugador.intento&&!jugador.resueltos.includes(jugador.ultimo)&&jugador.ultimo!==rumboCielo(r)?.id?`<button onclick="jugar('${jugador.ultimo}')">Retomar ${jugador.ultimo}</button>`:''}${seguirCielo(r)}</div></div>
+ pantalla(`<div class="barra barraPlaza"><div><small>LA PLAZA DE LOS CINCO PORTALES</small><h2>El regalo para Carmen</h2></div><div class="fila"><button onclick="carta()">Carta de Amanda</button>${feria?botonFeria(feria):jugador.intento&&!jugador.resueltos.includes(jugador.ultimo)&&jugador.ultimo!==rumboCielo(r,r.modulos.includes(s)?undefined:s)?.id?`<button onclick="jugar('${jugador.ultimo}')">Retomar ${jugador.ultimo}</button>`:''}${seguirCielo(r,s)}</div></div>
  <section class="portales">${salas.map((k,i)=>{
-  const x=guion.salas[k];return `<button data-portal="${k}" class="puerta" style="--fondo:${x.color}" aria-pressed="${s===k}" onclick="sonido(${i});plaza('${k}');el('entrar').focus()">${emblema(k)}<strong>${x.nombre}</strong><span>${x.materia}</span>${r.modulos.includes(k)?'✓ ':''}${jugador.resueltos.filter(id=>id[0]===k).length} / 200</button>`
+  const x=guion.salas[k],propia=r.modulos.includes(k);return `<button data-portal="${k}" class="puerta" style="--fondo:${x.color}" aria-pressed="${s===k}" onclick="sonido(${i});plaza('${k}');el('entrar').focus()">${emblema(k)}<strong>${x.nombre}</strong><span>${x.materia}</span>${propia?'✓ En la caja':x.modulo}</button>`
  }).join('')}</section>
- <div class="panel linea"><div><small>${v.modulo.toUpperCase()}</small><h3>${v.pregunta}</h3><p>${v.entrada}</p><div class="fila mandosVoz"><button id="oirPortal" onclick="escucharPortal()">Oír a Howard</button><button onclick="callarLectura()">Detener voz</button><small id="vozActual"></small></div></div><button id="entrar" class="primario" onclick="sala('${s}')">Entrar →</button></div>
+ <div class="panel linea">${efectoProyector(s)}<div class="efectoSala"><small>${v.modulo.toUpperCase()}</small><h3>${usosCielo[s]}</h3><p data-frase="0">${v.entrada}</p><div class="fila mandosVoz"><button id="oirPortal" onclick="escucharPortal()">Oír a Howard</button><button onclick="callarLectura()">Detener voz</button><small id="vozActual"></small></div></div><button id="entrar" class="primario" onclick="sala('${s}')">Entrar →</button></div>
  <div class="barra"><p>${r.modulos.length} de 5 piezas propias · ${r.modulos.length===5?jugador.estreno?'¡Carmen ya vio tu regalo! Prueba otro cielo o sigue jugando.':'¡Todo listo! Abre Mi invento para estrenar el regalo.':'Elige las salas en cualquier orden. Completa una fila de cinco retos en cada una para terminar el regalo.'}</p><button class="oscuro" onclick="cartas()">Cartas y recuerdos</button></div>`)
 }
 function sala(s){
- puerta=s;const r=resumen(jugador),v=guion.salas[s];
- pantalla(`<section class="mapaCielo"><div class="barra"><h2>${v.nombre}</h2><span>${v.materia} · ${v.modulo}</span></div><p>${v.pregunta} Elige un juego o pulsa Primera misión para empezar.</p>
+ puerta=s;const r=resumen(jugador),v=guion.salas[s],propia=r.modulos.includes(s);
+ const fila=rumboCielo(r,s),inicio=fila?.id||s+'01-01';
+ pantalla(`<section class="mapaCielo"><div class="barra"><h2>${v.nombre}</h2><span>${v.materia} · ${v.modulo}</span></div><p><b>${usosCielo[s]}</b> ${propia?'Ya tienes la pieza. Elige otro juego para seguir practicando.':'Elige un juego y completa una fila de cinco retos.'}</p>
  <div class="bancosCielo">${juegos.filter(b=>b.id[0]===s).map(b=>`<button class="tarjetaCielo" data-banco="${b.id}" onclick="banco('${b.id}')">
  ${miniaturaCielo(b.misiones[0].retos[0],'juego')}<strong>${esc(b.nombre)}</strong><small>${r.piezas.includes(b.id)?'✓ ':''}${esc(b.pieza)}</small>
  <span class="avanceCielo">${b.id}　${r.m['resueltos_'+b.id]} / 20</span></button>`).join('')}</div>
- <div class="fila"><button class="oro" onclick="jugar('${s}01-01')">Primera misión</button><button onclick="plaza()">Ver las cinco salas</button></div></section>`)
+ <div class="fila"><button class="oro" onclick="jugar('${inicio}')">${fila?fila.n===0?'Empezar una fila':'Continuar mi fila':'Jugar otra vez'} → ${inicio}</button><button onclick="plaza()">Ver las cinco salas</button></div></section>`)
 }
 function marca(id){
  return jugador.resueltos.includes(id)?'✓ Resuelto':jugador.aplazados.includes(id)?'Aplazado':jugador.demostrados.includes(id)?'Practicado':jugador.borradores[id]?'En curso':'Nuevo'
 }
 function banco(k){
  const b=guion.juegos[k];
- pantalla(`<section class="mapaCielo"><div class="barra"><button onclick="sala('${k[0]}')">← ${guion.salas[k[0]].nombre}</button><h2>${esc(b.nombre)}</h2><small>PIEZA · ${esc(b.pieza)}</small></div>
- <p>${esc(b.encargo)} Elige un reto o inicia una fila con el botón dorado.</p><div class="misionesCielo">`+b.misiones.map(m=>{
+ pantalla(`<section class="mapaCielo"><div class="barra"><button onclick="sala('${k[0]}')">← ${guion.salas[k[0]].nombre}</button><h2>${esc(b.nombre)}</h2><small>${guion.salas[k[0]].modulo} · ${esc(b.pieza)}</small></div>
+ <p>${esc(proyectosCielo[k][0])} ${resumen(jugador).modulos.includes(k[0])?'La pieza ya está en la caja. Elige otra prueba.':'Toca un botón dorado y completa los cinco retos de su fila.'}</p><div class="misionesCielo">`+b.misiones.map(m=>{
   const libres=m.retos.filter(e=>!jugador.resueltos.includes(e.id)),inicio=libres[0]||m.retos[0];
   const fase=m.nombre.split(' · ')[0];
   return `<div class="rondaCielo"><button class="tarjetaCielo misionCielo" data-mision="${m.id}" onclick="jugar('${inicio.id}')" title="Ir a ${inicio.id} · ${esc(inicio.nombre)}">
-  ${miniaturaCielo(m.retos[2],'mision')}<strong>${esc(fase)} →</strong><small>${m.id} · ${5-libres.length} / 5</small></button>`+
+  ${miniaturaCielo(m.retos[2],'mision')}<strong>${esc(fase)} →</strong><small>${esc(pruebaCielo(m))} · ${5-libres.length}/5</small></button>`+
   m.retos.map(e=>`<button class="tarjetaCielo ${jugador.resueltos.includes(e.id)?'activo':''}" data-reto="${e.id}" title="${esc(e.consigna)}" onclick="jugar('${e.id}')">
   ${miniaturaCielo(e)}<strong>${esc(e.nombre)}</strong><small>${e.id} · ${marca(e.id)}</small></button>`).join('')+'</div>'
  }).join('')+'</div></section>')
 }
 function tablero(){
  const r=resumen(jugador);
- pantalla(`<div class="barra"><h2>Mi avance</h2><button onclick="cartas()">Cartas y recuerdos</button></div>
- <div class="panel"><h3>${jugador.resueltos.length} / 1.000 retos · ${r.cerradas.length} / 200 misiones · ${r.piezas.length} / 50 piezas · ${r.logros.length} / 70 logros</h3>
+ pantalla(`<div class="barra"><h2>Mi avance · ${r.modulos.length}/5 piezas del proyector</h2><div class="fila"><button onclick="cartas()">Cartas y recuerdos</button>${seguirCielo(r)}</div></div>
+ <div class="panel"><h3>${jugador.resueltos.length} / 1.000 retos · ${r.cerradas.length} / 200 misiones · ${r.piezas.length} / 50 piezas de juego · ${r.logros.length} / 70 logros</h3>
  <p>${jugador.sin_ayuda.length} sin ayuda · ${jugador.resueltos.length-jugador.sin_ayuda.length} con apoyo · ${jugador.aplazados.length} aplazados · ${jugador.demostrados.filter(id=>!jugador.resueltos.includes(id)).length} en práctica sin resolver</p>
  <div class="fila">${salas.map(s=>`<button onclick="sala('${s}')">${guion.salas[s].nombre} · ${r.m['misiones_'+s]}/40</button>`).join('')}</div>
  ${jugador.aplazados.length?'<details><summary>Retomar aplazados</summary>'+jugador.aplazados.map(id=>`<button onclick="jugar('${id}')">${id}</button>`).join(' ')+'</details>':''}</div>
@@ -230,10 +237,10 @@ function cartaGanada(n){
  const [c,i]=[[0,2],[0,8],[1,1],[1,5],[1,10]][n-1];
  return guion.cartas_y_desenlace[c].tomas[i]
 }
-function relatoCielo(tomas,id,extra=''){
+function relatoCielo(tomas,id,extra='',titulo=''){
  const caras=[...new Set(tomas.map(hablante))].filter(n=>n!=='Howard');
  return `<div class="relato dialogoCielo"><div class="rostrosCielo">${caras.map(retrato).join('')}</div>
- <div>${tomas.map(t=>`<p><b>${t.canal==='Bitácora'?'Bitácora':hablante(t)}</b>　${esc(t.texto)}</p>`).join('')}${extra}
+ <div>${titulo?`<small>${esc(titulo)}</small>`:''}${tomas.map((t,i)=>`<p data-frase="${i}"><b>${t.canal==='Bitácora'?'Bitácora':hablante(t)}</b>　${esc(t.texto)}</p>`).join('')}${extra}
  <div class="fila mandosVoz">${controlesVoz(id)}</div></div></div>`
 }
 function desplegarRecuerdo(detalle){
@@ -246,14 +253,14 @@ function desplegarRecuerdo(detalle){
  for(const previa of zona.querySelectorAll('.textoRecuerdo:not(:empty)'))if(previa!==caja)previa.innerHTML='';
  const m=misiones.find(m=>m.id===detalle.dataset.recuerdo);
  const toma=m?m.escena_de_cierre:cartaGanada(Number(detalle.dataset.carta));
- caja.innerHTML=relatoCielo([toma],'repetirRecuerdo',m?`<p>${esc(m.pregunta)}</p>`:'');
+ caja.innerHTML=relatoCielo([toma],'repetirRecuerdo',m?`<p>${esc(proyectosCielo[m.id.slice(0,3)][0])}</p>`:pistaCarta(Number(detalle.dataset.carta)),m?guion.salas[m.id[0]].modulo+' · '+pruebaCielo(m):'');
  narrar([toma],detalle)
 }
 function cartas(){
  const r=resumen(jugador);
- pantalla(`<div class="barra"><h2>Cartas y recuerdos</h2><button onclick="carta()">La primera carta</button></div><article class="panel archivoCielo">
+ pantalla(`<div class="barra"><h2>Cartas y recuerdos</h2><div class="fila"><button onclick="carta()">La primera carta</button>${seguirCielo(r)}</div></div><article class="panel archivoCielo">
  ${serie(r.modulos.length).map(i=>`<details name="cartasCielo" data-carta="${i+1}" ontoggle="desplegarRecuerdo(this)" ${i===r.modulos.length-1?'open':''}><summary>Carta ${i+1} · ${hablante(cartaGanada(i+1))}</summary><div class="textoRecuerdo"></div></details>`).join('')||'Completa cinco retos de una misma misión para recibir otra carta.'}
- ${misiones.filter(m=>r.cerradas.includes(m.id)).map(m=>`<details name="cartasCielo" data-recuerdo="${m.id}" ontoggle="desplegarRecuerdo(this)"><summary>${m.id} · ${m.recuerdo}</summary><div class="textoRecuerdo"></div></details>`).join('')}</article>`)
+ ${misiones.filter(m=>r.cerradas.includes(m.id)).map(m=>`<details name="cartasCielo" data-recuerdo="${m.id}" ontoggle="desplegarRecuerdo(this)"><summary>${m.id} · ${pruebaCielo(m)} · ${m.recuerdo}</summary><div class="textoRecuerdo"></div></details>`).join('')}</article>`)
 }
 function pistasCarmen(n){
  if(n<3)return '';
@@ -276,7 +283,7 @@ function mesa(){
  const r=resumen(jugador),listo=r.modulos.length===5;
  pantalla(`<section class="mesaCielo"><div class="barra"><div><small>${listo?'EN CASA DE CARMEN':'EN EL TALLER DE SANTIAGO'} · ${r.modulos.length}/5 PIEZAS PROPIAS</small><h2>${listo?'Ilumina el techo de Carmen':'Prueba la caja antes de llevarla'}</h2></div>
  <div class="fila"><button onclick="carta()">Carta de Amanda</button><button class="oro" id="proyectar" onclick="proyectar()">${listo?jugador.estreno?'Repetir función':'Estrenar':'Ensayar'}</button></div></div>
- <div class="zona"><article class="panel"><svg id="proyeccion" viewBox="0 0 640 255" role="img" aria-label="El proyector dibuja un pez de estrellas junto a la planta"></svg>
+ <div class="zona"><article class="panel"><svg id="proyeccion" viewBox="0 0 640 255" role="img" aria-label="El proyector dibuja un pez con doce estrellas"></svg>
  <div class="fila mandosLuz"><button id="pasoLuz" onclick="avanzarLuz()" disabled>Siguiente luz</button><button id="pausaLuz" onclick="pausarLuz()" disabled>Pausa</button><b id="cuentaLuz"></b><button onclick="cartas()">Mis cartas</button></div>
  <div id="historia" aria-live="polite"></div></article>
  <aside><h3>Mi proyector</h3>
@@ -292,14 +299,14 @@ function luz(n){
  puntos=n;
  if(!n){
   enMarcha=false;
-  const paso=listo?jugador.estreno?'Carmen ya vio el regalo. Elige otra combinación y pulsa Repetir función.':'¡La caja cierra! Amanda la llevó en bicicleta a casa de Carmen. Pulsa Estrenar.':'Pulsa Ensayar para probar las piezas prestadas aquí en el taller. Completa una fila de cinco retos por sala para llevar el regalo a Carmen.';
+  const paso=listo?jugador.estreno?'Carmen ya vio el regalo. Elige otra combinación y pulsa Repetir función.':'Amanda ya llevó el proyector a casa de Carmen. Elige dónde brillarán las estrellas y a qué ritmo. Pulsa Estrenar.':'Pulsa Ensayar para probar las piezas prestadas aquí en el taller. Completa una fila de cinco retos por sala para llevar el regalo a Carmen.';
   el('historia').innerHTML='<p>'+paso+'</p>'+pistasCarmen(r.modulos.length)
  }
  el('pasoLuz').disabled=n===0||n===12;
  el('pausaLuz').disabled=n===0||n===12||!!op.F;
  el('pausaLuz').textContent=n>0&&n<12&&!enMarcha?'Continuar':'Pausa';
  el('cuentaLuz').textContent=!n?'12 luces para Carmen':n+' / 12 luces';
- const coords=[[120,106],[178,59],[252,75],[318,45],[405,105],[494,56],[488,167],[405,105],[310,184],[225,164],[120,106],[151,118]];
+ const coords=[[113,99],[178,59],[252,75],[318,45],[405,96],[494,56],[488,167],[405,118],[310,184],[225,164],[119,124],[157,103]];
  const color=op.Q?'#c6bcff':'#ffd878';
   svg.innerHTML=`${listo?`<g class="cuartoCarmen">
   <rect x="512" y="11" width="115" height="116" rx="8" fill="#4d4567" stroke="#9f6145" stroke-width="6"/>
@@ -335,11 +342,13 @@ function luz(n){
  if(n===12){
   if(listo){
    if(!jugador.estreno){confirmarEstreno(jugador);guardar()}
+   parent.anotarActividad?.('El cielo de bolsillo','estreno','carmen','Le mostraste las estrellas a Carmen.')
    el('proyectar').textContent='Repetir función';
    const t=guion.cartas_y_desenlace[3].tomas,cierre=guion.cartas_y_desenlace[4].tomas;
    const tomas=[t[6],{...t[7],clave:'carmen-final'},t[13],cierre[9]];
    if(jugador.resueltos.length===1000)tomas.push(cierre[12]);
-   el('historia').innerHTML='<strong class="metaCumplida">★ ¡Carmen ya ve el cielo desde su cama! Con las cinco piezas de Santiago, Amanda cumplió su promesa.</strong>'+(jugador.resueltos.length===1000?'<strong>★ Mil ventanas</strong>':'')+relatoCielo(tomas,'repetirCarmen');
+   const efecto=op.rincon?'¡La esquina que eligió Carmen se llenó de estrellas!':op.F&&!op.P?'¡Carmen pudo mirar las estrellas una por una!':'¡Carmen ya ve el cielo desde su cama!';
+   el('historia').innerHTML='<strong class="metaCumplida">★ '+efecto+' Con las cinco piezas de Santiago, Amanda cumplió su promesa.</strong>'+(jugador.resueltos.length===1000?'<strong>★ Mil ventanas</strong>':'')+relatoCielo(tomas,'repetirCarmen');
    narrar(tomas)
   }else{
    callarLectura();

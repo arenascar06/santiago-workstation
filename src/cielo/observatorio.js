@@ -68,7 +68,7 @@ function observatorio(e,a){
  if(b==='I04'){
   const p=d.postales,ids=keys(p),grupo=k=>p[k][0],tipo=k=>p[k][1];
   html+=tabla(p);
-  if(d.reservar)html+='Reservados '+d.reservar;
+  if(d.reservar)html+='Números reservados · '+d.reservar;
   if(d.entrenamiento)html+='Entrenamiento '+d.entrenamiento+' · Prueba '+d.prueba;
   seleccion(d.muestra?'grupo':d.entrenamiento?'retirar':'prueba',d.prueba||ids);
   const elegidas=lista(a.prueba).filter(k=>p[k]),familias=unicos(elegidas.map(grupo));
@@ -81,7 +81,7 @@ function observatorio(e,a){
  if(b==='I05'){
   const u=d.umbral??a.umbral;
   html+='<b>Puntos de la señal · ¿Hay estrella de verdad?</b>'+tabla(d.pasadas);
-  if(d.opciones){html+=tabla(d.coste);control('umbral',d.opciones);control('coste')}else html+='Umbral '+u+'　';
+  if(d.opciones){html+=tabla(d.coste);control('umbral',d.opciones,null,'Umbral');control('coste',null,null,modo==='ajustar'?'Cantidad de errores':'Costo en fichas')}else html+='Umbral '+u+'　';
   const etiqueta=([s,r])=>Number(s>=u)===r?'acierto':r?'omisión':'falsa alarma',grupos=vs(d.pasadas).map(etiqueta);
   pasos=entries(d.pasadas).map(([k,p])=>k+' → '+etiqueta(p));
   if(modo==='marcar'){keys(d.pasadas).forEach(k=>control('marcas',d.bandejas,k));ok=entries(d.pasadas).every(([k,p])=>a.marcas?.[k]===etiqueta(p))}
@@ -154,7 +154,7 @@ function observatorio(e,a){
  if(b==='I10'){
   const t=d.fichas,permitida=k=>t[k]?.usos?.includes(d.uso)&&!d.retiros?.some(([x,u])=>x===k&&u===d.uso);
   html+=tabla(t);
-  if(d.retiros)html+='Retiros · '+d.retiros.map(x=>x.join(' ')).join(' · ');
+  if(d.retiros)html+='Permisos cancelados · '+d.retiros.map(x=>x.join(' ')).join(' · ');
   if(d.bandeja)html+=' Bandeja '+d.bandeja;
   pasos=keys(t).map(k=>k+' · '+(d.necesarios?d.necesarios.includes(t[k])?'necesario':'opcional':permitida(k)?'vigente':'sin permiso'));
   if(d.orden){d.orden.forEach(x=>control('montaje',keys(t),x));ok=d.orden.every(x=>{const k=a.montaje?.[x];return t[k]?.tipo===x&&t[k].revisada&&permitida(k)})}

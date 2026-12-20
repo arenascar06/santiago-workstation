@@ -66,20 +66,21 @@ function confetiLibro(){
  document.body.append(p);setTimeout(()=>p.remove(),2350)
 }
 const nombresVoz={'Germán':'german','Carlos':'carlos','Vanessa':'vanessa','Verónica':'veronica','Alí':'ali','Gabriela':'gabriela'};
-// Estas indicaciones describían controles del mural que ya cambiaron.
-const indicacionAnterior={CI02:'Alí',CI08:'Verónica',CI09:'Verónica',CI10:'Alí'};
 function dialogosLibro(i){
  const c=capitulosLibro[i];
- return c.planos.slice(0,-2).filter(([persona])=>nombresVoz[persona]&&persona!==indicacionAnterior[c.id])
+ return c.planos.slice(0,-2).filter(([persona])=>nombresVoz[persona])
 }
-function dialogoLibro(i,n){
- const actor=dialogosLibro(i)[n];
+function dialogoLibro(i,n,op){
+ const regreso=n===-1;
+ const actor=op?[op.voz,op.replica]:regreso?capitulosLibro[i].regreso:dialogosLibro(i)[n];
  if(!actor)return;
- const [nombre,texto]=actor,abreTren=capitulosLibro[i].id==='TR01'&&n===0;
+ const [nombre,texto]=actor,cap=capitulosLibro[i].id,abreTren=!op&&cap==='TR01'&&n===0;
+ const reproducir=op?`escucharDecision('${cap}','${op.id}')`:regreso?`parent.narrarDialogo(...capitulosLibro[${i}].regreso)`:`parent.narrarDialogo(...dialogosLibro(${i})[${n}])`;
  elem('dialogoLibro').innerHTML=`<div class="invitado" data-personaje="${nombre}">${parent.retratoInvitado(nombre)}</div><div><b>${nombre}${nombre==='Vanessa'?' · Mamá de Santiago':nombre==='Alí'?' · Papá de Santiago':''}</b>
- <p>${esc(texto)}</p><div class="linea"><button onclick="parent.narrarDialogo(...dialogosLibro(${i})[${n}])">▷ Escuchar</button>
- ${n?`<button onclick="dialogoLibro(${i},${n-1})">←</button>`:''}
- ${n+1<dialogosLibro(i).length?`<button onclick="dialogoLibro(${i},${n+1})">${abreTren?'Oír a Germán':'Siguiente'} →</button>`:'<small>Fin de la escena</small>'}</div></div>`;
+ <p>${esc(texto)}</p><div class="linea"><button onclick="${reproducir}">▷ Escuchar</button>
+ ${n>0?`<button onclick="dialogoLibro(${i},${n-1})">←</button>`:''}
+ ${!op&&!regreso&&n+1<dialogosLibro(i).length?`<button onclick="dialogoLibro(${i},${n+1})">${abreTren?'Oír a Germán':'Siguiente voz'} →</button>`:regreso?'<small>¡Ahora te toca elegir!</small>':'<small>Fin de la escena</small>'}</div></div>`;
+ if(op)return escucharDecision(cap,op.id);
  const retrato=elem('dialogoLibro').firstElementChild;
  parent.narrarDialogo(nombre,texto,abreTren?motivo=>{
   if(!motivo&&retrato?.isConnected&&retrato.getClientRects().length&&!document.hidden)dialogoLibro(i,1)
@@ -93,45 +94,88 @@ function siguienteJuego(id){
  if(partida.ultimo?.startsWith(id)&&!partida.ganados.includes(partida.ultimo))return partida.ultimo;
  return (g.escenarios.find(e=>!partida.ganados.includes(e.id))||g.escenarios[0]).id
 }
+// En el mapa se puede practicar cualquier reto. El capítulo abre el que representa su escena.
+const encargosLibro={
+ R01:1,R02:2,R03:9,R04:5,R05:6,R06:5,R07:3,R08:5,R09:3,R10:12,
+ L01:2,L02:2,L03:1,L04:1,L05:19,L06:5,L07:4,L08:2,L09:1,L10:1,
+ D01:1,D02:3,D03:17,D04:3,D05:3,D06:20,D07:1,D08:2,D09:6,D10:2,
+ A01:3,A02:1,A03:1,A04:2,A05:3,A06:6,A07:1,A08:1,A09:1,A10:1
+};
+function retoCapitulo(id){return id+'-'+String(encargosLibro[id]).padStart(2,'0')}
+// Recupera el trabajo real, incluido el de partidas anteriores con otro reto ya terminado.
+function creacionLibro(id){
+ const reto=retoCapitulo(id);
+ return partida.creaciones[reto]?reto:partida.ganados.find(k=>k.startsWith(id+'-')&&partida.creaciones[k])
+}
+function logroDelTaller(cap,j){
+ const banco=libro.elecciones[cap].bancos[j],k=creacionLibro(banco);
+ return k===retoCapitulo(banco)?rutaLibro[cap][4+j]:'Completaste '+(catalogoReto.get(k)?.nombre||bancoDe(banco).nombre)+'.'
+}
+function muestraCreacion(k){
+ const e=catalogoReto.get(k),a=partida.creaciones[k];
+ if(!e||!a)return '';
+ if(k.startsWith('R')){
+  const ritmo=radioPatron(e,a),notas=ritmo.notas.flatMap(n=>[n.z,...Array(n.pulsos-1).fill('=')]);
+  return `<div class="trAudio muestraSonido" data-tira="${esc(JSON.stringify(notas))}" data-tiempo="${360/ritmo.partes}">
+  <button onclick="parent.callar();this.parentNode.dataset.indice=0;trOir(this,false)">▶ Oír mi ritmo</button><output></output>
+  <div aria-hidden="true">${notas.map(z=>'<i class="trNota'+(z==='o'||!z?' pausa':'')+'"></i>').join('')}</div></div>`
+ }
+ if(k.startsWith('L'))return '<q class="muestraFrase">'+esc(radioTexto(e,a)[0])+'</q>';
+ return '<div class="muestraDibujo" inert>'+ (k.startsWith('A02')?tiMiniatura(e,a):miniaturaLibro(e,'mesa',a))+'</div>'
+}
 // Santiago cuenta su idea. Cada taller aporta una parte al mismo capítulo.
 const rutaLibro={
- TR01:['Dos perros traen un paquete. Dice «Entregar donde pueda abrirme». ¿Quién viaja dentro? Le daré a mamá la señal para empezar el cuento.','¿Con qué sonido abrimos la función de radio?'],
- TR02:['Oí un «ras, ras» entre las ruedas. Si dejo un silencio, podré escuchar el aviso completo. Tal vez diga dónde entregar el paquete.','¿De dónde sale el primer aviso?','Busca pausas entre los golpes de las ruedas.','Ordena las palabras del aviso.','Las ruedas ya dejan sitio para la voz.','¡El aviso ya tiene sentido!'],
- TR03:['¡Llegó el correo! Voy a reconocer cada sobre por su sonido. Si cambio la sílaba que suena más fuerte, el mensaje cambia.','¿Qué sonará al llegar el correo?','Reconoce los objetos por su sonido.','Encuentra la sílaba fuerte del mensaje.','Ya distinguimos los sonidos del correo.','Del sobre salió un mapa con un sol dibujado.'],
- TR04:['Un rayo de sol salió del sobre. El mapa apunta al túnel. Si bajo la voz y dejo que el eco complete la rima, oiré la pista.','¿Quién contesta el verso?','Prueba golpes de distinta fuerza.','Une los versos que terminan en sonidos parecidos.','Ya podemos regular el eco.','La última palabra del eco es «balcón».'],
- TR05:['El mapa marca un banco camino al balcón. Haré una pausa. ¿Tendré que buscar un asiento, una mesa o un grupo de peces?','¿Dónde hacemos la pausa?','Reparte el tiempo entre sonidos y pausas.','Busca pistas sobre el sentido de la palabra.','La pausa cabe en el ritmo del tren.','Ya sabemos leer las pistas del mapa.'],
- TR06:['El paquete necesita luz y aire. Usaré las notas para abrir los cajones del correo y formar las etiquetas que faltan.','¿Qué nombre pondrás en el vagón?','Mueve el ascensor con las notas.','Combina las palabras que concuerdan.','¡Ya se abren los cajones!','Las palabras encajan en la etiqueta.'],
- TR07:['Ya está todo a bordo. Esa coma cambia la orden. Voy a marcarla con una pausa para que el tren cruce cuando el puente esté listo.','¿Pedimos que esperen o que sigan?','Encuentra la señal de tres notas.','Pon signos para que se entienda la orden.','El silbato ya tiene su señal.','La puntuación aclara lo que queremos decir.'],
- TR08:['Cruzamos el puente. Los perros traen boletos distintos. Si combino sus ritmos y ordeno las paradas, sabré por dónde seguir.','¿Qué perro anuncia la próxima parada?','Combina los ritmos de los dos guardas.','Ordena las paradas con las pistas del boleto.','Los dos guardas ya siguen el mismo pulso.','Puente, Fuente y Jardín. ¡El jardín tiene sol!'],
- TR09:['¡Otra vez ras, ras! Voy a cambiar la velocidad para averiguar si son las ruedas. Después ordenaré las noticias para mamá.','¿A qué velocidad viajará el tren?','Prueba cuánto dura cada pulso.','Une las frases para aclarar qué pasó y por qué.','El motor ya sigue el ritmo.','Vanessa ya tiene un boletín que se entiende.'],
- TR10:['¡Era una raíz que rascaba el papel! La semilla necesita tierra y sol. Le haré un estribillo para que nadie vuelva a confundirla con un ruido.','¿Quién contará el último tramo del viaje?','Busca la frase musical que se repite.','Prueba contar lo que pasa con otra voz.','La pasajera ya tiene su estribillo.','Ya podemos contar el viaje desde otra mirada.'],
- TR11:['La página en blanco es nuestra. Escribiré cómo llega la semilla y dejaré que se oiga el rasguño entre las notas de mi canción.','¿Cómo se oirá la llegada?','Prepara los sonidos de la escena final.','Arma un cuento con principio y final.','La última escena ya tiene sonido.','¡Ya tenemos una nueva página para el cuento!'],
- TR12:['Voy a escribir el destino en el boleto. Tiene que ser un lugar con sol y tierra. Cuando elija dónde plantar la semilla, mamá podrá contar el final.','¿En qué lugar crecerá la semilla?'],
- CI01:['Los perros salieron del mural cuando llovió. Si sigo sus huellas por la foto de Gabriela, podré dibujarles un camino de regreso.','¿Qué huella seguimos primero?'],
- CI02:['Las huellas llegan a un riel cortado. Voy a completar la vía y a pintar una señal para que los perros reconozcan la curva.','¿Qué señal les indicará el camino de regreso?','Dibuja un camino entre las paradas.','Prueba qué colores usar en la señal.','La vía ya llega hasta la vereda.','Ya tenemos colores para la señal.'],
- CI03:['La curva llega a una calle a oscuras. Copiaré los techos y cambiaré los tonos de gris para encontrar la casa de Gabriela.','¿Cómo rematamos la primera casa?','Reconstruye una silueta con sellos.','Haz que la figura se distinga del fondo.','Ya sabemos copiar la forma de las casas.','Las formas ya se distinguen en la oscuridad.'],
- CI04:['En la ventana hay una taza. Cerraré su contorno y moveré la luz hasta que la sombra encaje. ¿Hacia dónde apunta el asa?','¿Desde dónde llega la luz a la fachada?','Cierra el dibujo sin dejar huecos.','Dirige la sombra con la lámpara.','¡La tinta ya no se escapa!','La sombra ya sigue la luz.'],
- CI05:['Las letras de la reja dicen «PASA» al verlas en el espejo. Si copio la mitad que falta y equilibro los adornos, podré abrir el paso al patio.','¿Qué colgamos sobre la entrada?','Dibuja el reflejo de la reja.','Reparte el peso de los adornos.','¡Apareció la otra mitad de la reja!','El adorno ya cuelga derecho.'],
- CI06:['Las marcas de la pared miden cuánto creció Gabriela. Usaré una para calcular la altura de la puerta. ¡Hay que dejar pasar a los perros!','¿Qué entrada tendrán los perros?','Copia las medidas a otra escala.','Repite el dibujo de los sellos en la pared.','Ya sabemos cambiar el tamaño de la entrada.','La pared ya tiene su franja de dibujos.'],
- CI07:['Junto a la puerta hay una G. ¡Es la casa de Gabriela! Voy a levantar las paredes del álbum y mirar el parque por los vidrios de colores.','¿Qué vidrio guardamos en el álbum?','Añade las caras que faltan al edificio.','Superpón filtros de color en la ventana.','El edificio ya tiene volumen.','La luz ya pasa por los vidrios.'],
- CI08:['Los perros se quedaron mirando un árbol del parque. Separaré las capas de la foto para ver qué se esconde detrás de las ramas.','¿Qué quedará más cerca de nosotros?','Ordena las figuras por distancia.','Mueve las capas para destapar la pista.','Ya distinguimos lo cercano de lo lejano.','¡Apareció la marca de una mano en el piso!'],
- CI09:['¡Una mano dibujada en el piso! Voy a copiar las texturas y a completar el reflejo de las piedras para ver qué hay bajo esa mano.','¿Qué textura usaremos para marcar la pista?','Imita la textura con trazos.','Completa el reflejo de las piedras.','Ya reconocemos los materiales por sus marcas.','¡La flecha apunta a la cámara de Gabriela!'],
- CI10:['El perro se sentó sobre la foto. Si sigo su mirada y muevo la cámara, podré ver qué descubrió en la esquina.','¿Quién encontrará la esquina de la foto?','Haz que el perro señale con el hocico.','Ajusta el encuadre para incluir la pista.','El hocico nos señala dónde mirar.','¡La esquina parece doblada!'],
- CI11:['En la foto hay dos manos. Una lleva la G del patio. ¡Gabriela me guardó un lugar! Voy a contar el hallazgo en viñetas.','¿Cómo revelaremos la esquina en blanco?','Dibuja una acción en varios cuadros.','Prepara la iluminación del mural.','Las viñetas ya cuentan el hallazgo.','La plaza está lista para la función.'],
- CI12:['Los perros ya pueden volver por la calle que dibujé. Ahora puedo ser el vecino de Gabriela o dejarle sitio a quien venga después.','¿Cómo mostramos nuestra ciudad?']
+ TR01:['¡Ras, ras! Algo se mueve en el paquete de los perros. Mamá tiene una página en blanco. ¿Y si invento el final con los sonidos del Garaje y las frases del Hangar?','¿Qué señal le doy a mamá para empezar el cuento?'],
+ TR02:['¡Las ruedas tapan el aviso! Usaré las pisadas del Garaje para dejar una pausa. En el Hangar ordenaré las palabras de un anuncio sobre el tren.','¿Qué aviso oirán los pasajeros?','Marca las pisadas y el silencio del final.','Arma una frase sobre el tren.','¡Mi ritmo deja espacio para hablar!','¡Mi frase está lista para leer en la radio!'],
+ TR03:['¡Llegó el cartero! En el Garaje compararé los sonidos de los objetos. En el Hangar diré «cartero» despacio. ¿Qué parte suena más fuerte?','¿Con qué sonido anuncio el correo?','Busca el objeto que deja cada marca.','Toca la sílaba fuerte de «cartero».','Ya sé que cada objeto tiene su propio sonido.','En «cartero» suena más fuerte «te».'],
+ TR04:['El eco del túnel tapa la pista del mapa. Probaré sonidos fuertes y suaves con Carlos. Con Germán buscaré palabras que rimen para que el eco termine el verso.','¿Quién repetirá el último verso?','Baja la fuerza de los golpes poco a poco.','Busca versos que rimen al final.','Ya sé bajar el volumen para oír la pista.','¡Mis versos ya riman! ¿Qué dirá el eco?'],
+ TR05:['El mapa dice «banco». ¿Un asiento o una mesa de trabajo? En el Hangar practicaré con frases que dan pistas. En el Garaje probaré cuánto dura cada nota.','¿En qué banco se detendrá el tren?','Combina sonidos de distinta duración.','Elige qué significa la palabra en cada frase.','¡Dos notas cortas caben en el tiempo de una larga!','Las otras palabras me ayudan a reconocer el banco.'],
+ TR06:['Se perdieron las etiquetas del equipaje. En el Hangar juntaré palabras para hacer otras. En el Garaje ensayaré una melodía que suba o baje con las maletas.','¿Qué equipaje llevo en el cuento?','Sigue las flechas para elegir las notas.','Elige palabras para una maleta y para varias.','¡El ascensor de notas ya tiene su melodía!','¡Puedo decir «la maleta» o «las maletas»!'],
+ TR07:['¿Ya subió el perro de la gorra? Buscaré las tres notas del silbato y practicaré cómo cambian las frases al ponerles signos. Así podré enviar la orden correcta.','¿Le digo al maquinista que espere o que siga?','Busca las tres notas del silbato en orden.','Convierte la frase en una pregunta.','¡Ya tengo la señal para llamar al maquinista!','Ya sé cómo suena una pregunta. ¿Y si cambio la coma?'],
+ TR08:['¿Cuándo pisan juntos los perros? Compararé sus ritmos en el Garaje. En el Hangar ordenaré las paradas del diario para aprender a leer las pistas de los boletos.','¿Qué perro dará la señal para anunciar la parada?','Marca cuándo pisan los dos al mismo tiempo.','Ordena las paradas según el diario.','¡Ya sé cuándo pisan juntos!','Ya puedo seguir las pistas de los boletos.'],
+ TR09:['El tren paró por la lluvia. Ayudaré a mamá a contar qué pasó y por qué. Al arrancar, cambiaré el ritmo de las ruedas. ¿Cambiará también el «ras, ras»?','¿A qué ritmo volverá a arrancar el tren?','Marca las banderas a la misma distancia.','Explica por qué se detuvo el tren.','Ya sé cómo acelerar o frenar el ritmo.','¡Ya puedo explicar por qué paramos!'],
+ TR10:['¡Era la raíz de una semilla! Convertiré su «ras, ras» en la parte que se repite en la canción. ¿Y si cuento el viaje como si yo fuera la semilla?','¿Quién contará la historia de la semilla?','Identifica las melodías que se repiten.','Cuenta el viaje como si fueras la semilla.','¡Mi canción ya tiene una parte que vuelve a sonar!','Puedo hablar como la semilla o contar lo que hizo.'],
+ TR11:['¡Ya casi llenamos la página en blanco! En el Garaje bajaré el volumen cuando alguien hable. En el Hangar ordenaré el cuento para saber cómo ayudar a la semilla.','¿Cómo acompañamos las últimas palabras?','Baja el volumen donde se oye la voz.','Arma un cuento sobre cómo plantar la semilla.','Ya puedo acompañar las voces con sonidos.','¡Ya sé cómo contar la llegada de la semilla!'],
+ TR12:['La semilla necesita tierra y sol. Elegiré dónde plantarla para que mamá pueda terminar el cuento. En la radio voy a leer mis frases cuando diga «Tu turno de leer».','¿Dónde crecerá la semilla?'],
+ CI01:['¡Dos perros de tinta en mi taller! Con la lupa buscaré sus huellas en la foto para dibujarles el camino a casa.','¿Qué huella seguimos con la lupa?'],
+ CI02:['La pluma unirá las vías. ¿Y si pinto el tranvía con los colores de las tejas? Así los perros sabrán en qué calle dar la vuelta.','¿Qué señal les mostrará dónde dar la vuelta?','Completa el boleto y une A con B.','Pinta las tejas con tres colores cálidos.','¡La vía vuelve a unir las paradas!','El primer color pintará el tranvía.'],
+ CI03:['Con mis sellos y la escala de grises haré que el techo se vea en la oscuridad. ¡Así los perros reconocerán la casa!','¿Qué techo tendrá la casa de Gabriela?','Copia la punta del techo con un sello.','Cambia el gris hasta que veas al perro.','Ya sé copiar la forma del techo.','Ya puedo distinguir la casa del cielo.'],
+ CI04:['¡La taza de la ventana gotea! Con mi pluma cerraré la línea rota. Con la lámpara buscaré la entrada al patio para los perros.','¿Desde qué lado ilumino la taza?','Une los puntos hasta cerrar el borde.','Apunta la sombra de la taza a la cruz.','¡La tinta ya no se escapa!','La sombra cae al lado opuesto de la luz.'],
+ CI05:['Los perros llegaron a la reja. Con mi espejo copiaré la mitad que falta. Si equilibro los adornos en la barra, podremos abrirles paso.','¿Qué adornos colgamos en la reja?','Dibuja el reflejo de las dos barras.','Equilibra la luna con una hoja.','Ya puedo copiar la mitad que falta.','Los adornos ya no se van de lado.'],
+ CI06:['¡Qué largos son! Con mi regla haré una puerta a la medida de los perros. Mis sellos marcarán el camino hasta ella.','¿Por dónde pasarán los perros?','Calcula las medidas de la casa y su puerta.','Repite los sellos de las banderas.','Ya tengo las medidas de la entrada.','¡Las banderas guían a los perros!'],
+ CI07:['¡La G de Gabriela! La caja me servirá de modelo para la casa. Con filtros haré una ventana que los perros vean desde el parque.','¿Qué dibujo ponemos en el vidrio?','Mueve las esquinas para formar una caja.','Cruza los filtros donde se piden dos capas.','Ya sé dibujar el costado de la casa.','Ya puedo iluminar la ventana de colores.'],
+ CI08:['¿Qué esconden las ramas? Voy a probar con los árboles y las hojas de papel del taller. Si muevo lo que está delante, veré la pista.','¿Qué ponemos delante en la foto?','Acomoda los dos álamos de lejos a cerca.','Mueve los papeles para destapar la teja.','Ya sé cuál árbol está más cerca.','Ya sé cómo mirar detrás de las ramas.'],
+ CI09:['¡La marca de una mano! Con mis sellos copiaré los puntos del piso. Usaré el espejo para completar las piedras y buscar la siguiente pista.','¿Cómo marcamos el piso alrededor de la mano?','Copia los puntos de la piedra con un sello.','Completa el reflejo de las piedras.','¡Puedo marcar el piso sin tapar la mano!','Ya sé cómo completar el piso del parque.'],
+ CI10:['¡Uno se sentó en la foto! Moveré el hocico del perro con pañuelo y buscaré la gorra con el visor de la cámara. ¿Qué habrá debajo?','¿Quién levantará la esquina de la foto?','Haz que el perro mire hacia la huella.','Encuadra la gorra sin cortar dibujos.','¡El hocico señala dónde mirar!','La cámara ya muestra la gorra completa.'],
+ CI11:['¡Gabriela guardó la esquina para un vecino! Con mis dibujos y las luces del taller contaré cómo la encontraron los perros.','¿Cómo mostramos la esquina que Gabriela dejó libre?','Pon rayas para mostrar cómo se mueve la hoja.','Ilumina la plaza y otro lugar del mural.','¡Ya puedo dibujar a los perros corriendo!','Las luces están listas para el estreno.'],
+ CI12:['¡Los perros volvieron a su calle! En mi mesa puedo dibujar con el lápiz, pegar un recorte o dejar lugar para otro vecino.','¿Cómo mostramos el mural de Gabriela y el tuyo?']
 };
 function textoDelCapitulo(i,elegida){
  const c=capitulosLibro[i];
- if(!elegida)return '<b>Santiago</b>　'+esc(rutaLibro[c.id][0]);
- const pista=c.id==='CI11'?'Gabriela había escrito «El próximo que pase puede dibujar conmigo». ¡La lluvia borró la calle, pero esta esquina siempre estuvo reservada para ti!':c.cierre;
- return '<b>Cuaderno de Santiago</b>　'+esc(pista)
+ if(!elegida){
+  const listos=c.regreso&&libro.elecciones[c.id].bancos.every(id=>resumenLibro().conteo[id]);
+  return '<b>Santiago</b>　'+esc(rutaLibro[c.id][listos?1:0])
+ }
+ return '<b>Cuaderno de Santiago</b>　'+esc(c.cierre)
 }
 function resultadoDecision(i,op){
- const c=capitulosLibro[i];
- return `<div class="resultadoDecision"><p><b>${esc(op.voz)}</b>　${esc(op.replica)} <button onclick="escucharDecision('${c.id}','${op.id}')">▷ Escuchar</button></p>
- <p><b>${esc(op.boton)}.</b> ${esc(op.efecto)}</p>
- <div class="linea"><button class="primario" id="avanzarHistoria" onclick="${i===11?'irObra()':'capituloVista('+(i+1)+')'}">${i===11?(historia==='tren'?'Ver mi obra en la radio':'Ver mi obra en el mural'):'Capítulo '+(i+2)+' · '+esc(capitulosLibro[i+1].titulo)} →</button>
- <button onclick="document.querySelector('.textoEscena').innerHTML=textoDelCapitulo(${i},false);elem('respuestaLibro').innerHTML='';elem('rumboLibro').hidden=false">Cambiar elección</button></div></div>`
+ return `<div class="resultadoDecision">
+ <p><b>✓ Elegiste «${esc(op.boton)}».</b> ${esc(op.efecto)}</p>
+ <div class="linea"><button class="primario" id="avanzarHistoria" onclick="${i===11?'irObra()':'capituloVista('+(i+1)+')'}">${i===11?(historia==='tren'?'Ver mi obra en la radio':'Ver mi obra en el mural'):'Continuar al capítulo '+(i+2)} →</button>
+ <button onclick="cambiarEleccion(${i})">Cambiar elección</button></div></div>`
+}
+function verOpcion(i,id){
+ const cap=capitulosLibro[i].id;
+ if(!elem('rumboLibro').hidden)document.querySelector('.escenaCapitulo').outerHTML=escenaCapitulo(historia,i,{...partida.decisiones,[cap]:id},true)
+}
+function cambiarEleccion(i){
+ parent.callar();
+ document.querySelector('.textoEscena').innerHTML=textoDelCapitulo(i,false);
+ document.querySelector('.escenaCapitulo').outerHTML=escenaCapitulo(historia,i,{...partida.decisiones,[capitulosLibro[i].id]:null},true);
+ elem('respuestaLibro').innerHTML='';
+ elem('rumboLibro').hidden=false;
+ dialogoLibro(i,capitulosLibro[i].regreso?-1:0);
+ elem('rumboLibro').querySelector('.opcion')?.focus()
 }
 function capituloVista(i=Math.min(11,resumenLibro().capitulos)){
  const r=resumenLibro(),c=capitulosLibro[i];if(!c||i>r.capitulos)return;
@@ -139,27 +183,35 @@ function capituloVista(i=Math.min(11,resumenLibro().capitulos)){
  const requiereDibujo=i===11&&historia==='tinta'&&typeof muralListo==='function'&&!muralListo();
  const elegida=!requiereDibujo&&q.opciones.find(o=>o.id===partida.decisiones[c.id]);
  partida.vista='capitulo';guardarHistoria();
- const opciones=q.opciones.map(o=>`<button class="opcion" data-eleccion="${o.id}" onclick="decidir(${i},'${o.id}')">${esc(o.boton)}</button>`).join('');
+ const listos=!!c.regreso&&!pendiente;
+ const opciones=q.opciones.map(o=>`<button class="opcion" data-eleccion="${o.id}" ${listos?`onpointerenter="if(event.pointerType==='mouse')verOpcion(${i},'${o.id}')" onfocus="if(this.matches(':focus-visible'))verOpcion(${i},'${o.id}')"`:''} onclick="decidir(${i},'${o.id}')">${esc(o.boton)}</button>`).join('');
  const pasos=q.bancos.map((id,j)=>{
   const hecho=r.conteo[id]>0,primero=id===pendiente;
-  return `<button class="${hecho?'hecho':primero?'primario':''}" data-banco="${id}" data-sonido="enlace" onclick="jugarReto('${siguienteJuego(id)}')">${tarjetaLibro(catalogoReto.get(siguienteJuego(id)),'juego')}<span>${primero?irATaller(id):estacionDe(id).sitio} · ${esc(bancoDe(id).nombre)}<small>${esc(ruta[j+(hecho?4:2)])}</small></span><b>${hecho?'✓':'→'}</b></button>`
+  const reto=hecho?creacionLibro(id)||retoCapitulo(id):retoCapitulo(id);
+  return `<button class="${hecho?'hecho':primero?'primario':''}" data-banco="${id}" data-sonido="enlace" onclick="jugarReto('${reto}')">${tarjetaLibro(catalogoReto.get(reto),'juego')}<span>${j+1}. ${primero?irATaller(id):estacionDe(id).sitio} · ${esc(bancoDe(id).nombre)}<small>${esc(hecho?logroDelTaller(c.id,j):ruta[j+2])}</small></span><b>${hecho?'✓':'→'}</b></button>`
  }).join('');
  const rumbo=requiereDibujo?`<p>Abre tu esquina y dibuja o pega un recorte. También puedes dejarla libre al elegir «Preparar estreno».</p><button class="primario" onclick="irObra()">Abrir mi esquina →</button>`:
- pendiente?`<b>Completa un reto en cada taller</b><div class="tareas">${pasos}</div><small>Después podrás elegir cómo sigue el cuento.</small>`:
- `<p><strong>${esc(ruta[1])}</strong></p><div class="linea">${opciones}</div>${i===11?'<button class="noche" onclick="irObra()">Ensayar mi obra →</button>':''}`;
+ pendiente?`<b>${historia==='tren'?'Prepara esta parte del programa':'Recupera esta parte del mural'}</b><div class="tareas">${pasos}</div><small>Completa un reto en cada lugar. Después, tú decides cómo sigue.</small>`:
+ `${q.bancos.length?`<div class="misDosPiezas">${q.bancos.map((id,j)=>`<div><b>✓ ${esc(logroDelTaller(c.id,j))}</b>${muestraCreacion(creacionLibro(id))}</div>`).join('')}</div>`:''}<p><strong>${listos?'Pasa el cursor para ver cada idea. Haz clic para elegir.':esc(ruta[1])}</strong></p><div class="linea">${opciones}</div><small>${listos?'':historia==='tren'?'Elige un sonido o una idea para tu programa. ':'Elige un detalle para el mural. '}Ambas opciones sirven. Puedes cambiar de idea.</small>${i===11?'<button class="noche" onclick="irObra()">Ensayar mi obra →</button>':''}`;
  pagina(`<div class="portadaLibro">
- <section class="historiaVisual">${paisaje(historia,i,partida.decisiones)}<div class="conversacion" id="dialogoLibro"></div><p class="textoEscena">${textoDelCapitulo(i,elegida)}</p></section>
+ <section class="historiaVisual">${escenaCapitulo(historia,i,partida.decisiones,listos)}<div class="conversacion" id="dialogoLibro"></div><p class="textoEscena">${textoDelCapitulo(i,elegida)}</p></section>
  <section class="papel"><div class="entradaHistoria"></div><span class="etiqueta">Capítulo ${i+1} de 12　·　${esc(perfilLibro.titulo)}</span><h1>${esc(c.titulo)}</h1>
- <p>${c.id==='TR01'?'Elige cómo empieza la función.':esc(c.apertura)}</p><div class="linea ayudaCapitulo">
- ${c.id==='TR01'?'':`<button onclick="parent.narrarDialogo('Howard',capitulosLibro[${i}].apertura)">▷ Oír a Howard</button>`}
+ <div id="rumboLibro"${elegida?' hidden':''}>${q.bancos.length&&!pendiente?'':`<p>${esc(c.apertura)}</p>`}<div class="linea ayudaCapitulo"${q.bancos.length&&!pendiente?' hidden':''}>
+ <button onclick="parent.narrarDialogo('Howard',capitulosLibro[${i}].apertura)">▷ Oír a Howard</button>
  <button onclick="parent.pistaHoward('${historia}-${i+1}')">▷ Pista de Howard</button></div>
- <div id="rumboLibro"${elegida?' hidden':''}>${rumbo}</div>
+ ${rumbo}</div>
  <div id="respuestaLibro" aria-live="polite">${elegida?resultadoDecision(i,elegida):''}</div></section></div>
  <div class="capitulos">Capítulos ${capitulosLibro.map((c,j)=>`<button title="${esc(c.titulo)}" class="${i===j?'actual':''} ${partida.decisiones[c.id]?'hecho':''}" onclick="capituloVista(${j})" ${j>r.capitulos?'disabled':''}>${j+1}</button>`).join('')}</div>`);
- dialogoLibro(i,0)
+ dialogoLibro(i,listos&&!elegida?-1:0,elegida)
 }
 function escucharDecision(cap,id){
+ pararTren();
  const op=libro.elecciones[cap].opciones.find(o=>o.id===id);
+ if(cap==='TR01'){
+  const golpes=id==='TR01-A';
+  radioOnda({z:golpes?'toc':'fras',ms:golpes?135:420,vol:.7});
+  if(golpes)radioOnda({z:'toc',ms:135,vol:.7,demora:.2})
+ }
  parent.narrarDialogo(op.voz,op.replica)
 }
 function escucharPostal(id){
@@ -172,13 +224,15 @@ function decidir(i,id){
  if(i===11&&historia==='tinta'&&typeof muralListo==='function'&&!muralListo())return irObra();
  const cambio=partida.decisiones[c.id]!==id;
  partida.decisiones[c.id]=id;
+ document.querySelector('.escenaCapitulo').outerHTML=escenaCapitulo(historia,i,partida.decisiones);
+ parent.anotarActividad?.(perfilLibro.titulo,'capítulo',c.id,'Elegiste «'+op.boton+'».');
  if(cambio)partida.version=(partida.version||0)+1;
  guardarHistoria();parent.callar();
  for(const b of document.querySelectorAll('[data-eleccion]'))b.classList.toggle('hecho',b.dataset.eleccion===id);
  elem('rumboLibro').hidden=true;
  document.querySelector('.textoEscena').innerHTML=textoDelCapitulo(i,true);
  elem('respuestaLibro').innerHTML=resultadoDecision(i,op);
- parent.narrarDialogo(op.voz,op.replica);
+ dialogoLibro(i,0,op);
  elem('respuestaLibro').scrollIntoView({block:'nearest'});
  if(cambio)confetiLibro()
 }
@@ -207,7 +261,7 @@ function logrosVista(filtro='todos'){
  const r=resumenLibro();
  pagina(`<article class="papel"><h2>Mi colección · ${r.puntos} puntos</h2><p>${r.retos}/400 retos　·　${r.series.length}/80 postales　·　${r.piezas.length}/20 piezas　·　${r.logros.length}/30 insignias</p>
  <div class="linea">${['todos','ganados','pendientes'].map(f=>`<button class="${filtro===f?'primario':''}" onclick="logrosVista('${f}')">${f}</button>`).join('')}</div>
- <details><summary>Mis postales y piezas</summary>${r.piezas.map(id=>`<p>★ ${esc(bancoDe(id).pieza)}</p>`).join('')}${libro.series.filter(s=>r.series.includes(s.id)).map(s=>`<p><b>${s.id} · ${esc(s.voz)}</b> ${esc(s.parlamento)} <button onclick="escucharPostal('${s.id}')">▷ Escuchar</button></p>`).join('')}</details>
+ <details><summary>Mis postales y piezas</summary>${r.piezas.map(id=>`<p>★ ${esc(bancoDe(id).pieza)}</p>`).join('')}${libro.series.filter(s=>r.series.includes(s.id)).map(s=>`<div class="postalGanada">${tarjetaLibro(catalogoReto.get(s.retos[2]),'serie')}<p><b>${esc(bancoDe(s.juego).nombre)} · ${esc(s.voz)}</b><br>${esc(s.parlamento)}</p><button onclick="escucharPostal('${s.id}')">▷ Escuchar</button></div>`).join('')}</details>
  <div class="listaJuegos">${libro.logros.filter(x=>x.mision===historia&&(filtro==='todos'||r.logros.includes(x.id)===(filtro==='ganados'))).map(x=>`<div class="notaLibro ${r.logros.includes(x.id)?'hecho':''}"><h3>${r.logros.includes(x.id)?'✓ ':''}${esc(x.nombre)}</h3>${esc(x.requisito)}</div>`).join('')}</div></article>`)
 }
 window.addEventListener('pagehide',pararLibro);

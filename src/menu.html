@@ -65,8 +65,8 @@ __INSIGNIAS__
 const info=[
  ['Garaje','Construye un auto para cada terreno.',0,4,'Carreras','Prueba tu motor en la pista.'],
  ['Hangar','Diseña un avión para llevar tu carga.',5,1,'Pruebas de vuelo','Despega y cruza la meta a la altura indicada.'],
- ['Circuito de ratones','Conecta piezas y prueba tu recorrido.',6,2,'Rutas de reparto','Guía al robot hasta las cajas.'],
- ['Aparatos','Enciende luces, alarmas y motores.',7,3,'Circuitos','Conecta las piezas y sigue la señal.']
+ ['Circuito de ratones','Arma un recorrido para los ratones.',6,2,'Rutas de reparto','Recoge las cajas y lleva el robot a la meta.'],
+ ['Aparatos','Enciende luces, alarmas y motores.',7,3,'Circuitos','Arma un circuito que copie la fila «Meta».']
 ];
 function juegoMapa(id,nombre,descripcion,figura){
  return '<button data-open="'+id+'">'+figura+'<span><strong>'+nombre+'</strong><small>'+descripcion+'</small></span><b>'+cuenta(id)+'</b></button>'
@@ -119,12 +119,62 @@ function recuperar(){
  if(Array.isArray(m))for(const id of m)if(nuevos.includes(id))logros.add(id);
 }
 recuperar();
+// El Diario resume acciones del día local. Una repetición cuenta una sola vez por día.
+const modulosDiario=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'];
+const claveBitacora='sala.bitacora.v1';
+function fechaLocal(){
+ const hoy=new Date();
+ return [hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,'0'),String(hoy.getDate()).padStart(2,'0')].join('-')
+}
+function anotarActividad(nombre,tipo,id,detalle=''){
+ const registro=readSession(claveBitacora,[]);
+ const dias=Array.isArray(registro)?registro:[];
+ const fecha=fechaLocal();
+ let dia=dias.find(d=>d?.fecha===fecha);
+ if(!dia){dia={fecha,areas:[]};dias.unshift(dia)}
+ if(!Array.isArray(dia.areas))dia.areas=[];
+ let area=dia.areas.find(a=>a?.nombre===nombre);
+ if(!area||!area.grupos||typeof area.grupos!=='object'){area={nombre,grupos:{},detalle:''};dia.areas.push(area)}
+ else if(!tipo)return;
+ if(tipo){
+  if(!Array.isArray(area.grupos[tipo]))area.grupos[tipo]=[];
+  const conjunto=area.grupos[tipo];
+  if(!conjunto.includes(id))conjunto.push(id);
+  else if(area.detalle===detalle)return;
+  area.detalle=detalle
+ }
+ saveSession(claveBitacora,dias)
+}
+function anotarExperimento(nombre,opcion){
+ anotarActividad('Experimentos','prueba',nombre+' '+opcion,'Probaste «'+nombre+'» con la opción «'+opcion+'».')
+}
+function bitacoraDiaria(){
+ const dias=readSession(claveBitacora,[]);
+ const etiquetas={misión:'misiones',reto:'retos',etapa:'etapas',caso:'casos',capítulo:'capítulos',prueba:'pruebas',foto:'fotos',diseño:'diseños',estreno:'estrenos'};
+ return (Array.isArray(dias)?dias:[]).filter(d=>typeof d?.fecha==='string'&&Array.isArray(d.areas)).map(d=>({
+  fecha:d.fecha,acciones:d.areas.filter(a=>a&&typeof a.nombre==='string').map(a=>{
+   const resumen=[];let cantidad=0;
+   for(const [tipo,plural] of Object.entries(etiquetas)){
+    const lista=a.grupos?.[tipo];
+    if(!Array.isArray(lista)||!lista.length)continue;
+    cantidad+=lista.length;resumen.push(lista.length+' '+(lista.length===1?tipo:plural))
+   }
+   if(resumen.length===1&&a.grupos.misión?.length&&cantidad<=5){
+    const numeros=new Intl.ListFormat('es').format(a.grupos.misión.map(String));
+    return {nombre:a.nombre,cantidad,detalle:'Completaste '+(cantidad===1?'la misión ':'las misiones ')+numeros+'.'}
+   }
+   const descripcion=cantidad>1?resumen.join(' y ')+' · ':'';
+   return {nombre:a.nombre,cantidad,detalle:descripcion+(a.detalle||(!cantidad?'Exploraste esta sección.':''))}
+  })
+ }))
+}
 function progress(j){return ids[j]?.map(id=>logros.has(id))||[]}
 function award(j,i){
  if(j!==cur||!Number.isInteger(j)||!Number.isInteger(i)||!ids[j]?.[i])return;
  recuperar();
  if(j>0&&j<5&&typeof efecto==='function')efecto('logro');
  logros.add(ids[j][i]);
+ anotarActividad(modulosDiario[j],'misión',i+1,'Completaste la misión '+(i+1)+'.');
  if(anteriores.includes(ids[j][i]))saveLocal(key,anteriores.map(id=>logros.has(id)));
  else saveLocal(newKey,nuevos.filter(id=>logros.has(id)));
 }
@@ -163,6 +213,7 @@ function photo(title,src){
    'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(src)));
  a.unshift({title:String(title).slice(0,64),img});
  saveSession('album.v1',a);
+ anotarActividad('Álbum','foto',a[0].title,'Guardaste una foto de tu invento.');
  return true
 }
 
@@ -188,7 +239,8 @@ function openGame(j){
  if(!Number.isInteger(j)||!modules[j])return;
  if(typeof callar==='function')callar();if($('lab'))$('lab').hidden=true;cur=j;taller.hidden=true;game.hidden=false;
  const html=decodeURIComponent(escape(atob(modules[j])));
- game.title=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'][j];
+ game.title=modulosDiario[j];
+ if(j!==9)anotarActividad(j===11&&typeof activaLibro==='function'?titulosHistoria[activaLibro()]:game.title);
  game.srcdoc=html;game.focus()
 }
 function home(){

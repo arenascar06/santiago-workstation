@@ -162,7 +162,10 @@ function tableroTinta(e,a={},miniatura=false){
           junta([0,1],j=>punto(x-6+j*12,y+17,4,k>j?mar:papel));
         return puesto(i,x,y,fig,`Punto ${i}, ${k} de 2 enlaces${inicio?', salida':''}`,cabeza===i,sugerido?.includes(i));
       });
-      dibujo=svg(450,250,pluma((ok?trazo('M'+nros(n).map(pos).join(' L')+' Z',mar,2,'#b2e0ce'):'')+
+      const taza=e.id==='D03-17'?'<g data-recorte="taza" pointer-events="none">'+
+        trazo('M294 76 C411 51 398 197 276 174',ink,24)+trazo('M294 76 C411 51 398 197 276 174',oro,14)+
+        trazo('M'+nros(n).map(pos).join(' L')+' Z','#cc8959',3,ok?'#ffca69':'#fff5d5')+'</g>':'';
+      dibujo=svg(450,250,pluma((taza||(ok?trazo('M'+nros(n).map(pos).join(' L')+' Z',mar,2,'#b2e0ce'):''))+
         junta(v,t=>trazo(linea(t),está(d.anclas,t)?vio:mar,6))+estaciones),'Une las esquinas · dos enlaces por punto');
       const piezas=d.piezas.length?fila('Caja',junta(d.piezas,p=>`<span class="tiSello">${está(v,p)?'✓ ':''}${p.join('–')}</span>`)):'';
       const gesto=d.continuo?'Vuelve al anillo violeta después de visitar todos los puntos.':d.anclas.length?'El violeta es fijo. Repite una pareja verde para borrarla.':'Repite una pareja para borrar su trazo.';
@@ -176,12 +179,12 @@ function tableroTinta(e,a={},miniatura=false){
     case 'D04':{
       const v=arr('brazos',[...d.fijos,...d.borrador]), ancho=d.eje==='vertical', largos=distintos(v.map(p=>Math.abs(p[1])));
       const sim=v.every(([i,x])=>en(i,1,8)&&en(Math.abs(x),1,6)&&hay(v,[i,-x]));
-      comprueba(lista('brazos',2*d.pares)&&todos(v,d.fijos)&&distintos(v)===v.length&&distintos(v.map(p=>p[0]))===d.pares&&largos>=d.mínimo_distinto&&sim,!sim?'Mira las dos puntas de cada muesca. Deben llegar igual de lejos.':`Necesitas ${d.pares} pares y al menos ${d.mínimo_distinto} largos distintos.`);
+      comprueba(lista('brazos',2*d.pares)&&todos(v,d.fijos)&&distintos(v)===v.length&&distintos(v.map(p=>p[0]))===d.pares&&largos>=d.mínimo_distinto&&sim,!sim?'Mira las dos puntas de cada marca. Deben llegar igual de lejos.':`Necesitas ${d.pares} pares y al menos ${d.mínimo_distinto} largos distintos.`);
       dibujo=red(ancho?13:8,ancho?8:13,(x,y)=>{
         const i=ancho?y:x,j=(ancho?x:y)-7;
         if(!j)return `<b style="text-align:center;background:${vio};color:white;line-height:24px">${i}</b>`;
         const mismo=([k,r])=>i===k&&j*r>0, fijo=d.fijos.some(mismo), p=[i,j],activo=hay(v,p), ocupa=v.some(q=>mismo(q)&&Math.abs(q[1])>=Math.abs(j));
-        return `<button style="height:${ancho?29:19}px;min-height:0;background:${activo?fijo?vio:mar:ocupa?'#b6e5cf':papel};color:${activo?'white':ink}" type="button" aria-label="Muesca ${i}, distancia ${j}" aria-pressed="${activo}" ${fijo?'disabled':accion({brazos:activo?alterna(v,p):v.filter(q=>!mismo(q)).concat([p])})}>${Math.abs(j)}</button>`;
+        return `<button style="height:${ancho?29:19}px;min-height:0;background:${activo?fijo?vio:mar:ocupa?'#b6e5cf':papel};color:${activo?'white':ink}" type="button" aria-label="Marca ${i}, distancia ${j}" aria-pressed="${activo}" ${fijo?'disabled':accion({brazos:activo?alterna(v,p):v.filter(q=>!mismo(q)).concat([p])})}>${Math.abs(j)}</button>`;
       });
       const reja=svg(305,118,rect(1,1,303,116,'#deebd3','#a1bd9e')+`<g transform="translate(152 59) ${ancho?'':'rotate(90) scale(.66 -1.45)'}">`+
         trazo('M0 -51V51',vio,5)+junta(v,([i,x])=>{
@@ -218,7 +221,7 @@ function tableroTinta(e,a={},miniatura=false){
       const p=letras.map((l,i)=>[55+(i%2)*w*16,98+Math.floor(i/2)*h*16]);
       const fin=p.map(([x,y],i)=>[x+(v[i]?.[0]||0)*16,y-(v[i]?.[1]||0)*16]);
       const cara=t=>`M${t[0]} L${t[1]} L${t[3]} L${t[2]} Z`;
-      comprueba(lista('desplazamientos',4)&&letras.every((l,i)=>puntoOk(i)&&igual(v[0],v[i])),v.some(q=>!q||q.includes(null))?'Elige cuánto mover cada esquina a la derecha y hacia arriba.':'Las cuatro aristas deben ir en la misma dirección y medir lo mismo.');
+      comprueba(lista('desplazamientos',4)&&letras.every((l,i)=>puntoOk(i)&&igual(v[0],v[i])),v.some(q=>!q||q.includes(null))?'Elige cuánto mover cada esquina a la derecha y hacia arriba.':'Las cuatro líneas deben ir en la misma dirección y medir lo mismo.');
       const flecha=d.flecha||d.puntas[letras.indexOf(d.anclas[0])];
       let muestra='';
       if(flecha){
@@ -231,7 +234,7 @@ function tableroTinta(e,a={},miniatura=false){
       dibujo=svg(216+w*16,137+h*16,muestra+trazo('M'+[p[0],p[1],fin[1],fin[0]].join(' L')+' Z',ink,2,'#ffda86')+
         trazo('M'+[p[1],p[3],fin[3],fin[1]].join(' L')+' Z',ink,2,'#d9bee9')+trazo(cara(fin),vio,3,'#c7b5ed66','stroke-dasharray="6 4"')+
         trazo(cara(p),mar,3,'#76caad55')+junta(letras,(l,i)=>trazo(`M${p[i]} L${fin[i]}`,ink,3)+punto(...p[i],5,papel)+texto(p[i][0]-14,p[i][1]+5,l,17)+(v[i]?punto(...fin[i],6,d.anclas.includes(l)?vio:oro):'')),'Caja en perspectiva');
-      mandos=nota(d.flecha?`Copia la flecha de ${d.flecha[0]} a la derecha y ${d.flecha[1]} hacia arriba.`:'Desde cada punto blanco dibuja una arista hasta el fondo. Copia los pasos de las puntas fijas, si las hay.')+
+      mandos=nota(d.flecha?`Copia la flecha de ${d.flecha[0]} a la derecha y ${d.flecha[1]} hacia arriba.`:'Desde cada punto blanco dibuja una línea hasta el fondo. Copia los pasos de las puntas fijas, si las hay.')+
         junta(letras,(l,i)=>fila(l,junta(['derecha','arriba'],(k,j)=>elige(j?'↑ Arriba':'→ Derecha',rango(...d[k]),v[i]?.[j],x=>({desplazamientos:cambia(v,i,cambia(v[i]||[null,null],j,x))}),String,d.anclas.includes(l)))));
       break;
     }
@@ -354,7 +357,7 @@ function tableroTinta(e,a={},miniatura=false){
         [['La última taza lleva la mezcla de rojo y azul.',v[3]==='violeta'],['El naranja va antes del amarillo.',antes('naranja','amarillo')]],
         [['El azul va en el centro.',v[2]==='azul'],['El violeta queda a la izquierda del verde.',antes('violeta','verde')]],
         [['El rojo y el violeta van en las puntas.',punta('rojo')&&punta('violeta')],['El naranja va justo antes del verde.',v.some((x,i)=>x==='naranja'&&v[i+1]==='verde')]],
-        [['Repite la misma tinta en ambas puntas.',v[0]&&v[0]===v[6]],['Usa los seis botes.',v.every(Boolean)&&distintos(v)===6]],
+        [['Repite la misma tinta en ambas puntas.',v[0]&&v[0]===v[6]],['Usa los seis colores.',v.every(Boolean)&&distintos(v)===6]],
         [[mezcla('rojo','azul')+' para la bufanda que resalta.',v[1]==='violeta']],
         [['El farol que cambies debe quedar como el último.',v[0]&&v[0]===v[4]]],
         [['El detalle frío no lleva azul puro ni verde.',v[0]==='violeta']],
@@ -595,7 +598,7 @@ function tableroTinta(e,a={},miniatura=false){
         let detalle=texto(x,y+6,t,String(t).length>2?15:18);
         if(sombra&&(figura>=0||figSombra>=0)){
           const i=figura>=0?figura:figSombra;
-          const recorte=['árbol','sombrilla','poste','bici','banco','reloj','pájaro','farol','flor','hueso','árbol','banco','sombrilla','estatua','poste','árbol','arco','perro','estatua','glorieta'][numero-1];
+          const recorte=['taza','sombrilla','poste','bici','banco','reloj','pájaro','farol','flor','hueso','árbol','banco','sombrilla','estatua','poste','árbol','arco','perro','estatua','glorieta'][numero-1];
           detalle=tiRecorte(recorte,x-2,y+1,29,31,figura>=0?'#ffeab3':vio,figura>=0?ink:vio)+
             punto(x+12,y-12,8,papel)+texto(x+12,y-8,i+1,12)+
             (hay(d.marcas,p)?texto(x+11,y+16,'✕',14,ink):'');
@@ -805,6 +808,7 @@ function tiTrazar(ev,g){
 }
 // Recortes de 40 por 40 para el paseo, las viñetas, los sellos y la cámara.
 const tiRecortes={
+  taza:['M3 9H28V12H32C42 12 42 29 30 29H26Q25 35 20 35H11Q6 35 5 29ZM28 16V25H30C37 25 37 16 31 16Z','M7 14H24'],
   árbol:['M17 37V27Q0 24 9 12Q19-6 29 9Q43 21 24 27V37Z','M20 30V14M13 18L20 23L27 15'],
   álamo:['M18 37V29Q5 27 12 11Q20-7 28 11Q35 27 22 29V37Z','M20 31V12M15 16L20 20L26 14'],
   pino:['M17 38V31H3L11 21H6L13 13H10L20 2L30 13H27L34 21H29L37 31H23V38Z','M20 13V31M14 23L20 27L27 21'],

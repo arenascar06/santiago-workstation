@@ -53,9 +53,9 @@ function resolverCielo(parent){
   const nada=()=>{},nodos={};
   const ctx=vm.createContext({parent,guion,premios,structuredClone,document:{getElementById:k=>nodos[k]??={scrollIntoView(){}}},
     resultado:{pasos:[]},detener:nada,preparar:nada,mostrarPaso:nada,sonido:nada,pasosVisibles:nada,celebrar:nada,mensaje:nada,igual:()=>true,cartaGanada:()=>guion.cartas_y_desenlace[0].tomas[2],
-    relatoCielo:tomas=>tomas.map(t=>t.texto).join(' '),narrar:tomas=>{nodos.frases=tomas.map(t=>t.texto)}});
+    esc:String,relatoCielo:tomas=>tomas.map(t=>t.texto).join(' '),narrar:tomas=>{nodos.frases=tomas.map(t=>t.texto)}});
   const plaza=fuente('cielo/plaza.js'),editor=fuente('cielo/editor.js');
-  const js=fuente('cielo/progreso.js')+'\n'+plaza.slice(0,plaza.indexOf('function sonido('))+'\n'+editor.slice(editor.indexOf('function completar('));
+  const js=fuente('cielo/progreso.js')+'\n'+fuente('cielo/guia.js')+'\n'+plaza.slice(0,plaza.indexOf('function sonido('))+'\n'+editor.slice(editor.indexOf('function completar('));
   vm.runInContext(js+`
     jugador=perfil(parent.readSession(clave,null));
     for(const id of guion.juegos.M01.misiones[0].escenarios){

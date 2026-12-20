@@ -71,9 +71,9 @@ function quimica(e,a={}){
    const num=i+1,mini=piece(x,num);
    return tag||add?card(mini,''):cut?button((remove.includes(num)?'✕ ':'')+mini,{retirar:remove.includes(num)?[]:[num]},remove.includes(num)):button(mini,{conservar:toggle(keep,num)},keep.includes(num));
   }).join(''));
-  const control=tag?['elemento','compuesto','mezcla'].map(x=>button(x,{etiqueta:x},x===a.etiqueta)).join(''):add?'Reserva '+d.reserva.map(x=>button(formula(x),{agregar:x},x===a.agregar)).join(''):cut?'Toca una mota para apartarla o reponerla.':'Toca las motas que quieras conservar.';
-  steps.push('Motas de la muestra · '+now.length+'.','Fórmulas distintas · '+unique(now).length+'.');
-  return done(samples+row(control)+row(steps.join(' ')),ok,ok?'La muestra es '+classify(now)+'.':!now.length?'Hace falta al menos una mota.':tag?'Compara las fórmulas y los símbolos dentro de cada círculo.':'Revisa las fórmulas y la cantidad de motas de tu grupo.');
+  const control=tag?['elemento','compuesto','mezcla'].map(x=>button(x,{etiqueta:x},x===a.etiqueta)).join(''):add?'Reserva '+d.reserva.map(x=>button(formula(x),{agregar:x},x===a.agregar)).join(''):cut?'Toca una partícula para quitarla o devolverla.':'Toca las partículas que quieras conservar.';
+  steps.push('Partículas de la muestra · '+now.length+'.','Fórmulas distintas · '+unique(now).length+'.');
+  return done(samples+row(control)+row(steps.join(' ')),ok,ok?'La muestra es '+classify(now)+'.':!now.length?'Hace falta al menos una partícula.':tag?'Compara las fórmulas y los símbolos dentro de cada círculo.':'Revisa las fórmulas y la cantidad de partículas de tu grupo.');
  }
  if(id==='Q04'){
   const envelopes=d.sobres_g,selected=arr(a.sobres);

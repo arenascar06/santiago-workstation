@@ -31,7 +31,7 @@
  ],
  [
   "La corriente regresa",
-  "¡Se apagó la luz! Ve a Aparatos. Elige una pila, un interruptor y una lámpara. Luego toca Probar.",
+  "¡Se apagó la luz de la feria! Abre Aparatos. Primero elige una fuente de energía y sigue los pasos de la pantalla.",
   [
    [
     "g7",
@@ -91,7 +91,7 @@
  ],
  [
   "Rumbo a las nubes",
-  "Las piezas de vidrio están al otro lado del valle. Ve al hangar, arma un avión y revisa si tiene suficiente combustible.",
+  "El vidrio está al otro lado del valle. Empieza con tres pruebas de vuelo. Después, en el Hangar, arma un avión para llevarlo a la feria.",
   [
    [
     "g1",
@@ -114,8 +114,8 @@
   ]
  ],
  [
-  "La fábrica de colores",
-  "¡Vamos a darle color a la luz! Entra a la sala Materia. Prueba qué pasa cuando el hielo se convierte en agua.",
+  "Del hielo al vapor",
+  "Entra a la sala Materia. ¿Cómo harías para convertir el hielo en agua líquida y después en vapor?",
   [
    [
     "Q01",

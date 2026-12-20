@@ -39,7 +39,35 @@
 #lab #instrumento .juegoFiltros button{padding:8px 4px;display:flex;align-items:center;justify-content:center;gap:3px}
 #lab #instrumento .juegoFiltros button.tomada{outline:3px solid #ffce62}
 .lenteCaso{font-size:16px;padding:7px 6px;border-radius:28px;font-style:normal}
-#instrumento .lente0{background:#a2363b;color:white}#instrumento .lente1{background:#156c52;color:white}#instrumento .lente2{background:#2458a4;color:white}
+#instrumento .lente0,#diario .lente0{background:#a2363b;color:white}#instrumento .lente1,#diario .lente1{background:#156c52;color:white}#instrumento .lente2,#diario .lente2{background:#2458a4;color:white}
+.compararFiltros,.vidrioCaso>span,.filaLampara{display:flex;align-items:center;justify-content:center;gap:6px}
+.compararFiltros{width:100%;font-weight:bold}
+.vidrioCaso{display:grid;justify-items:center;gap:5px;background:#204558;color:#fff8d2;border:1px solid #699aa4;border-radius:10px;padding:4px 6px;font-size:17px;min-width:76px}
+.vidrioCaso>span{min-height:26px;gap:4px}
+.vidrioCaso .lenteCaso{font-size:15px;padding:4px 6px;border:1px solid #fff6}
+#instrumento:has(.juegoFiltros){gap:13px;top:126px}
+#instrumento .visorCaso:has(.juegoFiltros){gap:14px;padding:12px}
+#instrumento .juegoFiltros button.tomada:before{content:'✓';color:#ffd766}
+#diario .anotadas:has(.filaLampara){display:grid;gap:3px;padding:5px;background:#e8ce9c}
+.filaLampara{display:grid;grid-template-columns:113px 1fr;background:#fff4d8;border-radius:8px;padding:3px 7px;font-weight:bold}
+.filaLampara.actual{background:#b7efdb;box-shadow:inset 0 0 0 2px #087d6b}
+.filaLampara .vidrioCaso{display:flex;align-items:center;justify-content:center;font-size:16px;min-width:95px}
+.filaLampara .vidrioCaso small{font-size:14px;color:inherit}
+#diario .resultadoLuces .lenteCaso{display:inline-block;margin:2px}
+#diario #secuencia{margin:8px 0 11px}
+#diario #secuencia span{padding:5px 4px}
+#diario #secuencia small{display:block;font-size:16px;letter-spacing:.3px;color:inherit}
+#diario #secuencia .actual{border-style:solid;border-color:#b96420;background:#ffce6c}
+#diario:has(#secuencia) .botonera{justify-content:center;gap:7px}
+#lab #diario:has(#secuencia) .botonera button{min-width:48px}
+#diario:has(#secuencia) #codigo{font-weight:bold}
+#lab #diario:has(#secuencia){max-height:95vh}
+@media(max-height:690px){
+ #lab #diario:has(#secuencia){padding:12px 22px;font-size:17px}
+ #lab #diario:has(#secuencia) button{padding:7px 10px;font-size:17px}
+ #diario .anotadas .filaLampara{padding:2px 5px}
+ #diario .filaLampara .vidrioCaso{padding:2px 5px}
+}
 .ruedasCaso{display:flex;align-items:center;color:#b6eadd;font-size:31px}.ruedasCaso span{display:block;line-height:1;font:61px/1 'Segoe UI Symbol';margin:-5px;color:#ecb96e}
 .senalCaso .ok{background:#103543!important;border-color:#6bedbb}
 #instrumento:has(.reglasDesfile){top:100px;gap:11px;padding:19px 19px 22px}

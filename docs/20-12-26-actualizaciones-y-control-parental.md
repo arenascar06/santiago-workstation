@@ -2,7 +2,9 @@
 
 ## Actualizar sin perder la partida
 
-**De 1.3 a 1.4 en Windows.** Cierra el taller. En la misma cuenta de Windows, descarga el [instalador de 1.4.0](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.4.0/Instalar-Taller-Santiago.exe), ábrelo y elige **Actualizar**. El instalador añade el lanzador y conserva el perfil de Edge en `%LOCALAPPDATA%\TallerSantiago\Partida`. Abre **Taller de Santiago** desde Inicio o el escritorio.
+**Si tienes 1.3 en Windows.** Cierra el taller. En la misma cuenta de Windows, descarga el [instalador de 1.5.0](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.5.0/Instalar-Taller-Santiago.exe), ábrelo y elige **Actualizar**. El instalador añade el lanzador y conserva el perfil de Edge en `%LOCALAPPDATA%\TallerSantiago\Partida`. Abre **Taller de Santiago** desde Inicio o el escritorio.
+
+**Desde 1.4 con el juego instalado**
 
 1. Guarda las notas y fichas pendientes. Pulsa **Guardar** en el laboratorio.
 2. Abre **Sala de control → Actualizar juego → Buscar novedades**. Compara las versiones. Puedes cerrar y seguir jugando.

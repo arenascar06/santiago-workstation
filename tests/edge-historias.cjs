@@ -8,6 +8,38 @@ async function pruebaHistorias(browser,dir){
  const f=p.frameLocator('#game'),w=()=>p.frames()[1],click=s=>f.locator(s).first().click();
  const abrir=async k=>{await p.click(`[data-viaje="${k}"]`);await f.locator('#nombreLibro').waitFor();const s=f.locator('#saltarPresentacion');if(await s.isVisible())await s.click()};
  const volver=async()=>{await click('.barraLibro button');await p.waitForSelector('#lab:visible')};
+ const pistas=require('../src/laboratorio/catalogo-pistas.cjs');
+ async function despedida(id,actor,tema){
+  const clave=(actor+'-voz-'+id).toLowerCase(),{texto,archivo}=pistas[clave];
+  assert.match(texto,/gracias/i);assert.match(texto,/Santiago/);assert.match(texto,tema);
+  const comprobarVoz=()=>p.waitForFunction(([nombre,k])=>identidadVoz===nombre&&
+   !grabacion.paused&&grabacion.currentTime>0&&grabacion.src.endsWith(pistasHoward[k][1]),[actor,clave]);
+  await click(`[data-eleccion="${id}"]`);
+  await comprobarVoz();
+  assert((await f.locator('#dialogoLibro p').innerText()).includes(texto),id);
+  const mp3=require('node:fs').readFileSync(archivo,'base64');
+  assert(await p.evaluate(audio=>grabacion.src==='data:audio/mpeg;base64,'+audio,mp3),id);
+  await p.evaluate(()=>grabacion.pause());
+  await click('#avanzarHistoria');
+  if(actor==='Vanessa'){
+   await click('.radioMarcas button:last-child');
+   assert.equal(await f.locator('#radioLinea').innerText(),texto);
+   await click('.radioBtns button:has-text("Continuar")');
+   await comprobarVoz();
+   await p.evaluate(()=>{grabacion.currentTime=grabacion.duration-.15});
+   await click('button:has-text("Volver a oír a Vanessa")')
+  }else{
+   await comprobarVoz();
+   await p.evaluate(()=>grabacion.pause());
+   await click('[data-mural=escuchar]')
+  }
+  await comprobarVoz();
+  await volver();await p.reload();await p.waitForSelector('#lab:visible');
+  assert.equal(await p.locator('#guia [data-personaje]').getAttribute('data-personaje'),actor);
+  assert.equal(await p.locator('#parlamento').innerText(),texto);
+  await p.click('#guia');await comprobarVoz();
+  await p.click('#seguir');await f.locator('#nombreLibro').waitFor()
+ }
  p.setDefaultTimeout(6500);
  try{
   await p.goto(pathToFileURL(join(__dirname,'../dist','El taller de los inventos de Santiago.html')).href);
@@ -67,18 +99,15 @@ async function pruebaHistorias(browser,dir){
     await click('[data-mural=tipo][data-v=flor]');await f.locator('#muralHoja').click({position:{x:115,y:80}});
     assert.equal(await w().evaluate(()=>muralListo()),true);
    }
-   await click('#irGuion');await click('[data-eleccion$="12-B"]');await click('#avanzarHistoria');
+   const tren=nombre==='tren',cap=tren?'TR12':'CI12',actor=tren?'Vanessa':'Gabriela';
+   await click('#irGuion');
+   await despedida(cap+'-A',actor,tren?/azotea/i:/páginas/i);
+   await click('#irGuion');await click('#respuestaLibro button:has-text("Cambiar elección")');
+   await despedida(cap+'-B',actor,tren?/patio/i:/mural/i);
    assert.equal((await cifras())[0],12);await foto('estreno-'+nombre)
   }
   await volver();await p.reload();await p.waitForSelector('#lab:visible');
   assert(await p.evaluate(()=>['tinta','tren'].every(k=>resumenHistoria(k).capitulos===12)));
-  for(const [historia,clave,actor] of [['tinta','gabriela-voz-ci12-b','Gabriela'],['tren','vanessa-voz-tr12-b','Vanessa']]){
-   await p.evaluate(h=>{configurarHistoria(h);refrescarLab()},historia);
-   assert.equal(await p.locator('#guia [data-personaje]').getAttribute('data-personaje'),actor);
-   await p.click('#guia');
-   await p.waitForFunction(k=>!grabacion.paused&&grabacion.src.endsWith(pistasHoward[k][1]),clave);
-   await p.click('#seguir');await f.locator('#nombreLibro').waitFor();await volver()
-  }
   for(let piezas=0;piezas<=5;piezas++){
    const clave=piezas<5?'cielo-piezas':'cielo-encender';
    await p.evaluate(n=>{
@@ -87,10 +116,10 @@ async function pruebaHistorias(browser,dir){
    },piezas);
    await p.click('#guia');
    await p.waitForFunction(k=>!grabacion.paused&&grabacion.src.endsWith(pistasHoward[k][1]),clave);
-   assert.equal((await p.locator('#parlamento').innerText()).includes('enciende'),piezas===5)
+   assert.equal((await p.locator('#parlamento').innerText()).includes('Estrenar'),piezas===5)
   }
   assert.deepEqual(err,[]);
-  console.log('Salto combinado, borradores, premios, repeticiones, 24 capítulos y ambos estrenos sin conexión.')
+  console.log('Salto combinado, borradores, premios, 24 capítulos y cuatro despedidas con repetición y recarga sin conexión.')
  }catch(e){await foto('fallo-historias');console.log(err.slice(0,3));throw e}
  finally{await c.close()}
 }

@@ -5,7 +5,7 @@ const partida={obra:{},decisiones:{},creaciones:{}},nodos={};
 let guardados=0,reproducciones=0,siguiente=null,saludos=[];
 const param={setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
 const ctx=vm.createContext({
-  libro,partida,esc:String,paisaje:()=>'<svg/>',pagina:s=>{nodos.pagina=s},guardarHistoria:()=>guardados++,
+  libro,partida,esc:String,escenaCapitulo:(h,i)=>'<svg data-escena="'+i+'"/>',paisaje:()=>'<svg/>',pagina:s=>{nodos.pagina=s},guardarHistoria:()=>guardados++,
   document:{getElementById:id=>nodos[id]??={classList:{toggle(){}},querySelectorAll:()=>[],children:[]}},
   parent:{callar(){},pistaHoward:k=>{saludos.push(k)}},
   setTimeout:f=>siguiente=f,clearTimeout:()=>{siguiente=null},
@@ -36,7 +36,7 @@ const muestra=partida.obra.radio;
 assert.equal(muestra.marcas.length,12);
 assert.equal(muestra.tempo,72);
 assert.equal(muestra.marcas[1].musica,'');
-assert.match(ctx.radioSecuencia(muestra,0).find(t=>t.voz).linea,/tú diriges la función/);
+assert.match(ctx.radioSecuencia(muestra,0).find(t=>t.voz).linea,/Tú eliges los sonidos y lo que pasa en el viaje/);
 for(const i of [9,10,11]){
   ctx.radioElegir(i);
   const cola=ctx.radioSecuencia(muestra,i);
@@ -200,7 +200,7 @@ for(const salida of ['A','B'])for(const llegada of ['A','B']){
   assert.ok(fin.includes("escucharDecision('TR12','TR12-"+llegada+"')"));
   assert.match(fin,/página estaba en blanco/);
   assert.match(fin,/Sin ella, nadie habría oído el «ras, ras» de la semilla/);
-  assert.match(fin,salida==='A'?/tus dos golpes/:/el papel al viento/);
+  assert.match(fin,salida==='A'?/tus dos golpes/:/el sonido de la hoja de papel/);
   assert.match(fin,llegada==='A'?/En la azotea/:/En el patio de la escuela/);
   ctx.radioEmitir('paso',0);
   assert.doesNotMatch(nodos.radioMesa.innerHTML,/radioLibroAbierto/);

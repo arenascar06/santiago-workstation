@@ -123,7 +123,7 @@ function seleccionarHistoria(k){
  seleccion=k==='tren'?0:2;refrescarLab();abrirLibro(k)
 }
 function elegirMision(){
- dialogo(`<h2>¿Qué historia quieres jugar?</h2><div class="elegirViaje">${Object.entries(titulosHistoria).map(([k,t],i)=>`<button class="paso" data-historia="${k}" onclick="seleccionarHistoria('${k}')"><span>${['♫','✦','✎'][i]}　${t}<small>${['Al cuento del tren le falta el final. Invéntalo para la radio de Vanessa.','Amanda quiere que su abuela vea las estrellas. Construye un proyector.','La lluvia borró el mural de Gabriela. Dibuja el camino de vuelta de los perros.'][i]}</small></span><b>Cap. ${capActual(k)} →</b></button>`).join('')}</div><p>Puedes cambiar de aventura cuando quieras. Tu trabajo se guarda en cada una.</p>`)
+ dialogo(`<h2>¿Qué historia quieres jugar?</h2><div class="elegirViaje">${Object.entries(titulosHistoria).map(([k,t],i)=>`<button class="paso" data-historia="${k}" onclick="seleccionarHistoria('${k}')"><span>${['♫','✦','✎'][i]}　${t}<small>${['Al cuento del tren le falta el final. Invéntalo para la radio de Vanessa.','Amanda quiere que su abuela vea las estrellas. Construye un proyector.','La lluvia borró el mural de Gabriela. Dibuja el camino de vuelta de los perros.'][i]}</small></span><b>${k==='cielo'?(avance('estreno')?'Regalo entregado':avance('modulos')+'/5 piezas'):'Cap. '+capActual(k)} →</b></button>`).join('')}</div><p>Puedes cambiar de aventura cuando quieras. Tu trabajo se guarda en cada una.</p>`)
 }
 function entrarLibre(j){
  // El selector de Juegos conserva la última misión. Aquí pedimos el editor sin encargo.

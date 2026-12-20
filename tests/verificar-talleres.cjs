@@ -81,6 +81,42 @@ async function talleres(j){
 function feria(){
  const datos=[],errores=[];
  const visible=q=>{const n=document.querySelector(q),r=n?.getBoundingClientRect();return n&&n.checkVisibility()&&r.width&&r.height&&r.right<=innerWidth+1&&r.bottom>0};
+ function revisarLamparas(id,m){
+  const diario=$('diario'),filas=[...diario.querySelectorAll('.filaLampara')];
+  const exigir=(ok,detalle)=>{if(!ok)errores.push(id+' · '+detalle)};
+  const enPantalla=n=>{
+   const r=n?.getBoundingClientRect();
+   return n?.checkVisibility({visibilityProperty:true,opacityProperty:true})&&r.width>0&&r.height>0&&
+    r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1
+  };
+  const colorCorrecto=n=>{
+   if(!enPantalla(n))return false;
+   const rgb=getComputedStyle(n).backgroundColor.match(/\d+/g).map(Number);
+   const canal=['Rojo','Verde','Azul'].indexOf(n.innerText.trim());
+   return canal>=0&&rgb.length===3&&rgb.every((v,k)=>k===canal||v<rgb[canal])
+  };
+  exigir(diario.scrollHeight<=diario.clientHeight&&diario.scrollWidth<=diario.clientWidth,'El panel requiere desplazamiento');
+  exigir(filas.length===3&&m.pistas.length===3,'Deben aparecer tres lámparas');
+  for(const [k,pista] of m.pistas.entries()){
+   const fila=filas[k],nombre='Lámpara '+(k+1);
+   exigir(enPantalla(fila)&&fila.innerText.startsWith(nombre),nombre+' ausente o fuera de pantalla');
+   if(!fila)continue;
+   const filtros=[...fila.querySelectorAll('.vidrioCaso')];
+   // El orden de los dos colores dentro de un filtro no cambia la luz que deja pasar.
+   const colores=pista.toLowerCase().match(/rojo|verde|azul/g)||[];
+   exigir(colores.length===4&&filtros.length===3,nombre+' sin los dos filtros y la salida');
+   for(let j=0;j<2;j++){
+    const vidrio=filtros[j],fichas=[...vidrio?.querySelectorAll('.lenteCaso')||[]];
+    const leidos=fichas.map(n=>n.innerText.trim().toLowerCase());
+    exigir(enPantalla(vidrio)&&vidrio.innerText.includes('Filtro '+(j+1))&&fichas.length===2&&
+     fichas.every(colorCorrecto)&&leidos.sort().join()===colores.slice(j*2,j*2+2).sort().join(),nombre+' · filtro '+(j+1)+' incorrecto');
+   }
+   exigir(enPantalla(filtros[2])&&/Sale\s*\?/.test(filtros[2].innerText),nombre+' sin espacio para su respuesta');
+  }
+  const botones=[...diario.querySelectorAll('button')],teclas=botones.filter(b=>b.hasAttribute('data-tecla'));
+  exigir(botones.every(b=>enPantalla(b)&&!b.disabled)&&['Cerrar','Deshacer','Borrar','Ayuda de Howard'].every(t=>botones.some(b=>b.innerText.includes(t))),'Faltan controles del panel');
+  exigir(teclas.length===3&&m.teclas.every((t,k)=>teclas[k]?.innerText.trim()===t&&colorCorrecto(teclas[k].querySelector('.lenteCaso'))),'Faltan botones de color');
+ }
  saveSession('invento.garaje.v1',{chasis:0,cabina:0,motor:0,ruedas:0,carga:0,extra:0,color:'#cc5566'});
  saveSession('invento.hangar.v1',{modelo:Array(10).fill(0)});
  saveSession('invento.maquinas.v1',{path:['cinta','ascensor','cinta'],m:2});
@@ -90,7 +126,8 @@ function feria(){
    registro.pistas[i]=Array.from({length:n},(_,k)=>k);entrarCaso(i);
    const id='Feria-'+(i+1)+'-'+(n+1);
    if(n===3){
-    if(!visible('#diario [data-tecla]')||m.pistas.some(t=>!$('contenido').innerText.includes(t)))errores.push(id+' · Panel incompleto');
+    if(i===6)revisarLamparas(id,m);
+    else if(!visible('#diario [data-tecla]')||m.pistas.some(t=>!$('contenido').innerText.includes(t)))errores.push(id+' · Panel incompleto');
     cerrarPanel()
    }else if(!visible('#instrumento .visorCaso')||!visible('#inventoCaso svg,#inventoCaso canvas')||
       !visible('#instrumento [data-operar]')||!$('relato').innerText.trim()||!$('casoTitulo').innerText.includes(m.titulo))errores.push(id+' · Falta invento, pista o acción');

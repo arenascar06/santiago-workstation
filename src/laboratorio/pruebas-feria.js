@@ -1,3 +1,26 @@
+// Los mismos filtros aparecen en la prueba, en el hallazgo y en la libreta.
+const coloresFeria=['Rojo','Verde','Azul'];
+function lamparaFeria(n){
+ const vidrios=[[0,2],[1,2],[0,1],[0,1,2]];
+ const filtros=[[0,1,3,2],[2,1,0,3],[0,1,3,2]][n].map(k=>vidrios[k]);
+ const meta=[2,0,1][n];
+ return {meta,filtros,pareja:filtros.filter(f=>f.length===2&&f.includes(meta))}
+}
+function lenteCaso(k){
+ return '<i class="lenteCaso lente'+k+'">'+coloresFeria[k]+'</i>'
+}
+function compararFiltros(par,resultado=''){
+ const vidrio=(v,n)=>'<span class="vidrioCaso"><small>Filtro '+n+'</small><span>'+
+  (v?v.map(lenteCaso).join(' '):'¿Cuál?')+'</span></span>';
+ return '<div class="compararFiltros">'+vidrio(par[0],1)+'<span aria-hidden="true">→</span>'+vidrio(par[1],2)+
+  '<span aria-hidden="true">→</span><span class="vidrioCaso"><small>Sale</small><span>'+(resultado||'?')+'</span></span></div>'
+}
+function pistaLampara(n,mostrar){
+ const {pareja,meta}=lamparaFeria(n);
+ const tono=coloresFeria[meta].toLowerCase();
+ return compararFiltros(pareja,mostrar?lenteCaso(meta):'')+
+  (mostrar?'<p>Solo pasa el '+tono+' porque es el único color que dejan pasar los dos filtros.</p>':'')
+}
 // Una pista por prueba. Cada control transforma el estado del instrumento.
 // Nunca se compara la posición de un botón con una lista de soluciones.
 function instrumento(i,n,obra,estado,accion){
@@ -22,7 +45,7 @@ function instrumento(i,n,obra,estado,accion){
   ajuste(pasos,11);
   titulo='Lleva la estrella a la marca '+meta;
   panel=escala(11,v,meta)+`<div class="papelCaso" style="--avance:${v/12*100}%">★</div>`;
-  ayuda='Cada toque mueve el papel varios espacios. Puedes pasar la marca y regresar.';
+  ayuda='El botón + avanza y el botón − retrocede. Lleva la estrella a la marca dorada. Puedes pasarla y volver.';
   gana=v===meta;sonido='cinta';break
  }
  case 1:{
@@ -40,7 +63,7 @@ function instrumento(i,n,obra,estado,accion){
   ajuste([[10,-5],[15,-10],[15,-5]][n],60);
   titulo='Prueba la caldera a '+meta+' °C';
   panel=`<div class="termometro"><div style="width:${v/60*100}%"></div></div><strong>${v} °C　${v>=40?'☀ Luz encendida':'◯ Luz apagada'}</strong>`;
-  ayuda='La caldera empieza en 20 °C. Combina calor y frío hasta alcanzar la temperatura indicada.';
+  ayuda='Empiezas en 20 °C. Usa + para calentar y − para enfriar. Mira si se enciende la bombilla al llegar a la meta.';
   gana=v===meta;break
  }
  case 3:{
@@ -82,22 +105,25 @@ function instrumento(i,n,obra,estado,accion){
   panel=`<div class="altimetroCaso"><span style="bottom:${v*11}%">✈</span><strong>Viento ${signo(viento*100)} m</strong><span style="bottom:${meta*11}%">◎</span></div>
   <strong class="lecturaCaso" role="status">Altura con viento · ${altura*100} m</strong>`;
   controles=boton(0,'Bajar','',v===0)+`<strong>${v*100} m</strong>`+boton(1,'Subir','',v===8)+boton(2,'Volar','encender');
-  ayuda='Ajusta la altura de salida. Al volar, el viento empujará tu avión hacia arriba o abajo.';
+  ayuda='Usa Subir o Bajar. Cuando la altura con viento sea igual a la del aro, pulsa Volar.';
   sonido=indice===2?'motor':'salto';break
  }
  case 6:{
-  const fichas=[[0,2],[1,2],[0,1],[0,1,2]];
-  const filtros=[[0,1,3,2],[2,1,0,3],[0,1,3,2]][n].map(k=>fichas[k]);
-  const color=['Rojo','Verde','Azul'],meta=[2,0,1][n];
+  const {filtros,meta}=lamparaFeria(n);
+  const tono=coloresFeria[meta].toLowerCase();
   if(tocado)l=l.includes(indice)?l.filter(k=>k!==indice):[...l.slice(-1),indice];
   const salida=l.reduce((a,k)=>a.filter(c=>filtros[k].includes(c)),[0,1,2]);
-  const lente=k=>'<i class="lenteCaso lente'+k+'">'+color[k]+'</i>';
-  titulo='Deja pasar solo el color '+color[meta].toLowerCase();
-  panel='<div class="juegoFiltros">'+fila(filtros,(a,k)=>boton(k,a.map(lente).join(''),l.includes(k)?'tomada':''))+'</div>';
-  controles='Luz '+(l.length===0?'blanca':salida.map(lente).join(' '));
-  ayuda='Elige dos filtros. Solo pasan los colores que ambos tienen en común. Toca uno para retirarlo.';
+  titulo='Lámpara '+(n+1)+' · Deja pasar solo el '+tono;
+  panel='<div class="juegoFiltros">'+fila(filtros,(a,k)=>boton(k,a.map(lenteCaso).join(''),l.includes(k)?'tomada':'',false,
+   (l.includes(k)?'Quitar':'Elegir')+' filtro '+a.map(t=>coloresFeria[t]).join(' y ')))+'</div>'+
+   compararFiltros(l.map(k=>filtros[k]),l.length===2?salida.map(lenteCaso).join(' '):'');
+  controles='Luz actual '+(l.length===0?'blanca':salida.map(lenteCaso).join(' '));
+  ayuda=!l.length?'Cada botón es un filtro. Elige dos que tengan el '+tono+' en común y ningún otro color.':
+   filtros[l[0]].includes(meta)?'Elige otro filtro que deje pasar el '+tono+' y bloquee los demás colores del primero.':
+   'Este filtro bloquea el '+tono+'. Tócalo para quitarlo y busca otro que sí tenga ese color.';
   gana=l.length===2&&salida.length===1&&salida[0]===meta;
-  if(l.length===2&&!gana)aviso='Cambia un filtro. Busca dos que compartan solo el color '+color[meta].toLowerCase()+'.';
+  if(l.length===2&&!gana)aviso=salida.length>1?'Pasan dos colores. Quita el filtro de tres colores y prueba otro.':
+   'Pasa el '+coloresFeria[salida[0]].toLowerCase()+'. Quita el filtro que no tiene '+tono+' y elige otro.';
   break
  }
  case 7:{
@@ -110,7 +136,7 @@ function instrumento(i,n,obra,estado,accion){
   panel='<div>Meta　'+giros+'</div><div class="ruedasCaso">'+serie(cantidad,k=>
    (k&&l.includes(k-1)?'═':'')+'<div><span style="animation-direction:'+(sentido(k)?'normal':'reverse')+'">⚙</span>'+(sentido(k)?'↻':'↺')+'</div>')+'</div>';
   controles=serie(cantidad-1,k=>boton(k,(k+1)+' y '+(k+2),l.includes(k)?'tomada':''));
-  ayuda='Toca un par para poner o quitar la correa. Con correa giran igual. Sin correa giran en sentidos opuestos.';
+  ayuda='Compara las flechas con la meta. Toca un par para unirlo con correa si deben girar igual. Tócalo otra vez para quitarla.';
   gana=meta.every((d,k)=>sentido(k)===d);
   if(l.length>=necesarias&&!gana)aviso='Revisa la rueda '+(1+meta.findIndex((d,k)=>sentido(k)!==d))+'. Cambia la unión que está a su izquierda.';
   sonido='cinta';break
@@ -124,7 +150,7 @@ function instrumento(i,n,obra,estado,accion){
   }
   panel=`<div class="senalCaso">${fila(clave,(k,z)=>`<span class="lente${k*2} ${l.length>z?'ok':''}" style="animation-delay:${z*.62}s">${l.length>z?'✓':k?'▲':'●'}</span>`)}</div>`;
   controles=boton(0,'● Roja','lente0')+boton(1,'▲ Azul','lente2');
-  ayuda='Lee de izquierda a derecha. Cada toque de la campana debe repetir el símbolo siguiente.';
+  ayuda='Lee de izquierda a derecha. Toca Roja por cada círculo y Azul por cada triángulo. Si te equivocas, vuelve a empezar.';
   gana=l.length===clave.length;sonido=indice?'ascensor':'enlace';break
  }
  case 10:{
@@ -174,7 +200,7 @@ function instrumento(i,n,obra,estado,accion){
   panel=`<div class="estrellasCaso"><span></span>${serie(3,k=>`<span aria-hidden="true">${k+1}</span>`)}
   ${serie(9,k=>(k%3===0?`<span aria-hidden="true">${k/3+1}</span>`:'')+boton(k,v&(1<<k)?'★':'☆',v&(1<<k)?'dorada':'',false,
    'Fila '+(1+Math.floor(k/3))+', columna '+(1+k%3)+', '+(v&(1<<k)?'encendida':'apagada')))}</div>`;
-  ayuda='Toca una estrella. También cambiarán las que están justo arriba, abajo y a los lados. Otro toque deshace el cambio.';
+  ayuda='Toca una estrella para cambiarla de apagada a encendida o al revés. También cambian sus vecinas en cruz. Repite para deshacer.';
   gana=v===511;sonido='pista';break
  }
  }

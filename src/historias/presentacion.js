@@ -3,7 +3,7 @@ const prologo=historia==='tren'?[
  ['El cuento de los viernes','Cada viernes, Vanessa cuenta por la radio una aventura del tren de papel. Santiago la escucha desde el taller.'],
  ['La radio se queda en silencio','Hoy, justo antes de la última parada, Vanessa pasa la hoja. ¡Está en blanco! El tren frena y nadie sabe adónde va.'],
  ['Dos viajeros en el taller','El tren sale de la radio. Dos perros le entregan a Santiago un paquete que hace «ras, ras». ¿Qué lleva dentro?'],
- ['Santiago toma el micrófono','«Mamá, yo voy a descubrirlo y a escribir el final. Cuando oigas mi señal, empieza a contar». ¿Qué señal le darás?']
+ ['Santiago propone un plan','«Mamá, yo voy a descubrirlo y a inventar el final». Elige el primer sonido del programa. Tus decisiones se escucharán en Mi obra.']
 ]:[
  ['La calle de Gabriela','De niña, Gabriela pintó su barrio en la plaza. Cada tarde, dos perros de tinta recorrían la calle del mural.'],
  ['La noche de la tormenta','La lluvia borró los rieles y las casas. Los perros saltaron de la pared y dejaron un rastro de tinta hasta el taller.'],
@@ -14,7 +14,7 @@ function explicarViaje(){
  const entrada=elem('vista').querySelector('.entradaHistoria');
  if(!entrada)return;
  const mapa=entrada.closest('.mapaLibro');
- const resumen=historia==='tren'?'Descubre qué hay en el paquete y crea el final para la radio de Vanessa.':'Dibuja el camino de regreso de los perros y completa el mural de Gabriela.';
+ const resumen=historia==='tren'?'Ayuda a Vanessa a terminar el cuento con tus sonidos y tus palabras.':'Dibuja el camino de regreso de los perros y completa el mural de Gabriela.';
  entrada.innerHTML='<button class="verResumen" onclick="presentarLibro()">▶ Ver historia</button><span>'+
   (mapa?'Aquí puedes practicar. Para seguir el cuento, vuelve a <b>Mi misión</b>.':resumen)+'</span>'
 }
@@ -31,7 +31,7 @@ function artePrologo(toma){
   <g class="ondasPrologo" fill="none" stroke="#ffe486"><path d="M46 30q22-17 43 0M32 17q32-26 69 0"/></g></svg>`;
  const lluvia='<svg class="lluviaPrologo" viewBox="0 0 880 390" stroke="#cef7ff" stroke-width="3">'+Array.from({length:71},(_,j)=>`<path transform="translate(${j*131%920} ${j*71%490-90})" d="m0 0-10 29"/>`).join('')+'</svg>';
  const papel=tren?'<svg class="hojaPrologo" viewBox="0 0 112 132"><path fill="#fff7d8" stroke="#422740" stroke-width="4" d="M3 3h80l26 26v100H3Z"/><path fill="#efa143" stroke="#422740" stroke-width="4" d="M83 3v26h26"/><text x="54" y="86" fill="#c14740" font-weight="bold" font-size="42" text-anchor="middle">?</text></svg>':'';
- const final=tren?['♪ Dos golpes','Papel al viento']:['Redonda','Con raya'];
+ const final=tren?['Dos golpes en la puerta','Una hoja de papel']:['Redonda','Con raya'];
  const huella=raya=>`<svg viewBox="0 0 80 72" width="54"><g fill="#673f44"><ellipse cx="40" cy="48" rx="24" ry="19"/>${[12,30,50,68].map(x=>`<ellipse cx="${x}" cy="${x<20||x>60?27:14}" rx="8" ry="11"/>`).join('')}</g>${raya?'<path d="M24 58 57 37" stroke="#fff6d5" stroke-width="6"/>':''}</svg>`;
  const perros=`<svg class="viajeros" viewBox="0 0 390 160">
  <ellipse cx="195" cy="134" rx="190" ry="14" fill="#111a2d88"/>

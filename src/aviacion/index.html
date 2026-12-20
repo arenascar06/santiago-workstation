@@ -749,6 +749,7 @@ function cuentaMisiones(){
  return missions.map((_,i)=>i<5?!!antiguas[i]:ganadas.has(i+1))
 }
 function premiarMision(){
+ if(mission>=5)parent.anotarActividad?.('Hangar','misión',mission+1,'Completaste la misión '+(mission+1)+'.');
  if(mission<5)parent.award?.(5,mission);
  else if(!ganadas.has(mission+1)){
   ganadas.add(mission+1);

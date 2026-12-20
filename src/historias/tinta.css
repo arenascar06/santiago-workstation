@@ -60,3 +60,41 @@
 .tintaTab .tiModelo svg{display:block;width:35px;height:32px}
 .tintaTab .tiSelloBoton{display:inline-flex;gap:5px;align-items:center}
 .tintaTab .tiRed button svg,.tintaTab .tiSelloBoton svg{vertical-align:middle;pointer-events:none}
+
+/* En reposo se ven todas las pistas, incluso al desactivar las animaciones. */
+.tiReflejo{opacity:.5}
+.tiSiluetas{filter:grayscale(1)}
+@media(prefers-reduced-motion:no-preference){
+ .tiLupa{animation:tiBuscar 3.8s ease-in-out infinite}
+ .tiPisada,.tiPista{transform-box:fill-box;transform-origin:center;animation:tiImprimir .36s ease-out calc(var(--paso,1)*.13s) backwards}
+ .tiSiluetas{animation:tiGrises 4s ease-in-out infinite}
+ .tiReja{animation:tiAbrir 1.2s ease-out}
+ .tiReflejo{animation:tiReflejar 3.2s ease-in-out infinite}
+ .tiFiltroA{animation:tiCruzar 3.6s ease-in-out infinite;--desde:-38px}
+ .tiFiltroB{animation:tiCruzar 3.6s ease-in-out infinite;--desde:38px}
+ .tiCruce{animation:tiDoble 3.6s ease-in-out infinite}
+ .tiOrden{--mov:tiPapeles}
+ .escenaCapitulo .tiOrden{animation:tiPapeles 3.7s ease-in-out infinite}
+ .tiRama{animation:tiSubir .85s ease-out}
+ .tiFlecha{animation:tiApuntar 1.6s ease-in-out infinite}
+ .tiEsquina{transform-box:fill-box;transform-origin:right top;animation:tiDesdoblar .9s ease-out}
+ .tiVisor{animation:tiEnfocar 3.6s ease-in-out infinite}
+ .tiHoja{animation:tiVuelo 3.6s ease-in-out infinite}
+ .tiLuz{animation:tiPrender .38s ease-out calc(var(--paso)*.46s) backwards}
+ .tiRegreso{animation:tiCamino 2.9s ease-out}
+ @keyframes tiBuscar{0%,18%,100%{transform:translateX(0)}47%,68%{transform:translateX(172px)}}
+ @keyframes tiImprimir{from{transform:scale(1.5);opacity:0}}
+ @keyframes tiGrises{0%,100%{filter:grayscale(1) brightness(.44)}45%,70%{filter:grayscale(1)}}
+ @keyframes tiAbrir{from{transform:translateX(-105px)}}
+ @keyframes tiReflejar{0%,100%{opacity:0}45%,72%{opacity:.9}}
+ @keyframes tiCruzar{0%,12%,100%{transform:translateX(var(--desde))}46%,76%{transform:translateX(0)}}
+ @keyframes tiDoble{0%,42%,81%,100%{opacity:0}46%,76%{opacity:1}}
+ @keyframes tiPapeles{0%,100%{transform:translateX(15px) rotate(7deg)}43%,68%{transform:translateX(-16px) rotate(-9deg)}}
+ @keyframes tiSubir{from{transform:translateY(83px)}}
+ @keyframes tiApuntar{50%{transform:translateX(15px)}}
+ @keyframes tiDesdoblar{from{transform:scaleY(.08)}}
+ @keyframes tiEnfocar{0%,100%{transform:translateX(98px)}40%,72%{transform:translateX(0)}}
+ @keyframes tiVuelo{0%{opacity:0;transform:translate(95px,0)}23%,68%{opacity:1}100%{opacity:0;transform:translate(-175px,-10px)}}
+ @keyframes tiPrender{from{opacity:0}}
+ @keyframes tiCamino{from{transform:translateX(-385px)}}
+}

@@ -61,13 +61,16 @@ function comprobarLienzo(e,a,html){
     case 'D03':
       cuantos(/data-ti=/g,d.puntos_desde_1.length);
       cuantos(/stroke-width="6"/g,(a.líneas||d.tinta).length);
-      if(final)contiene('fill="#b2e0ce"');
+      if(e.id==='D03-17'){
+        contiene('data-recorte="taza"');
+        contiene(final?'fill="#ffca69"':'fill="#fff5d5"');
+      }else if(final)contiene('fill="#b2e0ce"');
       comprobado='Silueta de '+d.puntos_desde_1.length+' esquinas y sus trazos';break;
     case 'D04':{
       const barras=a.brazos||[...d.fijos,...d.borrador];
       cuantos(/aria-pressed="true"/g,barras.length);
       cuantos(/<circle /g,barras.length,html);
-      for(const [i,x] of barras)contiene('Muesca '+i+', distancia '+x+'" aria-pressed="true"');
+      for(const [i,x] of barras)contiene('Marca '+i+', distancia '+x+'" aria-pressed="true"');
       comprobado='Reja '+d.eje+' y '+barras.length+' puntas';break;
     }
     case 'D05':
@@ -129,7 +132,7 @@ function comprobarLienzo(e,a,html){
       comprobado=nombre+' · grises '+v.join(', ')+' y diferencias';break;
     }
     case 'A03':{
-      const objeto=['árbol','sombrilla','poste','bici','banco','reloj','pájaro','farol','flor','hueso','árbol','banco','sombrilla','estatua','poste','árbol','arco','perro','estatua','glorieta'][j];
+      const objeto=['taza','sombrilla','poste','bici','banco','reloj','pájaro','farol','flor','hueso','árbol','banco','sombrilla','estatua','poste','árbol','arco','perro','estatua','glorieta'][j];
       repetida(objeto,final?2*d.cantidad:d.fijas.length);
       if(final)contiene('Luz desde el '+a.foco);
       comprobado='Sombras de '+objeto+' y foco';break;

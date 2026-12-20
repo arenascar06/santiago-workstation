@@ -55,6 +55,18 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 .opcionesSala button,.pruebaSala button{display:flex;align-items:center;gap:8px;justify-content:center}
 .opcionesSala svg,.pruebaSala svg{width:23px;height:23px;flex:none}
 .opcionesSala button[aria-pressed=true]{background:#195665;color:#fff6dc}
+.epocas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.epocas button{font-size:16px;padding:10px 4px;font-variant-numeric:tabular-nums}
+.epocas button[aria-pressed=true]{background:#ffcf67;color:#113648}
+.catalogoReal{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.inventoReal{display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.inventoReal svg{width:26px;height:26px;color:#126459;flex:none}
+.inventoReal .anio{font-size:18px;letter-spacing:.04em;border-radius:8px;padding:3px 9px;color:#fff5d4;background:#124d5c}
+.inventoReal .categoria{font-size:15px;color:#126459;font-weight:750}
+.inventoReal h3{font-size:21px}.inventoReal p{font-size:16px;font-weight:500}
+.inventoReal small{margin-top:auto;padding-top:7px;border-top:1px dashed #9cbebc;color:#375968}
+@media(max-width:910px){.epocas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:410px){.epocas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .retosSala{border:2px dashed #82aba5;padding:12px;border-radius:14px}
 .retosSala summary{cursor:pointer;font-weight:bold;color:#175763}
 .retosSala p{margin:12px 0}
@@ -63,7 +75,48 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 .libro>details[open]>summary{margin-bottom:12px}
 .pruebaSala{border-top:5px solid #da7940}.pruebaSala:nth-child(2){border-color:#7966bd}.pruebaSala:nth-child(3){border-color:#289f8e}
 .pruebaSala p{flex:1}
+.bancoPrueba{display:grid;grid-template-columns:minmax(355px,.8fr) minmax(0,1.2fr);gap:18px}
+.bancoPrueba .stack,.bancoPrueba .row{gap:8px}
+.bancoPrueba>.stack{align-content:space-between;gap:16px}
+.bancoPrueba h3{font-size:20px;line-height:1.26}
+.bancoPrueba button{padding:9px 12px;font-size:16px}
+.bancoPrueba .row button{flex:1}
+.bancoPrueba [data-ajuste][aria-pressed=true]{color:#fff;background:#0b766f;box-shadow:0 3px #154f50}
+.monitorPrueba{display:grid;gap:6px;align-content:start}
+.monitorPrueba .lab{border:2px solid #9fbeb7}
+#resultado{padding:10px 13px;background:#e9f3ef;color:#173745;border-left:5px solid #088079;border-radius:9px;font-size:16px}
+#resultado .row{margin-top:8px}
+#resultado svg{display:inline-block;vertical-align:middle;width:21px;height:21px;margin-right:6px}
+#probarJuegos .grid{margin-top:12px}
+@media(min-width:741px) and (max-height:690px){
+ .bancoPrueba{padding:12px 15px}.bancoPrueba button{padding:7px 9px}.monitorPrueba .lab{max-height:172px}
+ .bancoPrueba>.stack{gap:10px}.bancoPrueba h3{font-size:19px}
+ #resultado{font-size:15px;padding:7px 11px}
+}
+@media(max-width:990px){.bancoPrueba{grid-template-columns:1fr}}
 @media(max-height:690px){#aventuras{gap:8px}.libro{padding:10px 14px}.libro>details>summary{padding-top:5px}.rail nav{gap:9px}.rail nav button{padding:10px}}
+#miDiario>h2{float:left;padding:5px 0}
+#pruebasDiario>summary{display:flex;align-items:center;gap:8px;cursor:pointer;width:fit-content;margin-left:auto;border-radius:12px;background:#dbecef;padding:10px 14px;box-shadow:0 3px #a9c6ce}
+#pruebasDiario>summary:hover{background:#c0eddf}
+#pruebasDiario>summary:focus-visible{outline:4px solid #ef922a;outline-offset:3px}
+#pruebasDiario>summary svg{width:23px}
+#pruebasDiario[open]>summary{background:#ffce64;box-shadow:0 3px #d7902b}
+#pruebasDiario[open] .abrirPruebas,#pruebasDiario:not([open]) .volverDiario,#pruebasDiario[open]+#paginaDiaria{display:none}
+#pruebasDiario>.columns,#paginaDiaria{clear:both;margin-top:17px}
+#fechaDiario{max-width:100%;background:#fff3ce;box-shadow:0 3px #cead61}
+#hojaDiario{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+#hojaDiario h3{display:flex;align-items:center;gap:10px}
+#hojaDiario h3 svg{width:30px;height:30px;color:#08796f}
+#accionesDiario{margin:0;list-style:none;padding:0 6px 0 0;overflow-y:auto;max-height:clamp(190px,41dvh,410px);scrollbar-color:#599a91 transparent}
+#accionesDiario li{position:relative;padding:0 0 14px 20px;overflow-wrap:anywhere}
+#accionesDiario li:before{content:"";position:absolute;left:0;top:7px;border:2px solid #205462;background:#ffcb5b;width:8px;height:8px;border-radius:50%}
+#accionesDiario li:not(:last-child):after{content:"";position:absolute;left:5px;top:19px;bottom:-7px;border-left:2px dashed #639f9c}
+#accionesDiario li:last-child{padding-bottom:0}
+#accionesDiario p{font-size:16px;font-weight:500}
+#textoDiario{font-size:18px;line-height:30px;padding:5px 13px 5px 30px;min-height:194px;border-color:#b8cabb;background:linear-gradient(90deg,transparent 19px,#efb5a5 19px 21px,transparent 21px),repeating-linear-gradient(#fffdfa 0 29px,#c3dbdf 29px 30px) 0 5px}
+#estadoDiario{color:#12685b}
+@media(max-width:940px){#hojaDiario{grid-template-columns:1fr}}
+@media(max-width:580px){#miDiario>h2{float:none}#pruebasDiario>summary{margin:9px 0}#fechaDiario{font-size:14px}}
 </style>
 </head>
 <body>
@@ -112,11 +165,11 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 </dialog>
 <script>
 'use strict';
-const videos=@@VIDEOS@@;
+const inventos=@@INVENTOS@@;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const pages=['Mis aventuras','Inventar un reto','Diario','Mis inventos','Cómo funciona','Glosario','Inventos reales','Mis fichas','Experimentos'];
-const grupos=[[0],[8,1],[2],[3,7],[4,5,6]];
+const pages=['Mis aventuras','Inventar un reto','Diario',null,'Biblioteca','Glosario','Inventos reales','Mis fichas','Experimentos'];
+const grupos=[[0],[8,1,7],[2],[4,5,6]];
 const symbols=[
  'M4 5H20V16H4ZM8 20H16M12 16V20M7 12L10 9L13 12L17 8',
  'M9 18H15M10 21H14M9 15C9 12 6 13 6 8A6 6 0 0 1 18 8C18 13 15 12 15 15ZM12 15V10',
@@ -126,7 +179,7 @@ const symbols=[
  'M10 4A6 6 0 1 0 10 16A6 6 0 1 0 10 4M15 15L21 21M8 8H12M8 12H11',
  'M4 9A8 8 0 1 1 5 17M4 4V10H9M12 7V12L16 15',
  'M12 2L15 5L19 6L18 10L19 14L15 15L12 18L9 15L5 14L6 10L5 6L9 5ZM9 10L11 12L15 8M9 16L8 22L12 20L16 22L15 16',
- 'M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21M6 9L9 10M15 10L18 9',
+ 'M8 3H16M10 3V9L4 19Q3 21 6 21H18Q21 21 20 19L14 9V3M7 14H17M10 17H11',
  'M4 16L2 12L9 11L14 3L17 3L15 11H21Q23 13 20 14L14 15L10 21H7L8 15Z',
  'M3 17V11L7 10L10 6H16L19 11L21 12V17H3ZM6 16A2 2 0 1 0 10 16A2 2 0 1 0 6 16M15 16A2 2 0 1 0 19 16A2 2 0 1 0 15 16',
  'M3 12H9L15 6M15 12H21M7 16V20M4 18H10M16 16V20M13 18H19M7 16V12M16 16V12',
@@ -138,7 +191,7 @@ const jump=(j,label)=>`<button class="sun" onclick="parent.openGame(${j})">${lab
 const heading=(title,detail)=>`<h2>${title}</h2><p>${detail}</p>`;
 const field=(id,label,value='',max=360,short=false)=>`<label>${label}${short?`<input id="${id}" maxlength="${max}" value="${esc(value)}">`:`<textarea id="${id}" maxlength="${max}">${esc(value)}</textarea>`}</label>`;
 const list=k=>{const a=parent.readSession('sala.'+k+'.v1',[]);return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[]};
-let notes=list('notas'),patents=list('patentes'),active=0,timer=null,idea=[0,0,0],draft='',medium=0,filter='',lab=0,tick=0;
+let notes=list('notas'),patents=list('patentes'),active=0,timer=null,idea=[0,0,0],draft='',filter='',lab=0,tick=0;
 const save=(k,x)=>{
  const ok=parent.saveSession('sala.'+k+'.v1',x);
  $('state').textContent=ok?'Guardado en este equipo':'Temporal · Mantén la ventana abierta';
@@ -153,8 +206,8 @@ function show(p){
  const grupo=grupos.find(g=>g.includes(p));
  $('nav').innerHTML=grupos.map(g=>`<button data-page="${g[0]}" aria-pressed="${grupo===g}" onclick="show(${g[0]})">${icon(g[0])}${pages[g[0]]}</button>`).join('');
  $('live').textContent='';
- const sub=grupo.length===1?'':`<div class="row opcionesSala">${grupo.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${pages[i]}</button>`).join('')}</div>`;
- $('page').innerHTML=sub+[home,ideas,journal,album,library,glossary,historyPage,patent,experimentos][p]();
+ const sub=grupo.length===1?'':`<div class="row opcionesSala">${grupo.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${i===4?'Imágenes':pages[i]}</button>`).join('')}</div>`;
+ $('page').innerHTML=sub+[home,ideas,journal,null,album,glossary,historyPage,patent,experimentos][p]();
  $('main').scrollTop=0;$('main').focus({preventScroll:true});
 }
 const nombresJuego={
@@ -163,10 +216,10 @@ const nombresJuego={
  Q:["En el cristal de la ventana","Sellos diminutos","El archivo de las motas","La balanza viajera","El río de las chispas","La bóveda de cristal","El peine del arcoíris","El color de la medianoche","El teatro de los átomos","La piel del cielo"],
  P:["Senderos de chispa","Telar de destellos","La rueda de los valores","La aduana de los cielos","Cerraduras de dos ojos","Las campanas de turno","El álbum giratorio","Sellos para el firmamento","El centinela de la noche","Taller de averías"],
  I:["La lupa de cartón","Vecinos del cielo","El árbol de los guiños","Postales con doble fondo","El timbre de la estrella","Todas las ventanas","El telar de palabras","Radio de luciérnagas","La mesa de las pruebas","La llave del relato"],
- R:["El tic del auto rojo","La banda de los cacharros","El fuelle de la radio","El riel de las mitades","El elevador de notas","El silbato de tres notas","Dos perros a la batería","El motor del tiempo","El estribillo viajero","Partitura para el tren"],
- L:["La saca revuelta","El peso de una sílaba","Rimas en el aire","Palabras con dos vidas","El equipo del sustantivo","Las curvas de la voz","La ruta secreta","Puentes entre frases","Cambio de cabina","Cuentos de ida y vuelta"],
- D:["El pulso del tranvía","La caja de siluetas","Ni una fuga de tinta","La reja y su reflejo","Una regla en el bolsillo","Esquinas que salen del papel","Por delante del parque","La piel de las cosas","Dos hocicos en acción","La plaza en viñetas"],
- A:["La bombilla de los seis botes","El dial de los grises","Sombras con correa","El móvil del quiosco","La prensa de los frisos","Vitrales a contraluz","Collage bajo la prensa","El patio de los espejos","La cámara de cartón","La función del mural"]
+ R:["El ritmo de las pisadas","Música con objetos","El volumen de la radio","Un pulso en dos partes","El ascensor de las notas","El silbato de tres notas","El ritmo de los perros","La velocidad del ritmo","La melodía que se repite","Sonidos para la radio"],
+ L:["El aviso desordenado","La sílaba más fuerte","Rimas en el aire","Una palabra, dos ideas","Palabras que van juntas","¿Pregunta o sorpresa?","La ruta de las estaciones","¿Qué pasó y por qué?","¿Quién cuenta el viaje?","Cuentos de ida y vuelta"],
+ D:["La vía del tranvía","Sellos y siluetas","Que no se salga la tinta","La reja y su reflejo","La casa a escala","Cajas con profundidad","Cerca y lejos","Texturas con marcas","Los perros en movimiento","Una historia en dibujos"],
+ A:["Seis colores para la ciudad","Figuras en tonos de gris","Luz y sombras","Adornos en equilibrio","Dibujos que se repiten","Filtros en la ventana","Dibujos en capas","El piso de los espejos","Fotos del barrio","Luces en el mural"]
 };
 const areas={M:'Matemática',F:'Física',Q:'Química',P:'Lógica de programación',I:'Inteligencia artificial',R:'Música · Garaje',L:'Lenguaje · Hangar',D:'Dibujo · Máquinas',A:'Arte · Aparatos'};
 function abrirAventura(id,destino){
@@ -274,32 +327,74 @@ function ideas(){
  return heading('Crear una idea','Elige una tarea, un lugar y una regla. Dibuja tu solución en la Mesa libre o guarda la pregunta en el diario.')+
  `<div class="grid">${['¿Qué hace?','¿Dónde funciona?','¿Qué límite tiene?'].map((s,i)=>`<section class="paper stack"><span class="tag">${i+1} · ${s}</span><h3>${prompts[i][idea[i]]}</h3><button onclick="changeIdea(${i})">Cambiar ↻</button></section>`).join('')}</div>
  <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button class="teal" id="useIdea" onclick="draft=challenge();show(2)">Llevar al diario</button><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
- <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}${go(4,'Ver cómo funciona')}</div></div>`;
+ <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}${go(8,'Probar una máquina')}</div></div>`;
 }
 function changeIdea(i){
  for(let n=0;n<3;n++)if(i===n||i===-1)idea[n]=(idea[n]+1+(i===-1?Math.floor(Math.random()*(prompts[n].length-1)):0))%prompts[n].length;
  show(1);
 }
+function fechaDiarioLocal(){
+ const d=new Date();
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+function guardarDiario(campo){
+ const fecha=campo.dataset.fecha,texto=campo.value;
+ const entradas=list('diario').filter(e=>e.fecha!==fecha);
+ if(texto)entradas.push({fecha,texto});
+ const ok=save('diario',entradas);
+ $('estadoDiario').textContent=ok?'✓ Guardado en este equipo':'Guardado temporal. Mantén el juego abierto.';
+ $('contadorDiario').textContent=texto.length+' / 1200'
+}
+function hojaDiario(fecha,dias=parent.bitacoraDiaria?.()||[]){
+ const acciones=dias.find(d=>d.fecha===fecha)?.acciones||[];
+ const texto=list('diario').find(e=>e.fecha===fecha)?.texto||'';
+ const hoy=fecha===fechaDiarioLocal();
+ const resumen=acciones.length?acciones.map(a=>`<li><strong>${esc(a.nombre)}</strong><p>${esc(a.detalle)}</p></li>`).join(''):
+  `<li>${hoy?'Cuando juegues en el taller, aquí aparecerá un resumen de tu día.':'No hay actividades guardadas para este día.'}</li>`;
+ return `<section class="pad stack"><h3>${icon(6)} Lo que hice</h3><ul id="accionesDiario">${resumen}</ul></section>
+ <section class="paper stack"><h3><svg viewBox="0 0 32 32" stroke="#173e4f" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+ <path fill="#ffca55" d="M3 29 6 19 24 1 31 8 13 26Z"/><path fill="#e9876b" d="M20 5 24 1 31 8 27 12Z"/><path fill="#fff2d1" d="M3 29 6 19 13 26Z"/><path fill="#173e4f" d="M3 29 5 24 8 27Z"/><path d="M10 22 23 9"/></svg>En mis palabras</h3>
+ <label for="textoDiario">${hoy?'¿Cómo te sentiste hoy?':'¿Cómo te sentiste ese día?'} Si quieres, cuenta qué hiciste.</label>
+ <textarea id="textoDiario" data-fecha="${esc(fecha)}" rows="6" maxlength="1200" oninput="guardarDiario(this)" placeholder="Me sentí feliz cuando…">
+${esc(texto)}</textarea>
+ <div class="row spread"><small id="estadoDiario" role="status">Se guarda mientras escribes.</small><small id="contadorDiario">${texto.length} / 1200</small></div></section>`
+}
+function cambiarDiaDiario(fecha){$('hojaDiario').innerHTML=hojaDiario(fecha)}
 function journal(){
- return heading('Diario de pruebas','Guarda una pregunta antes de experimentar. Al regresar, abre la nota para añadir el resultado.')+
- `<div class="columns"><section class="paper stack" id="editor">${noteFields(-1)}</section><section class="stack">
- <h3>Mis notas · ${notes.length}</h3>${notes.length?notes.map((n,i)=>`<button class="frame strip" onclick="editNote(${i})"><span class="note">${esc(n.q)}</span><small>${n.result?'Prueba anotada':'Por probar'} · Abrir →</small></button>`).join(''):`<div class="pad stack"><p>Aún no hay preguntas. Prueba con una de la fábrica de ideas.</p>${go(1)}</div>`}</section></div>`;
+ const hoy=fechaDiarioLocal(),dias=new Set([hoy]),registro=parent.bitacoraDiaria?.()||[];
+ for(const {fecha} of [...registro,...list('diario')]){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(fecha)&&fecha<=hoy&&Number.isFinite(Date.parse(fecha)))dias.add(fecha)
+ }
+ const fechaLarga=new Intl.DateTimeFormat('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const fechas=[...dias].sort().reverse().map(fecha=>`<option value="${fecha}">${fecha===hoy?'Hoy · ':''}${fechaLarga.format(new Date(fecha+'T12:00:00'))}</option>`);
+ return `<div id="miDiario"><h2>Mi diario</h2>
+ <details id="pruebasDiario" ${draft?'open':''}><summary>
+ <span class="abrirPruebas">Notas de experimentos · ${notes.length}</span><span class="volverDiario">← Volver a mi día</span>${icon(2)}</summary>
+ <div class="columns"><section class="paper stack" id="editor">${noteFields(-1)}</section><section class="stack">
+ <h3>Mis notas · ${notes.length}</h3>${notes.length?notes.map((n,i)=>`<button class="frame strip" onclick="editNote(${i})"><span class="note">${esc(n.q)}</span><small>${n.result?'Prueba anotada':'Por probar'} · Abrir →</small></button>`).join(''):`<div class="pad stack"><p>Cuando lleves un experimento al Diario, podrás guardar tus ideas aquí.</p>${go(1)}</div>`}</section></div></details>
+ <section class="stack" id="paginaDiaria"><div class="row"><label for="fechaDiario">Ver día</label>
+ <select id="fechaDiario" onchange="cambiarDiaDiario(this.value)">${fechas.join('')}</select></div>
+ <div class="columns" id="hojaDiario">${hojaDiario(hoy,registro)}</div></section></div>`
+}
+function borradorExperimento(q,guess,result){
+ draft={q,guess,result};show(2)
 }
 function noteFields(i){
- const n=notes[i]||{q:draft};
+ const n=notes[i]||(typeof draft==='string'?{q:draft}:draft);
  return `<h3>${i<0?'Nueva nota':'Editar nota'}</h3>${field('question','Pregunta o título',n.q,160,true)}${field('guess','¿Qué crees que ocurrirá?',n.guess)}${field('result','¿Qué pasó? ¿Qué cambiarías?',n.result)}
  <div class="row"><button id="saveNote" class="sun" onclick="saveNote(${i})">Guardar nota</button>${i>=0?`<button onclick="editNote(-1)">Nueva nota</button><button class="warn" onclick="confirmDelete('notas',${i})">Borrar</button>`:''}</div>`;
 }
-function editNote(i){$('editor').innerHTML=noteFields(i);$('question').focus()}
+function editNote(i){$('pruebasDiario').open=true;$('editor').innerHTML=noteFields(i);$('question').focus()}
 function saveNote(i){
  const n={q:$('question').value.trim(),guess:$('guess').value.trim(),result:$('result').value.trim()};
  if(!n.q){$('question').focus();$('question').placeholder='Falta la pregunta';return}
  if(i>=0)notes[i]=n;else notes.unshift(n);
- draft='';save('notas',notes);show(2);$('live').textContent='Nota guardada.';
+ draft='';const ok=save('notas',notes);show(2);$('pruebasDiario').open=true;
+ $('live').textContent=ok?'Nota guardada.':'La nota es temporal. Mantén el juego abierto.';
 }
 function album(){
  const a=parent.album();
- return heading('Álbum de diseños',a.length+' de 12 fotos. Abre una imagen para verla en grande.')+
+ return heading('Tus capturas',a.length+' de 12 fotos. '+(a.length?'Toca una imagen para verla en grande.':'Aquí aparecen las fotos que tomes en los talleres.'))+
  (a.length?`<div class="files">${a.map((item,i)=>`<button class="frame" onclick="viewPhoto(${i})"><img src="${esc(item.img)}" alt="Diseño guardado"><span class="note">${esc(item.title)}</span></button>`).join('')}</div>`:
  `<div class="paper stack"><h3>Tu primera foto</h3><p>Entra en el Hangar, monta tu avión y pulsa Foto. Encontrarás aquí la imagen al volver.</p><div>${jump(5,'Abrir el Hangar')}</div></div>`);
 }
@@ -339,71 +434,95 @@ function certificate(i){
  const item=patents[i];
  modal(`<section class="cert stack"><div class="row spread"><span class="tag">Invento de Santiago</span><span class="seal">✓</span></div><h2 class="note">${esc(item.name)}</h2>${['problem','how','novel'].map((key,n)=>`<div><strong>${['Problema','Funcionamiento','Novedad'][n]}</strong><p class="note">${esc(item[key])}</p></div>`).join('')}<small>Certificado de juego · El taller de los inventos de Santiago</small></section><button class="warn" onclick="confirmDelete('patentes',${i})">Borrar certificado</button>`);
 }
-const labs=[
- ['Engranajes','La rueda pequeña tiene 16 dientes y la grande tiene 24. ¿Cuál crees que dará más vueltas?','Cada diente que pasa mueve uno de la otra rueda. Al tocarse, giran en sentidos opuestos.',8],
- ['Polea fija','Tira de un extremo de la cuerda. ¿Hacia dónde se moverá la carga?','La cuerda conserva su longitud. Un extremo sube lo mismo que baja el otro. Esta polea cambia la dirección de la fuerza.',8],
- ['Cinta transportadora','Dos rodillos hacen avanzar una banda. ¿Hacia dónde va la parte de abajo?','La caja viaja con la parte de arriba. La banda vuelve por debajo para recoger otra caja.',6]
-];
-function library(){
- return heading('Cómo funciona','Mira un mecanismo en movimiento. Usa Paso para descubrir qué pieza mueve a la siguiente.')+
- `<div class="row"><button aria-pressed="${!medium}" onclick="medium=0;show(4)">Animaciones del taller</button><button id="archive" aria-pressed="${!!medium}" onclick="medium=1;show(4)">Explorar imágenes</button></div>`+
- (medium?archive():`<section class="paper stack"><div class="row">${labs.map(([title],i)=>`<button aria-pressed="${i===lab}" onclick="lab=${i};tick=0;show(4)">${title}</button>`).join('')}</div>
- <p>${labs[lab][1]}</p>
- <svg id="lab" class="lab" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" role="img" aria-label="${labs[lab][0]}">${diagram()}</svg>
- <div class="row"><button id="play" class="sun" onclick="play()">Animar ▶</button><button id="step" onclick="stop();move(tick+10)">Paso</button><button onclick="stop();move(0)">Reiniciar</button><input aria-label="Avance del ensayo" style="flex:1;min-width:130px" type="range" min="0" max="240" id="timeline" value="${tick}" oninput="stop();move(+this.value)"></div>
- <p><strong>Lo que ocurre · </strong>${labs[lab][2]}</p></section>`);
+const labs=['Engranajes','Polea fija','Cinta transportadora'];
+let ajuste=0,pronostico=-1,registrado=false;
+function ensayo(){
+ if(lab===0){
+  const dientes=[24,16,8][ajuste],vueltas=48/dientes;
+  return {cambio:'Cambia la rueda verde',opciones:['24 dientes','16 dientes','8 dientes'],
+   pregunta:'La rueda naranja dará 3 vueltas. ¿Cuántas dará la verde?',respuestas:['6 vueltas','3 vueltas','2 vueltas'],
+   acierto:2-ajuste,dientes,vueltas,
+   resultado:`La rueda verde dio ${vueltas} vueltas. En 3 vueltas, la rueda naranja mueve 48 dientes de la verde. Cada ${dientes} dientes, la verde completa una vuelta.`}
+ }
+ if(lab===1){
+  const cm=[8,16,24][ajuste];
+  return {cambio:'Elige cuánto jalar la cuerda',opciones:['8 cm','16 cm','24 cm'],
+   pregunta:`Si jalas la cuerda ${cm} cm hacia abajo, ¿cuánto subirá la caja?`,respuestas:['8 cm','16 cm','24 cm'],
+   acierto:ajuste,cm,resultado:`La caja subió ${cm} cm. La cuerda no se estira. Cuando un extremo baja, el otro sube la misma distancia. La polea cambia la dirección del movimiento.`}
+ }
+ const lado=ajuste?'izquierda':'derecha';
+ return {cambio:'Elige hacia dónde va la caja',opciones:['A la derecha →','← A la izquierda'],
+  pregunta:`La caja irá hacia la ${lado}. ¿Hacia dónde irá la marca de abajo?`,respuestas:['← A la izquierda','A la derecha →','No se moverá'],
+  acierto:ajuste,resultado:`La marca fue hacia la ${ajuste?'derecha':'izquierda'}. La cinta forma un lazo. Arriba lleva la caja y abajo vuelve en sentido contrario.`}
+}
+function experimentar(i){
+ lab=i;elegirAjuste(0)
+}
+function elegirAjuste(i){
+ ajuste=i;pronostico=-1;tick=0;registrado=false;show(8)
+}
+function predecir(i){
+ pronostico=i;tick=0;show(8);
+ $('play').focus({preventScroll:true})
+}
+function anotarExperimento(){
+ if(tick!==240)return;
+ const e=ensayo();
+ const pregunta=lab===0?`Con ${e.dientes} dientes en la rueda verde, ¿cuántas vueltas da si la naranja da 3?`:e.pregunta;
+ borradorExperimento(pregunta,e.respuestas[pronostico],e.resultado)
+}
+function respuesta(){
+ if(pronostico<0)return 'Elige lo que crees que pasará. Puedes intentarlo todas las veces que quieras.';
+ if(tick<240)return tick?'Observa el movimiento hasta el final para comparar tu respuesta.':'Pulsa «Probar» o avanza paso a paso para comprobar tu idea.';
+ const e=ensayo();
+ return `<strong>${pronostico===e.acierto?'¡Acertaste!':'¡Descubriste algo nuevo!'}</strong> ${e.resultado}
+ <div class="row"><button class="teal" id="anotarExperimento" onclick="anotarExperimento()">${icon(2)}Llevar al Diario</button>
+ <button onclick="experimentar(${(lab+1)%labs.length})">${labs[(lab+1)%labs.length]} →</button></div>`
 }
 function diagram(){
- const t=tick/240;
+ const t=tick/240,e=ensayo();
  const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
- const label=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#174657" font-size="20" font-weight="bold">${s}</text>`;
+ const label=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#174657" font-size="23" font-weight="bold">${s}</text>`;
  function wheel(x,y,r,turn,n,color){
   const teeth=Array.from({length:n},(_,i)=>`<rect x="${r-9}" y="-5" width="15" height="10" rx="2" fill="${color}" transform="rotate(${i*360/n})"/>`).join('');
-  return `<g transform="translate(${x} ${y}) rotate(${turn})">${teeth}${circle(0,0,r-5,color)}${circle(0,0,r*.69,'#e4f2ed')}<path d="M-${r*.74} 0H${r*.74}M0 -${r*.74}V${r*.74}" stroke="${color}" stroke-width="13"/>${circle(0,0,r*.27,'#154858')}${circle(0,0,6,'#fcf1bf')}${circle(r*.81,0,5,'#fff')}</g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${turn})">${teeth}${circle(0,0,r-5,color)}${circle(0,0,r*.69,'#e4f2ed')}<path d="M-${r*.74} 0H${r*.74}M0 -${r*.74}V${r*.74}" stroke="${color}" stroke-width="13"/>${circle(0,0,r*.27,'#154858')}${circle(0,0,6,'#fcf1bf')}${circle(0,-r*.75,5,'#fff')}</g>`;
  }
- if(lab===0)return wheel(283,128,60,1080*t,16,'#cb572b')+wheel(433,128,90,7.5-720*t,24,'#0d8279')+
- label(126,96,'16 dientes')+label(126,134,Math.floor(3*t)+' de 3 vueltas')+label(625,96,'24 dientes')+label(625,134,Math.floor(2*t)+' de 2 vueltas');
+ if(lab===0){
+  const r=60*e.dientes/16;
+  return wheel(283,128,60,1080*t,16,'#cb572b')+wheel(343+r,128,r,180/e.dientes-e.vueltas*360*t,e.dientes,'#0d8279')+
+   label(118,110,'16 dientes')+label(118,149,'Vueltas · '+Math.floor(3*t))+label(632,110,e.dientes+' dientes')+label(632,149,'Vueltas · '+Math.floor(e.vueltas*t))
+ }
  if(lab===1){
-  const y=177-96*t,r=90+96*t;
-  return `<path d="M312 ${y}V62A48 48 0 0 1 408 62V${r}" stroke="#234856" stroke-width="6" fill="none"/>${wheel(360,62,50,96*t*180/(48*Math.PI),0,'#137e79')}
+  const distancia=4*e.cm*t,y=177-distancia,r=90+distancia;
+  return `<path d="M312 ${y}V62A48 48 0 0 1 408 62V${r}" stroke="#234856" stroke-width="6" fill="none"/>${wheel(360,62,50,distancia*180/(48*Math.PI),0,'#137e79')}
   <rect x="264" y="${y}" width="96" height="60" fill="#d87231" rx="8"/><path d="M280 ${y+10}l64 40m0 -40l-64 40" stroke="#ffcf6f" stroke-width="8"/>
   <path d="M408 ${r}v34m-13 -12 13 13 13 -13" stroke="#c74c24" stroke-width="8" fill="none"/>
-  ${label(147,135,'Carga ↑')+label(147,169,Math.round(t*24)+' cm')+label(566,135,'Tirón ↓')+label(566,169,Math.round(t*24)+' cm')}`;
+  ${label(147,119,'Caja ↑')+label(147,154,Math.round(t*e.cm)+' cm')+label(566,119,'Cuerda ↓')+label(566,154,Math.round(t*e.cm)+' cm')}`;
  }
- const x=154+t*448;
+ const viaje=(ajuste?1-t:t)*448;
  return `<path d="M145 118H615A38 38 0 0 1 615 194H145A38 38 0 0 1 145 118Z" stroke="#163a4d" stroke-width="16" fill="none"/>
- <path d="M145 118H615A38 38 0 0 1 615 194H145A38 38 0 0 1 145 118Z" stroke="#f5d071" stroke-dasharray="20 29" stroke-dashoffset="${-448*t}" stroke-width="5" fill="none"/>
- ${[145,615].map(q=>wheel(q,156,36,t*448*180/(38*Math.PI),0,'#0a7f77')).join('')}
- <g transform="translate(${x} 76)"><rect x="-42" y="-33" width="84" height="67" fill="#ce5d31" rx="5"/><rect x="-8" y="-33" width="16" height="67" fill="#ffc659"/></g>
- ${label(380,235,'← Regreso de la banda')}`;
+ <path d="M145 118H615A38 38 0 0 1 615 194H145A38 38 0 0 1 145 118Z" stroke="#f5d071" stroke-dasharray="20 29" stroke-dashoffset="${-viaje}" stroke-width="5" fill="none"/>
+ ${[145,615].map(q=>wheel(q,156,36,viaje*180/(38*Math.PI),0,'#0a7f77')).join('')}
+ <g transform="translate(${156+viaje} 76)"><rect x="-42" y="-33" width="84" height="67" fill="#ce5d31" rx="5"/><rect x="-8" y="-33" width="16" height="67" fill="#ffc659"/></g>
+ ${circle(604-viaje,194,17,'#163a4d')+circle(604-viaje,194,12,'#ff7254')+label(604-viaje,239,'Marca')}`;
 }
 function move(n){
- tick=Math.min(n,240);$('timeline').value=tick;$('lab').innerHTML=diagram();if(tick===240)stop();
+ if(pronostico<0)return;
+ const previo=tick;
+ tick=Math.min(n,240);$('timeline').value=tick;$('lab').innerHTML=diagram();
+ $('step').disabled=tick===240;
+ if(tick===240){
+  stop();
+  if(!registrado){registrado=true;parent.anotarExperimento?.(labs[lab],ensayo().opciones[ajuste])}
+ }
+ if(!previo||previo===240||tick===0||tick===240)$('resultado').innerHTML=respuesta()
 }
-function stop(){clearInterval(timer);timer=null;if($('play'))$('play').textContent='Animar ▶'}
+function stop(){clearInterval(timer);timer=null;if($('play'))$('play').textContent=tick===240?'↻ Repetir':tick?'▶ Seguir':'▶ Probar'}
 function play(){
+ if(pronostico<0)return;
  if(timer){stop();return}
  if(tick===240)move(0);
- $('play').textContent='Pausar';timer=setInterval(()=>move(tick+1),33);
-}
-// Índices de la lámina de revisión local. Solo se muestran las muestras seleccionadas.
-const sampleGroups=[
- ['Escenas filmadas',[5,6,9,10,12,14,15,16,17,19,20,21,23,27,29,31,34,35,36,37,46,47,49,50,51,54,55,56,57,58,59,60,61,62,63,65],'Busca un objeto real y fíjate en sus piezas. Una imagen aislada no permite comprobar cuándo se filmó.'],
- ['Posibles recreaciones',[4,18,38,66],'El vestuario o la puesta en escena sugieren una representación. ¿Qué detalle necesitarías para confirmarlo?'],
- ['Gráficos y dibujos',[22,25,28,30,39,52],'Un esquema puede mostrar algo que la cámara no capta. ¿Qué ayuda a comprender?']
-];
-const labels={
- 4:'Una oficina',5:'Ficheros',6:'Ciclismo',9:'Un automóvil',10:'Un paseo en auto',12:'Un dispositivo',14:'Barco en el agua',15:'Cubierta de barco',16:'Cuerdas en cubierta',17:'Taller',18:'Una escena de época',19:'Un retrato',20:'Ante la pizarra',21:'Un gran mecanismo',22:'Cuaderno de ideas',23:'Un televisor',25:'Un mapa',27:'Texto impreso',28:'Cifras iluminadas',29:'Panel de control',30:'Matriz de luces',31:'Cadena de montaje',34:'Visor',35:'Un aparato doméstico',36:'Un instrumento',37:'Una lámpara',38:'Vestuario de época',39:'Esquema eléctrico',46:'Superficie de paneles',47:'Horno',49:'Un visor',50:'Manos a la obra',51:'Un jardín',52:'Engranajes dibujados',54:'Radios de la rueda',55:'Puertas de garaje',56:'Dentro de la máquina',57:'El interior de un vehículo',58:'En el taller',59:'Mesa de trabajo',60:'Pieza pequeña',61:'Una explicación',62:'Utensilios de cocina',63:'Pelotas de golf',65:'Un modelo',66:'La mesa de estudio'
-};
-function archive(){
- const g=sampleGroups[medium-1];
- return `<div class="stack pad"><p>Busca una pieza que reconozcas y explica qué crees que mueve.</p>
- <div class="row">${sampleGroups.map(([name],i)=>`<button onclick="medium=${i+1};show(4)" aria-pressed="${medium===i+1}">${name}</button>`).join('')}</div><p>${g[2]}</p></div>
- <div class="files">${g[1].map(i=>`<button class="frame" onclick="still(${i})"><img loading="lazy" src="data:image/jpeg;base64,${videos[i][2]}" alt=""><b>${labels[i]}</b></button>`).join('')}</div>`;
-}
-function still(i){
- const [name,s,jpg]=videos[i],g=sampleGroups[medium-1];
- modal(`<span class="tag">${g[0]}</span><h3>${labels[i]}</h3><img src="data:image/jpeg;base64,${jpg}" alt="${labels[i]}"><p>${g[2]}</p><button onclick="$('dialog').close();draft='¿Qué pieza mueve a las demás en '+labels[${i}]+'?';show(2)">Investigar en mi diario</button>`);
+ $('play').textContent='Ⅱ Pausar';timer=setInterval(()=>move(tick+3),40);
 }
 const dictionary=[
  ['Autonomía','Distancia que puedes recorrer antes de quedarte sin combustible o energía.'],
@@ -439,39 +558,60 @@ function glossary(){
  return heading('Glosario','Busca una palabra en los nombres y las explicaciones.')+
  `<label>Buscar entre ${dictionary.length} términos<input type="search" id="search" placeholder="Por ejemplo, energía" value="${esc(filter)}" oninput="filter=this.value;$('terms').innerHTML=terms(filter)"></label><div id="terms" class="grid">${terms(filter)}</div>`;
 }
-const stories=[
- [26,'Imprenta','Copias para compartir','Copiar un libro a mano requería mucho trabajo. Con la imprenta, la misma composición servía para repetir una página muchas veces.','¿Qué partes de una página dejarías fijas para imprimir fichas de un juego?'],
- [21,'Dibujos de Leonardo','Una idea en el papel','Leonardo da Vinci dejó cuadernos con bocetos de máquinas, entre ellas propuestas para elevarse en el aire. Un dibujo ayuda a discutir ideas antes de construirlas.','Dibuja un vehículo imaginario. ¿Qué parte te costaría más probar?'],
- [2,'Ferrocarril','Energía para viajar','Transportar personas y mercancías a gran distancia era un reto. Las locomotoras de vapor aprovecharon la expansión del vapor para mover sus ruedas.','¿Qué cambiarías en la locomotora si se añadieran tres vagones?'],
- [5,'Granville Woods','Mensajes en movimiento','Al crecer las redes de trenes hacía falta intercambiar mensajes. Granville Woods trabajó en sistemas de telegrafía por inducción para comunicar trenes en marcha.','¿Qué señal darías a un tren que se acerca a una vía ocupada?'],
- [39,'Lewis Latimer','Ideas que se entienden','Lewis Latimer aprendió a dibujar detalles de mecanismos para documentos de patentes. También trabajó en el desarrollo de la iluminación eléctrica.','¿Cómo mostrarías por dónde pasa la corriente en tu invento?'],
- [12,'Hermanos Wright','Del taller al aire','Orville y Wilbur Wright trabajaron con bicicletas y estudiaron cómo volar. Experimentaron con las alas y el control del movimiento hasta lograr vuelos con motor.','¿Cómo comprobarías si un cambio de alas ayuda a despegar?']
-];
+const temasInvento={
+ 'Espacio':'M8 13C8 7 14 3 21 3C21 10 17 16 11 16ZM8 10L4 11L2 15L8 14M14 16L13 20L9 22L10 16M6 18L3 21M14 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+ 'Computación':symbols[0],
+ 'Comunicación':'M12 12V21M7 21H17M9 12A3 3 0 1 1 15 12A3 3 0 1 1 9 12M7 7Q3 12 7 17M17 7Q21 12 17 17M4 4Q-2 12 4 20M20 4Q26 12 20 20',
+ 'Robótica':'M4 7H20V21H4ZM12 7V3M10 3H14M1 12V16M23 12V16M9 11V13M15 11V13M9 17H15',
+ 'Exploración':'M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12M7 17L10 10L17 7L14 14ZM10 10L14 14',
+ 'Sonido':'M3 9H7L13 4V20L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
+ 'Videojuegos':'M6 6H18Q21 6 22 17Q22 22 16 16H8Q2 22 2 17Q3 6 6 6ZM5 11H10M7.5 8.5V13.5M15 12h.5M18 10h.5',
+ 'Imagen':symbols[3],
+ 'Transporte':symbols[10]
+};
+const periodos=[...new Set(inventos.map(i=>i.anio-i.anio%5))].sort((a,b)=>a-b);
+let periodo=periodos[0];
+function verPeriodo(anio){
+ periodo=anio;show(6);
+ $('periodo'+anio).focus({preventScroll:true})
+}
 function historyPage(){
- return heading('Inventos reales','Elige una pregunta para investigar en el taller y anótala en tu diario.')+
- `<div class="grid">${stories.map(([n,name,title,summary,q],i)=>`<article class="paper stack"><span class="tag">${name}</span><h3>${title}</h3><p>${summary}</p><strong>${q}</strong><button onclick="draft=stories[${i}][4];show(2)">Investigar en el diario</button></article>`).join('')}</div>`;
+ const ultima=Math.max(...inventos.map(i=>i.anio));
+ const fichas=inventos.filter(i=>i.anio>=periodo&&i.anio<periodo+5).sort((a,b)=>a.anio-b.anio);
+ return `<div class="row spread"><h2>Inventos reales</h2><p>Elige una época para conocer sus inventos.</p></div>
+ <div class="epocas" role="group" aria-label="Explorar por año">${periodos.map(n=>`<button id="periodo${n}" data-periodo="${n}" aria-pressed="${n===periodo}" onclick="verPeriodo(${n})">${n}–${Math.min(n+4,ultima)}</button>`).join('')}</div>
+ <div class="catalogoReal">${fichas.map(i=>`<article class="paper inventoReal" data-anio="${i.anio}">
+ <div class="row"><b class="anio">${i.anio}</b><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="${temasInvento[i.categoria]||symbols[6]}"/></svg><span class="categoria">${esc(i.categoria)}</span></div>
+ <h3>${esc(i.nombre)}</h3><p>${esc(i.descripcion)}</p><small title="${esc(i.url)}">Fuente · ${esc(i.fuente)}</small></article>`).join('')}</div>`
 }
 const pruebas=[
  [5,'Hangar','¿Con qué tanque llega más lejos mi avión?','Arma un avión y revisa su alcance. Cambia solo el tanque y compara las dos distancias.'],
  [6,'Circuito de ratones','¿Cuánta energía gasta una cinta?','En Diseño libre, usa un ratón y una cinta. Pulsa Paso a paso y anota la energía usada. Reinicia y prueba con dos cintas.'],
  [2,'Rutas de reparto','¿Puedo acortar la primera entrega?','Elige la ruta 1. Cuenta los pasos al entregar el paquete. Cambia una curva y vuelve a probar.']
 ];
-function experimentar(i){
- const [j,,q]=pruebas[i];
- if(!notes.some(n=>n.q===q)){
-  notes.unshift({q,guess:'',result:''});
-  if(!save('notas',notes)){show(2);editNote(0);$('live').textContent='La nota es temporal. Mantén el juego abierto.';return}
- }
- parent.openGame(j)
-}
 function experimentos(){
- return heading('Experimentos','Elige una prueba. Guardaré la pregunta en tu diario para que puedas anotar el resultado al volver.')+
- `<div class="grid">${pruebas.map(([j,nombre,q,pasos],i)=>{
-  const indice=notes.findIndex(n=>n.q===q);
-  return `<article class="paper stack pruebaSala"><span class="tag">${nombre}</span><h3>${q}</h3><p>${pasos}</p>
-  <button class="teal" data-experimento="${i}" onclick="experimentar(${i})">${icon(j===5?9:j===6?12:10)}${indice<0?'Probar':'Repetir la prueba'} →</button>
-  ${indice<0?'':`<button onclick="show(2);editNote(${indice})">${notes[indice].result?'Leer mi resultado':'Anotar qué pasó'}</button>`}</article>`
- }).join('')}</div>`
+ const e=ensayo(),bloqueo=pronostico<0?' disabled':'';
+ return `<div class="row spread"><h2>Prueba una máquina</h2>
+ <div class="row" role="group" aria-label="Elige una máquina">${labs.map((nombre,i)=>`<button data-experimento="${i}" aria-pressed="${i===lab}" onclick="experimentar(${i})">${nombre}</button>`).join('')}</div></div>
+ <section class="paper bancoPrueba">
+ <div class="stack">
+ <div class="stack"><span class="tag">1 · ${e.cambio}</span>
+ <div class="row">${e.opciones.map((s,i)=>`<button data-ajuste="${i}" aria-pressed="${i===ajuste}" onclick="elegirAjuste(${i})">${s}</button>`).join('')}</div></div>
+ <div class="stack"><span class="tag">2 · ¿Qué crees que pasará?</span><h3>${e.pregunta}</h3>
+ <div class="row">${e.respuestas.map((s,i)=>`<button data-pronostico="${i}" aria-pressed="${i===pronostico}" onclick="predecir(${i})">${s}</button>`).join('')}</div></div>
+ <div class="stack"><span class="tag">3 · Comprueba tu idea</span>
+ <div class="row"><button class="sun" id="play" onclick="play()"${bloqueo}>${tick===240?'↻ Repetir':tick?'▶ Seguir':'▶ Probar'}</button>
+ <button id="step" onclick="move(tick+20);stop()"${bloqueo}${tick===240?' disabled':''}>Paso a paso</button>
+ <button id="reiniciarExperimento" onclick="elegirAjuste(ajuste)">↻ Reiniciar</button></div></div>
+ </div>
+ <div class="monitorPrueba">
+ <svg id="lab" class="lab" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" role="img" aria-label="${labs[lab]}">${diagram()}</svg>
+ <input aria-label="Avance de la prueba" type="range" min="0" max="240" id="timeline" value="${tick}" oninput="move(+this.value);stop()"${bloqueo}>
+ <div id="resultado" role="status">${respuesta()}</div>
+ </div></section>
+ <details class="retosSala" id="probarJuegos"><summary>Probar en los juegos · Hangar, Circuito de ratones y Rutas de reparto</summary>
+ <div class="grid">${pruebas.map(([j,nombre,q,pasos])=>`<article class="paper stack pruebaSala"><span class="tag">${nombre}</span><h3>${q}</h3><p>${pasos}</p>
+ <button class="teal" data-taller="${j}" onclick="stop();parent.openGame(${j})">${icon(j===5?9:j===6?12:10)}Abrir ${nombre} →</button></article>`).join('')}</div></details>`
 }
 // La actualización solo comienza con un clic de confirmación. Abrir la ventana
 // no consulta la red y las respuestas de una búsqueda cerrada se descartan.

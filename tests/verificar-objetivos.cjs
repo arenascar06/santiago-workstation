@@ -24,6 +24,68 @@ async function jugar(j){
   }
   throw Error('No se encontró una solución para la misión')
  };
+ function probarAparato(i,caso){
+  const meta=missions[i],pasos=meta.tests.length;
+  const tocar=selector=>{
+   const b=q(selector);
+   if(!b)throw Error('Falta '+selector);
+   const {left,top,width,height}=b.getBoundingClientRect();
+   if(!b.contains(document.elementFromPoint(left+width/2,top+height/2)))throw Error('Control tapado '+selector);
+   clic(selector)
+  };
+  function probar(pilaVacia){
+   // Acelera solo la espera entre condiciones. Cada avance lo ejecuta el juego.
+   const esperar=window.setTimeout;
+   let seguir;
+   window.setTimeout=(fn,ms,...args)=>{
+    if(ms!==850)return esperar(fn,ms,...args);
+    seguir=fn;return null
+   };
+   try{
+    tocar('#run');
+    for(let t=0;t<pasos;t++){
+     if(!q('#scene svg')||!q('#sequence [data-step="'+t+'"][aria-current=true]')||!seguir)throw Error('Falta dibujo, indicador o avance en la prueba '+(t+1));
+     if(pilaVacia&&q('#wire .corriente'))throw Error('Una pila vacía dejó pasar corriente');
+     if(i===0&&!pilaVacia&&t===2&&!q('#wire .corriente'))throw Error('La pila llena no activó la luz a 40 °C');
+     const avanzar=seguir;seguir=null;avanzar()
+    }
+   }finally{window.setTimeout=esperar}
+  }
+  if(i%10===0)elegir('#grupo',i/10);
+  tocar('[data-level="'+i+'"]');
+  caso.nombre=meta.title;
+  caso.pasos=pasos;
+  caso.piezas=configurar(meta.slots.length,p=>report(i,p).every(r=>r.pass));
+  const montaje=i?caso.piezas.slice():[0,1,0];
+  const cambiar=i%montaje.length;
+  if(i)montaje[cambiar]=(montaje[cambiar]+1)%3;
+  const pieza=(n,k)=>tocar('[data-slot="'+n+'"][data-choice="'+k+'"]');
+  for(const [n,k] of montaje.entries()){
+   if(!q('#run').disabled||document.querySelectorAll('[data-slot="'+n+'"]').length!==3)throw Error('Opciones del paso '+(n+1));
+   if(!q('[data-stage="'+n+'"][aria-current=true]')||!q('#description').innerText.trim()||!q('#tip').innerText.trim())throw Error('Paso sin orientación');
+   pieza(n,k)
+  }
+  if(i===0&&(!/pila (está )?vacía/i.test(q('#description').innerText)||q('#wire .corriente')))throw Error('Falta el aviso de pila vacía antes de probar');
+  probar(i===0);
+  const fallo=q('#sequence .bad[aria-current=true]');
+  caso.aviso=q('#description').innerText.trim();
+  if(!fallo||!q('#next').hidden||parent.progress(7)[i])throw Error('Una prueba fallida dio un premio o no señaló el fallo');
+  const incorrecta=meta.slots[cambiar][montaje[cambiar]+1];
+  if(!q('[data-stage="'+cambiar+'"].revisar')||!q('#result').innerText.includes('Revisa el paso '+(cambiar+1))||
+     !caso.aviso.includes(incorrecta)||!/Se esperaba .+Resultado/.test(caso.aviso)||!q('#tip').innerText.trim())throw Error('No se explicó cómo corregir '+incorrecta);
+  if(i===0){
+   if(!/pila (está )?vacía/i.test(caso.aviso)||!/no pasa corriente/i.test(q('#estadoPieza').innerText)||q('#wire .corriente'))throw Error('Falta la causa o el efecto de la pila vacía');
+   caso.pilaVacia=true
+  }
+  for(const [n,k] of caso.piezas.entries())if(montaje[n]!==k){
+   tocar('[data-stage="'+n+'"]');pieza(n,k)
+  }
+  probar(false);
+  if(q('#next').hidden||document.querySelectorAll('#sequence .ok').length!==pasos||!parent.progress(7)[i])throw Error(q('#description').innerText);
+  if(!q('#tip').innerText.trim()||/undefined|NaN/.test(q('#tip').innerText))throw Error('Falta el aprendizaje final');
+  tocar('#next');
+  if(!q('[data-level="'+((i+1)%50)+'"][aria-current=true]'))throw Error('No avanzó a la siguiente misión')
+ }
  const informe=[];
  for(let i=0;i<50;i++){
   const caso={n:i+1};
@@ -63,20 +125,7 @@ async function jugar(j){
     cancelAnimationFrame(frame);
     for(let n=0;!attempt.finished&&n<121;n++)finishStep();
     if(attempt.error||!completed[indiceMision(id)])throw Error('Viaje sin completar')
-   }else if(j===7){
-    if(i%10===0)elegir('#grupo',i/10);
-    clic('[data-level="'+i+'"]');
-    const meta=missions[i];
-    caso.piezas=configurar(meta.slots.length,p=>report(i,p).every(r=>r.pass));
-    for(const [n,k] of caso.piezas.entries())clic('[data-slot="'+n+'"][data-choice="'+k+'"]');
-    clic('#run');
-    for(let t=0;t<meta.tests.length;t++){
-     if(!q('#scene svg')||!q('#sequence button[aria-current=true]'))throw Error('Falta dibujo o indicador');
-     clearTimeout(timer);step++;tick()
-    }
-    if(mode!=='win'||q('#next').hidden)throw Error(q('#description').innerText);
-    caso.pasos=meta.tests.length
-   }
+   }else if(j===7)probarAparato(i,caso);
    if(!parent.progress(j)[i])throw Error('Falta el premio en el laboratorio');
    caso.ok=true
   }catch(e){caso.error=e.message;caso.ok=false}
@@ -103,9 +152,13 @@ async function jugar(j){
     await p.evaluate(()=>home())
    }
    await p.reload({timeout:90000});
-   for(const {j} of juegos){
-    const total=await p.evaluate(n=>progress(n).filter(Boolean).length,j);
-    if(total!==50)errores.push('Tras recargar, juego '+j+' con '+total+' victorias')
+   for(const {j,casos} of juegos){
+    const guardadas=await p.evaluate(n=>progress(n),j);
+    if(guardadas.filter(Boolean).length!==50)errores.push('Tras recargar, el juego '+j+' no tiene 50 victorias');
+    for(const caso of casos){
+     caso.guardada=!!guardadas[caso.n-1];
+     if(!caso.guardada)errores.push('Tras recargar, falta el premio '+j+'-'+caso.n)
+    }
    }
    await p.close()
   }

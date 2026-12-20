@@ -153,6 +153,19 @@ for(let i=0;i<12;i++)ctx.avanzarLuz();
 for(const [nombre,c,i] of [['Amanda',3,6],['Carmen',3,7],['Carmen',3,13],['Howard',4,9],['Amanda',4,12]])oir(nombre,tomas[c][i].texto);
 ctx.repetirDialogo();const finalAnterior=activa;ctx.salirCielo();finalAnterior.fin();assert.equal(activa,null);
 assert.equal(el('sonido').disabled,false);
+// La recomendación sigue el portal elegido y también sirve al saltar de fila.
+for(const s of 'MFQPI'){
+ run('jugador=perfil()');
+ ctx.plaza(s);
+ assert(el('escena').innerHTML.includes('onclick="jugar(\''+s+'01-01\')"'));
+ assert(el('escena').innerHTML.includes('efectoProyector efecto'+s));
+ run('jugador.resueltos=guion.juegos.'+s+'01.misiones[0].escenarios.slice()');
+ assert.equal(run('rumboCielo(resumen(jugador),"'+s+'").id'),s+'01-06');
+ assert.notEqual(run('rumboCielo(resumen(jugador)).id[0]'),s)
+}
+run('jugador=perfil()');
+ctx.jugar('F08-15');ctx.editar(run('actual.solucion'));ctx.siguiente();
+assert.equal(run('actual.id'),'F08-11','Siguiente recupera un hueco de la misma fila');
 const cierres=[],efectos=[];
 ctx.parent.efecto=k=>efectos.push(k);
 let total=0;
@@ -160,10 +173,20 @@ for(const b of run('juegos')){
  run('jugador=perfil()');
  for(const e of b.misiones.flatMap(m=>m.retos)){
   ctx.jugar(e.id);assert(!run('ensayo.cerrado'),e.id);
+  const fila=b.misiones.find(m=>m.escenarios.includes(e.id));
+  assert(el('fase').textContent.includes(ctx.pruebaCielo(fila)),e.id);
+  assert.equal(el('motivoPieza').textContent,run('proyectosCielo.'+b.id+'[0]'),e.id);
+  assert(el('metaPieza').textContent.includes(guion.salas[b.id[0]].modulo),e.id);
+  assert.equal(el('filaPruebas').innerHTML.match(/<i /g).length,5,e.id);
+  if(b.id==='P01')assert.match(el('montaje').innerHTML,/enchufeMeta/,e.id);
   ctx.editar(structuredClone(e.solucion));assert(run('ensayo.cerrado'),e.id);
   assert.match(el('fiesta').innerHTML,/confeti/,e.id);total++
   const m=b.misiones.find(m=>m.escenarios.at(-1)===e.id);
   if(m){
+   assert.equal(el('filaPruebas').innerHTML.match(/ganada/g).length,5,e.id);
+   assert.equal(el('motivoPieza').textContent,run('usosCielo.'+b.id[0]),e.id);
+   assert(el('lecturaPremio').innerHTML.includes(ctx.pruebaCielo(m)),e.id);
+   if(m===b.misiones[0])assert.match(el('lecturaPremio').innerHTML,/claveCarta/,e.id);
    cierres.push(activa.texto);
    oir('Amanda',m.escena_de_cierre.texto);
    if(m===b.misiones[0])oir('Amanda',tomas[0][2].texto)

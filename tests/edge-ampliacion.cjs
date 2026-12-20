@@ -158,16 +158,37 @@ async function probar(browser,dir){
   await foto('simulacion-maquinas');
   await maquinas.locator('#reset').click();
   let sala=await abrir(9);
-  const secciones=['Mis aventuras','Crear una idea','Diario','Álbum','Cómo funciona','Glosario','Inventos reales','Fichas de inventos','Experimentos'];
+  const secciones=['Mis aventuras','Crear una idea','Diario',null,'Tus capturas','Glosario','Inventos reales','Fichas de inventos','Experimentos'];
   const ver=async i=>{
-   const pagina=[0,8,2,3,4,4,4,3,8][i];
+   const pagina=[0,8,2,null,4,4,4,8,8][i];
    await sala.locator(`[data-page="${pagina}"]`).click();
    if(pagina!==i)await sala.locator(`[data-sub="${i}"]`).click()
   };
-  assert.equal(await sala.locator('[data-page]').count(),5);
+  assert.equal(await sala.locator('[data-page]').count(),4);
+  assert.equal(await sala.locator('[data-page="3"]').count(),0);
+  async function comprobarControles(selectores){
+   const fuera=await sala.evaluate(selectores=>{
+    const inicio=document.getElementById('main');
+    const errores=[];
+    if(inicio.scrollWidth>inicio.clientWidth+1)errores.push('desborde horizontal');
+    for(const selector of ['#home','#actualizarJuego','[data-page]',...selectores]){
+     const nodos=document.querySelectorAll(selector);
+     if(!nodos.length)errores.push('falta '+selector);
+     for(const nodo of nodos){
+      const {left,right,top,bottom,width,height}=nodo.getBoundingClientRect();
+      const centro=document.elementFromPoint(left+width/2,top+height/2);
+      if(!width||!height||left<0||right>innerWidth||top<0||bottom>innerHeight||!nodo.contains(centro))errores.push(selector+' a '+top+'…'+bottom);
+     }
+    }
+    return errores;
+   },selectores);
+   assert.deepEqual(fuera,[],'Controles inaccesibles en la Sala a '+page.viewportSize().height+' px · '+fuera.join(', '));
+  }
+  const diario='Probé con tres aviones.\n¿Cuál llegará más lejos mañana?';
   const certificado={name:'Lámpara de bolsillo',problem:'Alumbrar el camino',how:'Un sensor abre el circuito con luz.',novel:'Ajuste para leer en la feria'};
   const nota={guess:'Con más piezas gastará más energía.',result:'La segunda cinta consume un punto más.'};
   for(const [i,nombre] of secciones.entries()){
+   if(!nombre)continue;
    await ver(i);
    assert.ok((await sala.locator('#page').innerText()).toLowerCase().includes(nombre.toLowerCase()),nombre);
    if(i===0){
@@ -175,7 +196,24 @@ async function probar(browser,dir){
     assert.equal(await sala.locator('[data-aventura]').count(),3);
     assert.ok(await sala.locator('[data-aventura]').last().evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight))
    }
-   if(i===8)assert.equal(await sala.locator('[data-experimento]').count(),3);
+   if(i===8){
+    assert.equal(await sala.locator('[data-experimento]').count(),3);
+    await comprobarControles(['[data-experimento]','[data-ajuste]','[data-pronostico]','#play','#step']);
+    await sala.click('[data-experimento="1"]');
+    await sala.click('[data-ajuste="1"]');
+    await sala.click('[data-pronostico="0"]');
+    await sala.click('#step');
+    assert.equal(await sala.locator('#timeline').inputValue(),'20');
+    await sala.click('#play');
+    await sala.waitForFunction(()=>document.getElementById('timeline').value==='240',null,{timeout:15000});
+    assert.match(await sala.locator('#resultado').innerText(),/La caja subió 16 cm/);
+    await foto('sala-experimento');
+    await sala.click('#anotarExperimento');
+    for(const campo of ['question','guess','result'])assert((await sala.locator('#'+campo).inputValue()).trim(),campo);
+    await ver(8);
+    await sala.click('#reiniciarExperimento');
+    assert.equal(await sala.locator('#timeline').inputValue(),'0');
+   }
    if(i===1){
     nota.question=await sala.locator('#challenge').textContent();
     await foto('sala-1');
@@ -187,15 +225,29 @@ async function probar(browser,dir){
     for(const k of ['guess','result'])await sala.locator('#'+k).fill(nota[k]);
     await sala.locator('#saveNote').click();
     assert.match(await sala.locator('#live').textContent(),/guardada/);
+    await ver(2);
+    await comprobarControles(['#fechaDiario','#textoDiario']);
+    const registro=await sala.locator('#accionesDiario').innerText();
+    assert.match(registro,/Hangar/);
+    assert.match(registro,/Circuito de ratones/);
+    await sala.locator('#textoDiario').fill(diario);
    }
-   if(i===3)await sala.locator('.files img').first().waitFor();
    if(i===4){
-    await sala.locator('#step').click();
-    assert.equal(await sala.locator('#timeline').inputValue(),'10');
+    await sala.locator('.files img').first().waitFor();
+    assert.equal(await sala.locator('[data-experimento]').count(),0);
    }
    if(i===5){
     await sala.locator('#search').fill('energia');
     assert.match(await sala.locator('#terms').textContent(),/Energía/);
+   }
+   if(i===6){
+    assert.equal(await sala.locator('[data-periodo]').count(),6);
+    for(let anio=2000;anio<=2025;anio+=5){
+     await sala.click('[data-periodo="'+anio+'"]');
+     const fechas=await sala.locator('[data-anio]').evaluateAll(xs=>xs.map(n=>Number(n.dataset.anio)));
+     assert(fechas.length>=4&&fechas.every(y=>y>=anio&&y<anio+5&&y<=2026));
+    }
+    assert.equal(await sala.getByText(/investigar en (mi|el) diario/i).count(),0)
    }
    if(i===7){
     for(const [k,v] of Object.entries(certificado))await sala.locator('#'+k).fill(v);
@@ -207,11 +259,25 @@ async function probar(browser,dir){
    }
    await foto('sala-'+i);
   }
-  pruebas.push('Sala · cinco secciones, idea al diario, álbum, animaciones, glosario y ficha');
+  await page.setViewportSize({width:1366,height:600});
+  await ver(8);
+  await comprobarControles(['[data-experimento]','[data-ajuste]','[data-pronostico]','#play','#step']);
+  await foto('sala-experimentos-600');
+  await ver(2);
+  if(await sala.locator('#pruebasDiario').evaluate(n=>n.open))await sala.locator('#pruebasDiario summary').click();
+  await comprobarControles(['#fechaDiario','#textoDiario']);
+  assert.equal(await sala.locator('#textoDiario').inputValue(),diario);
+  await foto('sala-diario-600');
+  await page.setViewportSize(viewport);
+  pruebas.push('Sala · cuatro secciones, actividad automática y diario, idea, álbum, simulación, biblioteca, glosario y ficha');
   await page.reload({waitUntil:'load',timeout:90000});
   sala=await abrir(9);
   await ver(2);
-  await sala.locator('button.frame').first().click();
+  assert.equal(await sala.locator('#textoDiario').inputValue(),diario);
+  const notas=sala.locator('#pruebasDiario');
+  if(!await notas.evaluate(n=>n.open))await notas.locator('summary').click();
+  assert.equal(await notas.locator('button.frame').count(),1);
+  await notas.locator('button.frame').first().click();
   for(const [k,v] of Object.entries(nota))assert.equal(await sala.locator('#'+k).inputValue(),v);
   await ver(7);
   await sala.locator('button.frame').first().click();

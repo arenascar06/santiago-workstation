@@ -121,16 +121,16 @@ dialog p{margin:12px 0}
 <div id="slots"></div><p class="alert" id="feedback" role="status"></p>
 </dialog>
 <dialog id="examples"><div class="row"><h2>Elige una plantilla</h2><button data-close>Cerrar</button></div>
-<p>Prueba a cambiar sus piezas. Guarda tu modelo en una plaza antes de abrir otro si quieres conservarlo.</p><div id="samples"></div></dialog>
-<dialog id="confirm"><h2>¿Vaciar el plano?</h2><p>Se quitarán las piezas de la mesa. Tus cuatro plazas quedarán intactas.</p><div class="row"><button data-close>Seguir construyendo</button><button id="clearYes">Vaciar plano</button></div></dialog>
+<p>Puedes cambiar las piezas de cualquier plantilla. Para conservar tu diseño actual, guárdalo en «Mis planos» antes de abrir otra.</p><div id="samples"></div></dialog>
+<dialog id="confirm"><h2>¿Vaciar el plano?</h2><p>Se quitarán las piezas de la mesa. Los diseños guardados en «Mis planos» se conservarán.</p><div class="row"><button data-close>Seguir construyendo</button><button id="clearYes">Vaciar plano</button></div></dialog>
 <dialog id="guide"><div class="row"><h2>Las pistas de Howard</h2><button data-close>Cerrar</button></div>
 <ol>
-<li>Elige una familia, una pieza y un color. Pulsa en el plano. Puedes usar la misma pieza todas las veces que quieras. Arrastra para construir una hilera.</li>
+<li>Elige un grupo, una pieza y un color. Pulsa en el plano. Puedes usar la misma pieza todas las veces que quieras. Arrastra para colocar una fila de piezas.</li>
 <li>El contorno verde indica que cabe. Las piezas de base encajan entre sí. Las piezas de encima, como ruedas o ventanas, se pueden montar sobre la base.</li>
 <li>Pulsa <b>Elegir</b> y arrastra una pieza para moverla. Mantén <b>Alt</b> para elegir la base si hay otra encima. Usa las flechas para ajustar su posición.</li>
 <li><b>Girar</b> da un cuarto de vuelta. <b>Copiar</b> prepara una pieza igual. Pulsa donde quieras colocarla. <b>Quitar</b> retira la pieza elegida.</li>
 <li>Acerca el plano con la rueda del ratón. Usa <b>Mover vista</b> o mantén pulsada la barra espaciadora y arrastra. <b>Ver todo</b> centra el diseño.</li>
-<li><b>Probar</b> enciende luces y mueve las piezas animadas. Es una prueba visual. <b>Guardar</b> conserva hasta cuatro diseños con nombre.</li>
+<li><b>Probar</b> enciende luces y mueve las piezas animadas. Es una prueba visual. En <b>Mis planos · Guardar</b> puedes guardar hasta cuatro diseños con nombre.</li>
 </ol></dialog>
 <script>
 'use strict';
@@ -462,6 +462,7 @@ function persist(){
  clearTimeout(auto);
  if(!dirty)return;
  const ok=savePlan(store,KEY,plan.record());
+ parent.anotarActividad?.('Mesa libre','diseño','plano','Trabajaste en un plano de '+plan.parts.size+(plan.parts.size===1?' pieza.':' piezas.'));
  $('storage').textContent=ok?'Borrador guardado':'Guardado temporal';
  dirty=!ok;
 }
@@ -697,7 +698,7 @@ function listSlots(){
  slots.forEach((v,i)=>{
   const section=document.createElement('div');section.className='model';
   const title=document.createElement('b');
-  title.textContent=(i+1)+' · '+(v?v.name:'Plaza libre');
+  title.textContent=(i+1)+' · '+(v?v.name:'Espacio libre');
   section.append(title,v?preview(v,500,170):document.createElement('canvas'));
   const row=document.createElement('div');row.className='row';
   row.innerHTML='<button data-save="'+i+'" class="primary">'+(overwrite===i?'Confirmar cambio':'Guardar aquí')+'</button><button data-load="'+i+'" '+(v?'':'disabled')+'>Abrir</button>';
@@ -711,12 +712,12 @@ $('slots').onclick=e=>{
  const save=e.target.dataset.save,load=e.target.dataset.load;
  if(save!==undefined){
   const i=+save;
-  if(slots[i]&&overwrite!==i){overwrite=i;listSlots();$('feedback').textContent='Ya hay un plano. Pulsa Confirmar cambio para reemplazarlo.';return}
+  if(slots[i]&&overwrite!==i){overwrite=i;listSlots();$('feedback').textContent='Ya hay un plano aquí. Si pulsas «Confirmar cambio», tu diseño reemplazará al anterior.';return}
   plan.name=$('name').value.trim().slice(0,36)||'Mi invento';
   slots[i]=plan.record();
   const ok=savePlan(store,KEY+'.'+i,slots[i]);
   dirty=true;persist();update();
-  overwrite=-1;listSlots();$('feedback').textContent=ok?'¡Plano guardado en la plaza '+(i+1)+'!':'Guardado temporal. Esta plaza se perderá al salir de Planos.';
+  overwrite=-1;listSlots();$('feedback').textContent=ok?'¡Plano guardado en el espacio '+(i+1)+'!':'Guardado temporal. Al salir se perderá esta copia del plano.';
  }else if(load!==undefined&&slots[+load]){
   replace(slots[+load]);$('modelsDialog').close();
  }

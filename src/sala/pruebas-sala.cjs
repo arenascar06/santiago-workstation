@@ -1,10 +1,12 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const videos=require('./videos.json');
-assert.equal(videos.length,67);
-const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8').replace('@@VIDEOS@@',()=>JSON.stringify(videos));
+const inventos=require('./inventos.json');
+const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8').replace('@@INVENTOS@@',()=>JSON.stringify(inventos));
 const code=html.split('<script>')[1].split('</script>')[0];
-assert(!code.includes('@@VIDEOS@@'));
+assert.doesNotMatch(code,/@@(?:VIDEOS|INVENTOS)@@|sampleGroups|Investigar en (?:mi|el) diario/);
+const notaAnterior={q:'¿Cómo se mueve la rueda?',guess:'Con la cinta',result:'Giró.'};
 const memory={'album.v1':[{title:'A < B',img:'data:image/png;base64,AA=='}],'cielo.v1':{resueltos:['F01-01','F01-01','F02-03']}};
+memory['sala.notas.v1']=[{...notaAnterior}];
+memory['sala.diario.v1']=[{fecha:'2025-03-10',texto:'Dibujé un avión.'}];
 let timer,allow=true;
 function create(){
  const nodes={};
@@ -25,40 +27,124 @@ ctx.parent.ganadasExtra=()=>45;ctx.show(0);
 assert(page().includes('400 de 400')&&page().includes('¡Has superado todas las pruebas'));
 delete ctx.parent.ganadasExtra;ctx.show(0);
 assert.equal((page().match(/data-room=/g)||[]).length,8);
-for(let i=0;i<9;i++){
+for(const i of [0,1,2,4,5,6,7,8]){
  ctx.show(i);assert.match(page(),/<h2[ >]/);assert(!page().includes('undefined'));
- for(const [,action] of page().matchAll(/on(?:click|input|submit)="([^"]+)"/g))vm.compileFunction(action,[]);
+ for(const [,action] of page().matchAll(/on(?:click|input|submit|change)="([^"]+)"/g))vm.compileFunction(action,[]);
 }
-assert.equal((dom('nav').innerHTML.match(/data-page=/g)||[]).length,5);
+assert.equal((dom('nav').innerHTML.match(/data-page=/g)||[]).length,4);
+assert.doesNotMatch(dom('nav').innerHTML,/Mis inventos|data-page="3"/);
+assert.match(page(),/data-sub="7"[^>]*>.*Mis fichas/);
 assert(!page().includes('Guía del profesor'));
 assert.equal((page().match(/data-experimento=/g)||[]).length,3);
+// Un día puede tener actividad del juego, una nota personal o ambas.
+const hoy=run('fechaDiarioLocal()');
+assert.match(hoy,/^\d{4}-\d{2}-\d{2}$/);
+const registro=[
+ {fecha:'2025-03-09',acciones:[{nombre:'Hangar',cantidad:3,detalle:'Entrega <motor>'}]},
+ {fecha:hoy,acciones:[{nombre:'Circuito de ratones',cantidad:1,detalle:'Cinta y cámara'}]}
+];
+ctx.parent.bitacoraDiaria=()=>structuredClone(registro);
+ctx.show(2);
+for(const texto of ['Circuito de ratones','Cinta y cámara',notaAnterior.q])assert(page().includes(texto),texto);
+assert.deepEqual([...page().matchAll(/<option value="([\d-]+)"/g)].map(m=>m[1]),[hoy,'2025-03-10','2025-03-09']);
+const abrirDia=fecha=>{
+ ctx.cambiarDiaDiario(fecha);
+ return dom('hojaDiario').innerHTML;
+};
+assert(abrirDia('2025-03-10').includes('Dibujé un avión.'));
+const diaConVuelo=abrirDia('2025-03-09');
+assert(diaConVuelo.includes('Hangar')&&diaConVuelo.includes('Entrega &lt;motor&gt;'));
+assert(!diaConVuelo.includes('Dibujé un avión.'));
+const escribirDiario=value=>ctx.guardarDiario({dataset:{fecha:'2025-03-09'},value});
+escribirDiario('Probé el motor.');
+escribirDiario('Probé el motor.\n</textarea><b>¡Voló!</b>');
+assert.equal(memory['sala.diario.v1'].length,2);
+assert(abrirDia('2025-03-09').includes('&lt;/textarea&gt;&lt;b&gt;¡Voló!&lt;/b&gt;'));
+assert(abrirDia('2025-03-10').includes('Dibujé un avión.'));
+escribirDiario('');
+assert.equal(memory['sala.diario.v1'].length,1);
+assert(abrirDia('2025-03-09').includes('Hangar'));
+ctx.editNote(0);
+assert(dom('editor').innerHTML.includes(notaAnterior.result));
+assert.deepEqual(memory['sala.notas.v1'],[notaAnterior]);
 ctx.show(1);const start=ctx.challenge();ctx.changeIdea(0);assert.notEqual(start,ctx.challenge());
 run('draft=challenge();show(2)');assert(page().includes(ctx.challenge()));
 dom('question').value='<img onerror=foo>';dom('guess').value='Avanza';ctx.saveNote(-1);assert(page().includes('&lt;img onerror=foo&gt;'));
 dom('result').value='Llegó';ctx.saveNote(0);ctx.editNote(0);assert(dom('editor').innerHTML.includes('Llegó'));
 const fresh=create();fresh.ctx.show(2);assert(fresh.dom('page').innerHTML.includes('Prueba anotada'));
-ctx.show(3);ctx.viewPhoto(0);assert(dom('content').innerHTML.includes('A &lt; B'));ctx.confirmDelete('album',0);
+assert.deepEqual(memory['sala.notas.v1'][1],notaAnterior);
+{
+ ctx.show(4);
+ assert.deepEqual([...page().matchAll(/<img [^>]*src="([^"]+)"/g)].map(m=>m[1]),memory['album.v1'].map(f=>f.img));
+ assert(page().includes('A &lt; B'));
+ ctx.viewPhoto(0);assert(dom('content').innerHTML.includes('A &lt; B'));dom('dialog').close()
+}
+ctx.confirmDelete('album',0);
 assert.equal(memory['album.v1'].length,1);ctx.removeItem('album',0);assert.equal(memory['album.v1'].length,0);
-assert(ctx.terms('helice').includes('Hélice'));assert.equal(run('stories.length'),6);
+ctx.show(4);assert.match(page(),/Tu primera foto/);assert.doesNotMatch(page(),/<img /);
+ctx.show(5);assert(ctx.terms('helice').includes('Hélice'));
 ctx.show(7);ctx.register();assert.equal(memory['sala.patentes.v1'],undefined);
 for(const id of ['name','problem','how','novel'])dom(id).value='Mi idea';
 ctx.register();assert.equal(memory['sala.patentes.v1'].length,1);assert(dom('content').innerHTML.includes('Mi idea'));
-for(let i=0;i<3;i++){
- run('medium=0;lab='+i+';tick=0;show(4)');const first=ctx.diagram();ctx.play();
- for(let j=0;j<120;j++)timer();
- assert.notEqual(first,ctx.diagram());ctx.play();assert(!timer);ctx.play();run('move(240)');assert(!timer);
- run('move(0)');assert.equal(first,ctx.diagram());
-}
-const seen=new Set();
-for(let i=1;i<=3;i++){
- run('medium='+i+';show(4)');
- for(const n of run('sampleGroups[medium-1][1]')){
-  assert(!seen.has(n));seen.add(n);assert(page().includes('still('+n+')')&&page().includes('base64,'+videos[n][2]));
-  assert(!page().includes('>'+videos[n][0]+'<'));
-  ctx.still(n);assert(!dom('content').innerHTML.includes('undefined'));dom('dialog').close();
+// Comprobar las tres predicciones para cada configuración y el registro de cada ensayo.
+const nNotas=memory['sala.notas.v1'].length,experimentos=[];
+ctx.parent.anotarExperimento=nombre=>experimentos.push(nombre);
+for(const [i,correctas] of [[2,1,0],[0,1,2],[0,1]].entries()){
+ ctx.experimentar(i);
+ assert.equal(run('lab'),i);
+ assert.equal((page().match(/data-ajuste=/g)||[]).length,correctas.length);
+ for(const [k,correcta] of correctas.entries()){
+  ctx.elegirAjuste(k);
+  assert.equal(run('pronostico'),-1);
+  ctx.play();assert(!timer);
+  const antes=experimentos.length;
+  for(let opcion=0;opcion<3;opcion++){
+   ctx.predecir(opcion);
+   const inicio=ctx.diagram();
+   ctx.play();
+   for(let j=0;j<40;j++)timer();
+   assert.notEqual(inicio,ctx.diagram());
+   ctx.play();assert(!timer);
+   ctx.play();
+   for(let j=0;j<40;j++)timer();
+   assert.equal(run('tick'),240);
+   assert(!timer);
+   assert.match(dom('resultado').innerHTML,opcion===correcta?/¡Acertaste!/:/¡Descubriste algo nuevo!/);
+  }
+  assert.equal(experimentos.length,antes+1);
+  assert.equal(experimentos.at(-1),run('labs[lab]'));
+  ctx.anotarExperimento();
+  assert.equal(run('active'),2);
+  assert(page().includes(ctx.ensayo().resultado));
+  assert.equal(memory['sala.notas.v1'].length,nNotas);
+  ctx.experimentar(i);
  }
 }
-assert(![7,13,42,43,44,45,53,64].some(i=>seen.has(i)));
+const destinos=[];
+ctx.parent.openGame=j=>destinos.push(j);
+for(const [,id,accion] of page().matchAll(/data-taller="(\d+)" onclick="([^"]+)"/g)){
+ run(accion);assert.equal(destinos.at(-1),Number(id));
+}
+assert.deepEqual(destinos,[5,6,2]);
+// Las fuentes se citan como texto local, nunca se consultan al cambiar de época.
+const periodos=[2000,2005,2010,2015,2020,2025],escapar=run('esc');
+assert.deepEqual([...run('periodos')],periodos);
+for(const i of inventos){
+ assert(Number.isInteger(i.anio)&&i.anio>=2000&&i.anio<=2026,i.nombre);
+ for(const k of ['nombre','categoria','descripcion','fuente','url'])assert(i[k]?.trim(),k);
+ assert.equal(new URL(i.url).protocol,'https:',i.nombre)
+}
+ctx.show(6);
+for(const anio of periodos){
+ const bloque=inventos.filter(i=>i.anio>=anio&&i.anio<anio+5).sort((a,b)=>a.anio-b.anio);
+ assert(bloque.length>=4,'Faltan inventos en '+anio);
+ const accion=page().split('data-periodo="'+anio+'"')[1].match(/onclick="([^"]+)"/)[1];
+ run(accion);
+ assert(page().includes('data-periodo="'+anio+'" aria-pressed="true"'));
+ assert.deepEqual([...page().matchAll(/data-anio="(\d+)"/g)].map(m=>Number(m[1])),bloque.map(i=>i.anio));
+ assert.doesNotMatch(page(),/\b(?:href|src)=|Investigar en|show\(2\)/);
+ for(const i of bloque)for(const k of ['nombre','categoria','descripcion','fuente','url'])assert(page().includes(escapar(i[k])),i.nombre+' · '+k)
+}
 // Primer recorrido de referencia y retorno a cada aventura.
 const navegacion=[],libro=require('../historias/catalogo.json');
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../historias/avance.js'),'utf8'),ctx);
@@ -109,5 +195,7 @@ oracle.confirmarEstreno(p);verificar();
 assert.equal(ctx.avanceCielo().logros,70);
 memory['cielo.v1']=copia;
 console.log('Sala · 3 aventuras, 9 áreas, 90 minijuegos, 6 accesos, 70 logros del cielo y adaptador no disponible OK.');
-allow=false;ctx.saveNote(0);assert(dom('state').textContent.includes('Temporal'));
-console.log('Sala OK · 5 secciones, 3 experimentos, 3 animaciones,',seen.size,'fotogramas de 67, guardado, edición, borrado y modo temporal.');
+allow=false;escribirDiario('Volveré mañana.');
+assert.match(dom('estadoDiario').textContent,/temporal/i);
+ctx.saveNote(0);assert(dom('state').textContent.includes('Temporal'));
+console.log('Sala OK · 4 secciones, diario por fecha, 3 experimentos con 8 configuraciones, álbum personal, glosario,',inventos.length,'inventos en 6 períodos, guardado, edición, borrado y modo temporal.');

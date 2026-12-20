@@ -2,13 +2,13 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
 const leer=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const partida={obra:{},decisiones:{},creaciones:{}};
-let html='',confirmar=false,estreno=-1,persistida,perdida;
+let html='',confirmar=false,estreno=-1,persistida,finalGuardado,perdida;
 const mesa={},fantasma={},hoja={setPointerCapture(){},focus(){},getBoundingClientRect:()=>({left:0,top:0,width:800,height:432})};
 const voces=[];
 const contexto=vm.createContext({
   escucharDecision:(cap,id)=>voces.push([cap,id]),
   parent:{retratoInvitado:nombre=>`<svg aria-label="${nombre}"></svg>`},
-  partida,pagina:s=>html=s,guardarHistoria(){persistida=JSON.stringify(partida.obra);return true},
+  partida,pagina:s=>html=s,guardarHistoria(){persistida=JSON.stringify(partida.obra);finalGuardado=partida.decisiones.CI12;return true},
   capituloVista:n=>estreno=n,confirm:()=>confirmar,
   document:{getElementById:()=>mesa,querySelector:s=>s.endsWith('#muralGesto')?fantasma:hoja},
   window:{addEventListener(k,f){if(k==='blur')perdida=f},removeEventListener(){perdida=null}}
@@ -62,6 +62,9 @@ assert.equal(voces.length,0,'el ensayo no revela el cierre');
 assert.equal(html.match(/<figure>/g).length,4);
 pulsar('modo','CI12-B');
 assert.match(html,/muralCalle/);
+assert.doesNotMatch(html,/Usar este final/);
+assert.equal(voces.length,0,'cambiar de formato durante el ensayo no estrena el mural');
+assert.equal(partida.decisiones.CI12,undefined);
 pulsar('paso','1');
 assert.equal(html.match(/<figure>/g).length,1);
 pulsar('editar');
@@ -95,10 +98,28 @@ for(const id of ['CI12-A','CI12-B']){
   assert.match(html,/data-personaje="Gabriela"/);
   assert.match(html,/data-mural="escuchar"/);
   pulsar('paso',1);
-  pulsar('modo',id==='CI12-A'?'CI12-B':'CI12-A');
   assert.equal(voces.length,1,'recorrer las imágenes no repite la frase');
+  const otro=id==='CI12-A'?'CI12-B':'CI12-A',version=partida.version||0;
+  pulsar('modo',otro);
+  assert.match(html,/Vista previa/);
+  assert.match(html,/Usar este final/);
+  assert.equal(partida.decisiones.CI12,id,'explorar conserva el final guardado');
+  assert.deepEqual(voces.at(-1),['CI12',otro],'la voz sigue el formato visible');
   pulsar('escuchar');
-  assert.deepEqual(voces,[['CI12',id],['CI12',id]],'se repite la elección guardada');
+  assert.deepEqual(voces,[['CI12',id],['CI12',otro],['CI12',otro]],'la repetición corresponde a la vista previa');
+  pulsar('restaurar',id);
+  assert.doesNotMatch(html,/Usar este final/);
+  assert.deepEqual(voces.at(-1),['CI12',id]);
+  pulsar('modo',otro);
+  pulsar('guardar');
+  assert.equal(partida.decisiones.CI12,otro);
+  assert.equal(finalGuardado,otro);
+  assert.equal(partida.version,version+1);
+  assert.match(html,/Final guardado/);
+  assert.doesNotMatch(html,/Usar este final/);
+  tallerMural();
+  assert.match(html,otro==='CI12-A'?/muralLibro/:/muralCalle/);
+  assert.deepEqual(voces.at(-1),['CI12',otro],'al volver se oye el nuevo final');
 }
 for(const bandera of [true,false])for(const vacia of [true,false]){
   partida.decisiones.CI02=bandera?'CI02-B':'CI02-A';
@@ -122,4 +143,4 @@ for(const bandera of [true,false])for(const vacia of [true,false]){
   pulsar('editar');
   assert.doesNotMatch(html,/muralRegreso/);
 }
-console.log('Mural · 12 elecciones, cancelación y confirmación, dibujo relativo, capas, mover, borrar, deshacer, teclado, archivo protegido, guardado y ocho variantes del regreso.');
+console.log('Mural · 12 elecciones, dibujo y capas, vista previa, voz y guardado de ambos finales, ocho variantes del regreso.');

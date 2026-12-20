@@ -2,7 +2,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync(require.resolve('./index.html'),'utf8');
-const fuente=html.split('<script>')[1].split('</script>')[0].replace('@@VIDEOS@@','[]');
+const fuente=html.split('<script>')[1].split('</script>')[0].replace('@@INVENTOS@@','[]');
 function sala(api){
  const nodos={},listeners={};
  function el(id){

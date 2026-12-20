@@ -23,8 +23,30 @@ async function recorrerCapitulos(){
     elemento.click();actual.acciones++
   }
   function ficha(id){
-    actual={id,controles:0,acciones:0,maxY:0,ok:false};
+    actual={id,controles:0,acciones:0,maxY:0,escenas:[],ok:false};
     resultados.push(actual)
+  }
+  const dibujos=new Map();
+  function ilustracion(cap,op){
+    const svg=ver('.historiaVisual>.escenaCapitulo');
+    const id=op?.id||cap.id;
+    validar(svg.dataset.capitulo===cap.id&&svg.dataset.opcion===(op?.id||''),'Escena equivocada en '+id);
+    const nombre=cap.titulo+(op?' · '+op.boton:'');
+    validar(svg.getAttribute('aria-label')===nombre&&svg.querySelector('title')?.textContent===nombre,'Falta identificar la escena '+id);
+    const tema=svg.querySelector('.temaCapitulo');
+    validar(tema,'Falta la ilustración de '+id);
+    // El fondo, las vías que salen del marco y los metadatos no cuentan como ilustración.
+    const marco=svg.getBoundingClientRect();
+    const figuras=[...tema.querySelectorAll('rect,path,circle,ellipse,polygon,text')].filter(n=>n.checkVisibility({checkVisibilityCSS:true,checkOpacity:true}))
+      .map(n=>n.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0&&r.left>=marco.left-1&&r.top>=marco.top-1&&r.right<=marco.right+1&&r.bottom<=marco.bottom+1);
+    validar(figuras.length>=3,'Faltan figuras visibles en '+id);
+    const ancho=Math.round(Math.max(...figuras.map(r=>r.right))-Math.min(...figuras.map(r=>r.left)));
+    const alto=Math.round(Math.max(...figuras.map(r=>r.bottom))-Math.min(...figuras.map(r=>r.top)));
+    validar(ancho>=marco.height*.5&&alto>=marco.height*.25,'Ilustración demasiado pequeña en '+id);
+    const previo=dibujos.get(tema.innerHTML);
+    validar(!previo||previo===id,'Mismo dibujo para '+previo+' y '+id);
+    dibujos.set(tema.innerHTML,id);
+    actual.escenas.push({id,figuras:figuras.length,ancho,alto})
   }
   try{
     for(const [i,cap] of capitulosLibro.entries()){
@@ -41,28 +63,26 @@ async function recorrerCapitulos(){
       validar(ver('.portadaLibro h1').textContent===cap.titulo,'Capítulo equivocado');
       validar(ver('.textoEscena').textContent.includes('Santiago'),'Falta su idea');
       ver('#dialogoLibro p');
-      const escena=ver('.historiaVisual>.paisaje').getBoundingClientRect();
-      const perros=[...document.querySelectorAll('.historiaVisual .perroHistoria')];
-      validar(perros.length===(historia==='tinta'?2:1),'Faltan perros');
-      // El cable superior se extiende por fuera del paisaje. Mide el vehículo, sus ventanas y las ruedas.
-      const vehiculo=historia==='tinta'?[...document.querySelectorAll('.historiaVisual .tranvia>rect,.historiaVisual .tranvia .rueda')]:[ver('.historiaVisual .locomotora')];
-      if(historia==='tinta')validar(vehiculo.length===8,'Falta una pieza del tranvía');
-      for(const figura of [...perros,...vehiculo]){
-        const rect=figura.getBoundingClientRect();
-        validar(rect.width>0&&rect.height>0&&rect.top>=escena.top-1&&rect.bottom<=escena.bottom+1&&rect.left>=escena.left&&rect.right<=escena.right,'Figura recortada en '+cap.id)
-      }
+      ilustracion(cap);
       if(q.bancos.length){
         const [x,y]=q.bancos;
         ver(`[data-banco="${y}"]`);
         tocar(`[data-banco="${x}"].primario`);
         for(const id of [x,y]){
-          validar(actualLibro.id.startsWith(id),'Taller equivocado');
+          validar(actualLibro.id===retoCapitulo(id),'Encargo equivocado para '+cap.id);
           ver('.encargoReto');
           poner(actualLibro.solucion);
           validar(victoria&&partida.ganados.includes(actualLibro.id),'No se registró el acierto');
           ver('.ganaste b');
+          ver('.ganaste '+(id.startsWith('R')?'.muestraSonido button':id.startsWith('L')?'.muestraFrase':'.muestraDibujo svg'));
           tocar('#avanzarReto')
         }
+      }
+      if(q.bancos.length){
+        validar(ver('.misDosPiezas').children.length===2,'Falta un trabajo del taller');
+        validar(ver('#dialogoLibro p').textContent===cap.regreso[1]&&ver('#dialogoLibro [data-personaje]').dataset.personaje===cap.regreso[0],'Falta la voz de regreso');
+        if(cap.id==='CI04')validar(!document.querySelector('.gotaTaza'),'La taza reparada sigue goteando');
+        if(historia==='tren'){tocar('.muestraSonido button');validar(document.querySelector('.muestraSonido .sonando'),'El ritmo no arrancó')}
       }
       if(cap.id==='CI12'){
         tocar('#rumboLibro .primario');
@@ -76,12 +96,23 @@ async function recorrerCapitulos(){
       }
       for(const [k,op] of q.opciones.entries()){
         if(k)ficha(op.id);
+        if(q.bancos.length){
+          const antes=partida.decisiones[cap.id];
+          ver(`[data-eleccion="${op.id}"]`).dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));
+          ilustracion(cap,op);
+          validar(partida.decisiones[cap.id]===antes,'La vista previa modificó la partida');
+        }else ilustracion(cap);
         tocar(`[data-eleccion="${op.id}"]`);
         validar(partida.decisiones[cap.id]===op.id,'Elección sin guardar');
+        ilustracion(cap,op);
         validar(ver('.textoEscena').textContent.includes('Cuaderno de Santiago'),'Falta la pista hacia el siguiente capítulo');
         const texto=ver('#respuestaLibro').textContent;
-        validar(texto.includes(op.replica)&&texto.includes(op.efecto),'Falta respuesta o consecuencia');
-        ver('#avanzarHistoria');
+        validar(ver('#dialogoLibro p').textContent===op.replica&&texto.includes(op.efecto),'Falta respuesta o consecuencia');
+        validar(ver('#dialogoLibro [data-personaje]').dataset.personaje===op.voz,'Retrato distinto de la voz');
+        validar(document.getElementById('rumboLibro').hidden,'La instrucción anterior sigue visible');
+        validar(texto.includes('Elegiste')&&texto.includes(op.boton),'No se identifica la elección '+op.id);
+        const avanzar=ver('#avanzarHistoria');
+        if(i!==11)validar(avanzar.textContent.includes('Continuar'),'Falta Continuar en '+op.id);
         if(!k)tocar('.resultadoDecision .linea button:last-child');
         else tocar('#avanzarHistoria');
         actual.ok=true
@@ -100,9 +131,9 @@ async function recorrerCapitulos(){
       validar(ver('#radioEstado').textContent==='Fin de la función','No terminó la función');
       const pagina=ver('.radioLibroAbierto');
       ver('.radioAbrazo');ver('.radioBrote .radioArbol');
-      validar(pagina.textContent.includes('papel al viento')&&pagina.textContent.includes('patio de la escuela'),'No se reflejó la señal o el destino');
+      validar(pagina.textContent.includes('hoja de papel')&&pagina.textContent.includes('patio de la escuela'),'No se reflejó la señal o el destino');
       validar(ver('.radioFirma').textContent.includes('Vanessa y Santiago'),'Faltan las firmas');
-      actual.estreno='Radio · papel al viento y patio de la escuela'
+      actual.estreno='Radio · hoja de papel y patio de la escuela'
     }else{
       ver('.muralPie');ver('.muralGaleria');
       for(const modo of ['CI12-B','CI12-A']){

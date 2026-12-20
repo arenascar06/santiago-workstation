@@ -73,7 +73,7 @@ function modelo(e,a){
   function placa(){return grafico(serie(25).map(i=>{
    const xy=[1+i%5,1+Math.floor(i/5)],at=p=>igual(p,xy),n=d.anillas.findIndex(at);
    const marcas=(at(pos)?'★':'')+(at(d.meta)?'⚑':'')+(n>=0?'◎'+(n+1):d.tunel.some(at)?'◉':'');
-   return '<g transform="translate('+(i%5*41)+' '+(Math.floor(i/5)*41)+')"><rect x="1" y="1" width="38" height="38" rx="6" fill="'+(d.muros.some(at)?'#244657':ruta.some(at)?'#8ad4b5':'#ffe8b7')+'"/><text class="'+(at(pos)?'chispa':'')+'" x="20" y="27" font-size="'+(marcas.length>2?13:marcas.length===2?16:19)+'" text-anchor="middle">'+marcas+'</text></g>'
+   return '<g transform="translate('+(i%5*41)+' '+(Math.floor(i/5)*41)+')"><rect x="1" y="1" width="38" height="38" rx="6" stroke="#64756e" stroke-width="1.5" fill="'+(d.muros.some(at)?'#244657':ruta.some(at)?'#8ad4b5':'#ffe8b7')+'"/><text class="'+(at(pos)?'chispa':'')+'" x="20" y="27" font-size="'+(marcas.length>2?13:marcas.length===2?16:19)+'" text-anchor="middle">'+marcas+'</text>'+(at(d.meta)?'<path class="enchufeMeta" d="M28 2v4m6-4v4m-8 0h10v3a5 5 0 0 1-10 0zm5 8v3" fill="#136662" stroke="#123953" stroke-width="1.8" stroke-linecap="round"><title>Enchufe de las luces</title></path>':'')+'</g>'
   }).join(''),205,205)}
   cuadros.push(placa());
   for(const f of seq){
@@ -85,7 +85,7 @@ function modelo(e,a){
   let cambio=d.cinta_averiada;
   if(cambio&&(seq.length!==cambio.length||[...seq].filter((f,i)=>cambio[i]!==f).length!==1))mensaje='Cambia exactamente una flecha de '+cambio;
   ok=!mensaje&&seq.length<=d.maximo&&igual(pos,d.meta)&&anilla===d.anillas.length;
-  mensaje||=ok?'¡La estrella llegó a la bandera!':'Llegaste a ('+pos+'). Anillas '+anilla+' de '+d.anillas.length+'. Meta ('+d.meta+').';
+  mensaje||=ok?'¡La estrella llegó a la bandera!':'Llegaste a ('+pos+'). Aros '+anilla+' de '+d.anillas.length+'. Meta ('+d.meta+').';
   if(cambio){
    const filas=[...cambio].map((f,i)=>{
     const opciones=[...d.flechas].map(x=>{

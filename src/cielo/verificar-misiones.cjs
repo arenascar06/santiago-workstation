@@ -4,8 +4,8 @@
 const {chromium}=require(process.env.PW_PATH||'playwright');
 const {pathToFileURL}=require('node:url');
 const fs=require('node:fs'),path=require('node:path');
-const html=path.resolve(process.argv[2]||path.join(__dirname,'../../dist/El taller de los inventos de Santiago.html'));
-const salida=path.resolve(process.argv[3]||path.join(__dirname,'../../dist/evidencia/cielo.json'));
+const html=path.resolve(process.argv[2]||path.join(__dirname,'../El taller de los inventos de Santiago.html'));
+const salida=path.resolve(process.argv[3]||path.join(__dirname,'../../work/evidencia-remake/cielo.json'));
 if(!/\.json$/i.test(salida))throw Error('El informe debe terminar en .json');
 
 function verificar(){
@@ -35,6 +35,11 @@ function verificar(){
   exigir(nControles&&visible(el('consigna'))&&q('.barra h3').innerText.includes(id),'Faltan tablero, título o controles');
   exigir(limpio(el('consigna').innerText)===limpio(actual.consigna.replace('y pulsa FIN.', 'y termina con la última palabra de algún verso del archivo.')),'Consigna diferente');
   exigir(visible(el('gesto'))&&el('gesto').innerText.trim(),'Sin instrucción');
+  const mini=q('#guia .efecto'+k[0]),fase=guion.juegos[k].misiones.find(f=>f.escenarios.includes(id));
+  exigir(visible(mini)&&mini.getAnimations({subtree:true}).length,'Falta la animación de la pieza');
+  exigir(visible(el('motivoPieza'))&&el('motivoPieza').innerText===proyectosCielo[k][0],'Falta el propósito del reto');
+  exigir(el('fase').innerText.includes(pruebaCielo(fase))&&el('metaPieza').innerText.includes(guion.salas[k[0]].modulo),'Prueba o pieza incorrecta');
+  exigir(document.querySelectorAll('#filaPruebas i').length===5&&q('#filaPruebas .esta'),'Faltan las cinco marcas de avance');
   switch(k){
    case 'M01':ver('molde, pulsos y sellos',grafico&&incluye('Molde de '+d.meta,d.inicio+' pulsos',...d.sellos)&&hay('.hueco')===d.ranuras);break;
    case 'M02':ver('discos, metas y fracciones',hay('.rueda')===d.metas.length&&d.metas.every(x=>incluye('Meta '+x))&&incluye(...d.bandeja));break;

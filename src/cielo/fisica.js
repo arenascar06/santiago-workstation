@@ -202,7 +202,7 @@ function fisica(e,a){
    text(519,116,d.max_giros!=null?`Giros · ${turns} de ${d.max_giros}`:`Espejos móviles · ${mounts.length} de ${d.max_espejos}`)+text(519,153,d.sensor_meta?'Pulsa cada par de coordenadas':'Cuenta desde abajo hacia arriba')+text(519,177,d.sensor_meta?'para cambiar su espejo.':'y desde la izquierda a la derecha.');
   const limit=mounts.length<=d.max_espejos&&(d.max_giros==null||turns===d.max_giros);
   ok=limit&&eq(hit,goal);
-  message=!limit?'Revisa el número de espejos y de giros.':hit?'El rayo sale por ('+hit.join(', ')+').':'El haz se detuvo antes de llegar a un sensor.';
+  message=!limit?'Revisa el número de espejos y de giros.':hit?'El rayo sale por ('+hit.join(', ')+').':'El rayo de luz se detuvo antes de llegar al sensor.';
   pasos.push(message);
  }
  if(game==='F09'){

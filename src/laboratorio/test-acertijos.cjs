@@ -31,6 +31,8 @@ for(const [i,c] of casos.entries()){
  for(const k of ['titulo','relato','ayuda','final'])assert.equal(typeof c[k],'string');
  assert(c.titulo&&c.relato&&c.ayuda&&c.final);
  assert.equal(c.pistas.length,3);assert(c.pistas.every(t=>t.length&&t.length<=75));
+ assert.equal(c.pruebas.length,3);assert(c.pruebas.every(t=>t.trim().length>15));
+ assert.equal(c.casillas.length,n);assert.equal(new Set(c.casillas).size,n);
  assert(keys.length>=3&&keys.length<=10&&keys.every(t=>t.length&&t.length<=7));
  assert.equal(new Set(keys).size,keys.length);
  assert.equal(c.respuesta.length,n);
@@ -47,8 +49,16 @@ console.log('Central · '+casos.length+' misterios con una única respuesta entr
 // Los instrumentos se prueban por sus botones reales. Cada búsqueda recorre también las respuestas
 // incorrectas y comprueba, en sentido inverso, que siempre se pueda corregir y llegar a una solución.
 {
- const {instrumento,nuevoInstrumento}=vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname,'pruebas-feria.js'),'utf8')+'\n;({instrumento,nuevoInstrumento})');
+ const {instrumento,nuevoInstrumento,pistaLampara}=vm.runInNewContext(
+  fs.readFileSync(path.join(__dirname,'pruebas-feria.js'),'utf8')+'\n;({instrumento,nuevoInstrumento,pistaLampara})');
+ for(let n=0;n<3;n++){
+  const pregunta=pistaLampara(n,false),explicacion=pistaLampara(n,true),tono=casos[6].respuesta[n];
+  const nombres=Array.from(pregunta.matchAll(/<i class="lenteCaso lente\d">(\w+)<\/i>/g),m=>m[1]);
+  assert.equal(nombres.length,4);
+  assert.deepEqual(nombres.slice(0,2).filter(c=>nombres.slice(2).includes(c)),[tono]);
+  assert.match(pregunta,/Sale<\/small><span>\?<\/span>/);
+  assert.ok(explicacion.includes('Solo pasa el '+tono.toLowerCase()+' porque'));
+ }
  const botones=r=>Array.from((r.panel+r.controles).matchAll(/<button\b([^>]*data-operar="([^"]+)"[^>]*)>(.*?)<\/button>/gs),
   ([,atributos,accion,etiqueta])=>({accion,atributos,etiqueta:etiqueta.replace(/<[^>]+>/g,'').trim(),habilitado:!/\bdisabled\b/.test(atributos)}));
  const habilitados=r=>botones(r).filter(b=>b.habilitado).map(b=>b.accion);
@@ -250,6 +260,7 @@ async function probarDesfile(browser,height){
    localStorage.setItem('tallerInventosRemake.invento.garaje.v1',JSON.stringify({
     chasis:0,cabina:0,motor:0,ruedas:0,carga:0,extra:0,color:'#ef5024'
    }));
+    localStorage.setItem('tallerInventosRemake.invento.aparatos.v1',JSON.stringify({level:0}));
    localStorage.setItem('tallerInventosRemake.central.v1',JSON.stringify({casos:Array.from({length:10},(_,i)=>i),pistas:{3:[0,1,2]}}));
   });
   const p=await perfil.newPage(),errores=[];
@@ -320,8 +331,28 @@ async function probarDesfile(browser,height){
   await p.click('#siguienteCaso');
   assert.match(await visible('#casoTitulo'),/^12/);
   assert.ok(await p.evaluate(()=>readSession('central.v1',{}).casos.includes(10)));
+  await p.evaluate(()=>entrarCaso(6));
+  for(const [n,pareja] of [[0,1],[0,2],[1,3]].entries()){
+   assert.match(await visible('#descripcionCaso'),/bombilla|lámpara/);
+   assert.equal(await p.locator('.juegoFiltros button').count(),4);
+   for(const k of pareja)await p.click('.juegoFiltros [data-operar="'+k+'"]');
+   assert.match(await visible('#instrumento .compararFiltros'),new RegExp(casos[6].respuesta[n]));
+   assert.match(await visible('#instrumento p'),/Solo pasa el/);
+   if(n<2)await siguiente();
+  }
+  await p.waitForSelector('#diario .filaLampara');
+  assert.equal(await p.locator('.filaLampara').count(),3);
+  assert.match(await visible('.filaLampara.actual'),/Lámpara 1/);
+  await respuestas(['Azul']);
+  assert.match(await visible('.filaLampara.actual'),/Lámpara 2/);
+  assert.match(await visible('#secuencia .actual small'),/Lámpara 2/);
+  await respuestas(['Verde','Verde']);
+  assert.match(await visible('#codigo'),/casilla 2/);
+  await quitar.click();await quitar.click();
+  await respuestas(['Rojo','Verde']);
+  assert.equal(await p.locator('#diario .resultadoLuces .lenteCaso').count(),3);
   assert.deepEqual(errores,[]);
-  console.log('Edge · 1366×'+height+' · mapa del caso 4 y caso 11 con auto, tres pistas, corrección en los dos paneles y avance al caso 12.');
+  console.log('Edge · 1366×'+height+' · casos 4, 7, 11 y avance al 12. Mapa, filtros, desfile y correcciones.');
  }finally{await perfil.close()}
 }
 module.exports=async function desfile(browser){

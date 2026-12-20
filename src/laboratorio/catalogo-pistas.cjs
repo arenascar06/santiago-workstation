@@ -30,14 +30,15 @@ for(const c of Object.values(libro.capitulos).flat()){
  c.planos.slice(0,-2).forEach(([nombre,texto],i)=>{
   if(Object.hasOwn(libro.reparto,nombre))decir(nombre,texto,c.id+'-'+i)
  });
+ if(c.regreso)decir(...c.regreso,c.id+'-regreso');
  for(const o of libro.elecciones[c.id].opciones)decir(o.voz,o.replica,o.id)
 }
 for(const [i,j] of [[0,2],[0,8],[1,1],[1,5],[1,10],[3,2],[3,6],[3,7],[3,13],[4,9],[4,12]]){
  const {canal,texto}=cielo.cartas_y_desenlace[i].tomas[j];
  decir(({Abuela:'Carmen','Bitácora':'Howard'})[canal]||canal,texto,'carta-'+i+'-'+j)
 }
-decir('Amanda','¡Ahí está! Una lámpara, un agujero y una caja. ¿Me ayudas a hacer un proyector que pueda llevar en bicicleta?','tarjeta');
-decir('Howard','Acerca el agujerito a la luz. Yo sostengo la caja.','bitacora');
+decir('Amanda',cielo.apertura[1].tomas[7].texto,'tarjeta');
+decir('Howard',cielo.apertura[1].tomas[2].texto,'bitacora');
 decir('Germán','Suban al tren.','radio');
 ['No esperen.','No, esperen.','Ya viene el tren.','Ahí. Escuché cómo se abría el','papel.'].forEach((t,i)=>decir('Vanessa',t,'radio-'+i));
 for(const s of libro.series)decir(s.voz,s.parlamento,'postal-'+s.id);
