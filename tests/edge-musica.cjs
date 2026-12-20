@@ -7,7 +7,7 @@ async function pruebaMusica(browser,dir){
  p.on('request',r=>{if(/^https?:/.test(r.url()))err.push('Conexión externa')});
  p.setDefaultTimeout(9000);
  const boton=s=>f.locator(s).first(),clic=s=>boton(s).click();
- const abrir=async k=>{await p.click(`[data-viaje="${k}"]`);await boton('#nombreLibro').waitFor()};
+ const abrir=async k=>{await p.click(`[data-viaje="${k}"]`);await boton('#nombreLibro').waitFor();await clic('#saltarPresentacion')};
  const tiempo=()=>boton('#pistaDisco').evaluate(a=>a.currentTime);
  const pausa=async()=>{
   await p.frames()[1].waitForFunction(()=>document.querySelector('#pistaDisco').paused);

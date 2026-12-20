@@ -48,3 +48,80 @@ button.primario,.barraLibro button:hover{background:var(--oro);color:#122b3d;bor
 @media(max-width:1080px){.barraLibro b{display:none}.barraLibro{gap:6px}.barraLibro button{font-size:15px}.retoLibro{grid-template-columns:minmax(0,1fr) 236px}.ronda{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:850px){.portadaLibro,.retoLibro{grid-template-columns:1fr}.conversacion{grid-template-columns:100px 1fr}.historiaVisual>.paisaje{height:172px}.ronda{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}
+
+/* Estaciones de los libros */
+.selloLibro{display:block;pointer-events:none;flex:none;width:100%;max-height:85px;overflow:hidden;border-radius:10px}
+.tareas .selloLibro{width:90px}.tareas button[data-banco]{padding:7px 12px}.tareas button[data-banco] span{flex:1}
+.mapaLibro .listaJuegos button{padding:8px 11px;display:grid;gap:3px;grid-template-rows:80px auto 1fr auto;align-items:start}
+.mapaLibro .listaJuegos strong{margin:0;line-height:1.12}
+.mapaLibro .listaJuegos .selloLibro{height:80px}
+.cuentaJuego{display:flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}
+.cuentaJuego progress{flex:1;min-width:0}
+.listaLibro{padding:14px 18px}
+.listaLibro .renglon h2{margin:0}
+.listaLibro p{margin:9px 0 12px}
+.listaLibro .ronda{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:11px 0 0}
+.listaLibro .ronda button{display:grid;justify-items:center;grid-template-rows:65px 1fr;align-items:center;gap:3px;line-height:1.11;padding:6px 5px}
+.listaLibro .ronda button.serieLibro{grid-template-rows:65px auto auto;background:#ffd689}
+.listaLibro .ronda .selloLibro{height:65px}
+.listaLibro .serieLibro small{color:#173e47}
+#arteReto{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+#arteReto .selloLibro{width:115px}
+#arteReto .etiqueta{margin-bottom:3px}
+#arteReto strong{font-size:15px;line-height:1.1}
+@media(max-height:650px) and (min-width:1081px){
+ #vista:has(.listaLibro,.mapaLibro,.retoLibro){padding-top:9px;padding-bottom:10px}
+ .listaLibro .ronda button,.listaLibro .ronda button.serieLibro{display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:7px;gap:6px;min-height:84px;font-size:15px}
+ .listaLibro .ronda .selloLibro{width:74px}
+ .listaLibro .ronda button.serieLibro{display:grid;grid-template-columns:70px 1fr;grid-template-rows:1fr 1fr;gap:1px}
+ .listaLibro .serieLibro .selloLibro{grid-row:span 2;width:66px}
+ .listaLibro .serieLibro strong{align-self:end}.listaLibro .serieLibro small{align-self:start}
+ #arteReto .selloLibro{width:85px}.retoLibro>.papel{padding:11px 15px}.retoLibro .consigna{font-size:17px}
+}
+@media(max-width:1080px){
+ .listaLibro .ronda{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #arteReto{flex-wrap:wrap}
+}
+@media(max-width:690px){
+ .listaLibro .ronda{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tareas .selloLibro{width:62px}
+}
+@keyframes hojaPulso{45%{transform:scale(1.15)}}
+@keyframes hojaGiro{to{transform:rotate(180deg)}}
+@keyframes hojaViaje{0%{transform:translateX(-7px)}60%{transform:translateX(5px)}}
+@keyframes hojaSube{45%{transform:translateY(-6px)}}
+@keyframes hojaGolpe{0%{transform:translateY(-4px)}40%{transform:translateY(4px) scaleY(.85)}}
+@keyframes hojaBalance{30%{transform:rotate(-12deg)}67%{transform:rotate(10deg)}}
+@keyframes hojaAire{45%{transform:scaleX(.7)}}
+@keyframes hojaLuz{40%{filter:brightness(1.6)}}
+@keyframes hojaTrazo{from{stroke-dasharray:1 300}to{stroke-dasharray:300 0}}
+@keyframes hojaEdicion{0%{outline:3px solid #bd6017;outline-offset:3px}to{outline:3px solid transparent;outline-offset:0}}
+@media(prefers-reduced-motion:no-preference){
+ .selloLibro .gesto{transform-box:fill-box;transform-origin:center}
+ .selloLibro .pulsa{--mov:hojaPulso}.selloLibro .avanza{--mov:hojaViaje}.selloLibro .gira{--mov:hojaGiro}
+ .selloLibro .sube{--mov:hojaSube}.selloLibro .golpea{--mov:hojaGolpe}.selloLibro .balancea{--mov:hojaBalance}
+ .selloLibro .sopla{--mov:hojaAire}.selloLibro .brilla{--mov:hojaLuz}.selloLibro .traza{--mov:hojaTrazo}
+ button:is(:hover,:focus-visible) .selloLibro .gesto,#arteReto .gesto,.tareas .gesto{animation:var(--mov) .82s ease-in-out}
+ #mesaHistoria .edicionReciente{animation:hojaEdicion .75s ease-out}
+}
+
+@media(max-height:650px) and (min-width:1081px){
+ .mapaLibro{padding:12px 16px}
+ .mapaLibro .listaJuegos{gap:10px;margin-top:12px}
+ .mapaLibro .listaJuegos button{grid-template-columns:40% 1fr;grid-template-rows:auto 1fr auto;min-height:115px;padding:9px;gap:3px 8px}
+ .mapaLibro .listaJuegos strong{font-size:16px;align-self:center}
+ .mapaLibro .listaJuegos .selloLibro{grid-row:span 2;align-self:center;height:auto}
+ .mapaLibro .cuentaJuego{grid-column:1/-1}
+ .mapaLibro .listaJuegos small{font-size:13px}
+}
+@media(min-width:1081px){.mapaLibro .listaJuegos{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+@media(max-height:650px) and (min-width:1081px){
+ .retoLibro>.papel>.renglon{position:relative;padding-right:164px}
+ .retoLibro>.papel>.renglon>button{position:absolute;right:0;top:0}
+ .retoLibro>.papel>.renglon .etiqueta{margin-bottom:2px}
+ .retoLibro>.papel>h2{padding-right:164px;font-size:24px}
+ .retoLibro #mesaHistoria{margin:5px 0 7px}
+ .retoLibro .trenTab .trCinta{padding:4px 7px;margin:4px 0}
+ .retoLibro .trenTab .trFila{margin:5px 0}
+}

@@ -94,6 +94,9 @@ function resumenHistoria(k){
 function capActual(k){
  return k==='cielo'?Math.min(capitulo()+1,12):Math.min(12,resumenHistoria(k).capitulos+1)
 }
+function historiaElegida(){
+ return Object.hasOwn(titulosHistoria,readSession('aventuraActiva.v1',''))||readSession('cielo.v1',null)!==null
+}
 function configurarHistoria(k){
  activa=k;saveSession('aventuraActiva.v1',k)
 }
@@ -110,14 +113,31 @@ function seleccionarHistoria(k){
 function elegirMision(){
  dialogo(`<h2>¿Qué quieres construir?</h2><div class="elegirViaje">${Object.entries(titulosHistoria).map(([k,t],i)=>`<button class="paso" data-historia="${k}" onclick="seleccionarHistoria('${k}')"><span>${['♫','✦','✎'][i]}　${t}<small>${['Arma una obra de radio con música y palabras.','Crea un cielo de estrellas para Carmen.','Pinta un mural con Gabriela.'][i]}</small></span><b>Cap. ${capActual(k)} →</b></button>`).join('')}</div><p>Puedes cambiar de aventura cuando quieras. Tu trabajo se guarda en cada una.</p>`)
 }
+function entrarLibre(j){
+ // El selector de Juegos conserva la última misión. Aquí pedimos el editor sin encargo.
+ if([0,5,6].includes(j))game.onload=()=>{
+  const w=game.contentWindow;
+  if(!w?.document.querySelector('header'))return;
+  game.onload=null;
+  if(j===0)w.cambiarMision(0);
+  if(j===5)w.selectMission(-1);
+  if(j===6)w.choose(-1)
+ };
+ abrirDesdeLab(j)
+}
 function abrirEstacion(i){
  if(i===4){configurarHistoria('cielo');abrirDesdeLab(8);return}
- if(activa==='cielo'){abrirDesdeLab(estaciones[i][3]);return}
- const k=i<2?'tren':'tinta',area='RLDA'[i];
- if(k!==activa){
-  dialogo(`<h2>${estaciones[i][0]}</h2><p>Esta máquina forma parte de «${titulosHistoria[k]}». ¿Quieres cambiar de aventura?</p><button onclick="cerrarPanel()">Cerrar</button> <button class="encender" onclick="abrirLibro('${k}','${area}')">Cambiar de aventura</button> <button onclick="abrirDesdeLab(${estaciones[i][3]})">Juego clásico</button>`);return
- }
- abrirLibro(k,area)
+ const [zona,,,juego]=estaciones[i],k=i<2?'tren':'tinta',area='RLDA'[i];
+ const actual=historiaElegida()&&activa===k;
+ const libres=['Arma un auto y pruébalo en la pista.','Arma un avión y haz un vuelo de prueba.','Construye un circuito para los ratones.','Conecta piezas y enciende tu invento.'];
+ const tareas=['Crea ritmos con los sonidos del garaje.','Juega con palabras para contar el viaje.','Dibuja caminos y completa figuras.','Combina colores para recuperar el mural.'];
+ const tag=actual?'Historia activa':historiaElegida()?'Cambiar de historia':'Jugar una historia';
+ const otro=historiaElegida()&&!actual?`<button class="continuarViaje" onclick="seleccionarHistoria('${activa}')">Continuar «${titulosHistoria[activa]}» →</button>`:'';
+ dialogo(`<h2>${zona}</h2><p>¿Qué quieres hacer aquí?</p>
+ <div class="modoTaller">
+ <button data-modo="libre" onclick="entrarLibre(${juego})">${insignia(juego)}<strong>Juego libre</strong><span>${libres[i]}</span><b>Entrar al taller →</b></button>
+ <button data-modo="historia" onclick="abrirLibro('${k}','${area}')">${insignia(k)}<strong>${titulosHistoria[k]}</strong><span>${tareas[i]}</span><b>${tag} →</b></button>
+ </div>${otro}`);
 }
 const emblemas=[
  'M3 11l3-7h12l3 7M2 16v-4l2-2h16l2 2v4l-2 2H4ZM5 18v2m14-2v2M6 14h2m8 0h2',
@@ -128,7 +148,7 @@ const emblemas=[
 function describirVentana(){
  const n=capActual(activa);
  for(const b of document.querySelectorAll('[data-viaje]')){
-  const enUso=b.dataset.viaje===activa;
+  const enUso=historiaElegida()&&b.dataset.viaje===activa;
   b.classList.toggle('actual',enUso);b.setAttribute('aria-pressed',enUso);
   b.querySelector('small').textContent=enUso?'Cap. '+n:''
  }
@@ -146,12 +166,18 @@ function describirVentana(){
   const nombre=estaciones[i][0]+(enUso?' · '+['Ritmo','Palabras','Dibujo','Color'][i]:'');
   b.firstChild.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${emblemas[i]}"/></svg>${nombre}`
  }
+ if(!historiaElegida()){
+  $('capitulo').textContent='HOWARD　·　TU TALLER';
+  $('parlamento').textContent='Elige una historia en Misiones o entra en un taller para jugar libremente. Toca mi retrato para conocer los botones.';
+  return
+ }
  if(activa==='cielo')return;
  $('capitulo').textContent='HOWARD　/　CAPÍTULO '+n+' DE 12　·　'+titulosCap[activa][n-1].toUpperCase();
  $('parlamento').textContent=pistasHoward[activa+'-'+n][0];
  $('seguir').textContent='Mi misión →'
 }
 function narrarEncargo(){
+ if(bienvenida==='bienvenida-inicio'||(!bienvenida&&!historiaElegida()))return recorrerTaller();
  if(bienvenida)return pistaHoward(bienvenida);
  if(activa==='cielo')hablar(capitulos[capitulo()][1]);else pistaHoward(activa+'-'+capActual(activa))
 }

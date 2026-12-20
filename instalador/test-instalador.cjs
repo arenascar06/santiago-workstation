@@ -26,6 +26,7 @@ async function probar(){
   ({ctx,p}=await abrir());
   await p.click('[data-viaje="tren"]');
   const f=p.frameLocator('#game');
+  await f.locator('#saltarPresentacion').click();
   await f.locator('[data-eleccion="TR01-A"]').click();
   await f.locator('#avanzarHistoria').click();
   await f.locator('[data-banco="R01"]').click();
@@ -36,6 +37,7 @@ async function probar(){
   const leido=()=>p.evaluate(()=>readSession('tren.v1',{}).ganados);
   const guardado=await leido();
   assert.equal(guardado.length,1);
+  assert(await p.evaluate(()=>readSession('tren.v1',{}).presentacionVista));
   await p.click('#disco');
   const copia=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k==='tallerInventosRemake.manual'));
   assert(copia.length,'Falta la copia manual');

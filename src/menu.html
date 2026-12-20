@@ -23,7 +23,7 @@
 #cards button,.hubs button{border:2px solid #698e91;background:linear-gradient(110deg,#1b4b57,#113649);border-radius:17px;box-shadow:0 3px 0 #071723;transition:transform .14s,border-color .14s}
 #cards button{display:flex;align-items:center;gap:15px;padding:9px 15px 9px 10px;height:88px;text-align:left}
 #cards button img,#cards .simbolo{width:66px;height:66px;flex:none;object-fit:cover;border:2px solid #e8b76c;border-radius:50%;background:#102c3c}
-#cards .simbolo{padding:10px;border-color:#74c5bd;background:radial-gradient(#215a60,#103442)}
+#cards .simbolo{padding:0;border-color:#74c5bd;background:radial-gradient(#215a60,#103442)}
 #cards strong{display:block;font-size:21px;margin-bottom:3px}
 #cards small{color:#d1edeb;font-size:16px}
 #cards b{color:#ffdc92;white-space:nowrap;margin-left:auto;font-size:16px;border-radius:18px;background:#0a2332;padding:6px 11px}
@@ -31,9 +31,9 @@
 #listaJuegos h2{font-size:16px;letter-spacing:1.4px;text-transform:uppercase;margin:22px 0 12px;color:#ffce7e}
 .hubs{gap:10px}
 .hubs button{display:flex;justify-content:center;align-items:center;gap:7px;flex:auto;padding:11px 7px;font-weight:bold;font-size:17px;background:#112c3c;border-radius:14px}
-.hubs span{font-size:21px;color:#ffcb72}
+.hubs svg.simbolo{width:29px;height:29px;margin:-5px -3px;flex:none}.hubs button{white-space:nowrap}
 #listaJuegos footer{margin-top:17px;font-size:15px;color:#b3d8d5;justify-content:space-between}
-#taller #ver{font-size:16px;text-decoration:underline;text-underline-offset:4px;color:#ffdc97}
+#taller :is(#ver,#recorrer){font-size:16px;text-decoration:underline;text-underline-offset:4px;color:#ffdc97}
 @media(prefers-reduced-motion:no-preference){#listaJuegos{animation:desplegar .2s ease-out}@keyframes desplegar{from{opacity:.45;transform:translateY(9px)}}}
 @@ESTILOS@@
 </style></head><body>
@@ -41,30 +41,31 @@
 <div id="taller" hidden role="dialog" aria-modal="true" aria-labelledby="nombreJuegos">
 <section id="listaJuegos">
  <header><h1 id="nombreJuegos">Elige un juego</h1>
-  <div class="progresoMapa">Retos superados <span class="rail"><i id="bar"></i></span><b id="total">0 / 42</b></div>
+  <div class="progresoMapa">Retos superados <span class="rail"><i id="bar"></i></span><b id="total">0 / 72</b></div>
   <button id="regreso">Volver al laboratorio</button>
  </header>
  <main id="cards"></main>
  <h2>Historias y creaciones</h2>
  <nav class="hubs">
-  <button id="cielo"><span>✦</span>El cielo de bolsillo</button>
-  <button id="mapaTren"><span>♫</span>El tren de papel</button>
-  <button id="mapaTinta"><span>✎</span>La ciudad de tinta</button>
-  <button id="mapaLibre"><span>▦</span>Mesa libre</button>
+  <button id="cielo">El cielo de bolsillo</button>
+  <button id="mapaTren">El tren de papel</button>
+  <button id="mapaTinta">La ciudad de tinta</button>
+  <button id="mapaLibre">Mesa libre</button>
   <button id="sala">Sala de control</button>
  </nav>
- <footer><span id="save"></span><button id="ver">▷ Ver introducción</button></footer>
+ <footer><span id="save"></span><button id="recorrer">Guía de Howard</button><button id="ver">▷ Ver introducción</button></footer>
 </section></div>
 <iframe id="game" hidden title="Zona de juego"></iframe>
 <div id="intro" hidden><video id="pelicula" controls playsinline preload="none"></video><button class="skip" id="skip">Saltar intro</button><button class="skip" id="oirIntro" hidden>Activar sonido</button></div>
 <script id="mp4" type="application/octet-stream">__VIDEO__</script>
 <script>
-const modules=__MODULES__,pics=__PICS__;
+const modules=__MODULES__;
+__INSIGNIAS__
 const info=[
- ['Garaje','Construye un auto para cada terreno.',0,4,'Carreras','Prueba tu motor en la pista.','M8 38V6m1 3Q16 3 24 8T40 8v18q-8 5-16 0T9 26M18 9v13M29 10v16M9 17q8-5 15 0t16 0'],
- ['Hangar','Diseña un avión para llevar tu carga.',5,1,'Pruebas de vuelo','Despega y aterriza en el lugar indicado.','M3 21l10 3 8-3-8-12 4-2 13 10 8-4q6-2 6 3l-2 2-23 12q-5 2-8 0ZM5 38h34'],
- ['Circuito de ratones','Conecta piezas y prueba tu recorrido.',6,2,'Rutas de reparto','Guía al robot hasta las cajas.','M8 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM8 14v4q0 5 6 5h16q8 0 8 7v3m-5 1h10v10H33ZM22 11l7-6 7 6m-7-4v10'],
- ['Aparatos','Enciende luces, alarmas y motores.',7,3,'Circuitos','Conecta las piezas y sigue la señal.','M5 9h12v12H5ZM17 15h9v19h5M31 28h12v12H31ZM5 35h7m-3-4v8m25-25h8']
+ ['Garaje','Construye un auto para cada terreno.',0,4,'Carreras','Prueba tu motor en la pista.'],
+ ['Hangar','Diseña un avión para llevar tu carga.',5,1,'Pruebas de vuelo','Despega y aterriza en el lugar indicado.'],
+ ['Circuito de ratones','Conecta piezas y prueba tu recorrido.',6,2,'Rutas de reparto','Guía al robot hasta las cajas.'],
+ ['Aparatos','Enciende luces, alarmas y motores.',7,3,'Circuitos','Conecta las piezas y sigue la señal.']
 ];
 function juegoMapa(id,nombre,descripcion,figura){
  return '<button data-open="'+id+'">'+figura+'<span><strong>'+nombre+'</strong><small>'+descripcion+'</small></span><b>'+cuenta(id)+'</b></button>'
@@ -139,6 +140,15 @@ function saveSession(k,value){
  memory[k]=value;
  return saveLocal('tallerInventosRemake.'+k,value)
 }
+// Los primeros cinco retos de cada vehículo conservan sus códigos de partida.
+const totalRetos=todos.length+30;
+function ganadasExtra(j){
+ const k=j===0?'garaje':j===5?'hangar':'';
+ if(!k)return 0;
+ const guardadas=readSession('misiones-'+k+'.v1',[]);
+ return Array.isArray(guardadas)?new Set(guardadas.filter(i=>Number.isInteger(i)&&i>=6&&i<=20)).size:0
+}
+function totalGanados(){return logros.size+ganadasExtra(0)+ganadasExtra(5)}
 function album(){
  const a=readSession('album.v1',[]);
  return Array.isArray(a)?a.filter(x=>typeof x?.title==='string'&&typeof x.img==='string'&&/^data:image\/(?:png|svg\+xml);base64,[a-z0-9+/=]+$/i.test(x.img)).slice(0,12):[]
@@ -155,21 +165,24 @@ function photo(title,src){
 
 function fit(){taller.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')';if($('lab'))$('lab').style.transform=taller.style.transform}
 window.addEventListener('resize',fit);fit();
-const cuenta=j=>progress(j).filter(Boolean).length+' / '+ids[j].length;
+const cuenta=j=>(progress(j).filter(Boolean).length+ganadasExtra(j))+' / '+(j===0||j===5?20:ids[j].length);
+for(const [id,tipo] of Object.entries({mapaTren:'tren',mapaTinta:'tinta',cielo:'cielo',mapaLibre:'libre',sala:'sala'})){
+ const boton=$(id);
+ if(boton)boton.innerHTML=insignia(tipo)+boton.textContent
+}
 function draw(){
- const n=logros.size;
- $('bar').style.width=(n/todos.length*100)+'%';$('total').textContent=n+' / '+todos.length;
- $('save').textContent=!canSave?'Guardado temporal. Mantén esta ventana abierta.':n===todos.length?'¡Completaste todos los retos del taller!':'Tu progreso se guarda automáticamente.';
- $('cards').innerHTML=info.map(([title,desc,j,k,extra,detalle,trazo],i)=>
-  juegoMapa(j,title,desc,'<img alt="" src="'+pics[i]+'">')+
-  juegoMapa(k,extra,detalle,'<svg aria-hidden="true" class="simbolo" viewBox="0 0 48 48" stroke="#ffcc78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+trazo+'"/></svg>')
+ const n=totalGanados();
+ $('bar').style.width=(n/totalRetos*100)+'%';$('total').textContent=n+' / '+totalRetos;
+ $('save').textContent=!canSave?'Guardado temporal. Mantén esta ventana abierta.':n===totalRetos?'¡Completaste todos los retos del taller!':'Tu progreso se guarda automáticamente.';
+ $('cards').innerHTML=info.map(([title,desc,j,k,extra,detalle])=>
+  juegoMapa(j,title,desc,insignia(j))+juegoMapa(k,extra,detalle,insignia(k))
  ).join('');
  $('cards').querySelectorAll('button').forEach(e=>e.onclick=()=>openGame(+e.dataset.open));
  $('cielo').onclick=()=>{configurarHistoria('cielo');openGame(8)};$('sala').onclick=()=>openGame(9);
 }
 function openGame(j){
  if(!Number.isInteger(j)||!modules[j])return;
- if($('lab'))$('lab').hidden=true;cur=j;taller.hidden=true;game.hidden=false;
+ if(typeof callar==='function')callar();if($('lab'))$('lab').hidden=true;cur=j;taller.hidden=true;game.hidden=false;
  const html=decodeURIComponent(escape(atob(modules[j])));
  game.title=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'][j];
  game.srcdoc=html;game.focus()

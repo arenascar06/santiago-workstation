@@ -14,7 +14,7 @@ const herramientas=[
  [6,'Máquina','Molino del río','Conecta tu máquina al molino y haz girar la rueda correcta.'],
  [7,'Campana','Antenas de la ciudad','Repite la señal de Amanda con tu campana.',5],
  [5,'Avión','Pista de hielo','Reparte el peso entre las dos alas antes de despegar.'],
- [0,'Auto','Avenida de los faroles','Engancha los carros del desfile a tu auto en el orden correcto.'],
+ [0,'Auto','Avenida de los faroles','Lee las reglas de la derecha. Toca los carros de abajo para formar la fila, del primero al último.'],
  [5,'Avión','Cielo sobre la casa de Carmen','Desde tu avión, proyecta todas las estrellas.']
 ];
 const talleresCaso={0:'Garaje',5:'Hangar',6:'Circuito de ratones',7:'Aparatos'};
@@ -46,7 +46,7 @@ function irAConstruir(){
  registro.pendiente=i;saveSession('central.v1',registro);
  salirCaso();
  if(j!==6)game.onload=()=>{
-  const destino=j===7?'[data-level="'+nivel+'"]':j===0?'#missions':'#missions button:nth-child(2)';
+  const destino=j===7?'[data-level="'+nivel+'"]':'#missions';
   const b=game.contentDocument?.querySelector(destino);
   if(b){game.onload=null;b.click()}
  };

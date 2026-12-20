@@ -1,45 +1,46 @@
-# El taller de los inventos de Santiago · v1.2.0
+# El taller de los inventos de Santiago · v1.3.0
 
 ![Santiago y Howard en el laboratorio](assets/imagenes/laboratorio/portada.png)
 
 ## Resumen / Contexto
 
-Construye inventos, resuelve misterios y dirige un radioteatro con Santiago y Howard. El juego, las voces y la música funcionan sin conexión. Puedes saltar el tráiler. Al llegar al laboratorio, toca el retrato de Howard para repetir la bienvenida o sus instrucciones.
+Construye un auto o un avión, resuelve los misterios de la feria y crea tu propia obra con Santiago. Las tres historias, los juegos, las voces y la música funcionan sin conexión.
 
-**[Descargar instalador para Windows](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.2.0/Instalar-Taller-Santiago.exe)** · **[Descargar HTML portátil](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.2.0/Taller-Santiago-v1.2.html)**
+**[Descargar el instalador para Windows](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.3.0/Instalar-Taller-Santiago.exe)** · **[Descargar la versión portátil](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.3.0/Taller-Santiago-v1.3.html)** · [Notas de la versión](https://github.com/arenascar06/santiago-s-workstation/releases/tag/v1.3.0)
 
-- **Para instalar o actualizar** en Windows necesitas Microsoft Edge y .NET Framework 4.8. Abre `Instalar-Taller-Santiago.exe` y elige **Instalar** o **Actualizar**. El instalador crea accesos en tu escritorio y en Inicio solo para tu usuario.
-- **Para jugar sin instalar**, abre `Taller-Santiago-v1.2.html` en Microsoft Edge. Conserva el archivo en la misma ubicación y usa el mismo perfil del navegador.
-- **El guardado automático** conserva tu avance. Pulsa **Guardar** para conservar una copia manual. La versión instalada y la portátil llevan partidas independientes.
+- **Instalar o actualizar en Windows.** Necesitas Microsoft Edge y .NET Framework 4.8. Abre `Instalar-Taller-Santiago.exe` desde la cuenta de Santiago. Elige **Instalar** o **Actualizar**. Después, abre **Taller de Santiago** desde el escritorio o el menú Inicio.
+- **Jugar sin instalar.** Descarga `Taller-Santiago-v1.3.html` y ábrelo en Microsoft Edge. Si actualizas una partida portátil, guarda una copia del HTML anterior y deja el nuevo con el mismo nombre y en la misma carpeta. Usa el mismo perfil de Edge.
+- **Conservar tu partida.** El juego guarda el avance automáticamente. Pulsa **Guardar** en el laboratorio para hacer una copia manual. La versión instalada y la portátil conservan partidas independientes.
+
+En la primera visita, Howard ilumina cada control mientras lo explica. Puedes repetir el recorrido en **Juegos → Guía de Howard**. En **Misiones**, elige una historia. **Mi misión** te indica el siguiente paso. Si entras por un taller, elige **Juego libre** para experimentar sin cambiar de historia.
 
 ## Cambios
 
-| Ruta | Novedades de la versión 1.2.0 |
+| Ruta | Novedades de la versión 1.3.0 |
 |---|---|
-| [Tráiler](assets/video/intro.mp4) y [bienvenida](src/laboratorio/lab.js) | Cada sesión comienza con 20 segundos de animación. Howard te explica cómo empezar en tu primera partida y te da la bienvenida cuando regresas. |
-| [Voces](assets/audio/voces) y [radioteatro](src/historias/radio.js) | Se incluyen 638 grabaciones. Escucha los diálogos, las decisiones, las postales y los recuerdos. Santiago lee en voz alta las letras que crea para su radioteatro. |
-| [Misterios](src/laboratorio/plataformas.js) y [pruebas de la feria](src/laboratorio/pruebas-feria.js) | Los 12 escenarios reúnen 36 pruebas. Usa los inventos que ya probaste para obtener las pistas de cada acertijo. |
-| [Garaje](src/garaje) y [Hangar](src/aviacion) | Selecciona piezas sobre el vehículo, compara el efecto de los cambios y revisa lo que falta antes de partir. |
-| [Circuito de ratones](src/maquinas) y [efectos](src/laboratorio/sonidos.js) | Selecciona una casilla del plano y pulsa **Agregar pieza** o **Quitar pieza**. Sigue al ratón por la pista superior. Las 18 piezas tienen sonidos propios. El botón **Efectos** del laboratorio permite silenciarlos sin apagar la voz. |
-| [El cielo de bolsillo](src/cielo/guia.js) | Los 50 juegos tienen ayuda gráfica y consignas por etapa. |
-| [La ciudad de tinta](src/historias/tinta.js) | Traza líneas entre puntos en 40 mapas y resuelve 20 retos de pintura con pistas de mezcla y posición. |
+| [Guía de Howard](src/laboratorio/recorrido.js#L3) y [talleres](src/laboratorio/direccion.js#L128) | La bienvenida explica los controles antes de presentar las historias. Garaje, Hangar, Máquinas y Aparatos ofrecen una elección entre juego libre y aventura. |
+| [Garaje](src/garaje/interfaz.js#L150) y [Hangar](src/aviacion/index.html#L685) | Cada taller ofrece 20 misiones y 18 entregas. Las victorias en cualquiera de las 20 misiones cuentan para los objetivos de los capítulos. |
+| [Presentaciones](src/historias/presentacion.js#L2) y [tarjetas](src/historias/escenas.js#L52) | *El tren de papel* y *La ciudad de tinta* comienzan con un corto de 26 segundos. Pulsa **Ver historia** para repetirlo. Las ilustraciones ayudan a elegir entre 800 retos de música, palabras, dibujo y color. |
+| [El cielo de bolsillo](src/cielo/miniaturas.js#L2) | La plaza muestra dibujos para 50 juegos, 200 misiones y 1.000 retos. En pantallas pequeñas, **A mi reto** centra el tablero. |
+| [Misterios](src/laboratorio/pruebas-feria.js#L131) | En *El desfile a oscuras*, las reglas siguen a la vista al cometer un error. Toca el carro marcado para quitarlo sin desarmar la fila. |
+| [Voces](scripts/narrar-elevenlabs.cjs#L12) y [efectos](src/laboratorio/sonidos.js#L76) | Cada invitado mantiene su voz a lo largo de las historias. El botón **Efectos** permite silenciar los sonidos de los botones y las piezas sin apagar la voz. |
 
 ## Condiciones para la validación
 
-Desde la raíz del repositorio, usa **Node.js 24**. La compilación y las pruebas básicas funcionan sin instalar dependencias de npm.
+Para compilar desde el repositorio, usa **Node.js 24 o posterior** y ejecuta los comandos desde la raíz. Las voces y la música ya están incluidas. La compilación y las pruebas básicas funcionan sin instalar paquetes adicionales ni configurar claves de API.
 
-- [ ] Ejecuta `npm run build`. [scripts/integrar.cjs](scripts/integrar.cjs) genera `dist/El taller de los inventos de Santiago.html`.
-- [ ] Ejecuta `npm test` para comprobar las reglas del juego.
-- [ ] En Windows, ejecuta `npm run installer` para generar el instalador desde [instalador/](instalador/).
-- [ ] En **Misterios**, elige **La estrella atrapada**. Si necesitas una máquina, completa su recorrido, vuelve al laboratorio y elige **Retomar caso**. Consigue las tres pistas, resuelve el acertijo y comprueba que la luz sigue encendida después de cerrar y abrir el juego.
-- [ ] Para las [pruebas opcionales](tests/) con Edge, configura `PW_PATH` con la ruta al módulo Playwright y ejecuta `npm run test:edge` y `npm run test:installer`.
+- [ ] Ejecuta `npm run build`. Abre `dist/El taller de los inventos de Santiago.html` en Edge y comprueba que Howard ilumine los controles.
+- [ ] Ejecuta `npm test` para comprobar las reglas, el progreso y la recuperación de partidas.
+- [ ] En Windows, ejecuta `npm run installer` y comprueba que se genere `dist/Instalar-Taller-Santiago.exe`.
+- [ ] En **Garaje**, alterna entre **Juego libre** y **El tren de papel**. Completa un reto, vuelve al laboratorio y comprueba que se conserve el avance al volver a entrar.
+- [ ] Para las [pruebas con navegador](tests/), instala Microsoft Edge y configura `PW_PATH` con la ruta al módulo Playwright. Ejecuta `npm run test:edge` y `npm run test:installer` en Windows.
 
-Para volver a generar el [tráiler](scripts/intro), configura Playwright y Edge, instala FFmpeg con H.264 y AAC y ejecuta `node scripts/intro/render-intro.cjs assets/video/intro.mp4`. El video y todas las voces ya están incluidos. La compilación normal no consume créditos ni usa claves de API.
+Para regenerar el [tráiler de inicio](scripts/intro), configura Playwright y Edge, instala FFmpeg con H.264 y AAC y ejecuta `node scripts/intro/render-intro.cjs assets/video/intro.mp4`.
 
 ## Rollback
 
-Para desinstalar, vuelve a abrir `Instalar-Taller-Santiago.exe` y elige **Desinstalar**. Se quitan el juego y los accesos directos, pero se conserva tu partida. Para volver a una versión anterior, conserva su instalador o restaura su HTML en la ubicación original.
+Para desinstalar, vuelve a abrir `Instalar-Taller-Santiago.exe` y elige **Desinstalar**. Se quitan el juego y los accesos directos. La partida permanece en `%LOCALAPPDATA%\TallerSantiago\Partida`. Para volver a la [versión anterior](https://github.com/arenascar06/santiago-s-workstation/releases/tag/v1.2.0), usa su instalador o restaura el HTML anterior en su ubicación original.
 
 ## Pendientes
 
-Queda medir el rendimiento en el Asus X555Q y observar una partida completa con un jugador de 12 años.
+Queda medir la fluidez en el Asus X555Q y observar una partida completa con un jugador de 12 años.

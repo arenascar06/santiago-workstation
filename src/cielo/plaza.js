@@ -1,9 +1,12 @@
 
 const el=id=>document.getElementById(id),zona=el('escena'),clave='cielo.v1';
-let jugador,temporal=false,bloqueado=false,voz=false,puerta='M',generacion=0,temporizador,actual,ensayo,practica=false,sonidos;
+let jugador,temporal=false,bloqueado=false,tonos=false,puerta='M',generacion=0,temporizador,actual,ensayo,practica=false,sonidos;
 function arrancar(){
  const destino=parent.entradaCielo;
  delete parent.entradaCielo;
+ const extra=el('sonido');
+ extra.disabled=parent.readSession('efectos.v1',true)===false;
+ extra.title=extra.disabled?'Activa Efectos en el laboratorio para escuchar las notas.':'Notas musicales al elegir una sala o mover la manivela.';
  const guardado=parent.readSession(clave,null);
  jugador=perfil(guardado);
  if(guardado!==null&&(guardado?.version!==1||!grupos.every(k=>Array.isArray(guardado[k])&&guardado[k].every(id=>niveles.has(id))))){
@@ -28,7 +31,7 @@ function guardar(){
 }
 function contador(){el('estado').textContent=(bloqueado||temporal?'Temporal · ':'')+resumen(jugador).puntos+' puntos'}
 function sonido(n=0){
- if(!voz)return;
+ if(!tonos)return;
  try{
   sonidos??=new AudioContext();
   const osc=sonidos.createOscillator(),g=sonidos.createGain(),t=sonidos.currentTime;
@@ -36,7 +39,7 @@ function sonido(n=0){
   g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.37);osc.start();osc.stop(t+.38)
  }catch{}
 }
-function audio(){voz=!voz;el('sonido').textContent='Sonido · '+(voz?'Sí':'No');sonido()}
+function audio(){tonos=!tonos;el('sonido').textContent='Sonidos extra · '+(tonos?'Sí':'No');sonido()}
 function detener(){clearTimeout(temporizador);generacion++}
 let lecturaActiva=null,lineasDialogo=[];
 const hablante=t=>t.canal==='Abuela'?'Carmen':t.canal==='Bitácora'?'Howard':t.voz||t.canal;
@@ -126,17 +129,26 @@ function plaza(s=puerta){
 }
 function sala(s){
  puerta=s;const r=resumen(jugador),v=guion.salas[s];
- pantalla(`<div class="barra"><h2>${v.nombre}</h2><span>${v.materia} · ${v.modulo}</span></div><p>${v.pregunta} Elige un juego o pulsa Primera misión para empezar.</p>
- <div class="rejilla">${juegos.filter(b=>b.id[0]===s).map(b=>`<button data-banco="${b.id}" onclick="banco('${b.id}')"><small>${b.id}　 ${r.m['resueltos_'+b.id]} / 20</small><strong>${b.nombre}</strong><small>${r.piezas.includes(b.id)?'✓ ':''}${b.pieza}</small></button>`).join('')}</div>
- <div class="fila"><button class="oro" onclick="jugar('${s}01-01')">Primera misión</button><button onclick="plaza()">Ver las cinco salas</button></div>`)
+ pantalla(`<section class="mapaCielo"><div class="barra"><h2>${v.nombre}</h2><span>${v.materia} · ${v.modulo}</span></div><p>${v.pregunta} Elige un juego o pulsa Primera misión para empezar.</p>
+ <div class="bancosCielo">${juegos.filter(b=>b.id[0]===s).map(b=>`<button class="tarjetaCielo" data-banco="${b.id}" onclick="banco('${b.id}')">
+ ${miniaturaCielo(b.misiones[0].retos[0],'juego')}<strong>${esc(b.nombre)}</strong><small>${r.piezas.includes(b.id)?'✓ ':''}${esc(b.pieza)}</small>
+ <span class="avanceCielo">${b.id}　${r.m['resueltos_'+b.id]} / 20</span></button>`).join('')}</div>
+ <div class="fila"><button class="oro" onclick="jugar('${s}01-01')">Primera misión</button><button onclick="plaza()">Ver las cinco salas</button></div></section>`)
 }
 function marca(id){
  return jugador.resueltos.includes(id)?'✓ Resuelto':jugador.aplazados.includes(id)?'Aplazado':jugador.demostrados.includes(id)?'Practicado':jugador.borradores[id]?'En curso':'Nuevo'
 }
 function banco(k){
  const b=guion.juegos[k];
- pantalla(`<div class="barra"><button onclick="sala('${k[0]}')">← ${guion.salas[k[0]].nombre}</button><h2>${b.nombre}</h2><small>PIEZA · ${b.pieza}</small></div>
- <p>${b.encargo} Elige un reto. Cada fila es una misión de cinco retos.</p>`+b.misiones.map(m=>`<strong>${m.nombre.split(' · ')[0]}　${m.escenarios.filter(id=>jugador.resueltos.includes(id)).length}/5</strong><div class="rejilla" style="margin:4px 0 10px">${m.retos.map(e=>`<button style="min-height:69px" class="${jugador.resueltos.includes(e.id)?'activo':''}" data-reto="${e.id}" onclick="jugar('${e.id}')">${e.nombre}<small>${e.id} · ${marca(e.id)}</small></button>`).join('')}</div>`).join(''))
+ pantalla(`<section class="mapaCielo"><div class="barra"><button onclick="sala('${k[0]}')">← ${guion.salas[k[0]].nombre}</button><h2>${esc(b.nombre)}</h2><small>PIEZA · ${esc(b.pieza)}</small></div>
+ <p>${esc(b.encargo)} Elige un reto o inicia una fila con el botón dorado.</p><div class="misionesCielo">`+b.misiones.map(m=>{
+  const libres=m.retos.filter(e=>!jugador.resueltos.includes(e.id)),inicio=libres[0]||m.retos[0];
+  const fase=m.nombre.split(' · ')[0];
+  return `<div class="rondaCielo"><button class="tarjetaCielo misionCielo" data-mision="${m.id}" onclick="jugar('${inicio.id}')" title="Ir a ${inicio.id} · ${esc(inicio.nombre)}">
+  ${miniaturaCielo(m.retos[2],'mision')}<strong>${esc(fase)} →</strong><small>${m.id} · ${5-libres.length} / 5</small></button>`+
+  m.retos.map(e=>`<button class="tarjetaCielo ${jugador.resueltos.includes(e.id)?'activo':''}" data-reto="${e.id}" title="${esc(e.consigna)}" onclick="jugar('${e.id}')">
+  ${miniaturaCielo(e)}<strong>${esc(e.nombre)}</strong><small>${e.id} · ${marca(e.id)}</small></button>`).join('')+'</div>'
+ }).join('')+'</div></section>')
 }
 function tablero(){
  const r=resumen(jugador);

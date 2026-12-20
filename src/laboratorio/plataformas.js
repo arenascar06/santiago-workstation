@@ -109,14 +109,35 @@ $('instrumento').addEventListener('click',e=>{
   mostrarFinalCaso();if(!panel.open)notaCaso()
  },1150);
 });
+function mapaMensajero(pasos){
+ const cajas=['A2','C1','B3'],visitadas=['A1'];
+ let x=0,y=1,error='',choque='';
+ for(const [i,tecla] of pasos.entries()){
+  const [dx,dy]={'↑':[0,1],'↓':[0,-1],'←':[-1,0],'→':[1,0]}[tecla];
+  x+=dx;y+=dy;
+  const punto='ABC'[x]+y;
+  if(x<0||x>2||y<1||y>3)error='fuera del mapa';
+  else if(cajas.includes(punto)){error='caja en '+punto;choque=punto}
+  if(error){error='Paso '+(i+1)+', '+error+'. Pulsa Deshacer.';break}
+  visitadas.push(punto)
+ }
+ const aqui=visitadas.at(-1);
+ const celdas=['A3','B3','C3','A2','B2','C2','A1','B1','C1'].map(p=>{
+  const caja=cajas.includes(p),actual=p===aqui;
+  const clase=p===choque?'choque':caja?'caja':actual?'actual':visitadas.includes(p)?'huella':'';
+  const marca=actual?'●':caja?'✕':p==='C3'?'★':visitadas.includes(p)?'•':'';
+  return `<span class="${clase}" data-casilla="${p}"><b>${p}</b><i aria-hidden="true">${marca}</i></span>`
+ }).join('');
+ return {error,html:`<div class="cuadriculaCaso">${celdas}</div><strong role="status">${error||'● En '+aqui+' · ★ Meta C3'}</strong>`}
+}
 function notaCaso(){
  const m=misterios[caso],notas=registro.pistas[caso];
  codigo=[];
  dialogo(`<h2>${trabajosFeria[caso]}</h2><p>${m.relato}</p>
- <div class="anotadas">${m.pistas.map((v,i)=>`<p><b>${i+1}</b>　${notas.includes(i)?v:'Resuelve la prueba con tu invento.'}</p>`).join('')}</div>`+
+ <div class="anotadas">${caso===3&&notas.length===3?'<div id="rutaMensajero"></div>':''}${m.pistas.map((v,i)=>`<p><b>${i+1}</b>　${notas.includes(i)?v:'Resuelve la prueba con tu invento.'}</p>`).join('')}</div>`+
  (notas.length===3?`<b>Elige ${m.respuesta.length} respuestas en orden para encender la luz ${caso+1}.</b>
  <div id="secuencia"></div>
- <div class="botonera">${m.teclas.map((k,j)=>`<button data-tecla="${j}" onclick="marcar(${j})">${k}</button>`).join('')}</div>
+ <div class="botonera">${m.teclas.map((k,j)=>`<button data-tecla="${j}" onclick="marcar(${j})">${caso===10?iconoDesfile(k):''}${k}</button>`).join('')}</div>
  <p id="codigo" aria-live="polite">Usa las tres pistas. Puedes cambiar tus respuestas.</p>
  <button onclick="codigo.pop();pintarSecuencia()">Deshacer</button> <button onclick="notaCaso()">Borrar</button> <button onclick="ayudaCaso()">Ayuda de Howard</button>`:`<button onclick="cerrarPanel()">Seguir buscando</button>`));
  if(notas.length===3)pintarSecuencia()
@@ -124,8 +145,10 @@ function notaCaso(){
 let codigo=[];
 function pintarSecuencia(){
  const m=misterios[caso];
+ const mapa=caso===3?mapaMensajero(codigo):null;
+ if(mapa)$('rutaMensajero').innerHTML=mapa.html;
  $('secuencia').innerHTML=m.respuesta.map((_,i)=>`<span class="${codigo[i]?'lleno':''}">${codigo[i]||i+1}</span>`).join('');
- $('codigo').textContent='Elige la respuesta '+(codigo.length+1)+' de '+m.respuesta.length+'.'
+ $('codigo').textContent=mapa?.error?'Revisa tus flechas antes de seguir.':'Elige la respuesta '+(codigo.length+1)+' de '+m.respuesta.length+'.'
 }
 function ayudaCaso(){const t=misterios[caso].ayuda;$('codigo').textContent=t;pistaHoward('pista-'+caso)}
 function marcar(j){

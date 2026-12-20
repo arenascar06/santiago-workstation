@@ -6,7 +6,7 @@ async function pruebaHistorias(browser,dir){
  p.on('request',r=>{if(/^https?:/.test(r.url()))err.push('Conexión externa')});
  const foto=n=>p.screenshot({path:join(dir,n+'.png')});
  const f=p.frameLocator('#game'),w=()=>p.frames()[1],click=s=>f.locator(s).first().click();
- const abrir=async k=>{await p.click(`[data-viaje="${k}"]`);await f.locator('#nombreLibro').waitFor()};
+ const abrir=async k=>{await p.click(`[data-viaje="${k}"]`);await f.locator('#nombreLibro').waitFor();const s=f.locator('#saltarPresentacion');if(await s.isVisible())await s.click()};
  const volver=async()=>{await click('.barraLibro button');await p.waitForSelector('#lab:visible')};
  p.setDefaultTimeout(6500);
  try{

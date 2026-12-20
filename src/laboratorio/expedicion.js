@@ -119,7 +119,8 @@ if(typeof document!=='undefined')(()=>{
   const mapa=rutas.map((r,i)=>{
    const hecha=datos.completadas.includes(codigo(i));
    const camino=r.tramos.map((t,j)=>j<datos.registros[i].length?'✓':t.zona).join(' → ');
-   return '<button class="mline '+(elegida===i?'on':'')+'" style="min-height:65px;padding:8px 12px;gap:10px" data-ruta="'+(i+1)+'">'+
+   return '<button class="mline '+(elegida===i?'on':'')+'" style="min-height:65px;padding:8px 12px;gap:10px" data-sonido="enlace" data-ruta="'+(i+1)+'">'+
+    (parent.selloEntrega?.(false,i)||'')+
     '<b style="color:#fff;background:'+(hecha?'#16776b':'#185364')+';padding:8px;min-width:39px;border-radius:10px;text-align:center">'+(hecha?'✓':i+1)+'</b>'+
     '<div><b>'+r.nombre+'</b><p>'+(r.tramos.length===1?zona(r.tramos[0]):'Zonas '+camino)+'</p></div></button>';
   }).join('');

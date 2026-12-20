@@ -157,7 +157,7 @@
     "g0",
     5,
     0,
-    "Cumple las cinco misiones de Garaje"
+    "Gana cinco misiones distintas del Garaje"
    ]
   ]
  ],
@@ -199,7 +199,7 @@
     "g5",
     5,
     5,
-    "Supera las cinco misiones del Hangar"
+    "Gana cinco misiones distintas del Hangar"
    ],
    [
     "hangar",
@@ -241,7 +241,7 @@
     "hangar",
     18,
     5,
-    "Realiza los seis contratos aéreos"
+    "Completa las 18 entregas de los seis contratos aéreos"
    ],
    [
     "garaje",

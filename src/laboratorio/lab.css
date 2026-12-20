@@ -29,6 +29,40 @@
 .casoBar b{font-size:24px;margin-right:auto}
 .botonera{display:flex;flex-wrap:wrap;gap:9px}.anotadas{border-radius:12px;padding:5px 18px;margin-bottom:12px;background:#ffdda0}
 #lab #diario .paso{display:flex}
+#diario .paso .simbolo{width:41px;height:41px;flex:none}
+#diario .paso .simbolo+span{flex:1}
+@media(prefers-reduced-motion:no-preference){
+ #diario :is(.paso,.modoTaller button):is(:hover,:focus-visible) .simbolo{animation:saludoInsignia .48s ease-out}
+ @keyframes saludoInsignia{45%{transform:translateY(-4px) rotate(-8deg) scale(1.09)}}
+}
 #lab #diario button{margin-bottom:4px}
 #lab .cabecera button{padding:11px 12px}
 #lab .cabecera small{font-size:16px}
+
+#focoGuia{position:absolute;pointer-events:none;z-index:7;border-radius:24px;border:3px solid #ffe890;box-shadow:0 0 0 3px #603510,0 0 24px 8px #ffbf39a8,0 0 0 1800px #07192b77}
+#focoGuia:after{content:"";position:absolute;left:50%;top:-35px;transform:translateX(-50%);border:15px solid transparent;border-top:22px solid #ffdf6a;filter:drop-shadow(0 3px 2px #382004)}
+#focoGuia.alPie:after{top:-57px}
+#focoGuia.arriba:after{top:auto;bottom:-35px;transform:translateX(-50%) rotate(180deg)}
+#lab.recorrido #pie{z-index:8}
+#lab.recorrido :is(.cabecera button.destacada,#libre.destacada,#casos.destacada,#estaciones .destacada span,#seguir.destacada){background:#ffe493!important;color:#1a3340!important;text-shadow:none;box-shadow:0 0 0 3px #8f5b1b,0 0 22px 5px #ffb411!important}
+#lab .destacada :is(svg,b,small){color:inherit!important}
+#lab #guia.destacada img{border-color:#ffdf6a;box-shadow:0 0 20px 3px #ffbb32}
+#lab .encargo{flex:1}
+#lab #pasosGuia:not([hidden]){display:flex;gap:6px}
+#lab #pasosGuia button{font-size:16px;padding:9px 13px}
+#lab #pasosGuia button:disabled{opacity:.5}
+#lab #pasosGuia #siguienteGuia{min-width:106px}
+@media(prefers-reduced-motion:no-preference){
+ #focoGuia{animation:pulsoGuia 1.1s ease-in-out infinite alternate}
+ @keyframes pulsoGuia{to{border-color:white;box-shadow:0 0 0 3px #6f390e,0 0 30px 11px #ffd33bce,0 0 0 1800px #07192b77}}
+}
+
+
+.modoTaller{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0 8px}
+#lab #diario .modoTaller button{display:grid;justify-items:center;grid-template-rows:92px 40px 1fr auto;gap:4px;min-height:265px;border:3px solid #69b4ab;padding:12px 18px;background:linear-gradient(160deg,#185364,#0e283e);color:#fff7da;font-size:18px}
+#lab #diario .modoTaller button+button{background:linear-gradient(160deg,#584076,#202a4f);border-color:#b3a4dc}
+#lab #diario .modoTaller button:is(:hover,:focus-visible){border-color:#ffbf44;outline:3px solid #b86824;transform:translateY(-2px)}
+#diario .modoTaller svg{width:90px;height:90px}
+#diario .modoTaller strong{font-size:24px}
+#diario .modoTaller b{color:#ffdb84;padding:9px 0}
+#lab #diario .continuarViaje{display:block;margin:0 auto}

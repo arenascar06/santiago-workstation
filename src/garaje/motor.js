@@ -1,5 +1,5 @@
 /* Motor didáctico. Unidades internas en kg, m, s, litros y kW.
-   Las cinco consignas proceden de BD4200 a BD4204. La dinámica y el catálogo
+   Las cinco primeras consignas proceden de BD4200 a BD4204. La dinámica y el catálogo
    son propios del Remake y no modelan la conducción de un vehículo real. */
 'use strict';
 const catalogo={
@@ -35,6 +35,49 @@ const misiones=[
  {titulo:'Resistencia ante todo',texto:'Lleva 200.000 kg de roca a la cantera de los montes Germán, zona 6. Evita que los impactos dañen el frente.',zonas:[6],modelo:4},
  {titulo:'El expreso de dulces',texto:'Reparte 20.000 kg de caramelos. Necesitas espacio para tres personas. Elige tú la zona.',zonas:[],modelo:5}
 ];
+// El ejemplo orienta el montaje. La meta se evalúa sobre el recorrido real.
+function encargoGaraje(titulo,pedido,zona,condiciones,meta,piezas){
+ const ejemplo={...baseAuto,...piezas,traseras:piezas.ruedas??baseAuto.traseras};
+ const objetivo=meta.kmh?'Alcanza '+meta.kmh+' km/h.':meta.seg?'Llega en '+meta.seg+' s o menos.':'Gasta hasta '+meta.litros.toFixed(2).replace('.',',')+' L.';
+ misiones.push({titulo,texto:pedido+' '+objetivo,zonas:[zona],condiciones,meta,ejemplo});
+}
+encargoGaraje('Dúo del muelle','Transporta al fotógrafo y su cámara.',1,
+ {cabina:1,chasis:0},{kmh:220},{cabina:1,extra:0,tanque:0});
+encargoGaraje('Escuela en el bosque','Lleva al club de exploradores al campamento.',2,
+ {plazas:6,ruedas:1},{seg:23},{cabina:2,carga:1,chasis:1,ruedas:1,extra:0});
+encargoGaraje('El paseo ecológico','Comparte el viaje con un pasajero.',5,
+ {motor:0,plazas:2},{litros:0.23},{motor:0,cabina:1,ruedas:1,extra:0,tanque:0});
+encargoGaraje('Refugio de invierno','Sube a tres guías al refugio nevado.',4,
+ {ruedas:2,cabina:2},{seg:24},{cabina:2,chasis:1,ruedas:2,cambio:0});
+encargoGaraje('Cumbre en familia','Lleva las maletas hasta el mirador.',3,
+ {plazas:4,carga:1,motor:0},{litros:0.31},{cabina:0,carga:1,chasis:1,motor:0,ruedas:0,tanque:0,extra:0});
+encargoGaraje('Patrulla costera','Llega al embarcadero con la baliza encendida.',1,
+ {cabina:3,extra:3},{kmh:225},{cabina:3,tanque:0,extra:3,cambio:2});
+encargoGaraje('Puente de troncos','Remolca un auto atrapado entre los árboles.',2,
+ {cabina:1,carga:2,ruedas:1},{seg:27},{cabina:1,carga:2,chasis:2,motor:2,ruedas:1,extra:0,cambio:1});
+encargoGaraje('Avalancha','Protege a los rescatistas en la nieve.',4,
+ {cabina:3,extra:2,ruedas:2},{seg:24},{cabina:3,extra:2,ruedas:2,cambio:0});
+encargoGaraje('Guardia nocturna','Ilumina el camino para cinco viajeros.',5,
+ {extra:3,carga:1,plazas:5},{kmh:200},{chasis:1,cabina:1,carga:1,extra:3,ruedas:1,cambio:2});
+encargoGaraje('Grúa de montaña','Protege la grúa de los golpes de roca.',6,
+ {carga:2,extra:2,cambio:0},{litros:1},{chasis:2,carga:2,cabina:3,ruedas:2,cambio:0,extra:2,motor:2});
+encargoGaraje('Rayo del puerto','Busca un récord en la recta del muelle.',1,
+ {chasis:0,extra:1},{kmh:243},{tanque:0,cambio:2});
+encargoGaraje('Dulces de invierno','Lleva los dulces al puesto de esquí.',4,
+ {carga:5,extra:3,plazas:2},{seg:57},{chasis:2,cabina:1,ruedas:2,carga:5,extra:3,motor:2,tanque:2,cambio:0});
+encargoGaraje('Jugo en altura','Sube la cisterna con tu copiloto.',3,
+ {carga:3,cabina:1,extra:1},{kmh:145},{chasis:2,cabina:1,ruedas:1,carga:3,motor:2,cambio:2});
+encargoGaraje('Desvío por el bosque','Ahorra combustible con el volquete lleno.',2,
+ {carga:4,cabina:2,extra:0},{litros:15},{chasis:3,cabina:2,ruedas:3,carga:4,motor:3,cambio:1,extra:0,tanque:2});
+encargoGaraje('Turno de madrugada','Transporta roca antes de que salga el sol.',5,
+ {carga:4,extra:3,cabina:3},{seg:73},{chasis:3,cabina:3,ruedas:3,carga:4,motor:3,cambio:2,extra:3,tanque:2});
+function marcaGaraje(r,meta){
+ if(meta.kmh)return {cumple:r.pico>=meta.kmh-.0001,dato:'Máxima '+Math.floor(r.pico+.0001)+' de '+meta.kmh+' km/h',parte:'cambio',ayuda:'Prueba marchas más largas o reduce el peso.'};
+ if(meta.seg)return {cumple:r.t<=meta.seg,dato:'Tiempo '+r.t.toFixed(2).replace('.',',')+' de '+meta.seg+' s',parte:'motor',ayuda:'Ajusta el motor y el agarre para llegar antes.'};
+ const gasto=+(r.v.litros-r.litros).toFixed(2);
+ const litros=x=>x.toFixed(2).replace('.',',');
+ return {cumple:gasto<=meta.litros,dato:'Consumo '+litros(gasto)+' de '+litros(meta.litros)+' L',parte:'motor',ayuda:'Reduce el peso y prueba otras marchas para ahorrar combustible.'};
+}
 function comprobar(a){
  const faltan=claves.filter(k=>!pieza(a,k));
  let kg=claves.reduce((v,k)=>v+(pieza(a,k)?.[2]||0)*((k==='ruedas'||k==='traseras')?.5:1),0);
@@ -59,7 +102,11 @@ function requisitos(a,id){
  case 3:return [[a.cabina===0,'Un solo conductor','cabina'],[a.carga===3,'Depósito de jugo refrigerado','carga'],[[1,2].includes(a.ruedas)&&[1,2].includes(a.traseras),'Ruedas para tierra y asfalto',[1,2].includes(a.ruedas)?'traseras':'ruedas']];
  case 4:return [[a.carga===4,'Volquete lleno de rocas','carga'],[a.extra===2,'Protección frontal','extra'],[a.chasis===3,'Chasis para 200.000 kg','chasis']];
  case 5:return [[a.carga===5,'Dispensador de caramelos','carga'],[ok.plazas>=3,'Tres plazas a bordo','cabina']];
- default:return [];
+ default:return Object.entries(misiones[id]?.condiciones||{}).map(([k,i])=>{
+  if(k==='plazas')return [ok.plazas>=i,'Al menos '+i+' plazas','cabina'];
+  if(k==='ruedas')return [a.ruedas===i&&a.traseras===i,'Ambos ejes · '+catalogo.ruedas[i][0],a.ruedas===i?'traseras':'ruedas'];
+  return [a[k]===i,nombres[k]+' · '+catalogo[k][i][0],k];
+ });
  }
 }
 function terreno(n,x){
@@ -111,6 +158,10 @@ function evaluar(r,id,huellas){
  let pendiente=requisitos(r.a,id).find(o=>!o[0]);
  if(pendiente)return salida(false,'Llegaste, pero falta algo',pendiente[1]+'. Revisa «'+nombres[pendiente[2]]+'».',pendiente[2]);
  if(obj.zonas.length&&!obj.zonas.includes(r.n))return salida(false,'Prueba otra zona','Esta misión se completa en la zona '+obj.zonas[0]+'.');
+ if(obj.meta){
+  const marca=marcaGaraje(r,obj.meta);
+  if(!marca.cumple)return salida(false,'Falta mejorar la marca',marca.dato+'. '+marca.ayuda,marca.parte);
+ }
  if(id===1&&r.pico<165-.0001)return salida(false,'Falta velocidad','No alcanzaste los 165 km/h. Prueba más potencia o marchas de velocidad.','motor');
  if(id===3&&r.t>120)return salida(false,'Ya amaneció','Llega en 120 segundos o menos. Reduce peso o mejora el motor.','motor');
  if(id===3&&!(r.agitado>100))return salida(false,'Falta agitar','Prueba la cisterna en el tramo de tierra.','zona');

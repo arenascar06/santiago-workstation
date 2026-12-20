@@ -28,6 +28,7 @@ function pararLibro(){
 function pagina(html){
  pararLibro();entrega++;
  elem('vista').innerHTML=html;
+ explicarViaje();
  elem('saldo').textContent='★ '+resumenLibro().puntos+' puntos';
  window.scrollTo(0,0)
 }
@@ -43,6 +44,10 @@ function iniciarHistoria(){
  document.body.className=historia;elem('nombreLibro').textContent=perfilLibro.titulo;
  elem('vozLibro').textContent=parent.estadoVozLibro()?'Voz · Sí':'Voz · No';
  const a=parent.destinoLibro();
+ if(!partida.presentacionVista)return presentarLibro(()=>retomarHistoria(a));
+ retomarHistoria(a)
+}
+function retomarHistoria(a){
  if(a==='mapa')return mapaLibro();
  if(a==='logros')return logrosVista();
  if(perfilLibro.estaciones.some(s=>a===s.id))return mapaLibro(a);
@@ -83,10 +88,10 @@ function capituloVista(i=Math.min(11,resumenLibro().capitulos)){
  const requiereDibujo=i===11&&historia==='tinta'&&typeof muralListo==='function'&&!muralListo();
  partida.vista='capitulo';guardarHistoria();
  const opciones=q.opciones.map(o=>`<button class="opcion" data-eleccion="${o.id}" onclick="decidir(${i},'${o.id}')">${o.id===seleccion?'✓ ':''}${esc(o.boton)}</button>`).join('');
- const pasos=q.bancos.map((id,j)=>`<button class="${r.conteo[id]?'hecho':''}" data-banco="${id}" onclick="jugarReto('${siguienteJuego(id)}')"><span>${j+1}. ${estacionDe(id).sitio} · ${esc(bancoDe(id).nombre)}<small>${r.conteo[id]?'¡Listo! Puedes repetirlo.':'Completa un reto para avanzar'}</small></span><b>${r.conteo[id]?'✓':'→'}</b></button>`).join('');
+ const pasos=q.bancos.map((id,j)=>`<button class="${r.conteo[id]?'hecho':''}" data-banco="${id}" data-sonido="enlace" onclick="jugarReto('${siguienteJuego(id)}')">${miniaturaLibro(catalogoReto.get(siguienteJuego(id)),'juego')}<span>${j+1}. ${estacionDe(id).sitio} · ${esc(bancoDe(id).nombre)}<small>${r.conteo[id]?'¡Listo! Puedes repetirlo.':'Completa un reto para avanzar'}</small></span><b>${r.conteo[id]?'✓':'→'}</b></button>`).join('');
  pagina(`<div class="portadaLibro">
  <section class="historiaVisual">${paisaje(historia,i,partida.decisiones)}<div class="conversacion" id="dialogoLibro"></div><p class="textoEscena">${esc(c.planos[0][1])}</p></section>
- <section class="papel"><span class="etiqueta">Capítulo ${i+1} de 12　·　${esc(perfilLibro.titulo)}</span><h1>${esc(c.titulo)}</h1>
+ <section class="papel"><div class="entradaHistoria"></div><span class="etiqueta">Capítulo ${i+1} de 12　·　${esc(perfilLibro.titulo)}</span><h1>${esc(c.titulo)}</h1>
  <p>${esc(c.apertura)}</p><button onclick="parent.narrarDialogo('Howard',capitulosLibro[${i}].apertura)">▷ Oír a Howard</button> <button onclick="parent.pistaHoward('${historia}-${i+1}')">▷ Pista de Howard</button>
  <div class="corte"></div><p><b>Tu misión</b>　${esc(c.objetivo)}</p>
  ${pasos?`<div class="tareas">${pasos}</div>`:''}
@@ -118,17 +123,26 @@ function decidir(i,id){
  elem('respuestaLibro').scrollIntoView({block:'nearest'});
  if(cambio)confetiLibro()
 }
+let filtroLibro='';
 function mapaLibro(area=''){
+ filtroLibro=area;
  const r=resumenLibro();
- pagina(`<article class="papel"><div class="renglon"><h2>Elige un juego</h2><button class="noche" onclick="capituloVista()">Volver a mi misión</button></div>
- <p>Cada juego tiene 20 retos. Completa los cinco de una fila para recibir una postal. Los primeros cinco aciertos diferentes de un juego te dan una pieza.</p>
- <div class="linea"><button onclick="mapaLibro()">Todos</button>${perfilLibro.estaciones.map(e=>`<button class="${e.id===area?'primario':''}" onclick="mapaLibro('${e.id}')">${e.sitio} · ${e.disciplina}</button>`).join('')}</div>
- <div class="listaJuegos">${bancosLibro.filter(g=>!area||g.id[0]===area).map(g=>`<button data-juego="${g.id}" onclick="listaRetos('${g.id}')"><small>${estacionDe(g.id).disciplina}　·　${g.id}</small><strong>${esc(g.nombre)}</strong><progress max="20" value="${r.conteo[g.id]}"></progress> ${r.conteo[g.id]} de 20</button>`).join('')}</div></article>`)
+ pagina(`<article class="papel mapaLibro"><div class="entradaHistoria"></div><div class="renglon"><h2>Elige un juego</h2><button class="noche" onclick="capituloVista()">Volver a mi misión</button></div>
+ <p>Gana una postal al completar una fila de cinco retos. Los primeros cinco aciertos diferentes de un juego te dan una pieza.</p>
+ <div class="linea"><button class="${area?'':'primario'}" onclick="mapaLibro()">Todos</button>${perfilLibro.estaciones.map(e=>`<button class="${e.id===area?'primario':''}" onclick="mapaLibro('${e.id}')">${e.sitio} · ${e.disciplina}</button>`).join('')}</div>
+ <div class="listaJuegos">${bancosLibro.filter(g=>!area||g.id[0]===area).map(g=>`<button data-juego="${g.id}" data-sonido="enlace" onclick="listaRetos('${g.id}')">${miniaturaLibro(g.escenarios[0],'juego')}<small>${estacionDe(g.id).disciplina} · ${g.id}</small><strong>${esc(g.nombre)}</strong><div class="cuentaJuego"><progress max="20" value="${r.conteo[g.id]}"></progress> ${r.conteo[g.id]} de 20</div></button>`).join('')}</div></article>`)
 }
 function listaRetos(id){
- const g=bancoDe(id);
- pagina(`<article class="papel"><div class="renglon"><button onclick="mapaLibro()">← Juegos</button><h2>${esc(g.nombre)}</h2><button class="primario" onclick="jugarReto('${siguienteJuego(id)}')">Continuar →</button></div><p>${esc(g.encargo)}</p>
- ${libro.series.filter(s=>s.juego===id).map(s=>`<b>${esc(s.fase)}</b><div class="ronda">${s.retos.map(k=>`<button data-reto="${k}" class="${partida.ganados.includes(k)?'hecho':''}" onclick="jugarReto('${k}')"><small>${k} ${partida.ganados.includes(k)?'✓':partida.borradores[k]?'· en curso':''}</small>${esc(catalogoReto.get(k).nombre)}</button>`).join('')}</div>`).join('')}</article>`)
+ const g=bancoDe(id),area=filtroLibro===id[0]?filtroLibro:'';
+ const filas=libro.series.filter(s=>s.juego===id).map(s=>{
+  const pendientes=s.retos.filter(k=>!partida.ganados.includes(k));
+  const serie=`<button class="serieLibro ${pendientes.length?'':'hecho'}" data-serie="${s.id}" data-sonido="pista" onclick="jugarReto('${pendientes[0]||s.retos[0]}')">${miniaturaLibro(catalogoReto.get(s.retos[2]),'serie')}<strong>${esc(s.fase)} →</strong><small>${5-pendientes.length} de 5</small></button>`;
+  return `<div class="ronda">${serie}${s.retos.map(k=>{
+   const e=catalogoReto.get(k),hecho=partida.ganados.includes(k);
+   return `<button data-reto="${k}" data-sonido="pieza" class="${hecho?'hecho':''}" onclick="jugarReto('${k}')">${miniaturaLibro(e)}<span><small>${k} ${hecho?'✓':partida.borradores[k]?'· en curso':''}</small>${esc(e.nombre)}</span></button>`
+  }).join('')}</div>`
+ }).join('');
+ pagina(`<article class="papel listaLibro"><div class="renglon"><button onclick="mapaLibro('${area}')">← Juegos</button><h2>${esc(g.nombre)}</h2><button class="primario" data-sonido="pieza" onclick="jugarReto('${siguienteJuego(id)}')">Continuar →</button></div><p>${esc(g.encargo)}</p>${filas}</article>`)
 }
 function logrosVista(filtro='todos'){
  const r=resumenLibro();

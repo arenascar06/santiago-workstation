@@ -209,6 +209,7 @@ function irAlControl(){
  const campos=[...panel.querySelectorAll('input:enabled,select:enabled,button:enabled')];
  const objetivo=campos.find(c=>c.value===''&&c.tagName!=='BUTTON')||campos[0];
  if(objetivo){
+  if(!miniCerrado&&panel.scrollHeight>panel.clientHeight+1)alternarMini();
   objetivo.focus({preventScroll:true});objetivo.scrollIntoView({block:'nearest',inline:'nearest'});
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)objetivo.animate([{boxShadow:'0 0 0 7px #f7942f'},{boxShadow:'0 0 0 1px #f7942f'}],{duration:750});
  }

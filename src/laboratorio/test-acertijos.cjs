@@ -49,8 +49,8 @@ console.log('Central · '+casos.length+' misterios con una única respuesta entr
 {
  const {instrumento,nuevoInstrumento}=vm.runInNewContext(
   fs.readFileSync(path.join(__dirname,'pruebas-feria.js'),'utf8')+'\n;({instrumento,nuevoInstrumento})');
- const botones=r=>Array.from((r.panel+r.controles).matchAll(/<button data-operar="([^"]+)"([^>]*)>(.*?)<\/button>/gs),
-  ([,accion,atributos,etiqueta])=>({accion,etiqueta,habilitado:!/\bdisabled\b/.test(atributos)}));
+ const botones=r=>Array.from((r.panel+r.controles).matchAll(/<button\b([^>]*data-operar="([^"]+)"[^>]*)>(.*?)<\/button>/gs),
+  ([,atributos,accion,etiqueta])=>({accion,atributos,etiqueta:etiqueta.replace(/<[^>]+>/g,'').trim(),habilitado:!/\bdisabled\b/.test(atributos)}));
  const habilitados=r=>botones(r).filter(b=>b.habilitado).map(b=>b.accion);
  const pulsar=(i,n,obra,r,a)=>instrumento(i,n,obra,{valor:r.valor,lista:[...r.lista]},a);
  const num=t=>Number(t.match(/\d+/)[0]);
@@ -81,11 +81,17 @@ console.log('Central · '+casos.length+' misterios con una única respuesta entr
    const [meta,actual]=[...r.panel.matchAll(/>(\d+) kg</g)].map(m=>Number(m[1]));
    assert.equal(new Set(l).size,l.length);
    assert.equal(actual,total(l.map(t=>pesos[t])));
+   const kg=Math.abs(meta-actual);
+   const lectura=actual===meta?'¡En equilibrio!':(actual>meta?'Sobra':'Falta')+(kg===1?'':'n')+' '+kg+' kg';
+   assert.ok(r.panel.includes(lectura),lectura);
    return actual===meta
   }
-  case 5:
+  case 5:{
    assert(v>=0&&v<=8);
-   return a==='2'&&v*100+Number(r.panel.match(/Viento ([+-]?\d+) m/)[1])===num(r.titulo);
+   const altura=v*100+Number(r.panel.match(/Viento ([+-]?\d+) m/)[1]);
+   assert.ok(r.panel.includes('Altura con viento · '+altura+' m'));
+   return a==='2'&&altura===num(r.titulo);
+  }
   case 6:{
    const color=['Azul','Rojo','Verde'][n],filtros=botones(origen);
    assert.equal(filtros.length,4);
@@ -110,8 +116,18 @@ console.log('Central · '+casos.length+' misterios con una única respuesta entr
   }
   case 10:{
    assert.equal(new Set(l).size,l.length);
-   assert.deepEqual([...l],a==='quitar'?[...antes.lista].slice(0,-1):[...antes.lista,k]);
-   return l.length===botones(r).length-1&&l.every((t,j)=>t===j)
+   const secuencia=[...antes.lista];
+   if(a==='quitar')secuencia.pop();
+   else if(/^soltar\d+$/.test(a)){
+    const posicion=Number(a.slice(6));
+    assert.ok(posicion<secuencia.length);
+    secuencia.splice(posicion,1)
+   }else secuencia.push(k);
+   assert.deepEqual([...l],secuencia);
+   const opciones=botones(r).filter(b=>/^\d+$/.test(b.accion));
+   assert.equal(opciones.length,n===0?3:4);
+   for(const b of opciones)assert.equal(b.habilitado,!l.includes(Number(b.accion)));
+   return l.length===opciones.length&&l.every((t,j)=>t===j)
   }
   case 11:{
    const estrellas=botones(r);
@@ -120,11 +136,42 @@ console.log('Central · '+casos.length+' misterios con una única respuesta entr
     const cambia=distancia(k,j,3)<=1;
     assert.equal(!!(v&(1<<j)),!!(antes.valor&(1<<j))!==cambia);
     assert.equal(estrellas[j].etiqueta,v&(1<<j)?'★':'☆');
+    const etiqueta='Fila '+(1+Math.floor(j/3))+', columna '+(1+j%3)+', '+(v&(1<<j)?'encendida':'apagada');
+    assert.ok(estrellas[j].atributos.includes('aria-label="'+etiqueta+'"'));
    }
    return v===511
   }
   default:assert.fail('Instrumento sin comprobar '+i)
   }
+ }
+ // Regresión del desfile. El intento equivocado se veía igual que una respuesta válida.
+ {
+  const auto={ruedas:0};
+  let r=nuevoInstrumento(10,1,auto);
+  function carro(nombre){
+   const b=botones(r).find(b=>b.accion===nombre||/^\d+$/.test(b.accion)&&b.etiqueta===nombre);
+   assert.ok(b?.habilitado,'Control de desfile inaccesible: '+nombre);
+   r=pulsar(10,1,auto,r,b.accion)
+  }
+  ['Faro','Cúpula','DJ','Luna'].forEach(carro);
+  assert.equal(r.gana,false);
+  assert.match(r.aviso,/Faro.*final.*lugar 1/i,'Debe indicar la regla del Faro y el primer lugar');
+  const retirado=pulsar(10,1,auto,r,'soltar0');
+  assert.deepEqual([...retirado.lista],[1,0,2],'Se puede soltar el carro señalado sin perder los otros');
+  assert.match(r.panel,/\bincorrecta\b/,'La posición equivocada debe diferenciarse en el mismo tablero');
+  carro('quitar');
+  assert.deepEqual([...r.lista],[3,1,0]);
+  carro('soltar1');
+  assert.deepEqual([...r.lista],[3,0],'Debe retirar solo el carro del medio');
+  for(let faltan=1;faltan>=0;faltan--){
+   carro('quitar');
+   assert.equal(r.lista.length,faltan);
+  }
+  assert.equal(r.aviso,'');
+  assert.ok(!habilitados(r).includes('quitar'));
+  ['DJ','Cúpula','Luna','Faro'].forEach(carro);
+  assert.ok(r.gana&&!r.aviso);
+  console.log('Caso 11 · orden incorrecto señalado, deshacer y orden corregido.');
  }
  let rondas=0,transiciones=0,escenarios=0;
  const faciles=[];
@@ -191,3 +238,92 @@ console.log('Central · '+casos.length+' misterios con una única respuesta entr
  assert.equal(rondas,36);assert.equal(escenarios,36*3*4*3);
  console.log('Feria · '+rondas+' rondas, '+escenarios+' combinaciones de inventos y '+transiciones+' movimientos. Sin bloqueos. Un toque (caso-ronda): '+[...new Set(faciles)].join(', '));
 }
+
+// El mismo comprobador se puede invocar con el navegador de la suite de Edge.
+// Los datos de ejemplo viven únicamente en un perfil desechable y sin conexión.
+async function probarDesfile(browser,height){
+ const {pathToFileURL}=require('node:url');
+ const perfil=await browser.newContext({offline:true,viewport:{width:1366,height}});
+ try{
+  await perfil.addInitScript(()=>{
+   sessionStorage.setItem('tallerInventosRemake.intro.v2','1');
+   localStorage.setItem('tallerInventosRemake.invento.garaje.v1',JSON.stringify({
+    chasis:0,cabina:0,motor:0,ruedas:0,carga:0,extra:0,color:'#ef5024'
+   }));
+   localStorage.setItem('tallerInventosRemake.central.v1',JSON.stringify({casos:Array.from({length:10},(_,i)=>i),pistas:{3:[0,1,2]}}));
+  });
+  const p=await perfil.newPage(),errores=[];
+  p.on('pageerror',e=>errores.push(e.message.slice(0,160)));
+  p.setDefaultTimeout(4500);
+  await p.goto(pathToFileURL(path.join(__dirname,'../../dist','El taller de los inventos de Santiago.html')).href,{timeout:90000});
+  const visible=async selector=>{
+   const destino=p.locator(selector).first();
+   await destino.waitFor({state:'visible'});
+   assert.ok(await destino.evaluate(el=>{
+    const b=el.getBoundingClientRect();
+    return b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1;
+   }),selector+' debe caber dentro de la ventana');
+   return destino.innerText()
+  };
+  const elegir=async (selector,nombres)=>{
+   for(const nombre of nombres)await p.locator(selector).filter({hasText:nombre}).click()
+  };
+  const carros=nombres=>elegir('#instrumento .mandoCaso [data-operar]',nombres);
+  const respuestas=nombres=>elegir('#diario [data-tecla]',nombres);
+  const siguiente=()=>p.getByRole('button',{name:/Siguiente prueba/}).click();
+  await p.click('#casos');
+  await p.locator('.listaCasos .paso').nth(3).click();
+  assert.equal(await p.locator('#rutaMensajero [data-casilla]').count(),9);
+  assert.equal(await p.locator('#rutaMensajero .caja').count(),3);
+  assert.match(await visible('#rutaMensajero .actual'),/A1/);
+  await respuestas(['↑']);
+  assert.match(await visible('#rutaMensajero .choque'),/A2/);
+  assert.match(await visible('#rutaMensajero strong'),/Deshacer/);
+  assert.match(await visible('#codigo'),/Revisa/);
+  await visible('#diario');
+  const quitar=p.locator('#diario').getByRole('button',{name:'Deshacer'});
+  await quitar.click();
+  await respuestas(['←']);
+  assert.match(await visible('#rutaMensajero strong'),/fuera del mapa/);
+  await quitar.click();
+  await respuestas(['→','↑','→']);
+  assert.match(await visible('#rutaMensajero .actual'),/C2/);
+  await respuestas(['↑']);
+  await p.click('#siguienteCaso');
+  await carros(['Luna','Tren','Banda']);await siguiente();
+  await carros(['Faro','Cúpula','DJ','Luna']);
+  assert.match(await visible('#relato.revisar'),/Faro.*final.*lugar 1/i);
+  assert.match(await visible('.reglasDesfile .revisar'),/Faro.*final/i);
+  assert.match(await visible('.carrosCaso .incorrecta'),/Faro/);
+  assert.equal(await p.locator('#medallasCaso .lista').count(),1);
+  const deshacer=p.locator('[data-operar="quitar"]');
+  await deshacer.click();
+  assert.equal(await p.locator('.carrosCaso').getByText('Luna',{exact:true}).count(),0);
+  assert.ok(await p.locator('#instrumento .mandoCaso [data-operar]').filter({hasText:'Luna'}).isEnabled());
+  await p.click('.carrosCaso [data-operar="soltar1"]');
+  assert.equal(await p.locator('.carrosCaso [data-operar]').count(),2);
+  assert.ok(await p.locator('.mandoCaso [data-operar]').filter({hasText:'Cúpula'}).isEnabled());
+  await deshacer.click();await deshacer.click();
+  assert.ok(await deshacer.isDisabled());
+  await carros(['DJ','Cúpula','Luna','Faro']);
+  assert.equal(await p.locator('#medallasCaso .lista').count(),2);
+  await siguiente();await carros(['Luna','Tren','Banda','Faro']);
+  await p.waitForSelector('#diario [data-tecla]');
+  assert.equal(await p.locator('#diario [data-tecla] svg').count(),6);
+  await respuestas(['DJ','Cúpula','Luna','Tren','Faro','Banda']);
+  assert.match(await visible('#codigo'),/5/);
+  assert.match(await visible('#secuencia .incorrecta'),/Faro/);
+  assert.ok(!await p.locator('#siguienteCaso').count());
+  await quitar.click();await quitar.click();
+  assert.equal(await p.locator('#secuencia .lleno').count(),4);
+  await respuestas(['Banda','Faro']);
+  await p.click('#siguienteCaso');
+  assert.match(await visible('#casoTitulo'),/^12/);
+  assert.ok(await p.evaluate(()=>readSession('central.v1',{}).casos.includes(10)));
+  assert.deepEqual(errores,[]);
+  console.log('Edge · 1366×'+height+' · mapa del caso 4 y caso 11 con auto, tres pistas, corrección en los dos paneles y avance al caso 12.');
+ }finally{await perfil.close()}
+}
+module.exports=async function desfile(browser){
+ for(const alto of [768,600])await probarDesfile(browser,alto)
+};

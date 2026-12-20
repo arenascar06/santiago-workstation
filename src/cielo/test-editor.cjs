@@ -1,7 +1,7 @@
 /* Montaje en memoria. Los controles reales se prueban también en pruebas/edge-cielo.cjs. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
 const leer=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const js=['progreso','inicio','matematica','fisica','quimica','programacion','observatorio','plaza','guia','editor'].map(f=>leer(f+'.js')).join('\n');
+const js=['progreso','inicio','matematica','fisica','quimica','programacion','observatorio','plaza','guia','miniaturas','editor'].map(f=>leer(f+'.js')).join('\n');
 const html=leer('index.html').replace('@@CSS@@',()=>leer('estilo.css')).replace('@@GUION@@',()=>leer('Guion.json')).replace('@@LOGROS@@',()=>leer('logros.json')).replace('@@JS@@',()=>js);
 assert(!html.includes('@@'));
 const nodos={},memoria={},audio=[],errores=[];
@@ -27,7 +27,13 @@ ctx.carta(1);assert.deepEqual(audio.slice(-2),['silencio','amanda-carta']);
 ctx.plaza();assert.equal(audio.at(-1),'silencio');
 ctx.carta(1);ctx.jugar('M01-01');assert.equal(audio.at(-1),'silencio');
 assert.doesNotMatch(el('escena').innerHTML,/id="probar"/);
-ctx.editar({orden:['×2']});ctx.ensayar();ctx.pausa();ctx.pista();ctx.demo();
+ctx.editar({orden:['×2']});ctx.ensayar();ctx.pasoManual();
+assert.equal(el('previa').disabled,false);
+assert.equal(el('pausa').textContent,'Continuar');
+ctx.pausa();assert.equal(el('previa').disabled,true);
+ctx.pasoManual(0);assert.equal(el('paso').value,0);
+assert.equal(el('previa').disabled,false);
+ctx.ensayar();ctx.pausa();ctx.pista();ctx.demo();
 const pasoDemo=ctx.pendiente;
 ctx.editar({orden:['+2']});assert.equal(el('estado').textContent,'0 puntos');
 ctx.demo();pasoDemo();
@@ -58,7 +64,9 @@ ctx.editar({cinta:'→→'});assert.equal(el('estado').textContent,'40 puntos');
 ctx.jugar('I01-01');
 for(const k of 'ABCD')ctx.ajustar({type:'select-one',value:JSON.stringify(k<'C'?'entra':'fuera')},['etiquetas',k]);
 assert.equal(el('estado').textContent,'50 puntos');
+memoria['efectos.v1']=false;
 ctx.parent.entradaCielo='continuar';ctx.arrancar();assert.equal(el('estado').textContent,'50 puntos');
+assert.equal(el('sonido').disabled,true);memoria['efectos.v1']=true;
 assert.equal(run('actual.id'),'I01-01');assert.equal(ctx.parent.entradaCielo,undefined);
 ctx.parent.entradaCielo='logros';ctx.arrancar();assert.match(el('escena').innerHTML,/Mi avance/);
 ctx.arrancar();assert.match(el('escena').innerHTML,/data-portal=/);
@@ -106,7 +114,9 @@ ctx.mesa();ctx.proyectar();oir('Amanda',tomas[3][2].texto);
 for(let i=0;i<12;i++)ctx.avanzarLuz();
 for(const [nombre,c,i] of [['Amanda',3,6],['Carmen',3,7],['Carmen',3,13],['Howard',4,9],['Amanda',4,12]])oir(nombre,tomas[c][i].texto);
 ctx.repetirDialogo();const finalAnterior=activa;ctx.salirCielo();finalAnterior.fin();assert.equal(activa,null);
-const cierres=[];
+assert.equal(el('sonido').disabled,false);
+const cierres=[],efectos=[];
+ctx.parent.efecto=k=>efectos.push(k);
 let total=0;
 for(const b of run('juegos')){
  run('jugador=perfil()');
@@ -125,6 +135,7 @@ for(const b of run('juegos')){
  assert.equal(el('estado').textContent,'300 puntos')
 }
 assert.deepEqual(errores,[]);assert.equal(total,1000);
+assert.deepEqual(efectos,Array(total).fill('logro'));
 assert.equal(new Set(cierres).size,200);
 console.log('Voces · 200 cierres, cartas, recuerdos, portales a petición, desenlace y cancelación sin solaparse.');
 console.log('Cielo · 1.000 aciertos automáticos en 5 salas, controles iniciales, borrador, ejemplo, repetición y relatos OK');

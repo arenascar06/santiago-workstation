@@ -8,42 +8,21 @@
 *{box-sizing:border-box}
 :root{--ink:#103945;--accent:#ffce76;--paper:#fff9e9;--sea:#126c67;--line:#d3c09d;--borde:#11374a;--esp:clamp(9px,1.7vh,15px)}
 body{margin:0;color:var(--ink);font:600 16px/1.26 "Trebuchet MS","Segoe UI",sans-serif;background:#123648}
-.wrapper{max-width:1680px;min-height:600px;height:100dvh;margin:auto;display:grid;gap:var(--esp);grid-template-rows:auto minmax(0,1fr) auto;padding:0 20px calc(var(--esp) + 4px);background:radial-gradient(ellipse at 60% 0,#23677a,#12354a 68%,#0b2d3e)}
 button,select{cursor:pointer;font:700 16px/1.2 "Trebuchet MS","Segoe UI",sans-serif;color:inherit;background:#e1efeb;border:1px solid #a1bfba;border-radius:11px;padding:8px 11px;box-shadow:0 2px #8daaa8;transition:filter .15s,transform .15s}
 button:hover:enabled,select:hover:enabled{filter:brightness(1.055);transform:translateY(-1px)}
 button:focus-visible,select:focus-visible{outline:3px solid #df8019;outline-offset:1px}
 button:active:enabled{transform:translateY(1px)}button:disabled,select:disabled{cursor:default;opacity:.62}
 button[aria-pressed=true],.primary{background:var(--accent);box-shadow:0 3px #ce8420;border-color:#daa141;color:var(--ink)}
 [hidden]{display:none!important}
-header,.group,.between,nav,#missions{display:flex;gap:9px;align-items:center}.between{justify-content:space-between}
+header,.group,.between,nav{display:flex;gap:9px;align-items:center}.between{justify-content:space-between}
 header{margin:0 -20px;padding:0 26px;height:clamp(62px,10vh,80px);background:#113346;border-bottom:3px solid #315a6d;color:var(--paper);gap:17px}
 h1,h2,h3,p{margin:0}h1{font-size:31px;line-height:1.03;letter-spacing:-.9px}h2{font-size:22px;line-height:1.12;letter-spacing:-.6px}h3{font-size:18px}
 small{font-size:14px;font-weight:600}header small{display:block;color:#ffd380;font-size:12px;white-space:nowrap}
 nav{margin-left:auto}nav button,.navbtn{font-size:16px;color:#fff6dd;border:1.6px solid #547b8a;border-radius:11px;padding:11px;white-space:nowrap;background:#274f62;box-shadow:0 2px #0a2534}
 nav button:not([aria-pressed=true]):hover,.navbtn:hover{background:#226376}
 nav button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 2px #0a2534}
-#missions{gap:5px}
-#missions button{font-size:15px;padding-inline:7px}
-main{display:grid;min-height:0;grid-template-columns:minmax(230px,21%) minmax(0,1fr) minmax(291px,23%);gap:var(--esp)}
-section,aside,dialog,.sky{border:3px solid var(--borde);border-radius:19px;background:var(--paper);padding:13px;box-shadow:0 5px #0b2635}
-aside{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto}
-.ticket{justify-content:space-between}
-.ticket .between:first-child{color:#216061;gap:4px}
-#zone{min-width:100px;padding:6px 7px}
-#title{color:#92411d;margin-bottom:6px}
-#goal{line-height:1.23}
-#hint{background:#18566a;color:white;box-shadow:0 2px #102736;padding:7px 9px}
-#routeCard{padding:12px;border-radius:13px;color:#fff8df;background:linear-gradient(125deg,#0d485c,#195e69)}
-#routeCard.warn{background:linear-gradient(120deg,#79371d,#944825)}
-#cue{color:#ffe192}
-#direction{font-size:16px;line-height:1.23;margin-top:5px}
-#guideGo{color:#12394a;width:100%;padding:6px 5px;margin-top:8px;background:#fff1c6;box-shadow:0 2px #b28053;border:0}
-.sky{position:relative;overflow:hidden;background:#a9e2e7;padding:0}
-.sky>svg{position:absolute;inset:0;width:100%;height:calc(100% - 36px);overflow:visible}
 .badge,#steps{position:absolute;top:10px;background:#12394ae6;color:white;border-radius:15px;font-size:14px;padding:6px 10px}
 #badge{left:10px}
-#status{position:absolute;bottom:0;width:100%;color:#f4fbf6;background:#0f4153;text-align:center;padding:8px 10px;min-height:36px}
-#status.error{background:#8d3824}#status.win,#status.change{background:#07685e}
 #steps{right:10px;display:flex;align-items:center;gap:6px}
 #checklist{flex:1;display:grid;grid-template-rows:repeat(5,1fr);gap:5px}
 .check{display:flex;gap:9px;align-items:center;background:#e3f1e7;color:#174c4d;padding:4px 9px;border-radius:10px;line-height:1.15}
@@ -52,23 +31,14 @@ aside{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto}
 .check.warn{background:#ffe6c1;color:#823811}.check.warn i{background:#aa491f}
 .check.wait{color:#4c666e;background:#e3ebea}.check.wait i{background:#54747b}
 #caption{text-align:center;font-size:14px}
-#run{font-size:18px;flex:1}
-#skip:not([hidden])`#run{font-size:15px}
-.actions{gap:5px}.actions button{padding:10px 7px}
-#undo,#remove,#moreData{font-size:15px;padding:6px 9px}
 #choicePanel{padding:0 13px 11px;background:linear-gradient(155deg,#eef9ed,#d5e9e3)}
-#parts{display:flex;gap:5px;padding:6px 0;border-bottom:2px solid #b2ccc0}
 #parts button{position:relative;display:flex;justify-content:center;align-items:center;gap:5px;padding:2px 7px;flex:auto;background:transparent;border:0;box-shadow:none;height:40px;color:#284957}
-#parts button svg{height:29px;width:42px;flex:none}
+#parts button svg{height:25px;width:33px;flex:none}
 #parts button[aria-pressed=true]{background:#124b57;color:#fff5d7}
 #parts button:hover:enabled:not([aria-pressed=true]){background:#fff5d7}
 #parts .attention:after{content:"!";display:grid;place-items:center;width:21px;height:21px;font-weight:900;border-radius:50%;color:white;background:#aa421d;position:absolute;left:0;top:-3px}
-.rack{display:grid;grid-template-columns:minmax(228px,21%) 1fr;gap:13px;margin-top:10px}
-.detalle{display:flex;flex-direction:column;justify-content:center;gap:7px}
-#category{font-size:21px;color:#11555b}
-#tip{line-height:1.21;font-size:15px}
 #choices{display:flex;gap:10px;min-width:0}
-#choices button{flex:1;min-width:0;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;height:clamp(145px,21vh,190px);gap:3px;padding:4px 5px 7px;background:linear-gradient(145deg,#fffefa,#fff4df);border:2px solid #acc9c5;border-radius:14px;box-shadow:0 2px #90b2af}
+#choices button{flex:1;min-width:0;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;height:146px;gap:3px;padding:4px 5px 7px;background:linear-gradient(145deg,#fffefa,#fff4df);border:2px solid #acc9c5;border-radius:14px;box-shadow:0 2px #90b2af}
 #choices button:hover:enabled{border-color:var(--sea);background:#eff8e5}
 #choices button[aria-pressed=true]{border:3px solid #176d68;background:linear-gradient(145deg,#dff9e6,#bcead4);box-shadow:0 3px #175453}
 #choices button[aria-pressed=true]:after{content:"✓";display:grid;place-items:center;position:absolute;right:6px;top:5px;width:24px;height:24px;color:white;background:#0f7162;border-radius:50%;font-size:16px}
@@ -77,7 +47,7 @@ aside{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto}
 #choices button small{font:600 15px/1.1 "Segoe UI",sans-serif;color:#2c5c5b}
 #steps span{color:#bcdbdd}#steps span.actual{color:#ffdc78;font-weight:800}#steps span.ok{color:#9df3cd}
 #steps span+span:before{content:'›';margin-right:6px}
-#flightBar{height:5px;position:absolute;bottom:35px;left:0;background:#ffbe4f;pointer-events:none}
+#flightBar{height:5px;position:absolute;bottom:0;left:0;background:#ffbe4f;pointer-events:none}
 #point{cursor:pointer}.pinPulse{transform-origin:center;transform-box:fill-box;animation:ring 2s ease-out infinite}
 .target{cursor:pointer;opacity:0}.target:hover{opacity:1}
 #view:not(.moving) .blade{animation:idle 1.65s ease-in-out infinite}
@@ -96,34 +66,95 @@ aside{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto}
 #voice{min-height:43px;padding:7px 15px}#slots button{font-size:15px}
 #meters{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:1px}.metric{font-size:15px;padding:4px 0}.metric b{white-space:nowrap}.metric:after{display:block;content:"";height:6px;background:linear-gradient(90deg,var(--ink,#168a86) var(--value),#dfe7e6 var(--value));border-radius:8px;margin-top:4px}.bad{color:#a63619;--ink:#de592f}#numbers{font-size:15px;padding-bottom:7px;border-bottom:2px dashed #c0c9c4}#numbers div{padding:2px 0}dialog{border:0;color:inherit;width:min(860px,95%);padding:22px}dialog::backdrop{background:#082638ba}#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}article{padding:12px;background:#eaf4f2;border-radius:12px;text-align:center}article:first-child{background:#ffe6ad}article svg{width:100%;margin-top:10px}article p{padding:6px;font-size:15px}article button{background:white;width:100%;margin-top:9px}article .bad{min-height:50px}#hintText{font-size:19px;margin:16px 0}
 #contractsDialog{width:min(95%,980px)}#brief{margin:10px 0 14px}#stages{display:grid;gap:10px}.dispatch{display:grid;grid-template-columns:1fr repeat(3,1.35fr);gap:9px;align-items:center}.dispatch button{font-size:15px;min-height:60px;padding:6px}.dispatch small{display:block}.dispatch button:disabled{opacity:.5;box-shadow:none;background:#d9dfda}#hintText{max-width:630px}@media(max-width:730px){.dispatch{grid-template-columns:repeat(3,1fr)}.dispatch b{grid-column:1/-1}}
-@media(max-height:700px),(max-width:1270px){
- .wrapper{padding-inline:12px}header{margin:0 -12px;padding:0 15px;gap:12px;height:61px}
- nav button,.navbtn{font-size:15px;padding:10px}h1{font-size:26px}h2{font-size:20px}h3{font-size:17px}
- aside{padding:9px;gap:6px}
- #parts{padding:4px 0}#parts button{height:35px;padding:2px 5px}
- #choicePanel{padding:0 10px 9px}
- .rack{margin-top:7px}.detalle{gap:5px}#tip{font-size:14px}
- #choices button{height:139px}
- #title{font-size:19px;margin-bottom:4px}
- #goal,#direction{font-size:15px}#direction{margin-top:3px}
- #routeCard{padding:8px}#guideGo{margin-top:5px;font-size:15px;padding:5px}
- #zone,#hint,#moreData{padding:4px 9px}
- #steps,#badge{font-size:13px;top:6px}
- .check{line-height:1.07;font-size:15px;padding:2px 7px}.check small{font-size:14px;margin-top:1px}
- #checklist{gap:3px}#caption{font-size:14px}.actions button{padding:7px 6px}
+.wrapper{width:100%;max-width:1680px;height:100dvh;min-height:594px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 27px 16px;gap:16px;background:repeating-linear-gradient(112deg,#173b4e 0 22px,#193e51 22px 44px)}
+header{padding:0 28px;margin-inline:-27px;height:80px}
+header small,.stats small,#kind{letter-spacing:1.15px;text-transform:uppercase;font-weight:800}
+nav{gap:10px}#count{font-size:14px;color:#ffdb90}#missions[aria-pressed=true] #count{color:var(--ink)}
+main{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) minmax(385px,31%);gap:16px}
+section,aside,dialog,#bench{border:3px solid var(--ink);border-radius:20px;background:var(--paper);padding:13px;box-shadow:0 5px #0b2635}
+#bench{border-color:#4e778a;display:grid;grid-template-rows:minmax(0,1fr) 48px 62px;overflow:hidden;padding:0}
+.sky{position:relative;overflow:hidden;background:#a9e2e7}
+.sky>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#view:not(.moving)>:not(#aircraft,#hangar,defs){display:none}
+#view.moving #hangar,.sky:has(.moving) .tools,.sky:has(.moving) #angle,.sky:not(:has(.moving)) :is(#badge,#steps,#flightBar){display:none}
+.suelta{cursor:pointer}.suelta:hover>rect,.suelta:focus>rect{fill:#8dedda}
+.tools,#angle{position:absolute;top:12px}.tools{left:14px;display:flex;gap:6px}#angle{right:14px}
+.tools button,#angle{border:1px solid #72949d;border-radius:9px;padding:8px 13px;background:#112f3af2;color:white;box-shadow:0 2px #0c2933;font-size:16px}
+.tools button:disabled{opacity:.74}#contracts{background:#116e64}#angle[aria-pressed=true],#contracts[aria-pressed=true]{background:#ffcf6a;color:var(--ink)}
+#bench .anotacion{display:flex;align-items:center;gap:13px;padding:3px 11px;background:#103541;color:var(--paper);border-block:1px solid #488387}
+#howard{flex:none;background:#ffce76;color:var(--ink);box-shadow:none;border:none}
+#status{font:15px/1.18 'Segoe UI',sans-serif}
+#status.error{color:#ffcb8a}#status.win,#status.change{color:#9ff2da}
+.stats{display:flex;align-items:center;background:linear-gradient(110deg,#135362,#103946);color:#fff9e9}
+.stats div{text-align:center;flex:1;border-right:1px solid #528089}.stats div:last-child{border:0}.stats strong{font-size:21px;display:block;line-height:1.18}
+.stats small{display:block;color:#ffdb8e;font-size:12px}
+#right{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;background:linear-gradient(145deg,#fffef7,#fff4cd);padding:13px 16px}
+#right.libre{gap:12px;padding:17px}
+#kind{color:#9e431e;font-size:14px}#change,#remove{border:none;box-shadow:none;background:transparent;color:var(--sea);text-decoration:underline;text-underline-offset:3px;padding:2px}
+#title{font-size:26px}#right.libre #title{font-size:30px}
+#goal{line-height:1.21;font-weight:500;font-size:17px}
+#destination{background:#f5e9cc;border-radius:11px;padding:6px 11px}#zone{padding:4px 11px;border-color:#cfad68;background:var(--paper);box-shadow:none}
+#requirements{display:grid;gap:2px}
+#requirements button{border:0;background:transparent;box-shadow:none;text-align:left;padding:0;display:flex;align-items:center;gap:8px;font-size:16px;min-height:22px}
+#requirements button:hover{background:#ffe2a4}
+#requirements i{font-style:normal;display:grid;place-items:center;background:#fdd98c;color:#7d4217;border-radius:50%;width:20px;height:20px}
+#requirements .cumple{color:#08655e}#requirements .cumple i{background:#11746b;color:white}
+#routeCard{position:relative;padding:10px 13px;border:2px solid #248875;background:linear-gradient(110deg,#edfae6,#cef1dd);border-radius:14px}
+#routeCard.warn{border-color:#d48c23;background:linear-gradient(110deg,#fff5d7,#ffe7aa)}
+#cue{font-size:20px;line-height:1.1;color:#135f59}
+.warn #cue{color:#8b451d}
+#direction{font:16px/1.2 'Segoe UI',sans-serif;margin-top:4px}
+#guideGo{position:absolute;top:8px;right:11px;font-size:15px;padding:2px 0;border:0;box-shadow:none;background:transparent;text-decoration:underline;color:#854515}
+.actions{margin-top:auto}
+.actions button{padding:11px 13px;font-size:17px;line-height:1.16}
+#saveModel,#skip{color:white;background:#126c67;box-shadow:0 3px #0a4543;border-color:#0e4c47}#run{flex:1;font-size:18px}
+.racktop{display:flex;gap:9px;align-items:center;justify-content:space-between;height:55px;border-bottom:2px solid #b4cec2}
+#parts{display:flex;gap:3px;flex:1}
+#remove{flex:none;color:#ad411b;font-size:15px}
+#choices{margin-top:10px}
+#choices button:hover,#parts button:hover{transform:none}
+#checklist{margin:10px 0}
+#missionBox{width:min(1170px,96vw);background:#fff6da;border:3px solid #173b4e;max-height:94vh}
+#missionTitle{font-size:28px}
+#missionCount{color:#145d5a;margin-right:auto}#missionTabs{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);margin:17px 0}
+#flightList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#flightList button{display:grid;grid-template-columns:26% 1fr;align-items:center;text-align:left;gap:10px;font-weight:500;line-height:1.18;padding:11px;min-height:123px;background:#fffcf3}
+#flightList button[aria-pressed=true]{background:#ccf2de;border:2px solid #11746b}
+#flightList button.libre{background:#d1e6ec}
+#flightList button:hover{border-color:#076857}
+#flightList svg{width:100%;max-height:85px}
+#flightList small{color:#175c61}#flightList strong{display:block;font-size:20px;margin:4px 0}
+@media(max-height:740px),(max-width:1260px){
+ .wrapper{gap:10px;padding:0 16px 12px}header{height:57px;padding:0 17px;margin-inline:-16px;gap:12px}
+ h1{font-size:26px}header button,.navbtn{font-size:14px;padding:7px}
+ main{gap:10px}
+ #bench{grid-template-rows:minmax(0,1fr) 42px 49px}
+ .tools,#angle{top:7px}.tools button,#angle,#howard{font-size:15px;padding:6px 10px}
+ .stats strong{font-size:18px}.stats small{font-size:11px}
+ #status{font-size:14px}
+ #right,#right.libre{padding:9px 12px;gap:4px}#right.libre{gap:8px}
+ #title,#right.libre #title{font-size:22px}#goal,#direction,#requirements button,#guideGo{font-size:15px}
+ #requirements button{min-height:18px}#requirements i{width:17px;height:17px}
+ #cue{font-size:17px}#routeCard{padding:6px 9px}#direction{margin-top:3px}#guideGo{top:4px;right:9px;font-size:14px}
+ .actions button{padding:8px;font-size:16px}
+ .racktop{height:43px}#parts button{height:35px;padding:2px 5px;font-size:15px}
+ #choicePanel{padding:0 9px 8px}
+ #choices{margin-top:7px}#choices button{height:121px}#choices button strong{font-size:17px}#choices button small{font-size:14px}
+ #missionBox{padding:14px}#missionTabs{margin:12px 0}#flightList button{min-height:108px}
 }
 @media(max-width:1270px){
- #parts button{font-size:15px}#parts button svg{width:31px}
- nav button,.navbtn{font-size:14px;padding:9px 7px}#steps{display:none}
+ #parts button svg{width:27px}#steps{display:none}
+ #parts button{font-size:14px}
+ #flightList button{grid-template-columns:20% 1fr}
 }
 @media(max-width:1120px){
- header{flex-wrap:wrap;height:auto;padding:8px 12px}nav,#missions{flex-wrap:wrap;margin-left:0}
- .wrapper{height:auto}main{grid-template-columns:1fr 1fr}
- .sky{grid-row:1;grid-column:1/-1;height:345px}
- #parts{flex-wrap:wrap}.rack{grid-template-columns:1fr}
- #choices{flex-wrap:wrap}#choices button{flex:1 1 145px}
+ header{flex-wrap:wrap;height:auto;padding-block:9px}nav{flex-wrap:wrap;margin-left:0}
+ .wrapper{height:auto}main{grid-template-columns:1fr}
+ #bench{height:405px}
+ #parts,.racktop,#choices{height:auto;flex-wrap:wrap}#choices button{flex:1 1 155px}
+ .racktop{padding:7px 0}#missionTabs{grid-template-columns:1fr 1fr}
 }
-@media(max-width:650px){main{grid-template-columns:1fr}#slots{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){#flightList{grid-template-columns:1fr}.tools{flex-wrap:wrap;right:130px}#slots{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -133,46 +164,56 @@ aside{display:flex;flex-direction:column;gap:9px;min-height:0;overflow:auto}
  <button id="home" class="navbtn">Volver al laboratorio</button>
  <div><small>Taller de Santiago</small><h1>Hangar</h1></div>
  <nav aria-label="Hangar">
-  <div id="missions" role="group" aria-label="Misiones de vuelo"></div>
-  <button id="contracts">Contratos</button><button id="models">Mis aviones</button><button id="photo">Foto</button>
+  <button id="free">Armar libre</button>
+  <button id="missions">Misiones <span id="count">0 / 20</span></button>
+  <button id="models">Mis aviones</button><button id="moreData">Ver datos</button><button id="hint">Ayuda</button>
  </nav>
 </header>
 <main>
- <aside class="ticket">
-  <div class="between"><label for="zone">Destino</label><select id="zone"></select><button id="hint">Pista</button></div>
-  <div><h2 id="title"></h2><p id="goal"></p></div>
-  <div id="routeCard"><h3 id="cue"></h3><p id="direction"></p><button id="guideGo" hidden></button></div>
- </aside>
- <div class="sky">
-  <div id="badge" class="badge"></div>
-  <div id="steps" aria-hidden="true"></div><div id="flightBar" aria-hidden="true"></div>
-  <div id="status" role="status"></div>
+ <div id="bench">
+  <div class="sky">
+   <svg class="fondoHangar" viewBox="0 0 884 298" preserveAspectRatio="none" aria-hidden="true"><image width="884" height="346" href="data:image/svg+xml;base64,@@TALLER@@"/></svg>
+   <div class="tools">
+    <button id="photo">Foto</button><button id="undo" disabled>Deshacer</button>
+    <button id="clear">Desmontar</button><button id="contracts">Contratos</button>
+   </div>
+   <button id="angle" aria-pressed="false">Separar piezas</button>
+   <div id="badge" class="badge"></div>
+   <div id="steps" aria-hidden="true"></div><div id="flightBar" aria-hidden="true"></div>
+  </div>
+  <div class="anotacion"><button id="howard">Oír a Howard</button><div id="status" role="status"></div></div>
+  <div id="stats" class="stats" aria-label="Datos del avión"></div>
  </div>
  <aside id="right">
-  <div class="between"><h2>Diagnóstico</h2><button id="moreData">Ver datos</button></div>
-  <div id="checklist"></div>
-  <div id="caption"></div>
-  <div class="actions group"><button id="reset">Reiniciar</button><button id="skip" hidden>Resultado</button><button id="run" class="primary">Probar vuelo</button></div>
+  <div class="between"><small id="kind">Taller libre</small><button id="change">Ver misiones</button></div>
+  <h2 id="title"></h2><p id="goal"></p>
+  <div id="destination" class="between"><label for="zone">Destino</label><select id="zone"></select><span id="distance"></span></div>
+  <div id="requirements"></div>
+  <div id="routeCard"><h3 id="cue"></h3><p id="direction"></p><button id="guideGo" hidden></button></div>
+  <div class="actions group">
+   <button id="saveModel">Guardar</button><button id="reset" hidden>Reiniciar</button>
+   <button id="skip" hidden>Resultado</button><button id="run" class="primary">Probar vuelo</button>
+  </div>
  </aside>
 </main>
 <section id="choicePanel" aria-label="Montaje">
- <div id="parts" role="group" aria-label="Piezas del avión"></div>
- <div class="rack">
-  <div class="detalle">
-   <div class="between"><h2 id="category"></h2><small id="mode"></small></div><p id="tip"></p>
-   <div class="group"><button id="undo" hidden>Deshacer</button><button id="remove">Quitar pieza</button></div>
-  </div>
-  <div id="choices" role="group" aria-labelledby="category"></div>
- </div>
+ <div class="racktop"><div id="parts" role="group" aria-label="Piezas del avión"></div><button id="remove">Quitar pieza</button></div>
+ <div id="choices" role="group" aria-labelledby="category"></div>
+ <span id="category" hidden></span><span id="tip" hidden></span>
 </section>
 </div>
+<dialog id="missionBox" aria-labelledby="missionTitle">
+ <div class="between"><h2 id="missionTitle">Elige tu misión</h2><strong id="missionCount"></strong><button id="closeMissions">Cerrar</button></div>
+ <div id="missionTabs" role="group" aria-label="Grupos de misiones"></div>
+ <div id="flightList"></div>
+</dialog>
 <dialog id="dataBox" aria-labelledby="dataTitle">
  <div class="between"><h2 id="dataTitle">Datos del avión</h2><button id="closeData">Volver al avión</button></div>
- <div id="numbers"></div><div id="meters"></div>
+ <div id="caption"></div><div id="checklist"></div><div id="numbers"></div><div id="meters"></div>
 </dialog>
 <dialog id="fleet" aria-labelledby="fleetTitle">
  <div class="between"><h2 id="fleetTitle">Mis aviones · Comparar en la misma ruta</h2><button id="closeFleet">Volver al avión</button></div>
- <p id="route"></p><div id="slots"></div><p id="notice" role="status"></p>
+ <small id="mode"></small><p id="route"></p><div id="slots"></div><p id="notice" role="status"></p>
 </dialog>
 <dialog id="contractsDialog" aria-labelledby="contractsTitle">
  <div class="between"><h2 id="contractsTitle">Contratos de Santiago · 18 entregas</h2><button id="closeBoard">Volver al avión</button></div>
@@ -203,25 +244,118 @@ const zones=[
  {name:'5 · Hielo',km:680,runway:3100,alt:3200}
 ];
 const missions=[
- ['Patos',2,'Lleva 80.000 kg de patos de goma con dos pilotos y dos guardias. Usa solo dos reactores.'],
- ['Mar',1,'Lleva la carga en el techo y aterriza sobre el mar. Máximo de 82.000 kg al despegar.'],
- ['Carlos',0,'Construye para Carlos un avión que pese menos de 36.000 kg al despegar y llévalo al valle.'],
- ['Germán',2,'El aeródromo de Germán está helado. Tu avión debe pesar al menos 145.000 kg al aterrizar.'],
- ['Exprés',2,'Lleva 80.000 kg a 1.000 km/h o más, con sitio para un piloto. Avión vacío de hasta 78.000 kg.']
+ ['Patos',2,'Lleva los patos de goma al hielo con dos pilotos y dos guardias.',[
+  [8,'Carga de patos de goma',a=>a[8]===2,'En Carga elige los patos de goma.'],
+  [2,'Cabina de 4 plazas',a=>a[2]===2,'Dos pilotos y dos guardias necesitan cuatro plazas.'],
+  [3,'Dos reactores',a=>a[3]===2,'Para los patos usa dos reactores.']
+ ]],
+ ['Mar',1,'Lleva los bultos a la costa y aterriza sobre el mar.',[
+  [8,'Carga en el techo',a=>a[8]===1,'Pon los bultos en el techo.'],
+  [0,'Hasta 82.000 kg al despegar',(a,v)=>v.total<=82000,'Al despegar superas los 82.000 kg. Prueba piezas más ligeras.']
+ ]],
+ ['Carlos',0,'Construye para Carlos un avión ligero y llévalo al valle.',[
+  [0,'Menos de 36.000 kg al despegar',(a,v)=>v.total<36000,'Carlos necesita menos de 36.000 kg. Reduce el depósito o el motor.']
+ ]],
+ ['Germán',2,'Germán necesita un avión pesado incluso tras consumir combustible.',[
+  [8,'Al menos 145.000 kg al llegar',(a,v)=>v.arrival>=145000,'Al gastar combustible llegas con menos de 145.000 kg. Añade carga o piezas más pesadas.']
+ ]],
+ ['Exprés',2,'Entrega un cargamento urgente en el hielo. Vigila el peso sin carga.',[
+  [8,'Carga de 80.000 kg',a=>masses[8][a[8]]===80000,'Debes transportar 80.000 kg. Elige cajas o patos.'],
+  [3,'Hasta 78.000 kg en vacío',(a,v)=>v.empty<=78000,'Tus piezas vacías superan los 78.000 kg. Prueba dos reactores.'],
+  [1,'Velocidad de 1.000 km/h o más',(a,v)=>v.speed>=1000,'Falta velocidad. Prueba alas delta y reactores.']
+ ]],
+ ['Clase de vuelo',0,'Lleva a una aprendiz y su maestra al valle con un avión ligero.',[
+  [2,'Cabina de 2 plazas',a=>a[2]===1],
+  [3,'Motor de pistón',a=>a[3]===0],
+  [4,'Hélice de 2 palas',a=>a[4]===1],
+  [5,'Hasta 27.000 kg al despegar',(a,v)=>v.total<=27000]
+ ]],
+ ['Faro entre nubes',1,'Sobrevuela la niebla con el equipo del faro. Aterriza en el agua.',[
+  [2,'Cabina de 4 plazas',a=>a[2]===2],
+  [1,'Altura máxima de 3.500 m o más',(a,v)=>v.ceiling>=3500],
+  [0,'Hasta 50.000 kg al despegar',(a,v)=>v.total<=50000]
+ ]],
+ ['Correo urgente',0,'Los sacos de cartas van sobre el avión. La pista está en obras.',[
+  [8,'Carga en el techo',a=>a[8]===1],
+  [3,'Despegue en 500 m o menos',(a,v)=>v.takeoff<=500],
+  [0,'Hasta 70.000 kg al despegar',(a,v)=>v.total<=70000]
+ ]],
+ ['La cámara polar',2,'Un fotógrafo viaja solo al hielo. Deja combustible para explorar.',[
+  [2,'Cabina de 1 plaza',a=>a[2]===0],
+  [1,'Alas largas',a=>a[1]===1],
+  [5,'Alcance de 1.850 km o más',(a,v)=>v.range>=1850]
+ ]],
+ ['Botes de rescate',1,'Entrega los botes inflables en el mar con cuatro socorristas a bordo.',[
+  [8,'Carga en el techo',a=>a[8]===1],
+  [2,'Cabina de 4 plazas',a=>a[2]===2],
+  [3,'Dos turbohélices',a=>a[3]===1],
+  [4,'Velocidad de 625 km/h o más',(a,v)=>v.speed>=625]
+ ]],
+ ['Pista del bosque',0,'La pista del valle termina junto a los pinos. Frena antes del bosque.',[
+  [2,'Cabina de 4 plazas',a=>a[2]===2],
+  [7,'Tren con ruedas normales',a=>a[7]===0],
+  [1,'Frenada de 210 m o menos',(a,v)=>v.landing<=210]
+ ]],
+ ['Patrulla costera',1,'Dos guardacostas vigilan las islas. Necesitan muchas horas de vuelo.',[
+  [2,'Cabina de 2 plazas',a=>a[2]===1],
+  [3,'Motor de pistón',a=>a[3]===0],
+  [5,'Alcance de 2.500 km o más',(a,v)=>v.range>=2500],
+  [1,'Velocidad de 420 km/h o más',(a,v)=>v.speed>=420]
+ ]],
+ ['Pistón en la nieve',2,'Usa el motor más sencillo para cruzar las montañas con un copiloto.',[
+  [3,'Motor de pistón',a=>a[3]===0],
+  [2,'Cabina de 2 plazas',a=>a[2]===1],
+  [1,'Velocidad de 470 km/h o más',(a,v)=>v.speed>=470]
+ ]],
+ ['El relevo',0,'Lleva la carpa de la carrera al valle antes de que llegue el equipo.',[
+  [8,'Carga en el techo',a=>a[8]===1],
+  [0,'Fuselaje mixto',a=>a[0]===1],
+  [1,'Alas largas',a=>a[1]===1],
+  [3,'Velocidad de 750 km/h o más',(a,v)=>v.speed>=750]
+ ]],
+ ['Isla del viento',1,'Cruza el mar a gran velocidad y conserva autonomía para la vuelta.',[
+  [3,'Cuatro reactores',a=>a[3]===3],
+  [1,'Velocidad de 1.100 km/h o más',(a,v)=>v.speed>=1100],
+  [5,'Alcance de 830 km o más',(a,v)=>v.range>=830]
+ ]],
+ ['Cumbre helada',2,'Lleva a los científicos por encima de los picos de hielo más altos.',[
+  [2,'Cabina de 4 plazas',a=>a[2]===2],
+  [3,'Dos reactores',a=>a[3]===2],
+  [1,'Altura máxima de 6.000 m o más',(a,v)=>v.ceiling>=6000],
+  [5,'Alcance de 1.200 km o más',(a,v)=>v.range>=1200]
+ ]],
+ ['La torre del puerto',1,'Transporta la antena por mar. Hay poco espacio para frenar en la bahía.',[
+  [8,'Carga en el techo',a=>a[8]===1],
+  [2,'Cabina de 2 plazas',a=>a[2]===1],
+  [5,'Alcance de 1.500 km o más',(a,v)=>v.range>=1500],
+  [1,'Frenada de 490 m o menos',(a,v)=>v.landing<=490]
+ ]],
+ ['Escenario portátil',0,'El festival necesita todas las cajas del escenario en una sola entrega.',[
+  [8,'Carga de cajas',a=>a[8]===3],
+  [1,'Despegue en 1.200 m o menos',(a,v)=>v.takeoff<=1200]
+ ]],
+ ['Aurora boreal',2,'Cuatro observadores salen en busca de la aurora. Cuida el peso al frenar.',[
+  [2,'Cabina de 4 plazas',a=>a[2]===2],
+  [3,'Dos turbohélices',a=>a[3]===1],
+  [4,'Velocidad de 790 km/h o más',(a,v)=>v.speed>=790],
+  [1,'Frenada de 550 m o menos',(a,v)=>v.landing<=550]
+ ]],
+ ['El último convoy',2,'Entrega las cajas de la nueva estación polar antes de la tormenta.',[
+  [8,'Carga de cajas',a=>a[8]===3],
+  [2,'Cabina de 4 plazas',a=>a[2]===2],
+  [5,'Al menos 150.000 kg al llegar',(a,v)=>v.arrival>=150000],
+  [1,'Frenada de 1.800 m o menos',(a,v)=>v.landing<=1800]
+ ]]
 ];
 const base=[0,0,0,0,1,0,0,0,0,0];
 const valid=(a,partial=false)=>Array.isArray(a)&&a.length===catalog.length&&catalog.every((row,i)=>Number.isInteger(a[i])&&a[i]>=(partial&&i<8?-1:0)&&a[i]<row.length);
 const kg=n=>(''+Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function pendiente(a,id,v){
+ return missions[id]?.[3].find(([, ,cumple])=>!cumple(a,v));
+}
 function requirement(a,id,v){
- const load=masses[8][a[8]];
- switch(id){
-  case 0:return a[8]!==2?'En Carga elige los patos de goma.':a[2]!==2?'Dos pilotos y dos guardias necesitan cuatro plazas.':a[3]!==2?'Para los patos usa dos reactores.':'';
-  case 1:return a[8]!==1?'Pon los bultos en el techo.':v.total>82000?'Al despegar superas los 82.000 kg. Prueba piezas más ligeras.':'';
-  case 2:return v.total>=36000?'Carlos necesita menos de 36.000 kg. Reduce el depósito o el motor.':'';
-  case 3:return v.arrival<145000?'Al gastar combustible llegas con menos de 145.000 kg. Añade carga o piezas más pesadas.':'';
-  case 4:return load!==80000?'Debes transportar 80.000 kg. Elige cajas o patos.':v.empty>78000?'Tus piezas vacías superan los 78.000 kg. Prueba dos reactores.':v.speed<1000?'Falta velocidad. Prueba alas delta y reactores.':'';
-  default:return '';
- }
+ const falta=pendiente(a,id,v);
+ return falta?(falta[3]||'Falta este objetivo. '+falta[1]+'.'):'';
 }
 // Modelo didáctico. Empuje en kN, masa en kg, velocidad de rotación en m/s.
 function flight(a,id,route){
@@ -392,6 +526,22 @@ function puntos(){
  return '<g id="targets">'+coords.map(([cx,cy],j)=>'<circle data-plane-part="'+j+'" class="target" cx="'+cx+'" cy="'+cy+'" r="22" fill="#ffea8d88" stroke="#fff3b3" stroke-width="4"><title>'+names[j]+'</title></circle>').join('')+'</g>'+
  '<g id="point" transform="translate('+x+' '+y+')" data-plane-part="'+category+'"><title>'+names[category]+'</title><circle class="pinPulse" r="18" fill="none" stroke="#fff" stroke-width="4"/><circle r="13" fill="#ffcf46" stroke="#134257" stroke-width="3"/><path d="M-6 0H6M0 -6V6" stroke="#15394a" stroke-width="3"/></g>'
 }
+function piezasSueltas(a){
+ const orden=[6,8,0,2,9,1,5,7,3,4];
+ return orden.map((i,k)=>{
+  const x=54+157*(k%5),y=k<5?140:304;
+  return `<g class="suelta" role="button" tabindex="0" aria-label="${names[i]}" aria-pressed="${i===category}" data-plane-part="${i}" transform="translate(${x} ${y})">
+   <rect x="-70" y="-39" width="140" height="82" rx="12" stroke-width="3" stroke="#173b4e" fill="${i===category?'#ffda75':'#fff8e8'}"/>
+   <g transform="translate(-54 -36) scale(.55)">${dibujo(i,a[i]).replace('<svg ','<svg width="198" height="90" ')}</g>
+   <text y="33" text-anchor="middle" font-size="17" font-weight="700" fill="#103945">${names[i]}</text></g>`
+ }).join('')
+}
+document.querySelector('.sky').onkeydown=e=>{
+ const boton=e.target.closest('.suelta');
+ if(boton&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault();seleccionar(+boton.dataset.planePart)
+ }
+};
 function guardarInvento(v){
  const nombre=catalog[0][model[0]]+' '+catalog[9][model[9]].toLowerCase();
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 260"><g transform="translate(252 128)">'+plane(model)+'</g></svg>';
@@ -400,7 +550,7 @@ function guardarInvento(v){
 function scene(a,zone){
  const snow=zone===2,sea=zone===1;
  const ground=sea?'#139cbb':snow?'#d2eff9':'#91ba65',land=snow?'#6096b1':'#599e93';
- const background='<svg id="view" role="img" aria-label="Vista del avión en la zona de vuelo" xmlns="http://www.w3.org/2000/svg" viewBox="0 48 760 306" preserveAspectRatio="xMidYMid meet">'+
+ const background='<svg id="view" role="group" aria-label="Vista del avión en la zona de vuelo" xmlns="http://www.w3.org/2000/svg" viewBox="0 48 760 306" preserveAspectRatio="xMidYMid meet">'+
  '<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+(snow?'#599bc9':'#60c5e3')+'"/><stop offset=".78" stop-color="'+(snow?'#ffdfcc':'#ffefbd')+'"/></linearGradient>'+
  '<g id="cloud" fill="#fffcf1"><ellipse cx="55" cy="24" rx="73" ry="11"/><circle cx="36" cy="17" r="17"/><circle cx="68" cy="6" r="28"/><circle cx="97" cy="18" r="14"/></g>'+
  '<pattern id="mounts" width="780" height="222" patternUnits="userSpaceOnUse"><path d="M0 190L126 47 245 145 355 92 487 181 654 13 780 190V222H0Z" fill="'+land+'"/>'+
@@ -415,9 +565,13 @@ function scene(a,zone){
  (sea?'<path d="M31 291v-61l39 50H31" fill="#fff4cf" stroke="#275773" stroke-width="3"/><path d="M16 288h67l-12 15H26Z" fill="#db6943"/>':'<path stroke="#183d52" stroke-width="5" d="M49 298V237"/><g class="windsock"><path d="M49 225L94 239V251L49 247Z" fill="#e25d40" stroke="#173f53" stroke-width="2"/><path d="M61 230V247M78 236V248" stroke="#fff4de" stroke-width="7"/></g>')+
  '<ellipse id="shadow" cx="371" cy="324" rx="211" ry="12" fill="#001827" opacity=".29"/></g>'+
  '<g class="wind" stroke="#fff" fill="none" opacity=".8" stroke-linecap="round" stroke-dasharray="100 70" stroke-width="3"><path d="M0 100H220M10 162H145M0 212H202"/></g>'+
- '<g id="aircraft" transform="translate(361 209) scale(1.04)"><g class="newPiece">'+plane(a)+'</g>'+puntos()+'</g></svg>';
+ '<g id="hangar" pointer-events="none"><ellipse cx="365" cy="329" rx="243" ry="12" fill="#153c50" opacity=".25"/>'+
+ '<g transform="translate(24 231)"><path d="M0 0V82" stroke="#183d52" stroke-width="6"/><path d="M0 -11L57 0V15L0 12Z" fill="#ed633f" stroke="#173f53" stroke-width="3"/><path d="M15 -5V12M37 -2V14" stroke="#fff6dc" stroke-width="9"/></g>'+
+ '<path d="M29 349H90M640 349H701" stroke="#fff6dc" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/></g>'+
+ (separado?'<g id="aircraft"><g transform="translate(368 222) scale(.29)">'+plane(a)+'</g>'+piezasSueltas(a)+'</g>':
+ '<g id="aircraft" transform="translate(361 219) scale(1.15 1.02)"><g class="newPiece">'+plane(a)+'</g>'+puntos()+'</g>')+'</svg>';
  const old=$('view');if(old)old.remove();
- document.querySelector('.sky').insertAdjacentHTML('afterbegin',background);
+ document.querySelector('.fondoHangar').insertAdjacentHTML('afterend',background);
 }
 // Los contratos usan la física del vuelo libre y un manifiesto por tramo.
 // Clave, nombre, destino, carga, cabina, motores, requisito adicional, regla y consejo de Howard.
@@ -483,7 +637,7 @@ function board(message='Santiago, empieza por Exploradores. Cada entrega desbloq
  $('stages').innerHTML=chapters.map((name,c)=>{
   const items=legs.slice(c*3,c*3+3).map(([id,title,z],j)=>{
    const i=c*3+j,done=stamps.has(id);
-   return '<button data-contract="'+i+'" onclick="chooseLeg('+i+')" '+(!available(i)?'disabled':'')+' aria-pressed="'+(stage===i)+'">'+(done?'✓ ':'')+(i+1)+' · '+title+'<small>'+zones[z].name+'</small></button>';
+   return '<button data-contract="'+i+'" data-sonido="enlace" onclick="chooseLeg('+i+')" '+(!available(i)?'disabled':'')+' aria-pressed="'+(stage===i)+'">'+(parent.selloEntrega?.(true,i)||'')+'<span>'+(done?'✓ ':'')+(i+1)+' · '+title+'<small>'+zones[z].name+'</small></span></button>';
   });
   return '<div class="dispatch"><b>'+name+'</b>'+items.join('')+'</div>';
  }).join('');
@@ -504,27 +658,105 @@ function deliver(){
 }
 $('contracts').onclick=()=>board();
 $('closeBoard').onclick=()=>$('contractsDialog').close();
-function selectMission(i){if(!run){stage=-1;mission=i;refresh()}}
+function selectMission(i){if(!run&&Number.isInteger(i)&&i>=-1&&i<missions.length){stage=-1;mission=i;if(i>=0)grupo=Math.floor(i/5);refresh()}}
 function setDesign(a){if(!run&&valid(a,true)){anterior=null;model=a.slice();refresh()}}
 function buttons(id,items,selected,callback){
  const root=$(id);
  root.innerHTML=items.map((s,i)=>'<button aria-pressed="'+(i===selected)+'">'+s+'</button>').join('');
  Array.from(root.children).forEach((el,i)=>{el.onclick=()=>{if(!run)callback(i)}});
 }
+const claveMisiones='misiones-hangar.v1';
+const grupos=['Clásicas','Escuela de vuelo','Rutas especiales','Pilotos expertos'];
+const avanceMisiones=parent.readSession?.(claveMisiones,[]);
+const ganadas=new Set(Array.isArray(avanceMisiones)?avanceMisiones.filter(n=>Number.isInteger(n)&&n>=6&&n<=20):[]);
+let grupo=mission<0?0:Math.floor(mission/5),separado=false;
+function cuentaMisiones(){
+ const antiguas=parent.progress?.(5)||[];
+ return missions.map((_,i)=>i<5?!!antiguas[i]:ganadas.has(i+1))
+}
+function premiarMision(){
+ if(mission<5)parent.award?.(5,mission);
+ else if(!ganadas.has(mission+1)){
+  ganadas.add(mission+1);
+  parent.saveSession?.(claveMisiones,[...ganadas].sort((a,b)=>a-b))
+ }
+ menu()
+}
+function mostrarMisiones(g=grupo){
+ if(run||!Number.isInteger(g)||g<0||g>=grupos.length)return;
+ grupo=g;
+ const hechas=cuentaMisiones();
+ $('missionCount').textContent=hechas.filter(Boolean).length+' / 20 completadas';
+ buttons('missionTabs',grupos.map((nombre,j)=>nombre+' · '+hechas.slice(j*5,j*5+5).filter(Boolean).length+'/5'),g,mostrarMisiones);
+ Array.from($('missionTabs').children).forEach((b,i)=>b.dataset.group=i);
+ const dibujos=[8,7,0,5,3,2,2,8,1,7,7,5,4,1,3,3,8,8,4,8],variantes=[2,2,0,2,2,1,2,1,1,2,0,2,2,1,3,2,1,3,2,3];
+ $('flightList').innerHTML=missions.slice(5*g,5*g+5).map(([nombre,z,meta],j)=>{
+  const i=5*g+j;
+  return `<button data-sonido="pieza" data-flight="${i+1}" aria-pressed="${mission===i}">${dibujo(dibujos[i],variantes[i])}<span><small>${hechas[i]?'✓ Completada':'Misión '+(i+1)} · ${zones[z].name.slice(4)}</small><strong>${i+1}. ${nombre}</strong>${meta}</span></button>`
+ }).join('')+
+ '<button class="libre" data-flight="0">'+photoSVG(base)+'<span><small>Sin requisitos</small><strong>Armar libre</strong>Elige el destino y prueba todas tus ideas.</span></button>';
+ if(!$('missionBox').open)$('missionBox').showModal()
+}
+$('flightList').onclick=e=>{
+ const b=e.target.closest('[data-flight]');if(!b||run)return;
+ $('missionBox').close();selectMission(Number(b.dataset.flight)-1)
+};
+$('free').onclick=()=>selectMission(-1);
+$('missions').onclick=()=>mostrarMisiones();
+$('change').onclick=()=>stage>=0?board():mostrarMisiones();
+$('closeMissions').onclick=()=>$('missionBox').close();
+$('saveModel').onclick=()=>$('models').click();
+$('clear').onclick=()=>{
+ if(run||model.slice(0,8).every(v=>v<0)&&!model[8])return;
+ anterior={modelo:model.slice(),categoria:category};
+ model=[-1,-1,-1,-1,-1,-1,-1,-1,0,model[9]];category=0;
+ parent.efecto?.('pieza');refresh();setStatus('Empieza por el fuselaje o usa Deshacer para recuperar el avión.')
+};
+$('angle').onclick=()=>{
+ if(run)return;
+ separado=!separado;scene(model,destination());
+ $('angle').textContent=separado?'Juntar piezas':'Separar piezas';
+ $('angle').setAttribute('aria-pressed',String(separado));
+ setStatus(separado?'Toca una pieza para cambiarla. Juntar piezas muestra de nuevo el avión.':$('tip').textContent)
+};
+$('howard').onclick=()=>{
+ if(run)return;
+ hint=0;advice();$('voice').onclick();
+ setStatus($('spoken').textContent||$('hintText').textContent)
+};
 function menu(){
- const done=parent.progress?.(5)||[];
- buttons('missions',['Libre',...missions.map(([s],i)=>(done[i]?'✓ ':'')+s)],stage>=0?-1:mission+1,i=>selectMission(i-1));
+ const libre=mission<0&&stage<0,z=zones[destination()];
+ $('free').setAttribute('aria-pressed',String(libre));
+ $('missions').setAttribute('aria-pressed',String(mission>=0));
+ $('count').textContent=cuentaMisiones().filter(Boolean).length+' / 20';
  $('contracts').setAttribute('aria-pressed',String(stage>=0));
  $('contracts').textContent='Contratos '+stamps.size+'/18';
- $('title').textContent=mission<0?'Vuelo libre':'Misión '+(mission+1)+' · '+missions[mission][0];
- $('title').title=stage<0?'':chapters[Math.floor(stage/3)];
- $('goal').textContent=mission<0?'Elige el destino. Cambia una pieza y mira qué pasa con el peso, la velocidad y el alcance.':missions[mission][2];
- if(stage>=0){
-  $('title').textContent='Entrega '+(stage+1)+' · '+legs[stage][1];
-  $('goal').textContent=manifest(legs[stage]);
- }
- $('zone').value=destination();$('zone').disabled=stage>=0||mission>=0||!!run;
+ $('right').className=libre?'libre':'';
+ $('kind').textContent=libre?'Taller libre':(stage>=0?'Entrega '+(stage+1):'Misión '+(mission+1))+' · '+z.name.slice(4);
+ $('change').textContent=libre?'Ver misiones':'Cambiar';
+ $('title').textContent=libre?'Tu primer vuelo':stage>=0?legs[stage][1]:missions[mission][0];
+ $('title').title=stage>=0?chapters[Math.floor(stage/3)]:'';
+ $('goal').textContent=libre?'Toca una pieza en el avión o elige una de abajo. Prueba tu diseño en tres destinos.':stage>=0?manifest(legs[stage]):missions[mission][2];
+ $('zone').value=destination();$('zone').disabled=!libre||!!run;
+ $('destination').hidden=!libre;
+ $('distance').textContent=z.km+' km'
 }
+function objetivos(v){
+ const lista=mission<0?[]:missions[mission][3];
+ $('requirements').innerHTML=lista.map(([i,nombre,cumple])=>{
+  const ok=!v.incomplete&&cumple(model,v);
+  return `<button data-requisito="${i}" class="${ok?'cumple':''}"><i>${ok?'✓':'·'}</i>${nombre}</button>`
+ }).join('');
+ $('requirements').hidden=!lista.length;
+ // Los indicadores muestran las medidas que pide la ruta sin abrir Ver datos.
+ const peso=mission===4?['En vacío',v.empty,'kg']:[3,19].includes(mission)||stage===17?['Al llegar',v.arrival,'kg']:['Peso actual',v.total,'kg'];
+ const pista=[7,17].includes(mission)||[11,14,16].includes(stage)?['Despegue',v.takeoff,'m']:['Frenada',v.landing,'m'];
+ const datos=[peso,['Velocidad',v.speed,'km/h'],['Altura máx.',v.ceiling,'m'],['Alcance',v.range,'km'],pista];
+ $('stats').innerHTML=datos.map(([n,x,u])=>`<div><small>${n}</small><strong>${v.incomplete||!Number.isFinite(x)?'—':kg(x)+' '+u}</strong></div>`).join('')
+}
+$('requirements').onclick=e=>{
+ const b=e.target.closest('[data-requisito]');if(b)seleccionar(+b.dataset.requisito)
+};
 function diferencia(previo,i){
  if(!valid(model))return 'Falta '+names[model.indexOf(-1)].toLowerCase()+'. Elige una pieza para volver a probar.';
  if(!valid(previo))return '¡Avión completo! Revisa la ruta antes de despegar.';
@@ -549,7 +781,7 @@ function cambiar(i,j){
 }
 function seleccionar(i){
  if(run)return;
- category=i;parts();scene(model,destination());rutaVisual();setStatus('Elige una opción de '+names[i].toLowerCase()+' debajo del avión.')
+ category=i;parts();scene(model,destination());rutaVisual();setStatus($('tip').textContent)
 }
 function paso(v){
  if(v.incomplete)return model.indexOf(-1);
@@ -561,16 +793,12 @@ function paso(v){
   for(const [i,j] of [[8,3],[2,4],[3,5]])if(l[j]!=null&&model[i]!==l[j])return i;
   return [0,4,1,5,1,4,7,0,1,5,1,5,4,1,1,1,1,1][stage]
  }
- if(mission===0)return model[8]!==2?8:model[2]!==2?2:3;
- if(mission===1)return model[8]!==1?8:0;
- if(mission===2)return 0;
- if(mission===3)return model[8]===0?8:5;
- if(mission===4)return masses[8][model[8]]!==80000?8:v.empty>78000?3:1;
- return -1
+ return pendiente(model,mission,v)?.[0]??-1
 }
 function guia(v,fin=false){
+ objetivos(v);
  const i=paso(v),z=zones[destination()],c=stage>=0?legs[stage]:null;
- $('cue').textContent=v.won?(fin?'¡Aterrizaje logrado!':'Listo para despegar'):v.incomplete?'Falta una pieza':'Revisa '+names[i].toLowerCase();
+ $('cue').textContent=v.won?(fin?'¡Aterrizaje logrado!':'Listo para despegar'):v.incomplete?'Falta una pieza':i<0?'Revisa el diseño':'Revisa '+names[i].toLowerCase();
  $('direction').textContent=v.won?(fin?'Guarda este modelo en Mis aviones o cambia una pieza para comparar.':'Pulsa Probar vuelo. Sigue el recorrido y observa cómo cambia la altura.'):v.reason;
  $('routeCard').className=v.won?'':'warn';
  $('guideGo').hidden=i<0&&!fin;
@@ -625,7 +853,7 @@ function parts(){
  buttons('parts',names.map((s,i)=>dibujo(i,model[i])+s),category,seleccionar);
  Array.from($('parts').children).forEach((b,i)=>b.title=names[i]+' · '+(model[i]<0?'Sin montar':catalog[i][model[i]]));
  if(atento>=0)$('parts').children[atento].className='attention';
- $('undo').hidden=!anterior;
+ $('undo').disabled=!anterior;
  $('category').textContent=names[category];$('tip').textContent=hints[category];$('remove').hidden=category>=8||model[category]<0;
  const desc=(i,j)=>{
   if(i===9)return dibujo(i,j)+'<strong>'+catalog[i][j]+'</strong>';
@@ -653,11 +881,12 @@ function refresh(){
  save();menu();parts();scene(model,destination());hint=0;
  const v=verdict(),z=zones[destination()];
  dashboard(v);guia(v);rutaVisual();$('badge').textContent=z.name+' · Pista de '+kg(z.runway)+' m';
- setStatus(v.won?'Elige una pieza en el avión o en la barra inferior.':'Busca la pieza marcada con ! en la barra inferior.');
+ setStatus(v.won?$('tip').textContent:'Busca la pieza marcada con ! en la barra inferior.');
 }
 function lock(active){
  $('view').setAttribute('class',active?'moving':'');
- document.querySelectorAll('#missions button,#parts button,#choices button,#remove,#models,#photo,#hint,#guideGo,#undo,#moreData').forEach(el=>el.disabled=active);
+ document.querySelectorAll('#free,#missions,#change,#parts button,#choices button,#requirements button,#remove,#models,#photo,#hint,#guideGo,#moreData,#howard,#clear,#angle').forEach(el=>el.disabled=active);
+ $('undo').disabled=active||!anterior;$('reset').hidden=!active;$('saveModel').hidden=active;
  $('contracts').disabled=active;$('zone').disabled=active||mission>=0||stage>=0;
  $('skip').hidden=!active;$('run').textContent=active?'Pausar':'Probar vuelo';
 }
@@ -682,11 +911,11 @@ function draw(t){
 function finish(){
  if(!run)return;
  cancelAnimationFrame(raf);
- const {v}=run;draw(v.end);run=null;lock(false);
+ const {v}=run;draw(v.end);run=null;lock(false);scene(model,destination());
  guia(v,true);parent.efecto?.(v.won?'logro':'error');
  if(v.won&&(stage>=0||mission>=0))guardarInvento(v);
  if(v.won&&stage>=0){deliver();return}
- if(v.won&&mission>=0){parent.award?.(5,mission);menu()}
+ if(v.won&&mission>=0)premiarMision();
  setStatus(v.won?(mission<0?'¡Aterrizaje logrado! Cambia una pieza y compara.':'¡Misión cumplida! Aterrizaste en la meta.'):v.reason,v.won?'win':'error');
 }
 function animate(now){
@@ -705,6 +934,7 @@ $('run').onclick=()=>{
  }
  const v=verdict();
  if(v.incomplete||v.end===0){setStatus(v.reason,'error');return}
+ if(separado)$('angle').onclick();
  run={v,elapsed:0,last:performance.now(),paused:false};
  parent.efecto?.('motor');lock(true);draw(0);raf=requestAnimationFrame(animate);
 };
@@ -741,6 +971,23 @@ $('slots').onclick=e=>{
  if(slot!==undefined&&slots[slot]){setDesign(slots[slot]);$('fleet').close()}
 };
 $('closeFleet').onclick=()=>$('fleet').close();
+const consejos=[
+ 'Deja una sola pareja de asientos y busca un depósito ligero.',
+ 'Para superar la niebla, sube el empuje y evita un fuselaje pesado.',
+ 'Las alas de mayor capacidad permiten salir de una pista corta.',
+ 'Una cámara pesa menos que una bodega. Usa el depósito grande y un motor eficiente.',
+ 'Con dos turbohélices prueba más palas para ganar velocidad.',
+ 'Más capacidad de ala y menos peso al llegar acortan la frenada.',
+ 'Para conseguir autonomía combina depósito grande, fuselaje ligero y pocas plazas.',
+ 'Prueba las cuatro palas y el ala con menor resistencia.',
+ 'Usa reactores para ganar velocidad con la carga en el techo.',
+ 'Un depósito grande y alas de poca resistencia ayudan en esta travesía.',
+ 'Las alas delta alcanzan más altura. El depósito grande permite recorrer más distancia.',
+ 'Los flotadores pesan. Un fuselaje mixto basta para la antena y ayuda a frenar antes.',
+ 'Para despegar con las cajas necesitarás el mayor empuje y el depósito más ligero.',
+ 'Busca cuatro palas y alas delta. Si la frenada es larga, aligera el fuselaje.',
+ 'Una cola doble compensa la carga. Las alas delta y el tren reforzado acortan la frenada.'
+];
 function advice(){
  const v=verdict();
  const general='Las alas levantan el avión. Con una carga pesada necesitas más empuje o una pista más larga.';
@@ -750,7 +997,7 @@ function advice(){
   'Busca piezas ligeras y un solo motor de pistón con dos palas.',
   'Suma carga en la bodega, reactores, depósito grande y tren reforzado. Al quemar combustible, el avión pierde peso.',
   'La carga sola ya pesa 80.000 kg. El límite de 78.000 kg se refiere al avión vacío. Para ganar velocidad prueba alas delta.'
- ][mission]||'Prueba la zona del valle con un fuselaje ligero, un pistón y alas rectas.';
+ ][mission]||consejos[mission-5]||'Prueba la zona del valle con un fuselaje ligero, un pistón y alas rectas.';
  const tips=[v.reason||'Pulsa Probar vuelo y observa la altura. '+general,extra,'Un motor de reacción no necesita hélices. Una cola doble equilibra grandes cargas. Mira en rojo lo que supera los límites.'];
  if(stage>=0){
   tips[1]='Santiago, revisa el pedido. '+manifest(legs[stage]);

@@ -124,9 +124,55 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
 .datoI.avisoI{background:#ffe1ba;color:#8a331c}
 .fila.casosI{gap:6px}
 .casosI .ficha{padding:6px 8px;font-size:15px}
-@media(min-width:801px){
- .tallerCielo #miniCielo:not([hidden])+#montaje{height:clamp(245px,calc(59vh - 151px),386px)}
- .tallerCielo .acciones{margin-top:10px}
+/* Deja siempre visibles el dibujo y los mandos. Solo el contenido largo se desplaza. */
+@media(min-width:1061px) and (min-height:560px){
+ body:has(.tallerCielo){display:flex;flex-direction:column;height:100dvh}
+ main:has(>.tallerCielo){display:flex;flex-direction:column;width:100%;padding-block:10px 14px;flex:1;min-height:0}
+ .tallerCielo{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+ .tallerCielo .panel{display:flex;flex-direction:column;min-height:0}
+ .tallerCielo #montaje{height:auto;min-height:0;flex:1;scrollbar-color:#387a78 #f6e3b5}
+ .tallerCielo aside{max-height:none;min-height:0}
+ .tallerCielo~.acciones{margin-top:12px}
+ .tallerCielo~.acciones :is(select,button){padding:7px 12px}
+ main:has(>.tallerCielo)>.barra{margin-bottom:10px}
+}
+@media(min-width:1061px) and (min-height:560px) and (max-height:690px){
+ body:has(.tallerCielo) header{padding-block:6px}
+ .tallerCielo .panel{padding:6px 10px}
+ .tallerCielo .rutaCielo{font-size:15px;margin-bottom:0}
+ .tallerCielo .rutaCielo svg{width:42px;height:38px}
+ #miniDibujo svg{height:82px}
+ #miniIdea{min-height:0;font-size:15px}
+ .tallerCielo #montaje[data-juego^="F"]>.ficha{display:grid;grid-template-columns:minmax(0,1fr) 29%;gap:8px;align-items:center}
+ .tallerCielo #montaje[data-juego="M05"]>svg{width:66%;vertical-align:middle}
+ .tallerCielo #montaje:is([data-juego="M01"],[data-juego="P01"]) #vistaPaso{float:left;width:58%;margin-right:12px}
+ .tallerCielo #montaje[data-juego="P09"]>:first-child{float:left;width:58%;margin-right:14px;font-size:15px}
+ .tallerCielo #montaje:is([data-juego="P09"],[data-juego="P07"]) .ficha{padding-block:5px}
+ .tallerCielo #montaje[data-juego="I03"] .fila{margin-block:3px;row-gap:3px}
+ .tallerCielo #montaje[data-juego="I03"] .casosI .ficha{padding-block:2px}
+ .tallerCielo #montaje[data-juego="I03"] .casosI .datoI{margin-block:0;padding-block:2px}
+ .tallerCielo #montaje[data-juego="Q07"]>.fila:last-child{gap:5px}
+ .tallerCielo #montaje[data-juego="Q07"]>.fila:last-child>button{min-width:0;flex:1;padding-inline:2px;font-size:13px}
+ .tallerCielo #montaje[data-juego="Q07"] .ficha{display:flex;align-items:center;gap:5px;padding:3px 7px}
+ .tallerCielo #montaje[data-juego="Q07"] .ficha svg{max-height:85px}
+ .tallerCielo #montaje[data-juego="P06"]{font-size:15px;line-height:1}
+ .tallerCielo #montaje[data-juego="P06"] .fila{margin-block:0!important}
+ .tallerCielo #montaje[data-juego="P06"]>div:not(.fila){margin-block:4px!important;row-gap:2px!important}
+ .tallerCielo #montaje[data-juego="P06"] .ficha{padding-block:2px!important}
+ .tallerCielo #montaje[data-juego="Q07"] button svg{max-height:90px}
+ .tallerCielo #montaje p,.tallerCielo #montaje .fila{margin-block:5px}
+ .tallerCielo #montaje :is(button,select,input){padding-block:5px}
+ .tallerCielo aside{padding:10px}
+ .tallerCielo aside p{font-size:16px}
+ .tallerCielo .aviso{font-size:16px;padding:9px 12px}
+ main:has(.portales){padding-block:7px}
+ main:has(.portales) .barra{margin:0}
+ .portales{margin-block:5px 20px}
+ .puerta{min-height:185px;padding-block:5px}
+ .puerta svg{height:88px}
+ .puerta span{margin-block:0 5px}
+ .portales+.linea{padding:9px 16px}
+ .portales+.linea p{font-size:16px;margin-block:3px}
 }
 @media(max-width:930px){#miniCielo{grid-template-columns:1fr}#miniDibujo svg{height:87px}#miniIdea{min-height:0}}
 @media(prefers-reduced-motion:reduce){#miniDibujo svg{animation:none}}
@@ -143,9 +189,56 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
 .archivoCielo details{padding:4px 12px;border-bottom:1px solid #bd9c68}
 .archivoCielo details[open] summary{color:#0b695d}
 #lecturaPremio:not([hidden]){margin:6px 0}
-@media(min-width:801px){
+@media(min-width:801px) and (max-width:1060px){
  .tallerCielo .panel:has(#lecturaPremio:not([hidden])){display:flex;flex-direction:column;max-height:clamp(425px,calc(59vh + 64px),595px)}
  #lecturaPremio:not([hidden])+#montaje{height:auto;min-height:0;flex:1}
 }
 @media(max-height:780px){#historia:not(:empty) .dialogoCielo{margin-bottom:5px}.zona:has(#repetirCarmen) #proyeccion{height:175px}.sobre>svg{max-height:155px}}
 @media(prefers-reduced-motion:reduce){#vozActual:before{animation:none!important}}
+/* Una lámina por juego y cuatro filas de cinco tareas, con acceso al primer reto pendiente. */
+.mapaCielo .barra,.mapaCielo p,.mapaCielo .fila{margin:0}
+.mapaCielo .barra{gap:5px}
+.mapaCielo p{font-size:16px;line-height:1.22;margin:7px 0 10px}
+.mapaCielo .fila{margin-top:12px}
+.bancosCielo,.misionesCielo,.rondaCielo{display:grid;gap:10px;min-width:0}
+.bancosCielo{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rondaCielo{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tarjetaCielo{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:stretch;align-items:center;padding:0 0 5px;min-width:0;gap:3px;border-color:#e3d4b7;border-radius:14px;background:#fff5d9;box-shadow:0 3px #071d33;isolation:isolate}
+.tarjetaCielo strong{font:750 16px/1.12 "Segoe UI",sans-serif;letter-spacing:-.15px;padding-inline:3px}
+.tarjetaCielo small{font:650 13px/1.12 "Segoe UI",sans-serif;color:#2e605d;letter-spacing:0}
+.tarjetaCielo.activo{background:#b5f3d5;border-color:#60d5a6;color:#153847}
+.tarjetaCielo.activo small{color:#124945}
+.tarjetaCielo:focus-visible,.tarjetaCielo:hover{z-index:2;outline:3px solid #ffce67;outline-offset:1px}
+.tarjetaCielo .figuraCielo{transform-origin:55px 57px;transition:transform .18s ease-out}
+.tarjetaCielo:is(:hover,:focus-visible) .figuraCielo{transform:translateY(-1px) rotate(-3deg) scale(1.05)}
+.postalCielo{display:block;width:100%;height:100%;border-radius:11px 11px 0 0;pointer-events:none}
+.bancosCielo .tarjetaCielo{height:clamp(168px,29vh,239px);padding-bottom:9px;gap:6px}
+.bancosCielo strong{font-size:18px}
+.bancosCielo small{font-size:14px}
+.avanceCielo{position:absolute;right:4px;top:3px;padding:2px 6px;border-radius:8px;background:#0b243bd9;color:#ffefb7;font:700 12px/1.2 "Segoe UI",sans-serif}
+.misionesCielo .tarjetaCielo{height:clamp(98px,calc((100vh - 231px)/4),158px)}
+.misionesCielo .misionCielo{border-color:#ffcc6a;background:#ffce75;color:#18384c}
+.misionCielo small{color:#593d1b}
+@media(min-width:801px){
+ main:has(>.mapaCielo){padding-block:12px}
+}
+@media(max-height:690px),(max-width:1150px){
+ .mapaCielo h2{font-size:24px}
+ .mapaCielo p{font-size:14.5px;margin:4px 0 7px}
+ .mapaCielo .barra button,.mapaCielo .fila button{font-size:15px;padding:6px 11px}
+ .mapaCielo .fila{margin-top:8px}
+ .bancosCielo,.misionesCielo,.rondaCielo{gap:6px}
+ .tarjetaCielo{gap:2px;padding-bottom:3px}
+ .tarjetaCielo strong{font-size:14px}
+ .tarjetaCielo small{font-size:12px}
+ .bancosCielo .tarjetaCielo{height:clamp(148px,28vh,182px);padding-bottom:5px;gap:4px}
+ .bancosCielo strong{font-size:16px}
+ .misionesCielo .tarjetaCielo{height:clamp(91px,calc((100vh - 204px)/4),121px)}
+}
+@media(max-width:950px){
+ .bancosCielo,.rondaCielo{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .misionesCielo .tarjetaCielo{height:130px}
+ .misionesCielo{gap:16px}
+}
+@media(max-width:600px){.bancosCielo,.rondaCielo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.tarjetaCielo:is(:hover,:focus-visible) .figuraCielo{transform:none}}

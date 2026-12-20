@@ -46,6 +46,22 @@ nav button:not(.active):hover,.navbtn:hover{background:#226376}nav span{font-siz
 #shade{position:absolute;inset:0;background:#071e28b8;display:grid;place-items:center;z-index:12}
 #panel{padding:24px 28px;border-radius:25px;box-shadow:0 8px #08252fc9;width:1050px;max-height:733px;overflow:auto;border-color:#104653}
 #panel h2{font-size:30px}#panel>p{margin:10px 0 16px;line-height:1.35}
+.totalGaraje,.serie span{display:inline-block;color:#fff;background:var(--sea);padding:4px 12px;border-radius:14px;font-size:17px;letter-spacing:0;vertical-align:middle}
+.seriesGaraje{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.serie{display:flex;align-items:center;gap:12px;padding:12px 11px;font-size:19px;border:2px solid #92b1a9;background:#e6f1e8;border-radius:12px}
+.serie small{letter-spacing:0;font-size:16px}.serie span{margin-left:auto;font-size:15px;background:#d0e1d6;padding:4px 10px;color:var(--ink)}
+.serie[aria-pressed=true]{color:#fff9e9;border-color:#0d3a40;background:var(--sea);box-shadow:0 3px #0d3a40}
+.serie[aria-pressed=true] span{background:var(--accent)}
+.misionesGaraje .mline{min-height:145px;background:#fffefa}
+.misionesGaraje .mline.on{background:#ffe6a5;border-color:#a06015}
+.misionesGaraje .mline.hecha:not(.on){border-color:var(--sea);background:#e2f2e5}
+.misionesGaraje .mline small{color:#8e451b;font-size:13px;letter-spacing:1px}
+.misionesGaraje .mline.hecha small{color:#126458}
+.misionesGaraje .mline h3{font-size:20px;margin:4px 0}
+.misionesGaraje .mline p{font-size:17px}
+.misionesGaraje .mline .thumb{width:155px}
+#marcaPista{display:block;margin-top:4px;color:var(--sea);font-size:20px;font-variant-numeric:tabular-nums}
+#marcaPista.fuera{color:#a33724}
 .mlist{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .mline{border:2px solid #cebb91;text-align:left;padding:13px;display:flex;align-items:center;gap:14px;border-radius:14px;background:#fff3d8;min-height:129px}
 .mline.on{background:#d7eee2;border-color:#117066}.mline .thumb{width:137px;flex-shrink:0}.mline h3{font-size:19px;margin-bottom:6px}.mline p{font:16px/1.25 'Segoe UI',sans-serif}

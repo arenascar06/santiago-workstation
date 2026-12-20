@@ -61,7 +61,7 @@ function verificar(){
    test('victoria '+i,st().victorias[i]===true&&progress(0)[i])
   }
   resultados.push('10 recorridos, cinco misiones y seis zonas en Canvas de Edge');
-  home();const again=await cargar(0);test('retomar',again.document.querySelector('#count').textContent==='5 / 5');
+  home();const again=await cargar(0);test('retomar',again.document.querySelector('#count').textContent==='5 / 20');
   test('nombre al reabrir',again.localStorage.getItem('TallerRemake.garaje.v1').includes('Auto 5'));
   for(let i of [1,2,3,4]){
    const pagina=await cargar(i);test('cabecera '+i,!!pagina.document.querySelector('header'));

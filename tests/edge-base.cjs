@@ -56,7 +56,7 @@ async function probar(browser,dir){
    const frame=await abrir(j);
    await foto('mod'+j);
    if(j===5){
-    await frame.locator('#missions button:nth-child(4)').click();
+    await frame.locator('#missions').click();await frame.locator('[data-flight="3"]').click();
     await frame.locator('#photo').click();
     await frame.locator('#run').click();
     await frame.locator('#skip').click();

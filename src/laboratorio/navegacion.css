@@ -33,3 +33,20 @@ header.barraTaller select{border-radius:10px}
 @media(max-width:1110px),(max-height:565px){
  header.barraTaller :is(button,a),.rail header.barraTaller .regresoTaller{font-size:13px!important;min-height:31px;padding:5px 6px!important}
 }
+
+.selloEntrega{width:45px;height:45px;flex:none;vertical-align:middle}
+#contractsDialog{width:min(96%,1100px)}
+.dispatch button[data-contract]{display:flex;align-items:center;text-align:left;gap:7px}
+.dispatch [data-contract] small{font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ button:is([data-ruta],[data-contract],[data-flight],[data-act^="reto"]):is(:hover,:focus-visible):enabled :is(.selloEntrega,.thumb,svg){animation:selloPresente .46s ease-out}
+ @keyframes selloPresente{40%{translate:3px -3px;rotate:5deg}70%{rotate:-3deg}}
+}
+@media(max-height:670px){
+ #contractsDialog #stages{gap:6px}
+ #contractsDialog [data-contract]{min-height:53px;padding:4px}
+ #contractsDialog #brief{margin:6px 0}
+ #panel .mlist:has([data-ruta]){gap:5px!important}
+ #panel .mline[data-ruta]{padding:4px 7px!important;min-height:54px!important}
+ .selloEntrega{width:40px;height:40px}
+}

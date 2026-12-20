@@ -38,6 +38,12 @@ function dibujarRuta(r){
   c.fillStyle='#082934d9';c.beginPath();c.roundRect(397,113,486,62,15);c.fill();c.fillStyle='#fff2cb';c.textAlign='center';c.font='bold 24px Trebuchet MS';
   c.fillText(paused?'Pausa · Pulsa P para continuar':'Mantén ↑ o Acelerar para salir',640,153)
  }
+ const marca=$('marcaPista');
+ if(marca){
+  const lectura=marcaGaraje(r,misiones[id].meta);
+  marca.textContent=lectura.dato;
+  marca.classList.toggle('fuera',!lectura.cumple&&!misiones[id].meta.kmh);
+ }
  txt('speed',Math.floor(r.vel*3.6+.0001)+' km/h');txt('distance',Math.floor(r.x)+' / '+r.meta+' m');txt('time',f(r.t)+' s');
  txt('fuel',f(r.litros,2)+' L');txt('ground',r.suelo);$('ground').classList.toggle('patina',r.resbala);
  $('speed').style.setProperty('--vel',Math.min(100,360*r.vel/r.v.tope)+'%');$('litres').style.width=100*r.litros/r.v.litros+'%';
@@ -49,6 +55,7 @@ function salida(n){
  if(r.fin){volver();mensaje(r.fallo);return}
  run=r;if(!voz)parent.efecto?.('motor');
  txt('metaPista',id?misiones[id].texto:listaZonas[n-1].consejo);
+ if(misiones[id].meta)$('metaPista').insertAdjacentHTML('beforeend','<strong id="marcaPista"></strong>');
  txt('zname','Zona '+n+' · '+listaZonas[n-1].nombre+' · '+(manual?'Manual':'Automático'));txt('ztop',misiones[id].titulo);
  txt('pause','Ⅱ Pausa');txt('pace','Ritmo ×'+ritmo);$('gas').disabled=!manual;txt('gas',manual?'↑ Acelerar':'Automático');shown('race',true);document.querySelector('#app>header').inert=true;$('work').inert=true;$('back').focus({preventScroll:true});
  prev=carry=0;dibujarRuta(r);bip(700);
@@ -80,7 +87,7 @@ function resultados(r){
   parent.saveSession?.('invento.garaje.v1',{...r.a});
   parent.efecto?.('logro');
  }
- if(id&&v.ok){victorias[id-1]=true;if(activo())parent.award(0,id-1)}
+ if(id&&v.ok)ganarMision(id);
  let btns=btn('Volver al garaje','volver','secondary')+btn('Repetir','repeat');
  if(v.parte&&v.parte!=='zona'){partePendiente=v.parte;btns+=btn('Revisar '+nombres[v.parte].toLowerCase(),'pista','primary')}
  else if(v.ok&&id)btns+=btn('Más misiones','otra','primary');

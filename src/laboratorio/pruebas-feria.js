@@ -2,7 +2,7 @@
 // Nunca se compara la posición de un botón con una lista de soluciones.
 function instrumento(i,n,obra,estado,accion){
  let {valor:v,lista:l}=estado;
- const boton=(k,t,clase='',apagado=false)=>`<button data-operar="${k}" class="${clase}" ${apagado?'disabled':''}>${t}</button>`;
+ const boton=(k,t,clase='',apagado=false,etiqueta='')=>`<button data-operar="${k}" class="${clase}" ${apagado?'disabled':''}${etiqueta?' aria-label="'+etiqueta+'"':''}>${t}</button>`;
  const fila=(a,f)=>a.map(f).join('');
  const serie=(cantidad,f)=>Array.from({length:cantidad},(_,k)=>f(k)).join('');
  const escala=(max,actual,meta)=>`<div class="escalaCaso">${serie(max+1,k=>`<span class="${k===actual?'aqui ':''}${k===meta?'meta':''}">${k}</span>`)}</div>`;
@@ -67,16 +67,20 @@ function instrumento(i,n,obra,estado,accion){
   <path d="M54 52H346" stroke="#ffc75c" stroke-width="12" stroke-linecap="round"/>
   ${avion?'<path d="M200 12l17 90-17-10-17 10Z" fill="#afe1de"/>':''}
   ${[meta,peso].map((w,k)=>`<g transform="translate(${k?344:56} 55)"><rect x="-48" y="-18" width="96" height="38" rx="10" fill="${k?'#bbf6d8':'#ffe5a3'}"/><text fill="#142f41" text-anchor="middle" y="8" font-size="22">${w} kg</text></g>`).join('')}</g></svg>`;
+  const kilos=Math.abs(meta-peso),verbo=peso<meta?'Falta':'Sobra';
+  panel+='<strong class="lecturaCaso" role="status">'+(kilos?verbo+(kilos===1?'':'n')+' '+kilos+' kg':'¡En equilibrio!')+'</strong>';
   controles=fila(pesos,(t,k)=>boton(k,t+' kg',l.includes(k)?'tomada':''));
   ayuda=avion?'El ala izquierda ya está cargada. Toca las cajas para sumar o quitar peso en la derecha.':'Elige pesas para igualar la carga de la izquierda. Vuelve a tocarlas para quitarlas.';
   gana=peso===meta;sonido=avion?'enlace':'ascensor';break
  }
  case 5:{
-  const viento=[-1,2,-2][n],meta=[4,3,5][n],altura=v+viento;
+  const viento=[-1,2,-2][n],meta=[4,3,5][n];
+  if(indice===1)v++;if(indice===0)v--;
+  const altura=v+viento;
   titulo='Cruza el aro a '+meta+'00 m';
   if(indice===2){gana=altura===meta;aviso=altura>meta?'Muy alto. Baja antes de volar.':'Falta altura. Sube antes de volar.'}
-  if(indice===1)v++;if(indice===0)v--;
-  panel=`<div class="altimetroCaso"><span style="bottom:${v*11}%">✈</span><strong>Viento ${signo(viento*100)} m</strong><span style="bottom:${meta*11}%">◎</span></div>`;
+  panel=`<div class="altimetroCaso"><span style="bottom:${v*11}%">✈</span><strong>Viento ${signo(viento*100)} m</strong><span style="bottom:${meta*11}%">◎</span></div>
+  <strong class="lecturaCaso" role="status">Altura con viento · ${altura*100} m</strong>`;
   controles=boton(0,'Bajar','',v===0)+`<strong>${v*100} m</strong>`+boton(1,'Subir','',v===8)+boton(2,'Volar','encender');
   ayuda='Ajusta la altura de salida. Al volar, el viento empujará tu avión hacia arriba o abajo.';
   sonido=indice===2?'motor':'salto';break
@@ -124,15 +128,42 @@ function instrumento(i,n,obra,estado,accion){
   gana=l.length===clave.length;sonido=indice?'ascensor':'enlace';break
  }
  case 10:{
-  const serieCarros=[['Luna','Tren','Banda'],['DJ','Cúpula','Luna','Faro'],['Luna','Tren','Banda','Faro']][n];
-  titulo='Arma el desfile con tu auto';
+  const carros=[['Luna','Tren','Banda'],['DJ','Cúpula','Luna','Faro'],['Luna','Tren','Banda','Faro']][n];
   const orden=[[2,0,1],[2,1,3,0],[1,3,2,0]][n];
-  if(tocado)l.push(indice);
+  titulo='Arma la fila del desfile';
+  if(tocado&&!l.includes(indice))l.push(indice);
   if(accion==='quitar')l.pop();
-  panel=`<div class="carrosCaso">${serie(serieCarros.length,k=>`<span>${serieCarros[l[k]]||'?'}</span>`)}</div>`;
-  controles=fila(orden,k=>boton(k,serieCarros[k],'',l.includes(k)))+boton('quitar','↶','',!l.length);
-  ayuda=['La banda va al final. La luna sale antes del tren.','El faro cierra. La cúpula va justo después del DJ y antes de la luna.','El faro cierra. La banda sigue al tren. La luna va antes del tren.'][n];
-  if(l.length===orden.length){gana=l.every((k,z)=>k===z);aviso='Revisa el carro '+(1+l.findIndex((k,z)=>k!==z))+'. Usa ↶ para soltar el último.'}
+  if(typeof accion==='string'&&accion.startsWith('soltar'))l.splice(Number(accion.slice(6)),1);
+  const lugar=nombre=>l.indexOf(carros.indexOf(nombre));
+  const rotulo={Faro:'El faro',Banda:'La banda',Luna:'La luna',Tren:'El tren','Cúpula':'La cúpula'};
+  const ultimo=nombre=>[rotulo[nombre]+' va al final.',lugar(nombre),lugar(nombre)===carros.length-1];
+  const antes=(a,b,juntos=false)=>{
+   const x=lugar(a),y=lugar(b);
+   const frase=rotulo[b]+' va '+(juntos?'justo ':'')+'después '+(a==='DJ'?'del DJ':a==='Tren'?'del tren':'de '+rotulo[a].toLowerCase())+'.';
+   return [frase,y,x>=0&&(juntos?x+1===y:x<y)]
+  };
+  const reglas=[
+   [ultimo('Banda'),antes('Luna','Tren')],
+   [ultimo('Faro'),antes('DJ','Cúpula',true),antes('Cúpula','Luna')],
+   [antes('Tren','Banda',true),ultimo('Faro'),antes('Luna','Tren')]
+  ][n];
+  const falla=reglas.find(([,pos,bien])=>pos>=0&&!bien);
+  const listaReglas=fila(reglas,([frase,pos,bien])=>{
+   const estado=pos<0?'pendiente':bien?'cumplida':'revisar';
+   return `<div class="${estado}"><b>${pos<0?'○':bien?'✓':'!'}</b> ${frase}</div>`
+  });
+  const carro=k=>iconoDesfile(carros[k])+carros[k];
+  const filaCarros=serie(carros.length,k=>{
+   const libre=k>=l.length;
+   const clase=libre?(k===l.length?'proximo':''):falla?.[1]===k?'incorrecta':'puesto';
+   const pieza=libre?'<span>＋</span>':boton('soltar'+k,carro(l[k]),'enganchado');
+   return `<div class="vagon ${clase}"><b>${k+1}</b>${pieza}</div>`
+  });
+  panel=`<div class="reglasDesfile">${listaReglas}</div><div class="carrosCaso">${filaCarros}</div>`;
+  controles=fila(orden,k=>boton(k,carro(k),'elegirCarro',l.includes(k)))+boton('quitar','↶<br>Deshacer','deshacerCarro',!l.length);
+  gana=l.length===carros.length&&reglas.every(([,pos,bien])=>pos>=0&&bien);
+  ayuda='Elige un carro de abajo para agregarlo a la fila. Toca un carro de la fila para quitarlo.';
+  if(falla)aviso=falla[0]+' Toca el carro marcado en el lugar '+(falla[1]+1)+' para quitarlo.';
   sonido='enlace';break
  }
  case 11:{
@@ -140,7 +171,9 @@ function instrumento(i,n,obra,estado,accion){
   if(v===0&&!tocado&&estado.inicio)v=[ [4],[0,8],[1,3,8] ][n].reduce((a,k)=>a^cruz(k),511);
   if(tocado)v^=cruz(indice);
   titulo='Ilumina las nueve estrellas';
-  panel=`<div class="estrellasCaso">${serie(9,k=>boton(k,v&(1<<k)?'★':'☆',v&(1<<k)?'dorada':''))}</div>`;
+  panel=`<div class="estrellasCaso"><span></span>${serie(3,k=>`<span aria-hidden="true">${k+1}</span>`)}
+  ${serie(9,k=>(k%3===0?`<span aria-hidden="true">${k/3+1}</span>`:'')+boton(k,v&(1<<k)?'★':'☆',v&(1<<k)?'dorada':'',false,
+   'Fila '+(1+Math.floor(k/3))+', columna '+(1+k%3)+', '+(v&(1<<k)?'encendida':'apagada')))}</div>`;
   ayuda='Toca una estrella. También cambiarán las que están justo arriba, abajo y a los lados. Otro toque deshace el cambio.';
   gana=v===511;sonido='pista';break
  }
@@ -150,4 +183,15 @@ function instrumento(i,n,obra,estado,accion){
 function nuevoInstrumento(i,n,obra){
  const valor=({2:20,3:[0,1,7][n],5:2})[i]||0;
  return instrumento(i,n,obra,{valor,lista:[],inicio:true})
+}
+function iconoDesfile(nombre){
+ const figuras={
+  Luna:'<path fill="#ffda62" d="M25 3a17 17 0 1 0 14 24A16 16 0 0 1 25 3Z"/><path fill="#fff6bf" d="m36 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>',
+  Tren:'<path fill="#f38c55" d="M4 6h18v12h12V7h7v12l4 4v8H4Z"/><path fill="#aff5f2" d="M9 10h8v9H9Z"/><path stroke="#ffd564" stroke-width="4" d="M2 5h22M4 28h41"/><circle cx="13" cy="32" r="5" fill="#c0ecdf"/><circle cx="35" cy="32" r="5" fill="#c0ecdf"/>',
+  Banda:'<ellipse fill="#db5741" cx="23" cy="30" rx="17" ry="6"/><path fill="#fa8662" d="M6 16v14l6-10 6 15 7-14 7 13 8-16V16Z"/><ellipse fill="#fff4cf" cx="23" cy="16" rx="17" ry="6"/><path stroke="#ffbf53" stroke-width="3" d="M6 2 21 16M42 2 29 15"/>',
+  DJ:'<rect x="3" y="9" width="42" height="26" rx="5" fill="#9c84ef"/><circle cx="18" cy="22" r="11" fill="#214561"/><circle cx="18" cy="22" r="4.5" fill="#ffcb60"/><path stroke="#fff" d="M38 14h-5l-4 10M34 28h6"/>',
+  'Cúpula':'<path fill="#81e6df" d="M6 27a18 18 0 0 1 36 0Z"/><path fill="none" d="M16 27Q16 9 24 9t8 18M24 9V2M8 20h32"/><path fill="#ffc258" d="M4 27h40v7H4Z"/><circle cx="24" cy="5" r="4" fill="#ffe689"/>',
+  Faro:'<path fill="#ffe483" stroke="none" d="M1 4 22 11 1 18Zm46 0L26 11l21 7Z"/><path fill="#ff7057" d="M14 36l5-23h10l5 23Z"/><path fill="white" d="m16 27 15-6 1 7-17 6Z"/><path fill="#ffe663" d="M17 7h14v9H17Z"/><path fill="#fe655b" d="m14 8 10-7 10 7Z"/>'
+ };
+ return '<svg aria-hidden="true" viewBox="0 0 48 40" stroke="#112c3a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+figuras[nombre]+'</svg>'
 }

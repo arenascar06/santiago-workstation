@@ -1,0 +1,55 @@
+.entradaHistoria{display:flex;gap:12px;align-items:center;padding:0 0 10px;margin-bottom:10px;border-bottom:2px dashed #b88c5490;font-size:16px;line-height:1.28}
+.entradaHistoria .verResumen{background:#244759;color:#ffe1a0;white-space:nowrap;padding:6px 10px;font-size:16px}
+#prologo{padding:0;background:#102937;color:#fff2cf;border:3px solid #e1ab62;border-radius:22px;width:min(960px,94vw,151vh);max-height:96vh;box-shadow:0 20px 90px #010e1f;overflow:auto}
+#prologo::backdrop{background:radial-gradient(ellipse,#08131dc9,#060d17fa)}
+#prologo header,#prologo footer{display:flex;align-items:center;gap:16px;padding:10px 22px;justify-content:space-between}
+#prologo header b{font-size:clamp(18px,3vh,28px);color:#ffd788;margin-right:auto}
+#prologo header button,#prologo footer button:not(.primario){background:#17394a;color:#d7f4eb;border-color:#6dabac;font-size:16px}
+#escenaPrologo{height:clamp(170px,45vh,390px);position:relative;overflow:hidden;isolation:isolate;border-block:2px solid #061c29}
+#escenaPrologo .paisaje{height:100%;object-fit:cover}
+.capaPrologo{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;text-align:center;gap:4%;padding:0 8%}
+#prologo:not([data-toma="0"]) .capaPrologo{background:#0b203f78}
+.capaPrologo figure{display:grid;justify-items:center;align-items:end;height:90%;margin:0;grid-template-rows:minmax(0,1fr) auto;filter:drop-shadow(3px 5px 0 #0b24397d)}
+.capaPrologo figure svg{width:auto;height:100%;background:#ffe7a7;border-radius:48% 48% 20% 20%;border:4px solid #193650}
+.capaPrologo figcaption,.capaPrologo strong{padding:6px 17px;color:#192945;background:#ffdb88;border:3px solid #18384a;border-radius:16px;box-shadow:0 5px #122743;font-weight:bold;font-size:clamp(19px,3.4vh,27px)}
+.capaPrologo figcaption small{display:block}
+.capaPrologo strong{display:grid;justify-items:center;gap:8px;padding:16px;font-size:clamp(24px,4.2vh,39px);transform:rotate(-5deg)}
+.capaPrologo strong+strong{transform:rotate(6deg);background:#9ce2d1}
+.capaPrologo .esquinaPrologo{display:grid;place-items:center;background:#ffeed7;border:4px dashed #e69354;border-radius:16px;transform:rotate(6deg);height:60%;aspect-ratio:1;color:#674574;font-size:14vh;font-weight:bold}
+.radioPrologo{width:27%;max-height:80%;transform:rotate(-6deg);filter:drop-shadow(0 6px 0 #12133488)}
+#prologo[data-toma="0"] .radioPrologo{position:absolute;right:5%;bottom:8%}
+.hojaPrologo{position:absolute;width:12%;top:9%;right:26%}
+.lluviaPrologo{width:100%;height:100%;position:absolute}
+#prologo article{display:grid;gap:4px;padding:12px 6%;text-align:center}
+#prologo h2{margin:0;font-size:clamp(24px,4vh,35px);color:#ffd385}
+#prologo p{font-size:clamp(17px,3.1vh,24px);line-height:1.3;margin:0;text-wrap:balance;min-height:2.6em}
+#prologo progress{width:100%;height:7px;accent-color:#69e3c0;display:block}
+#prologo.pausa *{animation-play-state:paused!important}
+#prologo.pausa .capaPrologo :is(figure,strong){animation:none}
+@media(min-width:1090px) and (max-height:700px){
+ #vista:has(.portadaLibro){padding:10px 0}
+ .portadaLibro .papel{padding:13px 17px;font-size:16px}
+ .portadaLibro h1{font-size:30px;margin-bottom:9px}
+ .portadaLibro .papel button{font-size:15px;min-height:34px;padding:6px 11px}
+ .portadaLibro .historiaVisual>.paisaje{height:190px}
+ .portadaLibro .conversacion{min-height:132px;padding-block:12px}
+ .portadaLibro .conversacion p{min-height:40px;font-size:17px}
+ .portadaLibro+.capitulos{margin-top:12px}
+}
+@media(max-height:640px){#prologo header,#prologo footer{padding:7px 14px}#prologo button{min-height:36px;padding:6px 11px}#escenaPrologo{height:43vh}#prologo article{padding:9px 5%}}
+@media(prefers-reduced-motion:no-preference){
+ #prologo .locomotora{animation:llegaTren 6.5s ease-out both}
+ #prologo .hojaPrologo{animation:vueloDePapel 6.5s ease-in-out both}
+ .tinta #prologo[data-toma="0"] .paisaje{animation:lavado 6s ease-out both}
+ #prologo .lluviaPrologo{animation:llover .6s linear infinite}
+ #prologo .ondasPrologo{animation:radioSenal .72s infinite alternate}
+ #prologo .capaPrologo :is(figure,strong){animation:apareceVisita .6s cubic-bezier(.2,.8,.55,1.24) backwards}
+ #prologo .capaPrologo :is(figure,strong)+*{animation-delay:.26s}
+ @keyframes apareceVisita{from{opacity:0;translate:0 42%}}
+ @keyframes radioSenal{to{opacity:.18}}
+ @keyframes llegaTren{from{transform:translateX(-45%)}to{transform:translateX(7%)}}
+ @keyframes vueloDePapel{0%{opacity:0;transform:translate(110%,90%) rotate(30deg) scale(.1)}28%{opacity:1;transform:translate(-5%,20%) rotate(-14deg)}65%{transform:translate(-88%,-4%) rotate(19deg)}100%{transform:translate(-152%,50%) rotate(-45deg)}}
+ @keyframes lavado{15%{filter:none}70%,100%{filter:grayscale(.95) sepia(.3) brightness(1.2)}}
+ @keyframes llover{from{transform:translate(15px,-30px)}to{transform:translate(-15px,60px)}}
+}
+@media(prefers-reduced-motion:reduce){#prologo *{animation:none!important}}

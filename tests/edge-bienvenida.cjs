@@ -45,9 +45,12 @@ async function bienvenida(browser,dir){
   await p.waitForFunction(()=>!lab.inert&&taller.hidden&&$('intro').hidden);
   assert.equal(await p.evaluate(()=>window.finNatural),terminar);
   const texto=await p.locator('#parlamento').innerText();
-  assert.equal(texto,await p.evaluate(k=>pistasHoward[k][0],clave),'El saludo visible debe coincidir con la pista');
-  if(clave===inicio)assert.match(texto,/Mi misión/);
-  else assert.equal(texto,saludo);
+  if(clave===inicio){
+   assert.match(texto,/Sigue las luces/);
+   const recorrido=await p.evaluate(()=>pasosGuia.map(x=>x[2]).join(' '));
+   assert.equal(recorrido,await p.evaluate(k=>pistasHoward[k][0],clave));
+   assert.doesNotMatch(recorrido,/Amanda|Carmen|abuela/);
+  }else assert.equal(texto,saludo);
   const cargas=()=>p.evaluate(()=>window.cargasPrueba);
   if(silencio){
    assert.ok(await p.evaluate(()=>!vozActiva&&grabacion.paused));
@@ -70,7 +73,17 @@ async function bienvenida(browser,dir){
  const perfil=await browser.newContext(opciones);
  try{
   const p=await entrar(perfil,inicio);
-  await p.click('#seguir');await p.waitForSelector('#diario[open] [data-objetivo="0"]');
+  for(let i=1;i<11;i++){
+   await p.click('#siguienteGuia');
+   await p.waitForFunction(i=>pasoGuia===i&&grabacion.currentTime>=pasosGuia[i][0]-.05,i);
+   assert.ok(await p.evaluate(i=>{
+    const [,selector,frase]=pasosGuia[i],b=lab.querySelector(selector);
+    return b.classList.contains('destacada')&&!$('focoGuia').hidden&&$('parlamento').textContent===frase&&lab.querySelectorAll('.destacada').length===1
+   },i));
+  }
+  await p.click('#anteriorGuia');await p.waitForFunction(()=>pasoGuia===9);
+  await p.click('#seguir');await p.waitForSelector('#diario[open] [data-historia="cielo"]');
+  assert.ok(await p.evaluate(()=>pasoGuia===-1&&$('focoGuia').hidden&&grabacion.paused));
   await p.keyboard.press('Escape');await p.waitForSelector('#diario',{state:'hidden'});
   await p.click('#mapa');await p.click('#ver');await p.click('#skip');
   await p.click('#regreso');
@@ -86,7 +99,7 @@ async function bienvenida(browser,dir){
   assert.ok(await vuelta.evaluate(()=>!vozActiva&&grabacion.paused&&readSession('voz',true)===false));
   await vuelta.close();
   const sinVoz=await entrar(perfil,regreso,{silencio:true});
-  await sinVoz.click('#seguir');await sinVoz.waitForSelector('#diario[open] [data-objetivo="0"]');
+  await sinVoz.click('#seguir');await sinVoz.waitForSelector('#diario[open] [data-historia="cielo"]');
   assert.ok(await sinVoz.evaluate(()=>grabacion.paused&&!window.cargasPrueba.length));
  }finally{await perfil.close()}
 

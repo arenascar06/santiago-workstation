@@ -66,7 +66,9 @@ function avanceExtra(tipo,id){
  viaje[tipo]=[...new Set([...marcasExtra(tipo),id])];viaje[tipo]=marcasExtra(tipo);guardarViaje()
 }
 function avance(k){
- if(/^g\d$/.test(k))return progress(Number(k.slice(1))).filter(Boolean).length;
+ if(/^g\d$/.test(k)){
+  const j=Number(k.slice(1));return progress(j).filter(Boolean).length+ganadasExtra(j)
+ }
  if(['garaje','hangar','maquinas'].includes(k))return marcasExtra(k).length;
  const p=readSession('cielo.v1',{}),ids=new Set(Array.isArray(p?.resueltos)?p.resueltos:[]);
  if(k==='estreno')return p?.estreno===true?1:0;
@@ -84,6 +86,7 @@ function capitulo(){return capitulos.findIndex(([, ,objetivos])=>!objetivos.leng
 function guardarViaje(){viaje.x=x;viaje.zona=seleccion;return saveSession(claveViaje,viaje)}
 let bienvenida='',alFinalizar=null;
 function callar(){
+ apagarGuia();
  alFinalizar=null;grabacion.pause();grabacion.currentTime=0;reposar()
 }
 function finDialogo(){
@@ -96,7 +99,8 @@ function bienvenidaHoward(){
   ['aventura.v1','cielo.v1','tren.v1','tinta.v1','aventuraActiva.v1'].some(k=>readSession(k,null)!==null);
  bienvenida=veterano?'bienvenida-regreso':'bienvenida-inicio';
  if(!readSession('bienvenida.v1',false))saveSession('bienvenida.v1',true);
- $('capitulo').textContent=veterano?'HOWARD　·　¡QUÉ BUENO VERTE!':'HOWARD　·　TU PRIMER INVENTO';
+ if(!veterano){recorrerTaller();return}
+ $('capitulo').textContent='HOWARD　·　¡QUÉ BUENO VERTE!';
  $('parlamento').textContent=pistaHoward(bienvenida);
 }
 function reproducirHoward(mp3,actor="",continuar){
@@ -132,24 +136,25 @@ function narrarDialogo(nombre,texto,continuar){
  return reproducirHoward(audio,nombre==='Howard'?'':nombre,continuar)
 }
 function dialogo(html){
+ if(pasoGuia>=0){callar();terminarGuia()}
  $('contenido').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0
 }
 function cerrarPanel(){if(panel.open)panel.close()}
 function mostrarPlan(n=capitulo()){
  const [titulo,texto,tareas]=capitulos[n];
- const detalle=tareas.map(([k,m,j,t],i)=>`<button class="paso" data-objetivo="${i}" onclick="irObjetivo(${n},${i})">${t}<b>${Math.min(m,avance(k))} / ${m} ${avance(k)>=m?'✓':'→'}</b></button>`).join('');
- dialogo(`<h2>${n<12?'Capítulo '+(n+1)+' · ':''}${titulo}</h2><p>${texto}</p><button onclick="hablar(capitulos[${n}][1])">▶ Escuchar a Howard</button>${detalle}<details><summary>Los doce capítulos</summary>${capitulos.slice(0,12).map(([tit,,tt],i)=>`<button class="paso" onclick="mostrarPlan(${i})">${i+1}. ${tit}<b>${tt.every(([k,m])=>avance(k)>=m)?'✓':'Ver'}</b></button>`).join('')}</details>
+ const detalle=tareas.map(([k,m,j,t],i)=>`<button class="paso" data-objetivo="${i}" data-sonido="enlace" onclick="irObjetivo(${n},${i})">${insignia(j===8?'cielo':j)}<span>${t}</span><b>${Math.min(m,avance(k))} / ${m} ${avance(k)>=m?'✓':'→'}</b></button>`).join('');
+ dialogo(`<h2>${n<12?'Capítulo '+(n+1)+' · ':''}${titulo}</h2><p>${texto}</p><button onclick="hablar(capitulos[${n}][1])">▶ Escuchar a Howard</button>${detalle}<details><summary>Los doce capítulos</summary>${capitulos.slice(0,12).map(([tit,,tt],i)=>`<button class="paso" data-sonido="pista" onclick="mostrarPlan(${i})">${insignia(['cielo',0,7,2,6,5,7,4,'cielo',5,6,'cielo'][i])}<span>${i+1}. ${tit}</span><b>${tt.every(([k,m])=>avance(k)>=m)?'✓':'Ver'}</b></button>`).join('')}</details>
  <p>Tu progreso también cuenta en los capítulos siguientes. Juega en el orden que prefieras.</p>`)
 }
 function irObjetivo(n,i){
  const [k,m,j]=capitulos[n][2][i];
- const acciones={hangar:'#contracts',maquinas:'#journey',garaje:'#expedicion'};
+ const acciones={hangar:'#contracts',maquinas:'#journey',garaje:'#expedicion',g0:'#missions',g5:'#missions'};
  if(acciones[k]||j===8){
   game.onload=()=>{
    const w=game.contentWindow;
    if(!w.document.body?.children.length)return;
    game.onload=null;
-   if(acciones[k])w.document.querySelector(acciones[k])?.click();
+   if(acciones[k])w.document.querySelector(acciones[k])?.onclick();
    else if(k==='estreno')w.mesa();
    else if(k==='modulos')w.plaza();
    else if(!w.document.getElementById('carta')){
@@ -164,6 +169,7 @@ function marcarEstacion(){
  [...$('estaciones').children].forEach((b,i)=>b.classList.toggle('elegido',i===seleccion));
 }
 function refrescarLab(){
+ if(pasoGuia>=0)callar();
  bienvenida='';$('guia').querySelector('small').textContent='▶ HOWARD';
  $("santiago").style.bottom="";
  const n=capitulo(),[t,p,objetivos]=capitulos[n];
@@ -241,7 +247,7 @@ function guardarPartida(){
  }
  const retos=k=>{const a=readSession(k+'.v1',{})?.[k==='cielo'?'resueltos':'ganados'];return Array.isArray(a)?a.length:0};
  dialogo(`<h2>${ok?'Partida guardada':'No se pudo guardar la partida'}</h2>
- ${ok?`<img class="ilustracion" alt="Despacho original de Howard" src="data:image/png;base64,@@DESPACHO@@"><p>${capitulos[n][0]} · ${logros.size} de 42 retos y ${['garaje','hangar','maquinas'].reduce((v,k)=>v+marcasExtra(k).length,0)} de 48 etapas.</p>
+ ${ok?`<img class="ilustracion" alt="Despacho original de Howard" src="data:image/png;base64,@@DESPACHO@@"><p>${capitulos[n][0]} · ${totalGanados()} de ${totalRetos} retos y ${['garaje','hangar','maquinas'].reduce((v,k)=>v+marcasExtra(k).length,0)} de 48 etapas.</p>
  <p>El cielo de bolsillo · ${retos('cielo')}/1.000　 El tren de papel · ${retos('tren')}/400　 La ciudad de tinta · ${retos('tinta')}/400</p>
  <p>Tu partida está en este equipo. Para seguir jugando, vuelve a abrir el taller desde el mismo lugar.</p>`:
  '<p>Mantén esta ventana abierta. Revisa si el navegador permite guardar y si queda espacio disponible.</p><button onclick="guardarPartida()">Reintentar</button>'}
@@ -296,10 +302,10 @@ function iniciarLab(){
  $('consola').onclick=()=>abrirDesdeLab(9);$('disco').onclick=recuperacion;
  $('plan').onclick=elegirMision;$('seguir').onclick=()=>{
   if(bienvenida){callar();refrescarLab()}
-  if(activa==='cielo')mostrarPlan();else abrirLibro(activa)
+  if(!historiaElegida())elegirMision();else if(activa==='cielo')mostrarPlan();else abrirLibro(activa)
  };
  $('guia').onclick=()=>{if(!vozActiva)$('charla').click();else narrarEncargo()};
- $('charla').onclick=()=>{vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();$('charla').textContent='Voz · '+(vozActiva?'Sí':'No');if(vozActiva)narrarEncargo()};
+ $('charla').onclick=()=>{vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();$('charla').textContent='Voz · '+(vozActiva?'Sí':'No');if(vozActiva)narrarEncargo();else if(bienvenida==='bienvenida-inicio')iluminarPaso(0)};
  window.addEventListener('keydown',e=>{
   if(caso>=0||cur!==-1||!$('intro').hidden||panel.open)return;
   if(mapa){if(e.key==='Escape')verMapa(false);return}

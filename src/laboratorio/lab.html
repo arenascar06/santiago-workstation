@@ -20,8 +20,10 @@
  </section>
  <canvas id="santiago" width="164" height="204" aria-label="Santiago, inventor del laboratorio"></canvas>
  <div class="instruccion">← → Caminar　·　Espacio Saltar　·　↑ Telescopio　·　Intro Entrar</div>
+ <div id="focoGuia" hidden aria-hidden="true"></div>
  <div id="pie"><button id="guia" aria-label="Escuchar a Howard"><img alt="Howard" src="data:image/png;base64,@@HOWARD@@"><small>▶ HOWARD</small></button>
  <div class="encargo"><small id="capitulo"></small><p id="parlamento" role="status"></p></div>
+ <div id="pasosGuia" hidden><button id="anteriorGuia" aria-label="Paso anterior">‹</button><button id="siguienteGuia">Siguiente ›</button></div>
  <button id="seguir" class="encender">Mi misión →</button></div>
  <dialog id="diario"><button class="salir" onclick="cerrarPanel()">Cerrar</button><div id="contenido"></div></dialog>
 </section>

@@ -84,14 +84,14 @@ function editor(){
  <button class="primario" id="miniAvanza" onclick="mostrarMini((pasoMini+1)%3)"></button>
  <button id="miniIr" onclick="irAlControl()">A mi reto ↓</button></div></div>
  </div>
- <div id="lecturaPremio" hidden></div><div id="montaje"></div></article>
+ <div id="lecturaPremio" hidden></div><div id="montaje" data-juego="${b.id}"></div></article>
  <aside><small>${practica?'EJEMPLO · SIN PUNTOS':'TU META'}</small><p id="consigna">${esc(actual.consigna.replace('y pulsa FIN.', 'y termina con la última palabra de algún verso del archivo.'))}</p>
  <div id="nota" role="status" class="aviso"></div><div class="fila">
  <button id="pista" onclick="pista()">Pista ${ensayo.pista?'2':'1'}</button>
  <button id="demo" onclick="demo()">${practica?'Volver a mi diseño':'Ver solución'}</button>
  <button id="leer" onclick="leer()" ${jugador.resueltos.includes(actual.id)?'':'hidden'}>Releer</button></div>
  <details><summary>Cómo funciona</summary><p>${esc(b.ayuda)}</p><p>${esc(b.regla)}</p></details>
- <div id="traza"></div><input type="range" aria-label="Paso de la prueba" hidden min="0" value="0" id="paso" oninput="detener();mostrarPaso(+this.value)">
+ <div id="traza"></div><input type="range" aria-label="Paso de la prueba" hidden min="0" value="0" id="paso" oninput="pasoManual(+this.value)">
  <div id="premio"></div></aside></div>
  <div id="fiesta" aria-hidden="true"></div><div class="acciones">
  <button class="primario" id="previa" onclick="ensayar()">Ver recorrido</button><button id="avanzar" onclick="pasoManual()">Paso</button><button id="pausa" onclick="pausa()">Pausa</button>
@@ -116,7 +116,7 @@ function pintar(){
   mensaje(practica?'Tu diseño sigue guardado. El ejemplo no suma puntos.':ensayo.cerrado?'Ya completaste este reto.':Object.keys(ensayo.a).length&&r.mensaje?r.mensaje:'Cada cambio se comprueba solo. Cuando aciertes, aparecerá una estrella.');
   el('premio').innerHTML='';el('fiesta').innerHTML='';
   el('traza').textContent='';el('paso').hidden=true;
-  el('pausa').textContent='Pausa';el('previa').disabled=false;
+  el('pausa').textContent='Pausa';el('previa').disabled=false;el('pausa').disabled=true;
   return r
  }catch(err){m.textContent='No se pudo leer el montaje. Prueba Reiniciar o vuelve a la lista.';mensaje('Tu progreso anterior sigue disponible.');console.error(err)}
 }
@@ -137,9 +137,11 @@ function mostrarPaso(n){
  el('traza').textContent=n+' / '+r.pasos.length+'　'+(n?r.pasos[n-1]:'Inicio');
  if(n===r.pasos.length)mensaje(practica?actual.explica:r.mensaje||'Compara el resultado con la meta.')
 }
-function pasoManual(){
+function pasoManual(indice){
  detener();if(!resultado)preparar();
- mostrarPaso((+el('paso').value+1)%(resultado.pasos.length+1))
+ resultado.pausa=true;
+ el('previa').disabled=false;el('pausa').disabled=false;el('pausa').textContent='Continuar';
+ mostrarPaso(indice??(+el('paso').value+1)%(resultado.pasos.length+1))
 }
 function pausa(){
  detener();if(!resultado)return;
@@ -149,13 +151,14 @@ function pausa(){
 }
 function reproducir(){
  const g=generacion,r=resultado;
- el('pausa').textContent='Pausa';el('previa').disabled=true;
+ if(+el('paso').value===r.pasos.length)mostrarPaso(0);
+ el('pausa').disabled=false;el('pausa').textContent='Pausa';el('previa').disabled=true;
  function tick(){
   if(g!==generacion||r!==resultado)return;
   let n=Math.min(+el('paso').value+1,r.pasos.length);
   mostrarPaso(n);
   if(n<r.pasos.length)temporizador=setTimeout(tick,Math.min(velocidad,6000/r.pasos.length));
-  else el('previa').disabled=false
+  else{el('previa').disabled=false;el('pausa').disabled=true}
  }
  temporizador=setTimeout(tick,Math.min(velocidad,300))
 }
@@ -171,11 +174,11 @@ function completar(prueba){
  if(!actual||practica||ensayo.cerrado||!prueba.ok)return;
  detener();preparar(prueba);mostrarPaso(resultado.pasos.length);
  const antes=resumen(jugador),id=actual.id,k=id.slice(0,3),b=guion.juegos[k];
- resolver(jugador,id,ensayo);guardar();sonido(4);
+ resolver(jugador,id,ensayo);guardar();
  const r=resumen(jugador),m=b.misiones.find(m=>m.escenarios.includes(id));
  pasosVisibles(true);el('leer').hidden=false;
  const nuevos=r.puntos-antes.puntos;
- if(nuevos){celebrar();parent.efecto?.('logro')}
+ if(nuevos){celebrar();if(parent.efecto)parent.efecto('logro');else sonido(4)}
  el('fase').textContent=nuevos?'★ ¡Reto resuelto! +'+nuevos+' puntos':'★ ¡Lo lograste otra vez!';
  mensaje(igual(ensayo.a,actual.solucion)?actual.explica:'También funciona tu solución. '+prueba.mensaje);
  let premiosNuevos=premios.filter(p=>r.logros.includes(p.id)&&!antes.logros.includes(p.id)).map(p=>p.nombre);

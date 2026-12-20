@@ -75,9 +75,10 @@ $('efectos').onclick=()=>{
 controlarEfectos();
 function escucharControles(doc){
  doc.addEventListener('click',e=>{
-  const b=e.target.closest?.('button,a,[role="button"],input[type=button],input[type=checkbox]');
-  if(!b||b.matches(':disabled,[aria-disabled=true],#efectos,#parts [data-part],[data-operar]'))return;
-  efecto('clic')
+  const b=e.target.closest?.('button,a,summary,[role="button"],[onclick],input:is([type=submit],[type=button],[type=checkbox],[type=radio])');
+  if(!b||b.matches(':disabled,[aria-disabled=true],#efectos,[data-operar],[data-sonido=manual]')||b.closest('[inert]'))return;
+  if(cur===6&&doc!==document&&b.matches('#parts [data-part]'))return;
+  efecto(b.dataset.sonido||'clic')
  },true);
  doc.addEventListener('change',e=>{if(e.target.matches('select,input[type=range]'))efecto('pieza')},true);
 }

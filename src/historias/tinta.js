@@ -51,7 +51,7 @@ function tableroTinta(e,a={}){
   function pluma(cuerpo){
     return `<g class="tiTrazar" onpointerdown="tiTrazar(event,this)">${cuerpo}<path class="tiPluma" fill="none" stroke="${coral}" stroke-width="5" pointer-events="none"/></g>`;
   }
-  const accionPluma=p=>`onclick='tiPaso(${arg(tiMover(e,a,String(p)))})'`;
+  const accionPluma=p=>`data-sonido="manual" onclick='tiPaso(${arg(tiMover(e,a,String(p)))})'`;
   const puesto=(p,x,y,dibujo,t,activo=false,pista=false)=>`<g role="button" tabindex="0" aria-pressed="${activo}" aria-label="${esc(t)}" data-ti="${p}" data-pos="${x},${y}" class="${pista?'tiClave':''}" ${accionPluma(p)} onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><title>${esc(t)}</title>${dibujo}</g>`;
   const elegirPunto=(p,t=p,activo=false)=>`<button type="button" aria-pressed="${activo}" ${accionPluma(p)}>${esc(t)}</button>`;
   const pistaMapa=(uno,dos)=>`<button type="button" onclick="tiPista(this)" data-uno="${esc(uno)}" data-dos="${esc(dos)}">Pista del mapa</button>`;
@@ -556,7 +556,7 @@ function tiMover(e,a,p){
 function tiPaso(nuevo){
   if(nuevo.alerta){parent.efecto?.('error');document.getElementById('tiAviso').textContent=nuevo.alerta;return}
   const anterior=juegoActual(),termina=nuevo.líneas?nuevo.líneas.length!==(anterior.líneas||retoActual().datos.tinta).length:!nuevo.punta&&!nuevo.billete;
-  if(termina&&JSON.stringify(anterior)!==JSON.stringify(nuevo))parent.efecto?.('pieza');
+  parent.efecto?.(termina&&JSON.stringify(anterior)!==JSON.stringify(nuevo)?'pieza':'clic');
   poner(nuevo);
   document.querySelector('.tiGuia button:not(:disabled)')?.focus({preventScroll:true});
 }

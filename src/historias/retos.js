@@ -11,19 +11,35 @@ function jugarReto(id){
  <h2>${esc(e.nombre)}</h2><p class="consigna">${esc(e.consigna)}</p>
  <div id="mesaHistoria"></div>
  <div id="controlesReto" class="linea">
- <button id="atrasLibro" onclick="deshacerEdicion()">↶ Deshacer</button>
- <button id="limpiarLibro" onclick="poner({})">Reiniciar</button>
+ <button id="atrasLibro" data-sonido="pieza" onclick="deshacerEdicion()">↶ Deshacer</button>
+ <button id="limpiarLibro" data-sonido="pieza" onclick="poner({})">Reiniciar</button>
  <button id="revisarLibro" onclick="orientarReto()">¿Qué me falta?</button></div>
  </section>
- <aside class="panelLibro"><div id="guiaReto"><span class="etiqueta">Cómo jugar</span><p class="accion">${esc(b.accion)}</p>
+ <aside class="panelLibro"><div id="guiaReto"><div id="arteReto"></div><p class="accion">${esc(b.accion)}</p>
  <details><summary>Reglas y meta</summary><p>${esc(b.regla)}</p></details>
- <div class="corte"></div><button id="pistaReto" onclick="pedirPista()">Ver pista</button>
- <button id="muestraReto" onclick="alternarEjemplo()">Ver un ejemplo</button>
+ <div class="corte"></div><button id="pistaReto" data-sonido="pista" onclick="pedirPista()">Ver pista</button>
+ <button id="muestraReto" data-sonido="enlace" onclick="alternarEjemplo()">Ver un ejemplo</button>
  <p id="pistaTexto" aria-live="polite"></p></div>
  <div id="veredicto" role="status"></div>
  <button onclick="capituloVista()">Volver a mi misión</button>
  </aside></div>`);
  dibujarEdicion()
+}
+function camposLibro(){
+ const campos=elem('mesaHistoria').querySelectorAll?.('button[aria-pressed],select,[role=button][aria-pressed],.tiSello,.trFicha,.trNota')||[];
+ return Array.from(campos,b=>[b,b.tagName==='SELECT'?b.selectedOptions[0]?.textContent:(b.getAttribute('aria-pressed')||'')+b.textContent])
+}
+function respuestaVisualLibro(estado,antes){
+ const area=elem('arteReto');
+ if(!area||typeof miniaturaLibro!=='function')return;
+ const serie=libro.series.find(s=>s.retos.includes(actualLibro.id));
+ const rotulo=ejemploLibro?'Ejemplo':serie.fase+' · '+(serie.retos.indexOf(actualLibro.id)+1)+'/5';
+ area.innerHTML=miniaturaLibro(actualLibro,'mesa',estado)+'<div><span class="etiqueta">Cómo jugar</span><strong>'+esc(rotulo)+'</strong></div>';
+ // Señala el efecto de la elección en la mesa, sin mover controles bajo la pluma.
+ if(!antes.length)return;
+ for(const [i,[b,valor]] of camposLibro().entries()){
+  if(antes[i]?.[1]!==valor&&b.getAttribute('aria-pressed')!=='false')b.classList.add('edicionReciente')
+ }
 }
 function dibujarEdicion(){
  pararTren();
@@ -32,7 +48,9 @@ function dibujarEdicion(){
  try{tablero=evaluarLibro(a)}catch{
   elem('mesaHistoria').innerHTML='<p>Esta mesa no se pudo abrir. Puedes reiniciarla o elegir otro reto.</p>';return
  }
+ const antes=camposLibro();
  elem('mesaHistoria').innerHTML=tablero.html;
+ respuestaVisualLibro(a,antes);
  elem('mesaHistoria').inert=ejemploLibro;
  elem('atrasLibro').disabled=!historialEdicion.length||ejemploLibro;
  elem('limpiarLibro').disabled=ejemploLibro;
@@ -93,7 +111,7 @@ function celebrarReto(){
  elem('guiaReto').hidden=true;
  elem('controlesReto').hidden=true;elem('mesaHistoria').inert=true;
  elem('veredicto').innerHTML=`<div class="ganaste"><h2>¡Lo lograste!</h2><p>${repetido?(guardada?'Ya habías ganado este reto. Tu nueva versión quedó guardada.':'Tu nueva versión solo durará esta sesión.'):'+'+(cambios.puntos-previo.puntos)+' puntos'}</p>${premios.map(p=>`<p>${esc(p)}</p>`).join('')}${nuevas.map(s=>`<button onclick="escucharPostal('${s}')">▷ Oír postal</button>`).join('')}
- <button class="primario" id="avanzarReto" onclick="${pendiente?`jugarReto('${siguienteJuego(pendiente)}')`:'capituloVista()'}">${pendiente?'Ir a '+estacionDe(pendiente).sitio:'Seguir la historia'} →</button>
+ <button class="primario" id="avanzarReto" data-sonido="enlace" onclick="${pendiente?`jugarReto('${siguienteJuego(pendiente)}')`:'capituloVista()'}">${pendiente?'Ir a '+estacionDe(pendiente).sitio:'Seguir la historia'} →</button>
  ${proximo?`<button onclick="jugarReto('${proximo.id}')">Otro reto de este juego</button>`:''}
  <button onclick="jugarReto('${id}')">Probar otra idea</button></div>`;
  if(nuevas.length)escucharPostal(nuevas[0]);

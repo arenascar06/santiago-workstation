@@ -13,7 +13,7 @@ async function probar(browser,dir){
  await foto('laboratorio');
  assert.equal(await p.locator('.cabecera small').textContent(),'El taller de los inventos');
  assert.equal(await p.locator('.cabecera strong').textContent(),'Laboratorio de Santiago');
- assert((await p.locator('#parlamento').textContent()).includes('Amanda'));
+ assert.match(await p.locator('#capitulo').textContent(),/CONOCE TU TALLER/);
  const datosAudio=await p.evaluate(async()=>{
   const contexto=new OfflineAudioContext(1,32000,32000);
   const clips=[];
@@ -43,7 +43,7 @@ async function probar(browser,dir){
   return {claves,duraciones}
  });
  assert.deepEqual(voces.claves,Object.keys(catalogo));
- assert(voces.claves.length>=65&&voces.duraciones.every((d,i)=>d>(voces.claves[i].includes('-voz-')?.25:.8)&&d<30));
+ assert(voces.claves.length>=65&&voces.duraciones.every((d,i)=>d>(voces.claves[i].includes('-voz-')?.25:.8)&&d<(voces.claves[i]==='bienvenida-inicio'?35:30)));
  await p.evaluate(()=>pistaHoward('ap-pila'));
  await p.waitForFunction(()=>grabacion.currentTime>.1);
  assert(await p.evaluate(()=>grabacion.src.endsWith(pistasHoward['ap-pila'][1])));
@@ -109,7 +109,7 @@ async function probar(browser,dir){
  await frame.click('#home');await p.waitForSelector('#lab');await p.click('#libre');
  const otra=p.frameLocator('#game');await otra.locator('#board').waitFor();
  assert.equal(await p.frames()[1].evaluate(()=>window.planos.total()),10000);
- await otra.locator('#home').click();await p.click('#seguir');await foto('capitulos');await p.locator('[data-objetivo="0"]').click();
+ await otra.locator('#home').click();await p.click('#seguir');await p.click('[data-historia="cielo"]');await foto('capitulos');await p.locator('[data-objetivo="0"]').click();
  await p.frameLocator('#game').locator('#carta').waitFor();
  assert.deepEqual(errores,[]);
  fs.writeFileSync(join(dir,'aventura.json'),JSON.stringify({medida,errores},null,2));console.log('Santiago, voces, saltos, pistas, recuperación y mesa libre comprobados');
