@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hangar · Remake</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15374c;font:600 16px/1.32 "Segoe UI",sans-serif;background:#123147;background-image:linear-gradient(120deg,#204f67,transparent 65%)}button,select{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:11px;padding:9px 14px;background:#e8f3f3;box-shadow:0 3px #aac1c7;transition:background .12s}button:hover:enabled,select:hover:enabled{background:#d5f7f2}button:focus-visible,select:focus-visible{outline:4px solid #1799ce;outline-offset:1px}button:active:enabled{transform:translateY(2px);box-shadow:none}button:disabled,select:disabled{cursor:default;opacity:.6}button[aria-pressed=true],.primary{background:#ffca57;box-shadow:0 3px #dc8d20;color:#213852;font-weight:800}button[aria-pressed=true]:hover:enabled,.primary:hover:enabled{background:#ffdd91}
+.wrapper{max-width:1600px;min-height:640px;height:100dvh;display:grid;grid-template-rows:auto auto 1fr;gap:13px;padding:12px 20px 18px;margin:auto}header,.group,.ticket,.between,nav,footer{display:flex;gap:10px;align-items:center}.between,.ticket,header,footer{justify-content:space-between}header{color:#f4f6dd}header button{color:#143c52}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h1 svg{vertical-align:middle}h2{font-size:19px}h3{font-size:17px}small{font-size:14px;font-weight:600}#mode{color:#ffda78}nav{gap:7px}nav button{padding:9px 13px;font-size:15px;white-space:nowrap}
+.ticket{background:#fff8e8;border-radius:14px;padding:12px 18px;box-shadow:0 4px #0e2739;border-left:8px solid #f2ab37;min-height:82px}.ticket h2{color:#aa4915}.ticket p{max-width:830px}select{background:#dcf0ef}.zone{white-space:nowrap}
+main{min-height:0;display:grid;grid-template-columns:clamp(230px,20vw,300px) minmax(0,1fr) clamp(258px,22vw,355px);gap:14px}section,aside,dialog{border-radius:16px;background:#fffaf0;padding:15px;box-shadow:0 5px #0c2637}aside{display:flex;flex-direction:column;gap:9px;min-height:0}#parts{display:grid;gap:6px;grid-template-rows:repeat(10,1fr);flex:1}#parts button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:5px 10px;font-size:15px;line-height:1.05;gap:4px}#parts span{text-align:right;font-size:14px;font-weight:500}#parts button[aria-pressed=true] span{font-weight:600}.swatch{background:var(--tone);border:2px solid #24465c55;display:inline-block;width:25px;height:16px;border-radius:6px;vertical-align:middle}
+.center{display:grid;grid-template-rows:1fr auto;gap:12px;min-height:0}.sky{position:relative;border-radius:16px;overflow:hidden;background:#a9e2e7;box-shadow:0 4px #0b2237}.sky>svg{position:absolute;inset:0;width:100%;height:100%}.badge{position:absolute;top:12px;left:12px;background:#102f46de;color:#fff;padding:6px 12px;border-radius:20px;font-size:15px}#status{position:absolute;bottom:0;width:100%;color:#f4fbf6;background:#0e354ce8;text-align:center;padding:8px 14px;min-height:39px}#status.error{background:#8d3824f5}#status.win{background:#07685ef5}#choices{display:flex;gap:9px;margin:10px 0 12px}#choices button{flex:1;min-width:0;padding:8px 4px;display:grid;place-content:center;line-height:1.2;gap:5px}#choices .swatch{width:100%;height:25px}#tip{color:#36596b;font-size:15px}#remove{padding:5px 12px;font-size:14px}
+#meters{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:1px}.metric{font-size:15px;padding:4px 0}.metric b{white-space:nowrap}.metric:after{display:block;content:"";height:6px;background:linear-gradient(90deg,var(--ink,#168a86) var(--value),#dfe7e6 var(--value));border-radius:8px;margin-top:4px}.bad{color:#a63619;--ink:#de592f}#numbers{font-size:15px;padding-bottom:7px;border-bottom:2px dashed #c0c9c4}#numbers div{padding:2px 0}#run{font-size:20px;padding:11px}.actions button{flex:1;padding:8px 6px}#caption{text-align:center;font-size:14px;color:#455f69}dialog{border:0;color:inherit;width:min(860px,95%);padding:22px}dialog::backdrop{background:#082638ba}#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}article{padding:12px;background:#eaf4f2;border-radius:12px;text-align:center}article:first-child{background:#ffe6ad}article svg{width:100%;margin-top:10px}article p{padding:6px;font-size:15px}article button{background:white;width:100%;margin-top:9px}article .bad{min-height:50px}#hintText{font-size:19px;margin:16px 0}
+[hidden]{display:none!important}@media(max-height:705px),(max-width:1230px){.wrapper{gap:9px;padding:8px 12px 12px;min-height:590px}body{font-size:15px}.ticket{min-height:70px;padding:8px 12px}header,nav,.group{gap:6px}nav button,header button{font-size:14px;padding:8px}h1{font-size:24px}h1 svg{display:none}main,.center{gap:10px}section,aside{padding:10px}#choices{margin:8px 0}#choices button{padding:6px 3px}#parts button,.metric,#numbers,#tip{font-size:14px}#parts button{padding:4px 7px}.metric{padding:2px 0}#run{padding:8px}.badge{top:8px;left:8px}#status{min-height:34px;padding:6px 9px}}@media(max-width:1080px){header,nav,.ticket{flex-wrap:wrap}.wrapper{height:auto}main{grid-template-columns:220px minmax(380px,1fr) 240px;min-height:500px}}@media(max-width:890px){main{grid-template-columns:1fr}.center{grid-row:1}.sky{height:340px}#parts,#slots{grid-template-columns:1fr 1fr;grid-template-rows:auto}#choices{flex-wrap:wrap}#choices button{flex:1 1 90px}}
+#contracts{background:#ffcf69;font-weight:800}#contractsDialog{width:min(95%,980px)}#brief{margin:10px 0 14px}#stages{display:grid;gap:10px}.dispatch{display:grid;grid-template-columns:1fr repeat(3,1.35fr);gap:9px;align-items:center}.dispatch button{font-size:15px;min-height:60px;padding:6px}.dispatch small{display:block}.dispatch button:disabled{opacity:.5;box-shadow:none;background:#d9dfda}#hintText{max-width:630px}@media(max-width:1180px){header{flex-wrap:wrap}}@media(max-width:730px){.dispatch{grid-template-columns:repeat(3,1fr)}.dispatch b{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<header>
+ <div class="group"><button id="home">‹ Taller</button><h1><svg width="35" height="32" viewBox="0 0 40 34" aria-hidden="true"><path fill="#ffce62" d="M1 7L39 0 26 32 16 21 10 26 10 16 31 5 8 13Z"/></svg> Hangar</h1></div>
+ <nav id="missions" aria-label="Misiones de vuelo"></nav>
+ <div class="group"><button id="contracts">Contratos</button><button id="photo">Foto</button><button id="models">Mis aviones</button></div>
+</header>
+<div class="ticket">
+ <div><h2 id="title"></h2><p id="goal"></p></div>
+ <div class="group zone"><label for="zone">Destino</label><select id="zone"></select><button id="hint">Pista</button></div>
+</div>
+<main>
+ <aside>
+  <div class="between"><h2>Montaje</h2><small id="mode"></small></div>
+  <div id="parts"></div>
+ </aside>
+ <div class="center">
+  <div class="sky"><div id="badge" class="badge"></div><div id="status" role="status"></div></div>
+  <section>
+   <div class="between"><h2 id="category"></h2><button id="remove">Quitar pieza</button></div>
+   <div id="choices"></div><p id="tip"></p>
+  </section>
+ </div>
+ <aside>
+  <h2>Panel de vuelo</h2>
+  <div id="numbers"></div>
+  <div id="meters"></div>
+  <div id="caption"></div>
+  <button id="run" class="primary">Probar vuelo ▶</button>
+  <div class="actions group"><button id="reset">Reiniciar</button><button id="skip" hidden>Resultado</button></div>
+ </aside>
+</main>
+</div>
+<dialog id="fleet" aria-labelledby="fleetTitle">
+ <div class="between"><h2 id="fleetTitle">Mis aviones · Comparar en la misma ruta</h2><button id="closeFleet">Volver</button></div>
+ <p id="route"></p><div id="slots"></div><p id="notice" role="status"></p>
+</dialog>
+<dialog id="contractsDialog" aria-labelledby="contractsTitle">
+ <div class="between"><h2 id="contractsTitle">Contratos de Santiago · 18 entregas</h2><button id="closeBoard">Volver</button></div>
+ <p id="brief"></p><div id="stages"></div>
+</dialog>
+<dialog id="advice" aria-labelledby="hintTitle">
+ <div class="between"><h2 id="hintTitle">Consejo de vuelo</h2><button id="closeHint">Volver</button></div>
+ <p id="hintText"></p><div class="group"><button id="more" class="primary">Otra pista</button><button id="voice">Escuchar a Howard</button></div>
+ <p id="spoken" role="status" style="margin-top:14px"></p>
+</dialog>
+<script>
+'use strict';
+const names=['Fuselaje','Alas','Cabina','Motores','Hélices','Depósito','Estabilizador','Tren','Carga','Pintura'];
+const catalog=[
+ ['Ligero','Mixto','Bodega'],['Rectas','Largas','Delta'],['1 plaza','2 plazas','4 plazas'],
+ ['1 pistón','2 turbohélices','2 reactores','4 reactores'],['Sin hélice','2 palas','4 palas'],
+ ['Pequeño','Mediano','Grande'],['Corto','Alto','Doble'],['Ruedas','Reforzado','Flotadores'],
+ ['Sin carga','Techo','Patos','Cajas'],['Coral','Azul','Oro','Menta','Lila','Nieve']
+];
+const colors=['#ee5038','#2575d2','#f8b12d','#1bb696','#9262cd','#f4f9fb'];
+// Kilogramos de piezas secas. El combustible viaja dentro del tanque.
+const masses=[[8400,19800,32000],[3400,8100,10500],[700,1800,3300],[1800,4800,9500,16500],
+ [0,280,640],[350,1300,3000],[900,2100,3400],[1050,4500,3400],[0,12000,80000,80000]];
+const fuel=[1400,4700,11000],hold=[0,18000,90000],lift=[42000,171000,196000],support=[58000,196000,104000];
+const zones=[
+ {name:'2 · Valle',km:105,runway:1250,alt:850},
+ {name:'3 · Mar',km:275,runway:1950,alt:1100},
+ {name:'5 · Hielo',km:680,runway:3100,alt:3200}
+];
+const missions=[
+ ['Patos',2,'Lleva 80.000 kg de patos de goma con dos pilotos y dos guardias. Usa solo dos reactores.'],
+ ['Mar',1,'Lleva la carga en el techo y aterriza sobre el mar. Máximo de 82.000 kg al despegar.'],
+ ['Carlos',0,'Construye para Carlos un avión que pese menos de 36.000 kg al despegar y llévalo al valle.'],
+ ['Germán',2,'El aeródromo de Germán está helado. Tu avión debe pesar al menos 145.000 kg al aterrizar.'],
+ ['Exprés',2,'Lleva 80.000 kg a 1.000 km/h o más, con sitio para un piloto. Avión vacío de hasta 78.000 kg.']
+];
+const base=[0,0,0,0,1,0,0,0,0,0];
+const valid=(a,partial=false)=>Array.isArray(a)&&a.length===catalog.length&&catalog.every((row,i)=>Number.isInteger(a[i])&&a[i]>=(partial&&i<8?-1:0)&&a[i]<row.length);
+const kg=n=>(''+Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function requirement(a,id,v){
+ const load=masses[8][a[8]];
+ switch(id){
+  case 0:return a[8]!==2?'En Carga elige los patos de goma.':a[2]!==2?'Dos pilotos y dos guardias necesitan cuatro plazas.':a[3]!==2?'Para los patos usa dos reactores.':'';
+  case 1:return a[8]!==1?'Pon los bultos en el techo.':v.total>82000?'Al despegar superas los 82.000 kg. Prueba piezas más ligeras.':'';
+  case 2:return v.total>=36000?'Carlos necesita menos de 36.000 kg. Reduce el depósito o el motor.':'';
+  case 3:return v.arrival<145000?'Al gastar combustible llegas con menos de 145.000 kg. Añade carga o piezas más pesadas.':'';
+  case 4:return load!==80000?'Debes transportar 80.000 kg. Elige cajas o patos.':v.empty>78000?'Tus piezas vacías superan los 78.000 kg. Prueba dos reactores.':v.speed<1000?'Falta velocidad. Prueba alas delta y reactores.':'';
+  default:return '';
+ }
+}
+// Modelo didáctico. Empuje en kN, masa en kg, velocidad de rotación en m/s.
+function flight(a,id,route){
+ const zone=id<0?route:missions[id][1],z=zones[zone];
+ if(a.includes(-1))return {incomplete:true,voice:'av-falta',reason:'En Montaje, pulsa '+names[a.indexOf(-1)]+' y elige una pieza.'};
+ const [body,wing,cabin,engine,prop,tank,tail,gear,box]=a;
+ let empty=0;
+ for(let i=0;i<8;i++)empty+=masses[i][a[i]];
+ const load=masses[8][box],total=empty+load+fuel[tank];
+ const force=[48,146,350,468][engine]*(engine<2?[0,.84,1][prop]:1);
+ const drag=[.75,.96,1.13][body]+[.22,.33,.09][wing]+[.03,.06,.10][cabin]+[.04,.08,.29][gear]+[.03,.07,.12][tail]+(box===1?.37:0);
+ const speed=Math.floor(Math.min([475,810,1340,1450][engine],[650,920,1350][wing],74*Math.sqrt(force/drag)));
+ const rotation=94*Math.sqrt(total/lift[wing]),accel=1000*force/total-.25;
+ const takeoff=accel>0?Math.ceil(rotation*rotation/(2*accel)):Infinity;
+ // La posición de carga, cabina y motores cambia el momento alrededor de las alas.
+ const moment=Math.abs((load*.12+masses[3][engine]*.45+masses[2][cabin]*.40-masses[6][tail]*1.1)/1000);
+ const balance=Math.ceil(moment/[4.2,9,15][tail]*100);
+ const ceiling=Math.floor(Math.max(0,Math.min([2700,5100,7600][wing],(1000*force/total-.45)*2600/Math.sqrt(drag))));
+ const burn=[1.2,3.7,6,9][engine]*drag/1.5+total/33000;
+ const range=Math.floor(fuel[tank]/burn),arrival=total-Math.min(fuel[tank],Math.ceil(z.km*burn));
+ const landing=Math.ceil((arrival/lift[wing])*[1000,1440,2600][zone]*(gear===1?.85:1));
+ const v={speed,empty,total,arrival,force,drag,range,balance,takeoff,ceiling,landing,zone};
+ const stop=(end,voice,reason)=>Object.assign(v,{end,voice,reason,won:false});
+ if((engine>=2)!==(prop===0))return stop(0,'av-helice',engine>=2?'Un reactor expulsa gases. Elige «Sin hélice».':'El motor necesita hélices para empujar el aire.');
+ if(load>hold[body])return stop(0,'av-peso','No cabe la carga. Elige un fuselaje con más espacio.');
+ if(total>support[gear])return stop(0,'av-peso','El tren no soporta ese peso. Refuérzalo o aligera el avión.');
+ if(balance>100)return stop(0,'av-cola','La cola no compensa el peso de la nariz. Prueba otro estabilizador.');
+ if(total>lift[wing])return stop(.19,'av-alas','Estas alas no levantan tanto peso. Aumenta su tamaño o quita carga.');
+ if(takeoff>z.runway)return stop(.2,'av-alas','Se acaba la pista. Necesitas más empuje o alas con más sustentación.');
+ if(ceiling<z.alt)return stop(.38,'av-alas','No alcanzas la altura de ruta. Prueba motores más potentes y alas de mayor capacidad.');
+ if(range<z.km)return stop(.2+.6*range/z.km,'av-fuel','Se agotó el combustible. Prueba un depósito mayor o reduce el peso.');
+ if((zone===1)!==(gear===2))return stop(.83,'av-tren',zone===1?'Para posarte en el agua necesitas flotadores.':'En tierra necesitas ruedas o un tren reforzado.');
+ if(landing>z.runway)return stop(.97,'av-tren','Falta pista para frenar. Usa el tren reforzado o reduce el peso.');
+ const reason=requirement(a,id,v);
+ return {...v,reason,end:1,won:!reason};
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function plane(a){
+ const [body,wing,cabin,engine,prop,tank,tail,gear,box,paint]=a;
+ const tone=colors[paint],ink='#153850',deep='#1c5673',gold='#ffc552',glass='#63d7e6';
+ const path=(d,c=tone,more='')=>'<path d="'+d+'" fill="'+c+'" '+more+'/>';
+ const disc=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const group=(at,shape)=>'<g transform="'+at+'">'+shape+'</g>';
+ const frame=(x,y,w,h,c,r=5)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+ const wheel=(x,r)=>group('translate('+x+' 79)',path('M-24 -55L0 0 12 -53','none','stroke-width="7"')+disc(0,0,r,ink)+disc(0,0,r*.62,'#a6c2c8')+disc(0,0,r*.22,gold));
+ const nacelle=engine<0?'':frame(-49,-18,85,35,deep,16)+frame(16,-18,21,36,gold,9)+path('M-41 -8H11','none','stroke="#9fc7d0"')+disc(32,0,10,ink)+disc(34,0,5,'#94c5c7')+
+  (prop>0?'<g class="blade"><ellipse cx="46" cy="0" rx="6" ry="54" fill="#fcce5b"/>'+(prop===2?path('M31 -42L56 41Q72 53 60 22L37 -45Z',gold):'')+'</g>'+disc(45,0,9,tone):'');
+ const shape=wing<0?'':['M-60 0L-85 76 10 88 70 0Z','M-90 0L-163 100 -54 107 76 0Z','M-143 0L-177 99 93 0Z'][wing];
+ const airfoil=shape?path(shape)+path(['M-80 64L16 77 10 88 -85 76Z','M-154 87L-37 96 -54 107 -163 100Z','M-171 83L-143 86 -177 99Z'][wing],gold):'';
+ const fin=tail<0?'':path(['M-196 -8L-222 -73 -188 -73 -127 0Z','M-197 -6L-227 -107 -192 -107 -117 0Z','M-192 0L-227 -105 -180 -105 -117 0Z'][tail])+path('M-211 -54L-179 -54 -167 -41 -206 -41Z',gold);
+ const windowPane=x=>frame(x,-21,23,22,glass,7)+path('M'+(x+4)+' -10l7 -8','none','stroke="white"');
+ let p=tail===2?group('translate(28 -4)',fin):'';
+ if(gear===2)p+=path('M-146 38L-99 83M119 34L149 83','none','stroke-width="8"')+path('M-195 72H120Q210 84 232 60Q223 96 161 96H-133Z',gold);
+ else if(gear>=0)p+=wheel(-105,gear?22:17)+(gear?wheel(-65,22):'')+wheel(152,17);
+ p+=group('translate(0 -12) scale(1 -1)',airfoil);
+ if(engine===3)p+=group('translate(15 -83) scale(.82)',nacelle);
+ if(engine>0)p+=group('translate(77 -53) scale(.9)',nacelle);
+ p+=fin+path('M-217 1L-246 38 -193 38 -117 6Z',gold);
+ if(box===1)p+=frame(-108,-82,123,46,'#e3a250',4)+path('M-94 -82v45M-18 -82v45M-64 -82v45','none','stroke-width="7"');
+ if(cabin>=0)p+=path('M'+[105,71,42][cabin]+' -27q9 -47 32 -47H150Q183 -73 198 -20Z',tone)+
+  path('M119 -39L132 -66H150Q165 -65 181 -40Z',glass)+path('M142 -63l-12 20','none','stroke="white"')+
+  (cabin>0?frame(86,-65,24,23,glass,6):'')+(cabin===2?frame(57,-62,22,20,glass,6):'');
+ if(body>=0){
+  p+=path(['M-236 -10Q-31 -49 164 -36Q229 -33 230 1Q228 30 109 30Q-99 32 -236 -10Z',
+   'M-236 -17Q-90 -49 169 -37Q231 -35 234 3Q233 45 148 46L-41 40Q-155 33 -236 -17Z',
+   'M-238 -24L-115 -45 157 -41Q227 -40 239 8Q237 53 170 55L-104 54Z'][body]);
+  p+=path('M-218 -11Q-18 -1 224 -13L229 -1Q75 23 -164 5Z','#fff5dc','stroke="none"');
+  p+=path('M-172 -20Q-57 -43 169 -31','none','stroke="#fff" opacity=".5" stroke-width="5"');
+  p+=path('M-146 9Q137 38 226 9Q193 35 46 27Q-58 27 -146 9Z','#142948','opacity=".28" stroke="none"');
+  if(body===1)p+=windowPane(-88)+windowPane(-55)+windowPane(-22)+windowPane(11);
+  if(body===2){
+   p+=frame(-113,-35,111,51,deep,8);
+   if(box===2)p+=disc(-57,-14,15,gold)+path('M-85 -11Q-52 9 -36 -6L-37 7H-88Z',gold)+path('M-44 -20L-28 -12 -44 -9Z','#ef6633')+disc(-52,-20,2,ink);
+   if(box===3)p+=frame(-101,-27,36,36,'#eaad5e')+frame(-61,-27,43,36,'#eaad5e')+path('M-99 -24L-66 6M-59 -25L-19 6','none');
+  }
+  p+=windowPane(123)+windowPane(155)+disc(202,-9,8,gold);
+ }
+ if(tank>=0)p+=frame(-5,15,[49,86,126][tank],28,deep,14)+frame(9,24,[20,50,92][tank],8,gold,4);
+ p+=group('translate(3 15)',airfoil);
+ if(engine===0)p+=group('translate(230 0)',nacelle);
+ if(engine>0)p+=group('translate(69 50)',nacelle);
+ if(engine===3)p+=group('translate(-47 85) scale(.82)',nacelle);
+ return '<g stroke="'+ink+'" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">'+p+'</g>';
+}
+function photoSVG(a){
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 340"><rect width="660" height="340" rx="22" fill="#a7e3ec"/><circle cx="528" cy="84" r="52" fill="#ffecab"/><ellipse cx="313" cy="299" rx="202" ry="11" fill="#5297ac"/><g transform="translate(314 157)">'+plane(a)+'</g></svg>';
+}
+function scene(a,zone){
+ const snow=zone===2,sea=zone===1;
+ const ground=sea?'#139cbb':snow?'#d2eff9':'#91ba65',land=snow?'#6096b1':'#599e93';
+ const background='<svg id="view" role="img" aria-label="Vista del avión en la zona de vuelo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" preserveAspectRatio="xMidYMid slice">'+
+ '<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+(snow?'#599bc9':'#60c5e3')+'"/><stop offset=".78" stop-color="'+(snow?'#ffdfcc':'#ffefbd')+'"/></linearGradient>'+
+ '<g id="cloud" fill="#fffcf1"><ellipse cx="55" cy="24" rx="73" ry="11"/><circle cx="36" cy="17" r="17"/><circle cx="68" cy="6" r="28"/><circle cx="97" cy="18" r="14"/></g>'+
+ '<pattern id="mounts" width="780" height="222" patternUnits="userSpaceOnUse"><path d="M0 190L126 47 245 145 355 92 487 181 654 13 780 190V222H0Z" fill="'+land+'"/>'+
+ '<path d="M54 129L126 47 202 109 153 85 127 106 110 95ZM557 112L654 13 731 121 681 87 663 100 635 76Z" fill="#f5fffd"/>'+
+ '<path d="M0 201Q77 145 163 165T335 150T546 153T780 201V222H0Z" fill="'+(snow?'#96cee1':'#337b74')+'"/></pattern>'+
+ '<pattern id="track" width="152" height="60" patternUnits="userSpaceOnUse"><path d="'+(sea?'M12 28q18 8 36 0t36 0M101 9q12 5 30 0':'M0 18H90')+'" fill="none" stroke="#fff9de" stroke-width="6"/></pattern></defs>'+
+ '<rect width="760" height="400" fill="url(#sky)"/><circle cx="637" cy="98" r="45" fill="#fff4c6"/><circle cx="637" cy="98" r="61" fill="#fff4c6" opacity=".25"/>'+
+ '<g id="clouds" opacity=".88">'+[0,760].map(x=>'<g transform="translate('+x+' 0)"><use href="#cloud" x="64" y="103"/><use href="#cloud" x="302" y="59"/><use href="#cloud" x="599" y="143"/></g>').join('')+'</g>'+
+ '<g id="land"><rect width="760" height="222" fill="url(#mounts)" transform="translate(0 90)"/>'+
+ '<path fill="'+ground+'" d="M0 295Q184 288 369 302T760 295V451H0Z"/><rect width="760" height="90" y="309" fill="'+(sea?'#177c9a':snow?'#83a4b8':'#586975')+'"/>'+
+ '<path d="M0 310H760M0 363H760" stroke="#ffda6c" stroke-width="5"/><rect width="760" height="60" fill="url(#track)" transform="translate(0 317)"/>'+
+ '<ellipse id="shadow" cx="371" cy="324" rx="211" ry="12" fill="#001827" opacity=".29"/></g>'+
+ '<g id="aircraft" transform="translate(361 214)">'+plane(a)+'</g></svg>';
+ const old=$('view');if(old)old.remove();
+ document.querySelector('.sky').insertAdjacentHTML('afterbegin',background);
+}
+// Los contratos usan la física del vuelo libre y un manifiesto por tramo.
+// Clave, nombre, destino, carga, cabina, motores, requisito adicional, regla y consejo de Howard.
+const chapters=['Radio de montaña','Equipo de rescate','Feria del juguete','Reportaje aéreo','Estación del clima','Festival de invierno'];
+const legs=[
+ ['ala-01','Exploradores',0,0,1,0,'Menos de 21.000 kg al salir.',(a,v)=>v.total<21000,'Usa piezas ligeras y deja sitio para tu acompañante. Prueba el depósito pequeño.'],
+ ['ala-02','Antena en cubierta',1,1,2,1,'Al menos 570 km/h.',(a,v)=>v.speed>=570,'Usa flotadores. Para levantar la antena prueba el fuselaje mixto y hélices de cuatro palas.'],
+ ['ala-03','Buscar la señal',2,0,0,2,'Alas largas y 900 km de autonomía o más.',(a,v)=>a[1]===1&&v.range>=900,'El aire ofrece menos resistencia a un fuselaje ligero. El depósito grande da margen.'],
+ ['ala-04','Bote plegable',1,1,1,1,'Al menos 800 km de autonomía.',(a,v)=>v.range>=800,'El bote va sobre un fuselaje mixto. Revisa el consumo y elige el depósito grande.'],
+ ['ala-05','Cajas de mantas',2,3,2,2,'Al menos 1.000 km/h.',(a,v)=>v.speed>=1000,'Con tanta carga hacen falta la bodega, el tren reforzado y una cola doble. Las alas delta son rápidas.'],
+ ['ala-06','Regreso del equipo',0,0,2,1,'Hélices de cuatro palas. Menos de 30.000 kg al salir.',(a,v)=>a[4]===2&&v.total<30000,'Vuelve con las cuatro plazas y nada en la bodega. Prueba el fuselaje ligero y las alas rectas.'],
+ ['ala-07','Teatro plegable',0,1,0,null,'Tren de ruedas simple. Hasta 56.000 kg al salir.',(a,v)=>a[7]===0&&v.total<=56000,'Usa fuselaje mixto y alas largas. Las turbohélices pesan menos que los reactores.'],
+ ['ala-08','Los titiriteros',1,0,2,0,'Hasta 26.000 kg al salir.',(a,v)=>v.total<=26000,'Los flotadores pesan. Prueba un avión ligero con alas rectas y depósito pequeño.'],
+ ['ala-09','Patos para la pista',2,2,null,3,'Al menos 1.200 km/h.',(a,v)=>v.speed>=1200,'Prueba una bodega con alas delta. Para compensar los cuatro reactores usa una cola doble.'],
+ ['ala-10','Cámara de nieve',2,1,1,1,'Al menos 850 km de autonomía.',(a,v)=>v.range>=850,'Las hélices de cuatro palas dan empuje. Prueba alas largas y un depósito grande.'],
+ ['ala-11','La foto fugaz',1,0,1,null,'Al menos 1.250 km/h y hasta 42.000 kg al salir.',(a,v)=>v.speed>=1250&&v.total<=42000,'Alas delta con dos reactores en un fuselaje ligero. Acorta la cola y prueba un depósito mediano.'],
+ ['ala-12','El proyector',0,1,2,null,'Depósito mediano. Despega en 600 m o menos.',(a,v)=>a[5]===1&&v.takeoff<=600,'Con el proyector en el techo hace falta mucho empuje. Prueba dos reactores y alas largas.'],
+ ['ala-13','Medir el oleaje',1,0,0,0,'Cuatro palas y menos de 25.000 kg al salir.',(a,v)=>a[4]===2&&v.total<25000,'Usa alas rectas y fuselaje ligero. El agua pide flotadores.'],
+ ['ala-14','Cajas de sensores',0,3,null,null,'Al menos 1.300 km/h.',(a,v)=>v.speed>=1300,'La pista es corta. Prueba cuatro reactores, alas delta, cola doble y una plaza.'],
+ ['ala-15','Radar polar',2,1,2,2,'Despega en 800 m o menos.',(a,v)=>v.takeoff<=800,'Coloca el radar sobre un fuselaje mixto. Prueba alas delta y depósito grande.'],
+ ['ala-16','Puente de luces',1,1,2,1,'Alas delta, cuatro palas y al menos 700 km de autonomía.',(a,v)=>a[1]===2&&a[4]===2&&v.range>=700,'Los flotadores permiten posarse en el mar. Con fuselaje mixto ahorrarás peso.'],
+ ['ala-17','Desfile de patos',0,2,null,3,'Despega en 1.200 m o menos.',(a,v)=>v.takeoff<=1200,'Prueba la bodega con alas delta y una sola plaza. Reduce el depósito hasta el mínimo.'],
+ ['ala-18','Escenario de hielo',2,3,2,2,'Alas largas y al menos 145.000 kg al llegar.',(a,v)=>a[1]===1&&v.arrival>=145000,'Lleva el escenario en la bodega. Prueba depósito grande y compensa la masa con cola doble y tren reforzado.']
+];
+function manifest(leg){
+ const [, , ,box,cabin,engine,extra]=leg;
+ const labels=[catalog[8][box],cabin==null?'':catalog[2][cabin],engine==null?'':catalog[3][engine]];
+ return labels.filter(Boolean).join(' · ')+'. '+extra;
+}
+function trial(a,leg){
+ const v=flight(a,-1,leg[2]);
+ if(!v.won)return v;
+ for(const [i,k] of [[8,3],[2,4],[3,5]])if(leg[k]!=null&&a[i]!==leg[k])
+  return {...v,won:false,reason:'Revisa '+names[i].toLowerCase()+'. El contrato pide «'+catalog[i][leg[k]]+'».'};
+ return leg[7](a,v)?v:{...v,won:false,reason:'Falta un requisito. '+leg[6]};
+}
+const KEY='taller.remake.aviacion.v1';
+let temporary=false;
+function load(){
+ try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{temporary=true;return {}}
+}
+const saved=load();
+const stamps=new Set(legs.map(l=>l[0]).filter(id=>Array.isArray(saved.stamps)&&saved.stamps.includes(id)));
+const available=i=>!!legs[i]&&(i===0||stamps.has(legs[i-1][0]));
+let stage=legs.findIndex((l,i)=>l[0]===saved.stage&&available(i));
+let model=valid(saved.model,true)?saved.model.slice():base.slice();
+let slots=[0,1,2].map(i=>valid(saved.slots?.[i])?saved.slots[i]:null);
+let mission=Number.isInteger(saved.mission)&&missions[saved.mission]?saved.mission:-1;
+let route=Number.isInteger(saved.route)&&zones[saved.route]?saved.route:0;
+let category=0,run=null,raf=0,confirmSlot=-1,hint=0;
+if(stage>=0)mission=-1;
+const destination=()=>stage>=0?legs[stage][2]:mission<0?route:missions[mission][1];
+const verdict=(a=model)=>stage>=0?trial(a,legs[stage]):flight(a,mission,route);
+const setStatus=(s,kind='')=>{$('status').textContent=s;$('status').className=kind};
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify({model,slots,mission,route,stage:legs[stage]?.[0],stamps:[...stamps]}));temporary=false}catch{temporary=true}
+ $('mode').textContent=temporary?'Temporal':'';
+ $('mode').style.color='#974108';
+}
+function board(message='Santiago, prepara un avión para cada entrega. Al aterrizar, recibirás el siguiente encargo.'){
+ if(run)return;
+ $('brief').textContent=message;
+ $('stages').innerHTML=chapters.map((name,c)=>{
+  const items=legs.slice(c*3,c*3+3).map(([id,title,z],j)=>{
+   const i=c*3+j,done=stamps.has(id);
+   return '<button data-contract="'+i+'" onclick="chooseLeg('+i+')" '+(!available(i)?'disabled':'')+' aria-pressed="'+(stage===i)+'">'+(done?'✓ ':'')+(i+1)+' · '+title+'<small>'+zones[z].name+'</small></button>';
+  });
+  return '<div class="dispatch"><b>'+name+'</b>'+items.join('')+'</div>';
+ }).join('');
+ $('contractsDialog').showModal();
+}
+function chooseLeg(i){
+ if(run||!available(i))return;
+ stage=i;mission=-1;$('contractsDialog').close();refresh();
+}
+function deliver(){
+ const [id,title]=legs[stage];
+ if(!stamps.has(id)){
+  stamps.add(id);save();parent.avanceExtra?.('hangar',id);
+ }
+ menu();setStatus('¡Entrega completada! '+title,'win');
+ const next=legs.findIndex(l=>!stamps.has(l[0]));
+ board(next<0?'¡Santiago, completaste las 18 entregas de los seis contratos! Puedes volver a volar cualquiera.':'¡Entrega completada! Santiago, tu siguiente encargo es «'+legs[next][1]+'».');
+}
+$('contracts').onclick=()=>board();
+$('closeBoard').onclick=()=>$('contractsDialog').close();
+function selectMission(i){if(!run){stage=-1;mission=i;refresh()}}
+function setDesign(a){if(!run&&valid(a,true)){model=a.slice();refresh()}}
+function buttons(id,items,selected,callback){
+ const root=$(id);
+ root.innerHTML=items.map((s,i)=>'<button aria-pressed="'+(i===selected)+'">'+s+'</button>').join('');
+ Array.from(root.children).forEach((el,i)=>{el.onclick=()=>{if(!run)callback(i)}});
+}
+function menu(){
+ const done=parent.progress?.(5)||[];
+ buttons('missions',['Libre',...missions.map(([s],i)=>(done[i]?'✓ ':'')+(i+1)+' · '+s)],stage>=0?-1:mission+1,i=>selectMission(i-1));
+ $('contracts').textContent='Contratos '+stamps.size+'/18';
+ $('title').textContent=mission<0?'Vuelo libre':'Misión '+(mission+1)+' · '+missions[mission][0];
+ $('goal').textContent=mission<0?'Elige tus piezas y una ruta. Despega, alcanza la altura y aterriza con combustible.':missions[mission][2];
+ if(stage>=0){
+  $('title').textContent='Entrega '+(stage+1)+' · '+legs[stage][1]+' · '+chapters[Math.floor(stage/3)];
+  $('goal').textContent=manifest(legs[stage]);
+ }
+ $('zone').value=destination();$('zone').disabled=stage>=0||mission>=0||!!run;
+}
+function parts(){
+ const hints=[
+ 'La bodega grande tiene espacio para los patos. El techo admite paquetes en los fuselajes mixto y de bodega.',
+ 'Las alas sostienen el avión. Las largas levantan mucho peso y las delta cortan mejor el aire.',
+ 'Cada asiento adicional suma peso. Cuenta a los pilotos y a los acompañantes.',
+ 'El empuje ayuda a despegar antes. Los motores potentes también gastan más combustible.',
+ 'Usa palas con pistón o turbohélices. Los reactores expulsan gases y no llevan hélices.',
+ 'La autonomía indica cuántos kilómetros puedes volar. Más combustible también añade peso.',
+ 'El estabilizador mantiene el equilibrio. Una cola mayor compensa el peso de los motores y la carga.',
+ 'Busca ruedas para tierra, flotadores para agua o un tren reforzado para aviones pesados.',
+ 'El cargamento ocupa espacio y suma peso. En Exprés el límite de 78.000 kg cuenta solo las piezas vacías.',
+ 'Pinta tu modelo y hazle una foto. Cambiar el color no altera el vuelo.'
+ ];
+ const value=(i,j)=>j<0?'Sin montar':i===9?'<i class="swatch" style="--tone:'+colors[j]+'"></i> '+catalog[i][j]:catalog[i][j];
+ buttons('parts',names.map((s,i)=>s+'<span>'+value(i,model[i])+'</span>'),category,i=>{category=i;parts()});
+ $('category').textContent=names[category];$('tip').textContent=hints[category];$('remove').hidden=category>=8||model[category]<0;
+ const desc=(i,j)=>{
+  if(i===9)return value(i,j);
+  const info=[kg(hold[j])+' kg de carga',kg(lift[j])+' kg de límite',kg(masses[i][j])+' kg',[48,146,350,468][j]+' kN',kg(masses[i][j])+' kg',kg(fuel[j])+' kg de combustible',kg(masses[i][j])+' kg',kg(support[j])+' kg de límite',kg(masses[i][j])+' kg'];
+  return catalog[i][j]+'<small>'+info[i]+'</small>';
+ };
+ buttons('choices',catalog[category].map((_,j)=>desc(category,j)),model[category],j=>{model[category]=j;refresh()});
+}
+function row(label,value){return '<div class="between">'+label+'<b>'+value+'</b></div>'}
+function dashboard(v){
+ const z=zones[destination()];
+ $('caption').textContent='Ruta de '+z.km+' km · '+kg(z.alt)+' m de altura';
+ if(v.incomplete){$('numbers').textContent='Montaje incompleto';$('meters').textContent=v.reason;return}
+ $('numbers').innerHTML=row('En vacío',kg(v.empty)+' kg')+row('Al despegar',kg(v.total)+' kg')+row('Al aterrizar',kg(v.arrival)+' kg');
+ function meter(label,value,max,unit,bad=false){
+  const val=Number.isFinite(value)?kg(value)+' '+unit:'Sin empuje';
+  return '<div class="metric'+(bad?' bad':'')+'" style="--value:'+Math.min(100,100*value/max)+'%">'+row(label,val)+'</div>';
+ }
+ $('meters').innerHTML=meter('Empuje',v.force,468,'kN')+meter('Resistencia',Math.round(v.drag*100),250,'pts')+
+  meter('Alas admiten',lift[model[1]],196000,'kg',v.total>lift[model[1]])+meter('Esfuerzo de cola',v.balance,100,'%',v.balance>100)+
+  meter('Despegue',v.takeoff,z.runway,'m',v.takeoff>z.runway)+meter('Velocidad',v.speed,1350,'km/h',mission===4&&v.speed<1000)+
+  meter('Altura máxima',v.ceiling,z.alt,'m',v.ceiling<z.alt)+meter('Autonomía',v.range,z.km,'km',v.range<z.km);
+}
+function refresh(){
+ save();menu();parts();scene(model,destination());hint=0;
+ const v=verdict(),z=zones[destination()];
+ dashboard(v);$('badge').textContent=z.name+' · Pista de '+kg(z.runway)+' m';
+ setStatus(v.incomplete||v.end===0?v.reason:'Cambia piezas en Montaje o pulsa Probar vuelo.',v.incomplete||v.end===0?'error':'');
+}
+function lock(active){
+ document.querySelectorAll('#missions button,#parts button,#choices button,#remove,#models,#photo,#hint').forEach(el=>el.disabled=active);
+ $('contracts').disabled=active;$('zone').disabled=active||mission>=0||stage>=0;
+ $('skip').hidden=!active;$('run').textContent=active?'Pausar':'Probar vuelo ▶';
+}
+function draw(t){
+ const v=run.v,z=zones[v.zone],progress=Math.min(1,Math.max(0,(t-.2)/.6));
+ const rise=Math.max(0,Math.min(1,(t-.2)/.2,(.84-t)/.14));
+ const h=rise*Math.min(z.alt,v.ceiling),speed=v.speed*Math.min(1,t/.33,(1-t)/.27);
+ const tilt=t>.19&&t<.4?-10:t>.7&&t<.84?8:0;
+ const scale=.93-.25*rise;
+ $('aircraft').setAttribute('transform','translate('+(300+115*t)+' '+(224-rise*86)+') rotate('+tilt+') scale('+scale+')');
+ $('land').setAttribute('transform','translate(0 '+(rise*44)+')');
+ $('clouds').setAttribute('transform','translate('+(-t*720)+' 0)');
+ $('mounts').setAttribute('patternTransform','translate('+(-t*1090)+' 0)');
+ $('track').setAttribute('patternTransform','translate('+(-t*3440)+' 0)');
+ $('shadow').setAttribute('cx',300+115*t);$('shadow').setAttribute('opacity',.25*(1-rise));
+ for(const blade of document.querySelectorAll('#view .blade'))blade.setAttribute('transform','scale(1 '+Math.cos(t*350)+')');
+ const stage=t<.2?'Despegue':t<.4?'Ascenso':t<.7?'Crucero':t<.84?'Descenso':'Frenada';
+ $('badge').textContent=stage+' · '+kg(speed)+' km/h · '+kg(h)+' m';
+ setStatus(kg(progress*z.km)+' de '+z.km+' km · Autonomía restante de '+kg(Math.max(0,v.range-progress*z.km))+' km');
+}
+function finish(){
+ if(!run)return;
+ cancelAnimationFrame(raf);
+ const {v}=run;draw(v.end);run=null;lock(false);
+ if(v.won&&stage>=0){deliver();return}
+ if(v.won&&mission>=0){parent.award?.(5,mission);menu()}
+ setStatus(v.won?(mission<0?'¡Aterrizaje logrado! Cambia una pieza y compara.':'¡Misión cumplida! Aterrizaste en la meta.'):v.reason,v.won?'win':'error');
+}
+function animate(now){
+ if(!run||run.paused)return;
+ run.elapsed+=Math.min(100,Math.max(0,now-run.last));run.last=now;
+ const t=run.elapsed/10500;
+ if(t>=run.v.end){finish();return}
+ draw(t);raf=requestAnimationFrame(animate);
+}
+$('run').onclick=()=>{
+ if(run){
+  run.paused=!run.paused;cancelAnimationFrame(raf);
+  $('run').textContent=run.paused?'Reanudar':'Pausar';
+  if(!run.paused){run.last=performance.now();raf=requestAnimationFrame(animate)}
+  return;
+ }
+ const v=verdict();
+ if(v.incomplete||v.end===0){setStatus(v.reason,'error');return}
+ run={v,elapsed:0,last:performance.now(),paused:false};
+ lock(true);draw(0);raf=requestAnimationFrame(animate);
+};
+$('skip').onclick=finish;
+$('reset').onclick=()=>{cancelAnimationFrame(raf);run=null;lock(false);refresh()};
+$('remove').onclick=()=>{if(!run&&category<8){model[category]=-1;refresh()}};
+$('zone').innerHTML=zones.map((z,i)=>'<option value="'+i+'">'+z.name+'</option>').join('');
+$('zone').onchange=()=>{if(!run&&mission<0&&stage<0){route=+$('zone').value;refresh()}};
+$('photo').onclick=()=>{
+ if(run)return;
+ if(!valid(model)){setStatus('Completa tu avión antes de hacer una foto.','error');return}
+ const ok=parent.photo?.('Hangar · '+catalog[0][model[0]]+' '+catalog[9][model[9]].toLowerCase(),photoSVG(model));
+ setStatus(ok?'¡Foto guardada en el álbum!':'El álbum no pudo guardar la foto.',ok?'win':'error');
+};
+function fleet(){
+ $('route').textContent='Rumbo a '+zones[destination()].name+'. Las cifras usan el mismo destino para todos los modelos.';
+ $('notice').textContent=temporary?'Guardado temporal. Si sales del Hangar, puedes perder estos modelos.':'Guarda tu avión en una plaza. Recupera cualquiera para seguir montando.';
+ $('slots').innerHTML=[model,...slots].map((a,i)=>{
+  const v=a&&verdict(a);
+  const details=v&&!v.incomplete?photoSVG(a)+'<p>'+kg(v.total)+' kg al salir<br>'+kg(v.speed)+' km/h<br>'+kg(v.range)+' km de alcance<br>'+kg(v.ceiling)+' m de altura</p><small>'+(v.won?'Puede completar la ruta':v.reason)+'</small>':'<p>'+(i?'Sin modelo':'Incompleto')+'</p>';
+  return '<article><h3>'+(i?'Plaza '+i:'Actual')+'</h3>'+details+(i?'<button data-save="'+(i-1)+'" '+(valid(model)?'':'disabled')+'>'+(confirmSlot===i-1?'¿Reemplazar?':'Guardar')+'</button>'+(a?'<button data-load="'+(i-1)+'">Recuperar</button>':''):'')+'</article>';
+ }).join('');
+
+}
+$('models').onclick=()=>{if(!run){confirmSlot=-1;fleet();$('fleet').showModal()}};
+$('slots').onclick=e=>{
+ const {save:index,load:slot}=e.target.dataset;
+ if(run)return;
+ if(index!==undefined&&valid(model)){
+  if(slots[index]&&confirmSlot!==+index){confirmSlot=+index;fleet();return}
+  slots[index]=model.slice();confirmSlot=-1;save();fleet();
+  if(!temporary)$('notice').textContent='Avión guardado en la plaza '+(+index+1)+'.';
+ }
+ if(slot!==undefined&&slots[slot]){setDesign(slots[slot]);$('fleet').close()}
+};
+$('closeFleet').onclick=()=>$('fleet').close();
+function advice(){
+ const v=verdict();
+ const general='El aire empuja las alas hacia arriba. Cuanto más peso lleves, más sustentación y pista necesitas.';
+ const extra=[
+  'Prueba bodega, alas largas o delta, cabina de cuatro plazas y un estabilizador doble.',
+  'Elige un fuselaje mixto, alas largas, dos turbohélices con palas y flotadores.',
+  'Busca piezas ligeras y un solo motor de pistón con dos palas.',
+  'Suma carga en la bodega, reactores, depósito grande y tren reforzado. Al quemar combustible, el avión pierde peso.',
+  'La carga sola ya pesa 80.000 kg. El límite de 78.000 kg se refiere al avión vacío. Para ganar velocidad prueba alas delta.'
+ ][mission]||'Prueba la zona del valle con un fuselaje ligero, un pistón y alas rectas.';
+ const tips=[v.reason||'Pulsa Probar vuelo y observa la altura. '+general,extra,'Un motor de reacción no necesita hélices. Una cola doble equilibra grandes cargas. Mira en rojo lo que supera los límites.'];
+ if(stage>=0){
+  tips[1]='Santiago, revisa el pedido. '+manifest(legs[stage]);
+  tips[2]=legs[stage][8];
+ }
+ const key=hint===1&&stage>=0?'av-pedido':v.voice||(v.won?'av-vuelo':'av-pedido');
+ $('spoken').textContent='';
+ $('voice').onclick=()=>{$('spoken').textContent=parent.pistaHoward?.(key)};
+ $('hintTitle').textContent='Consejo de Howard · '+(hint+1)+' de 3';
+ $('hintText').textContent=tips[hint];hint=(hint+1)%tips.length;
+}
+$('hint').onclick=()=>{if(!run){advice();$('advice').showModal()}};
+$('more').onclick=advice;$('closeHint').onclick=()=>$('advice').close();
+$('home').onclick=()=>{cancelAnimationFrame(raf);parent.home?.()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))$('home').click()});
+refresh();
+</script>
+</body>
+</html>

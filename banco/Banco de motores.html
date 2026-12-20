@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
+<title>Banco de motores · Taller Remake</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0b343e;font-family:'Trebuchet MS','Segoe UI',sans-serif;color:#103d48;--ink:#103d48;--paper:#fff9e9}
+#cabina{width:1366px;height:768px;position:absolute;top:50%;left:50%;transform-origin:center;background:radial-gradient(ellipse at 50% 0%,#fcf3d9,#f0dfb8)}
+button,a{font:inherit;color:inherit;border:none;background:none;text-decoration:none;cursor:pointer;font-weight:700;transition:background .15s,transform .15s}button:hover:not(:disabled),a:hover{transform:translateY(-2px)}button:focus-visible,a:focus-visible{outline:4px solid #009fbe;outline-offset:3px}button:disabled{cursor:default}
+header,.row,.heading,nav,.options,button,a,.stats{display:flex;align-items:center}header{height:92px;background:linear-gradient(#124a57,#0e3845);color:#fff6dd;padding:0 31px;border-bottom:5px solid #cc8b3c;gap:21px}
+header a{border:1.5px solid #77a4a5;border-radius:10px;gap:8px;padding:12px 15px;font-size:18px}header a:hover,nav button:hover:not(:disabled){background:#256172}
+h1,h2,p,h3{margin:0}h1{font-size:34px;letter-spacing:-1px}small,.caps{font-size:14px;text-transform:uppercase;font-weight:800;letter-spacing:1.9px}small{color:#ffcb75}.heading{gap:12px}.heading>svg{width:55px;height:55px}
+nav{margin-left:auto;gap:10px}nav button{border-radius:12px;padding:10px 14px 10px 11px;gap:8px;color:#fdf7df;font-size:18px;border:1px solid #679196}
+nav i{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#082d38;color:#f6e3bf;font: bold 18px Arial}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:#ffcf72;color:#103d48;border-color:#ffcf72}nav .ok i{background:#147268;color:white}
+.row{margin:19px 30px 0;gap:18px;align-items:stretch}#escena,aside,.panel{overflow:hidden;border-radius:22px;border:3px solid var(--ink);box-shadow:0 5px 0 #ad966d;background:var(--paper)}#escena{position:relative;width:894px;height:424px;background:#a0e2db}#escena>svg{display:block;width:100%;height:100%}
+#hud{position:absolute;bottom:0;left:0;right:0;height:47px;display:flex;align-items:center;background:#103c49;color:#fff6dc;padding:0 18px;gap:16px;font-weight:bold;font-size:18px;font-variant-numeric:tabular-nums}
+#hud svg{width:24px;height:24px}#hud span{min-width:112px}#hud #speed{min-width:97px}#hud #chrono{min-width:70px}#hud b{font-size:22px;color:#ffd17d}
+#rail{height:12px;flex:auto;border-radius:12px;background:#062831;box-shadow:0 1px 0 #4d7380;overflow:hidden}#rail div{height:100%;background:repeating-linear-gradient(110deg,#ffc354 0 10px,#f7ac44 10px 18px);width:0}
+#surface{position:absolute;top:16px;left:18px;padding:8px 14px;color:#fff8de;background:#103d48;border-radius:30px;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:bold}#surface:before{content:'';height:10px;width:10px;background:#ffbf53;border-radius:50%}
+aside{flex:1;display:flex;flex-direction:column;padding:22px 24px 19px}
+#level{color:#a34222}h2{font-size:32px;letter-spacing:-.8px;margin:4px 0 4px}#goal{font-size:19px;line-height:1.28;min-height:74px}
+.stats{justify-content:space-between;border-block:2px dotted #c9b992;padding:12px 0;margin:10px 0 14px;text-align:center}
+.stats div{width:33%;font-size:15px;color:#435c5a;font-weight:bold}.stats div+div{border-left:1px solid #d8c9a8}.stats strong{color:var(--ink);font-size:20px;display:block;margin-bottom:4px}.stats strong.bad{color:#b33221}
+#hint{background:#dfefdf;padding:12px 14px;border-radius:13px;flex:1;border-left:5px solid #30806c}#hint h3{font-size:19px;margin-bottom:5px}#hint p{font-size:17px;line-height:1.27}#hint.no{background:#ffe5c8;border-color:#d86431}#hint.ok{background:#ceedd6;border-color:#147058}
+.panel{margin:19px 30px 0;display:grid;grid-template-columns:1fr 1fr 1fr 259px;height:192px;padding:18px 0;background:linear-gradient(#fffae9,#f9efd6)}
+.panel section{padding:0 18px;border-right:1px solid #d6c59f}.panel section h3{display:flex;align-items:baseline;gap:8px;font-size:21px;margin-bottom:10px}.panel section span{font-size:15px;color:#5b6963;font-weight:normal;margin-left:auto}
+.options{gap:8px}.options button{flex:1;flex-direction:column;gap:5px;font-size:17px;position:relative;border:2px solid #cebd9c;box-shadow:0 3px 0 #cebd9c;border-radius:13px;background:#fffcef;padding:9px 0 8px;min-height:104px;justify-content:center}
+.options svg{width:68px;height:52px;overflow:visible}.options button[aria-pressed=true]{border-color:#116659;background:#d3efe0;box-shadow:0 3px 0 #116659}
+.options button[aria-pressed=true]:after{content:'✓';position:absolute;right:4px;top:4px;width:20px;height:20px;line-height:20px;border-radius:20px;background:#146455;color:white;font-size:14px}
+#actions{padding:6px 19px 0;display:flex;flex-direction:column;gap:13px}#actions button{justify-content:center;gap:11px;border-radius:14px}#go{height:83px;color:white;font-size:25px;background:linear-gradient(#e44624,#bf3019);box-shadow:0 5px 0 #812917;border:2px solid #89280f}#go.next{background:linear-gradient(#147f70,#106050);border-color:#174b40;box-shadow:0 5px 0 #153e34}
+#again{font-size:18px;height:45px;color:#295760}#again:hover{background:#ebdfc1}#again svg{width:23px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div id="cabina">
+<header><a href="../Inicio.html"><svg width="20" height="16" viewBox="0 0 20 16"><path d="M8 1L1 8l7 7M1 8h18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Inicio</a>
+<div class="heading"><svg viewBox="0 0 64 64" fill="none" stroke="#ffca70"><circle cx="32" cy="32" r="24" stroke-width="10" stroke-dasharray="8.5 6.58"/><circle cx="32" cy="32" r="21" stroke-width="4"/><path d="M18 35a14 14 0 1 1 28 0M29 33l12-11-7 14-4 1Z" stroke-width="3" stroke-linecap="round"/></svg><div><small>Taller de Santiago</small><h1>Banco de motores</h1></div></div><nav aria-label="Elige una prueba"></nav></header>
+<main><div class="row">
+<div id="escena"><svg viewBox="0 0 888 418" role="img" aria-label="Un auto rojo de carrera se prepara para salir a la pista.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4ec7ca"/><stop offset="1" stop-color="#c7f3df"/></linearGradient>
+<linearGradient id="road" x2="0" y2="1"><stop id="r1" stop-color="#667979"/><stop offset=".5" id="r2" stop-color="#495f65"/><stop offset="1" id="r3" stop-color="#314a53"/></linearGradient>
+<linearGradient id="red" x2=".1" y2="1"><stop stop-color="#ff935d"/><stop offset=".24" stop-color="#fc5931"/><stop offset=".61" stop-color="#e14120"/><stop offset=".86" stop-color="#a82a1c"/><stop offset="1" stop-color="#6c211b"/></linearGradient>
+<linearGradient id="gold" x2=".12" y2="1"><stop stop-color="#fff6bd"/><stop offset=".35" stop-color="#f4bf62"/><stop offset=".65" stop-color="#c68034"/><stop offset="1" stop-color="#704122"/></linearGradient>
+<radialGradient id="tire"><stop offset=".54" stop-color="#172932"/><stop offset=".7" stop-color="#344450"/><stop offset=".9" stop-color="#172731"/><stop offset="1" stop-color="#081b23"/></radialGradient>
+<pattern id="dash" width="114" height="12" patternUnits="userSpaceOnUse"><path d="M0 8H65" stroke="#ede5ce" stroke-width="6"/></pattern>
+<pattern id="flag" width="20" height="20" patternUnits="userSpaceOnUse"><path fill="#fff7dd" d="M0 0h20v20H0z"/><path fill="#0f3543" d="M0 0h10v10H0zM10 10h10v10H10z"/></pattern>
+<pattern id="kerb" width="60" height="14" patternUnits="userSpaceOnUse"><path fill="#f5ead0" d="M0 0h60v14H0z"/><path fill="#d55134" d="M7 0h30l-6 14H1z"/></pattern>
+<pattern id="hill" width="900" height="216" patternUnits="userSpaceOnUse">
+<path d="M0 135 90 73 151 116 223 65 289 92 366 40 440 91 495 75 605 137 731 43 848 124 900 135V216H0" fill="#66afa6"/>
+<path d="M315 74 366 40 423 79 386 68 375 78 354 60Z M675 85 731 43 797 89 737 69 718 78 713 69Z" fill="#cde6cc"/>
+<path d="M0 158Q109 96 210 148Q298 114 400 147Q539 75 688 152Q762 99 900 158V216H0" fill="#348888"/>
+<path d="M0 165Q122 138 318 171Q427 124 626 159L736 143 900 165V216H0" fill="#6a9e68"/>
+</pattern>
+<g id="pine"><path d="M0 0v-24" stroke="#2b534d" stroke-width="5"/><path fill="#205f5e" d="M0-58-13-24h7L-18-9H17L6-24h7Z"/><path fill="#34776b" d="M0-58-13-24h7L-18-9H0Z"/></g>
+<pattern id="trees" width="360" height="200" patternUnits="userSpaceOnUse"><use href="#pine" transform="translate(31 194) scale(.8)"/><use href="#pine" x="67" y="198"/><use href="#pine" transform="translate(99 191) scale(1.3)"/><use href="#pine" transform="translate(140 191) scale(.6)"/><use href="#pine" x="286" y="190"/></pattern>
+<pattern id="grain" width="150" height="47" patternUnits="userSpaceOnUse"><path stroke="#eee3cb" opacity=".24" stroke-width="2" d="M21 8h6M90 24h13M38 29h20M6 40h7M123 6h4M135 39h9"/><path stroke="#182d32" opacity=".3" stroke-width="3" d="M57 14h10M103 42h8M7 12h3M131 25h12"/></pattern>
+<g id="box" stroke-linejoin="round" stroke="#58331e" stroke-width="2.5"><path d="M0 0h64v53H0z" fill="#dd933b"/><path d="M8 9H56V45H8z" fill="#a9642f"/><path d="M8 9l48 36M8 45 56 9" stroke="#ffcd6b" stroke-width="7"/><path d="M2 4h59" stroke="#ffe59d"/></g>
+<g id="lamp"><path stroke="#123844" stroke-width="5" d="M0 0v25"/><circle cy="48" r="10" fill="#ffdf84"/><path fill="#1c5260" stroke="#0e3440" stroke-width="3" d="M-12 21h24v10Q27 36 29 46h-58q2-10 17-15Z"/><path stroke="#ffce6f" stroke-width="6" d="M-30 48H30"/></g>
+</defs>
+<rect width="888" height="223" fill="url(#sky)"/><circle cx="653" cy="57" r="39" fill="#fff0ae"/><path fill="#fffce2" opacity=".9" d="M90 82q9-22 46-19q14-25 48-14q21-30 48 6q32-1 40 21h37l-69 6Zm359-40q5-9 29-9q16-26 47 0q25-1 33 9Zm250 37q12-16 44-13q27-35 56 0q34 0 47 13Z"/>
+<rect width="888" height="216" fill="url(#hill)"/><rect width="888" height="200" fill="url(#trees)"/>
+<path fill="#e4c887" d="M0 191H888V225H0z"/><path stroke="#fff6ce" stroke-width="6" d="M0 184h888"/>
+<rect y="200" width="888" height="174" fill="url(#road)"/><rect y="200" width="888" height="174" fill="url(#grain)"/><rect y="201" width="888" height="13" fill="url(#kerb)"/><rect y="339" width="888" height="12" fill="url(#dash)"/>
+<g id="finish" transform="translate(955 0)"><path stroke="#103947" stroke-width="7" d="M0 201V44"/><path d="M3 50h103v61H3z" fill="url(#flag)" stroke="#113540" stroke-width="2"/><path fill="url(#flag)" d="M-3 214h27v157H-3z"/></g>
+<g id="shop">
+<path d="M-4 0H894V19H-4ZM0 17h43v196H0zM841 17h48v196h-48z" fill="#103947"/>
+<path d="M45 87 116 18M842 87 772 18" stroke="#143f49" stroke-width="13"/>
+<path stroke="#33636a" stroke-width="21" d="M22 17v179M865 17v179"/><path stroke="#ae8a50" stroke-width="3" d="M0 8H888M39 18v176M845 18v176"/>
+<use href="#lamp" x="350"/><use href="#lamp" x="555"/>
+<path stroke="#173846" stroke-width="5" d="M780 196V58"/><path fill="url(#flag)" stroke="#163946" stroke-width="1.5" d="M778 66h-82l9 20-9 20h82Z"/>
+<g stroke="#143643" stroke-width="4"><rect x="-6" y="152" width="127" height="116" rx="6" fill="#b74028"/><path stroke-width="8" d="M0 169h120M0 200h120M0 232h120"/><path stroke="#ffc570" d="M21 180h54M21 212h54M21 244h54"/><path fill="#cbb37f" d="M30 152v-24h8v-7h15v31ZM60 129h27v23H60z"/><rect x="825" y="161" width="65" height="91" fill="#245766"/><path d="M822 163h68m-68 20h68m-68 45h68" stroke-width="8"/><path fill="#ffcb65" d="M837 195h36v20h-36z"/></g>
+</g>
+<g id="auto"><ellipse cx="435" cy="319" rx="330" ry="16" fill="#0b2532" opacity=".59"/>
+<g id="body" stroke="#172e39" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M146 228Q140 194 186 186L310 178Q326 157 357 161L385 199H146Z" fill="#8b3021"/>
+<g id="cargo"></g>
+<path fill="#d4933d" d="M151 178h153v15H151z"/><path stroke="#ffe498" d="M161 183h130"/>
+<path d="M203 279h515v17H203z" fill="#132932"/><path d="M305 221H181q27-39 102-39h29c27-5 31-75 87-72q54 0 92 72l-14 35Z" fill="url(#red)"/>
+<path d="M338 180q26-60 64-59q36 1 75 62Z" fill="#447883"/><path d="M358 175q34-68 87-18l13 18" fill="#1a3d46" stroke="none"/>
+<path d="M364 178q18-24 52-6l-14 34h-40z" fill="#732a21"/>
+<path d="M469 174 442 196M462 160 475 181" stroke="#133c47" stroke-width="7"/>
+<path d="M469 180 445 136q27 3 53 47Z" fill="#c2f5ee" fill-opacity=".8" stroke="#234651"/>
+<path d="M460 142 483 178" stroke="#f3ffff" stroke-width="5"/>
+<g id="engine"></g>
+<path d="M136 209Q164 188 304 185L350 181Q375 182 393 195Q425 212 455 189L469 177Q595 168 671 185Q722 194 730 223L732 268Q727 290 661 288L261 282Q171 265 135 244Q121 232 136 209Z" fill="url(#red)"/>
+<path d="M147 211Q183 193 318 193L350 189M469 187Q628 172 695 201" stroke="#ffc587" stroke-width="5" fill="none"/>
+<path d="M150 224Q177 227 312 230L709 223V235L284 244Q195 243 150 236Z" fill="#f7b349" stroke="none"/>
+<path d="M157 225 348 233M476 232 680 226" stroke="#fff1b7" stroke-width="3"/>
+<path d="M145 216 124 217V234H143Z" fill="#ec532c"/>
+<path d="M712 206Q730 209 734 234V269Q721 280 692 273Q691 215 712 206" fill="#142f38"/>
+<path stroke="#bda575" d="M704 221v46M713 216v53M722 221v45" stroke-width="3"/>
+<path d="M549 197l-8 18m22-18-8 18m22-18-8 18m22-18-8 18m22-18-8 18" stroke="#672c20" stroke-width="6"/>
+<path fill="url(#gold)" d="M694 210q15-26 42-7v23q-27 13-42-16Z"/><ellipse cx="733" cy="214" rx="10" ry="15" fill="#fff7bc"/>
+<path d="M701 270h47v13h-47z" fill="url(#gold)"/>
+<path d="M227 282 549 271 587 287 268 298Z" fill="url(#gold)"/>
+<g stroke="#172e39" stroke-width="13" fill="none"><path id="pipe" d="M532 235q-3 32-52 32H331m172-30q-3 24-54 30M526 253q-9 27-45 27H331"/></g>
+<use href="#pipe" stroke="#d5a468" stroke-width="7"/>
+<circle cx="411" cy="228" r="41" fill="#fff4cf" stroke="#783423" stroke-width="3"/>
+<text id="num" x="411" y="247" font-family="Georgia,serif" font-size="54" font-style="italic" font-weight="bold" text-anchor="middle" fill="#183941" stroke="none">1</text>
+<path d="M163 270q-3-73 77-74q67 0 77 60l-13 3q-24-61-82-45q-36 8-46 57ZM563 251q18-71 98-54q56 12 62 71l-14 1c-5-50-92-93-133-14Z" fill="url(#red)"/>
+<path fill="none" d="M176 230q25-39 87-26M583 225q23-32 84-19" stroke="#ff9850"/>
+</g><g id="wheels"></g></g>
+</svg>
+<div id="surface">Asfalto</div>
+<div id="hud">
+<svg viewBox="0 0 24 24" fill="none" stroke="#ffce73" stroke-width="2"><path d="M3 19a10 10 0 1 1 18 0M12 14l5-6M3 14h3M5 7l2 2M12 4v3M21 14h-3"/><circle cx="12" cy="14" r="2"/></svg>
+<span id="speed"><b>0</b> km/h</span>
+<div id="rail"><div></div></div>
+<span id="dist"></span>
+<svg viewBox="0 0 24 24" fill="none" stroke="#ffce73" stroke-width="2"><circle cx="12" cy="14" r="8.5"/><path d="M8 2h8M12 2v3M12 9v5l4 2M19 7l2-2"/></svg>
+<span id="chrono"></span></div></div>
+<aside><div class="caps" id="level"></div><h2></h2><p id="goal"></p>
+<div class="stats"><div><strong id="mass"></strong>Peso total</div><div><strong id="grip"></strong>Agarre</div><div><strong id="load"></strong>Carga</div></div>
+<div id="hint" role="status"><h3></h3><p></p></div></aside></div>
+<div class="panel">
+<section><h3>Motor<span>Fuerza</span></h3><div class="options"></div></section>
+<section><h3>Ruedas<span>Superficie ideal</span></h3><div class="options"></div></section>
+<section><h3>Carga<span>125 kg por caja</span></h3><div class="options"></div></section>
+<div id="actions"><button id="go" type="button">▶ Probar</button><button id="again" type="button"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reiniciar</button></div>
+</div></main></div>
+<script>
+"use strict";
+const stages=[
+{name:"La recta",route:"Asfalto",goal:"Llega a la meta en 11 s o menos. No necesitas llevar cajas.",d:255,t:11,load:0,slope:0,roll:.018,grip:[.98,.65,.50],fav:0},
+{name:"El reparto",route:"Grava",goal:"Entrega dos cajas en 12 s o menos. El puente solo aguanta 1000 kg.",bridge:1000,d:215,t:12,load:2,slope:0,roll:.043,grip:[.31,.70,.36],fav:1},
+{name:"La subida",route:"Tierra",goal:"Sube al refugio con una caja en 12 s o menos. La cuesta frena el auto.",d:205,t:12,load:1,slope:.15,roll:.05,grip:[.25,.44,.79],fav:2}];
+const engines=[{f:2200,m:65,limit:34},{f:3700,m:135,limit:50},{f:5200,m:250,limit:65}];
+function specs(a,p){
+const e=engines[p[0]],m=510+e.m+15*p[1]+125*p[2],grip=a.grip[p[1]],cap=m*9.81*grip;
+return{m,e,maxForce:Math.min(e.f,cap),grip,slip:e.f>cap+50};}
+function simulate(a,p){
+const b=specs(a,p),frames=[];let x=0,v=0,t=0;
+for(let i=0;;i++){
+t=Math.min(i/100,a.t); frames.push([t,x,v]);
+if(x>=a.d||t>=a.t) break;
+const dt=Math.min(.01,a.t-t);
+const F=b.maxForce*(1-Math.pow(v/b.e.limit,2));
+v=Math.max(0,v+dt*(F/b.m-9.81*(a.roll+a.slope)-.55*v*v/b.m));
+x+=dt*v;}
+return {...b,t,x,v,frames,win:x>=a.d&&p[2]>=a.load&&(!a.bridge||b.m<=a.bridge)};}
+const $=id=>document.getElementById(id), q=sel=>document.querySelector(sel);
+const labels=[['Ligero','V6','Turbo'],['Lisas','Mixtas','Tacos'],['Sin cajas','1 caja','2 cajas']];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const groups=[...document.querySelectorAll('.options')],done=[false,false,false];
+let stage=0,p=[0,0,0],running=false,frame=0,next=false,previous=null;
+function fit(){$('cabina').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')'}
+addEventListener('resize',fit);fit();
+function wheel(n){
+return '<circle r="55" fill="url(#tire)" stroke="#071b25" stroke-width="3"/>'+
+'<circle r="54" fill="none" stroke="#445759" stroke-width="'+[2,6,10][n]+'" stroke-dasharray="'+['2 4','8 6','12 9'][n]+'"/>'+
+'<circle r="41" stroke="'+['#ffefd0','#f8af46','#879f98'][n]+'" stroke-width="'+[6,3,4][n]+'" fill="none"/>'+
+'<circle r="31" stroke="#ffd78d" stroke-width="3" fill="#822f20"/>'+
+Array.from({length:10},(_,i)=>'<path d="M0-30 4-6H-4Z" fill="url(#gold)" transform="rotate('+i*36+')"/>').join('')+
+'<circle r="14" stroke="#2a3334" stroke-width="2" fill="url(#gold)"/><circle r="6" fill="#903823"/>';
+}
+function motor(n){
+let s='<path d="M4 34h56v39H4z" fill="#295663" stroke="#122e39" stroke-width="3"/><path d="M-1 44h66v11H-1Z" fill="url(#gold)" stroke="#132e36" stroke-width="3"/>';
+for(let i=0;i<n+2;i++)s+='<g transform="translate('+(3+i*58/(n+2))+' '+(n===2?-7:n===1?0:9)+')" stroke="#142e37" stroke-width="2.4"><rect x="0" y="14" width="'+(52/(n+2)-2)+'" height="29" fill="#b5cebb" rx="3"/><path stroke="#466265" stroke-width="3.5" d="M1 23h'+(52/(n+2)-4)+'M1 30h'+(52/(n+2)-4)+'"/><rect y="9" x="-1" width="'+(52/(n+2))+'" height="9" rx="2" fill="'+['#649580','#df812c','#ec4625'][n]+'"/></g>';
+return s;
+}
+function icon(i,j){
+let content=i===0?'<g transform="translate(5 1)">'+motor(j)+'</g>':i===1?'<g transform="translate(37 38) scale(.62)">'+wheel(j)+'</g>':j===0?'<rect x="6" y="16" width="62" height="49" rx="3" fill="#f5ead0" stroke="#896d43" stroke-width="3" stroke-dasharray="7,5"/><path stroke="#906d42" stroke-width="4" d="M24 40H50"/>':j===1?'<use href="#box" x="5" y="12"/>':'<use href="#box" transform="translate(1 7) scale(.76)"/><use href="#box" transform="translate(27 29) scale(.76)"/>';
+return '<svg viewBox="0 0 74 76" aria-hidden="true">'+content+'</svg>';
+}
+function renderCar(){
+$('wheels').innerHTML=[241,644].map(x=>'<g transform="translate('+x+' 267)"><g class="spin">'+wheel(p[1])+'</g></g>').join('');
+$('engine').innerHTML='<g transform="translate(514 '+(154-5*p[0])+') scale(1.45 1)">'+motor(p[0])+'</g>';
+$('cargo').innerHTML=Array.from({length:p[2]},(_,n)=>'<use href="#box" x="'+(p[2]===1?197:160+n*68)+'" y="124"/>').join('');
+$('num').textContent=stage+1;
+}
+function feedback(title,msg,state=''){
+$('hint').className=state;q('#hint h3').textContent=title;q('#hint p').textContent=msg;
+}
+function setButton(txt,tem=false){$('go').textContent=txt;$('go').className=tem?'next':''}
+function nav(){
+[...q('nav').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===stage);b.className=done[i]?'ok':'';b.innerHTML='<i>'+(done[i]?'✓':i+1)+'</i>'+stages[i].name});
+}
+function prepare(){
+const a=stages[stage],b=specs(a,p);
+next=false;nav();renderCar();
+$('surface').textContent=a.route+'  ·  '+a.d+' m'+(a.slope?'  ·  Pendiente del 15 %':'');
+$('level').textContent='Prueba 0'+(stage+1)+' / 03';
+q('h2').textContent=['Carrera contra el reloj','Entrega en el puente','Rumbo al refugio'][stage];
+$('goal').textContent=a.goal;
+$('mass').textContent=b.m+' kg';$('mass').className=b.m>a.bridge?'bad':'';
+$('load').textContent=p[2]*125+' kg';
+$('grip').textContent=b.grip>=.65?'Alto':b.grip>=.42?'Medio':'Bajo';
+groups.forEach((g,i)=>[...g.children].forEach((el,j)=>el.setAttribute('aria-pressed',p[i]===j)));
+groups[0].previousElementSibling.lastElementChild.textContent=b.e.f+' N';
+groups[1].previousElementSibling.lastElementChild.textContent=['Para asfalto','Para grava','Para tierra'][p[1]];
+['r1','r2','r3'].forEach((id,i)=>$(id).setAttribute('stop-color',[['#667979','#495f65','#314a53'],['#a39071','#867862','#615b50'],['#cb8e51','#ab693b','#7e4a32']][stage][i]));
+const tips=['La fuerza del motor se mide en N. Con el mismo peso, más fuerza te ayuda a acelerar.','Busca ruedas que se agarren a la grava. El motor más fuerte también es el que más pesa.','En una subida, las ruedas que patinan desperdician fuerza. Lleva solo la carga que necesitas.'];
+feedback(previous?'Prueba anterior · '+Math.floor(Math.min(previous.x,a.d))+' m':'Pista de taller',tips[stage]);
+setButton('▶  Probar');
+paint(0,0,0,0);
+}
+function paint(t,x,v,ratio){
+const a=stages[stage],pos=Math.min(x/a.d,1);
+$('speed').innerHTML='<b>'+Math.round(v*3.6)+'</b> km/h';
+$('dist').textContent=Math.min(a.d,Math.floor(x))+' / '+a.d+' m';
+$('chrono').textContent=t.toFixed(2).replace('.',',')+' s';
+q('#rail div').style.width=pos*100+'%';
+if(reduced){$('finish').setAttribute('visibility',pos===1?'visible':'hidden');$('finish').setAttribute('transform','translate(738 0)');return}
+const shift=ratio?Math.min(1,x/27):0;
+$('shop').setAttribute('transform','translate('+(-shift*925)+' 0)');
+$('finish').setAttribute('transform','translate('+(733+(a.d-x)*14)+' 0)');
+$('auto').setAttribute('transform','rotate('+(-a.slope*20*shift)+' 444 285)');
+$('body').setAttribute('transform','translate(0 '+(running?Math.sin(t*28)*1.4:0)+')');
+document.querySelectorAll('.spin').forEach(el=>el.setAttribute('transform','rotate('+(x*18)+')'));
+for(const [key,rate] of [['hill',1.8],['trees',4],['grain',16],['kerb',14],['dash',16]])$(key).setAttribute('patternTransform','translate('+(-x*rate)+' 0)');
+}
+function lock(flag){
+running=flag;
+document.querySelectorAll('nav button,.options button').forEach(btn=>btn.disabled=flag);
+}
+function change(i){
+cancelAnimationFrame(frame);lock(false);stage=i;previous=null;p=[0,0,0];prepare();
+}
+function judge(r,a){
+previous=r;
+if(r.win){
+done[stage]=true;nav();
+let title=done.every(Boolean)?'¡Tres pruebas superadas!':'¡Meta alcanzada!';
+const text=['Tu motor aceleró lo suficiente para llegar antes de que se acabara el tiempo.','Las ruedas mixtas agarraron la grava y el V6 mantuvo el peso dentro del límite.','Los tacos aprovecharon la fuerza del turbo. Con una sola caja venciste la pendiente.'][stage];
+feedback(title,text,'ok');
+next=done.some(x=>!x);setButton(next?'Siguiente  →':'▶  Repetir',true);
+}else{
+let msg=p[2]<a.load?'Falta carga. Selecciona '+labels[2][a.load].toLowerCase()+' para cumplir el encargo.':r.m>a.bridge?'El auto pesa '+(r.m-a.bridge)+' kg de más para el puente. Conserva las cajas y cambia a un motor más ligero.':p[1]!==a.fav?'Las ruedas no aprovechan bien la fuerza. Prueba las '+labels[1][a.fav].toLowerCase()+' para esta pista.':p[2]>a.load?'Las cajas extra aumentan el peso y cuesta acelerar. Quita la carga que sobra.':'Te faltaron '+Math.max(1,Math.ceil(a.d-r.x))+' m. Un motor más fuerte puede ayudarte a acelerar más rápido.';
+feedback('Ajusta tu diseño',msg,'no');setButton('▶  Repetir');
+}
+}
+function run(){
+if(running){cancelAnimationFrame(frame);lock(false);prepare();return}
+if(next){change(done.findIndex(x=>!x));return}
+const a=stages[stage],r=simulate(a,p);lock(true);setButton('■  Detener');
+feedback('En la pista',r.slip?'Las ruedas patinan al salir. Parte de la fuerza del motor se pierde.':'Mira el velocímetro y la distancia. El reloj de la prueba corre tres veces más rápido.');
+const start=performance.now();
+function tick(now){
+const i=Math.min(r.frames.length-1,Math.max(0,Math.floor((now-start)*.3))),last=i===r.frames.length-1;
+if(last)lock(false);
+paint(...r.frames[i],i);if(last)judge(r,a);else frame=requestAnimationFrame(tick);
+}
+frame=requestAnimationFrame(tick);
+}
+stages.forEach((s,i)=>{const b=document.createElement('button');b.onclick=()=>change(i);q('nav').append(b)});
+groups.forEach((el,i)=>labels[i].forEach((name,j)=>{let b=document.createElement('button');b.innerHTML=icon(i,j)+name;b.onclick=()=>{if(p[i]!==j){p[i]=j;prepare()}};el.append(b)}));
+$('again').onclick=()=>change(stage);
+$('go').onclick=run;
+prepare();
+</script></body></html>

@@ -1,0 +1,1193 @@
+{
+  "criterio": "Vincular al catálogo autorizado del proyecto antes de producir arte. El color del PDF es editorial. Mantener la paleta original del remake.",
+  "recursos": [
+    {
+      "alias": "laboratorio.fondo",
+      "funcion": "Fondo actual del taller",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "laboratorio.suelo",
+      "funcion": "Suelo y escala de la sala",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "mesa.base",
+      "funcion": "Banco o mesa central",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "interfaz.panel",
+      "funcion": "Panel de progreso y de ayuda",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "interfaz.controles",
+      "funcion": "Botones y rótulos",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "interfaz.foco",
+      "funcion": "Contorno de selección",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "audio.bitacora",
+      "funcion": "Canal de voz ya disponible o lectura en pantalla",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.arco",
+      "funcion": "Marco común adaptable a cinco perfiles",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.interior",
+      "funcion": "Máscara recortada a la forma del umbral",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "proyector.base",
+      "funcion": "Estructura del prototipo de cartón y luz",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "interfaz.letra",
+      "funcion": "Familia tipográfica del proyecto",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "interfaz.pieza",
+      "funcion": "Icono de objeto manipulable",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.M.simbolo",
+      "funcion": "Compás",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.M.sonido",
+      "funcion": "Dos golpes de lápiz y una cuerda pulsada.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.M.escena",
+      "funcion": "Un enorme compás abraza la puerta. Al acercarte, traza una órbita de tiza y revela el banco con la regla móvil.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "mesa.M.modulo",
+      "funcion": "Disco estelar",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.F.simbolo",
+      "funcion": "Rueda",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.F.sonido",
+      "funcion": "Un trinquete corto y el roce de una rueda.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.F.escena",
+      "funcion": "Una rueda dentada rodea el arco. Un giro lento levanta un telón y un haz de luz cruza el suelo hasta un espejo.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "mesa.F.modulo",
+      "funcion": "Proyector de manivela",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.Q.simbolo",
+      "funcion": "Tres partículas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.Q.sonido",
+      "funcion": "Tres notas suaves como gotas en un cuenco.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.Q.escena",
+      "funcion": "Tres ventanas redondas forman una puerta. Sus puntos cambian de agrupación y dejan ver muestras ilustradas y bandejas.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "mesa.Q.modulo",
+      "funcion": "Láminas de color",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.P.simbolo",
+      "funcion": "Tres bloques",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.P.sonido",
+      "funcion": "Tres clics de relé que terminan en una campanilla.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.P.escena",
+      "funcion": "Bloques de madera encajan sobre un dintel escalonado. La ranura activa se ilumina y un puntero recorre el primer programa.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "mesa.P.modulo",
+      "funcion": "Secuenciador de luces",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.I.simbolo",
+      "funcion": "Ojo con estrellas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.I.sonido",
+      "funcion": "Un acorde breve que deja una nota en suspenso.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "portal.I.escena",
+      "funcion": "Un iris mecánico descubre tarjetas de dibujos. Dos figuras se superponen, se separan y dejan un signo de interrogación en el cristal.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "mesa.I.modulo",
+      "funcion": "Asistente de figuras",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M01.piezas",
+      "funcion": "Una cinta de papel, un contador de pulsos, sellos con operaciones y ranuras numeradas. En cada paso aparece el total parcial.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M01",
+      "funcion": "Contador de pulsos",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M02.piezas",
+      "funcion": "Discos del mismo tamaño con un arco punteado como meta, bandeja de sectores rotulados por fracción y botón para superponer divisiones.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M02",
+      "funcion": "Obturador de sectores",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M03.piezas",
+      "funcion": "Dos depósitos con iconos distintos alimentan moldes de cartón. Una palanca repite un molde y dos números indican cuántas estrellas se han usado.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M03",
+      "funcion": "Orla de constelaciones",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M04.piezas",
+      "funcion": "Cuadrícula de −6 a +6 en ambos ejes. El origen está al centro. Hay clavijas móviles, líneas guía, espejo y vista previa de la figura.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M04",
+      "funcion": "Plantilla de coordenadas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M05.piezas",
+      "funcion": "Plano de 12 por 12 cuadritos de 1 cm de lado. Dos tiradores ajustan el ancho y alto enteros. Hay baldosas, una cinta graduada y un recorte interior opcional.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M05",
+      "funcion": "Marco graduado",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M06.piezas",
+      "funcion": "Disco con escala de 0° a 359° en sentido horario, cero arriba. Una aguja señala el inicio. Botones de 1°, 5° y 15°, inversión de sentido y copia de marcas.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M06",
+      "funcion": "Corona angular",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M07.piezas",
+      "funcion": "Dos platos comparan cantidades de remaches, sin contar el envase. Cada lado muestra cajas cerradas y remaches sueltos. Hay una bandeja de cancelación y un selector de valor.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M07",
+      "funcion": "Calibrador de remaches",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M08.piezas",
+      "funcion": "Mostrador con tarjetas de precios, una cuadrícula de cien celdas, fichas y dos bandejas para ahorro y pago. En comparación hay dos puestos, A y B.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M08",
+      "funcion": "Regla de porcentajes",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M09.piezas",
+      "funcion": "Tarjetas numeradas con cantidades de estrellas por prueba, gráfico de columnas y bandeja para repartir unidades. Hay botones para ordenar, agrupar y registrar una medida.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M09",
+      "funcion": "Visor de pruebas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.M10.piezas",
+      "funcion": "Planta 2D de pilas de cubos unitarios con alturas escritas de 0 a 5. Filas de delante hacia atrás y columnas de izquierda a derecha. Dos alzados y vista 3D giratoria opcional para descubrir cubos ocultos.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.M10",
+      "funcion": "Silueta del barrio",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F01.piezas",
+      "funcion": "Riel horizontal con escala en metros, relojes sobre las ventanas y una regla de tiempo debajo. Perillas enteras para los campos libres y botón Ensayar.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F01",
+      "funcion": "Riel sincronizado",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F02.piezas",
+      "funcion": "Barra sin peso con agujeros del 0 al 16. Un triángulo muestra el apoyo. Hay pesas etiquetadas en newtons, que miden fuerza, y un botón Soltar.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F02",
+      "funcion": "Soporte nivelado",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F03.piezas",
+      "funcion": "Elevador de juguete en corte lateral. Cuatro montajes predibujados con 1, 2, 3 o 4 tramos verticales que sostienen la cabina. Dinamómetro en newtons y cinta graduada en centímetros.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F03",
+      "funcion": "Elevador plegable",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F04.piezas",
+      "funcion": "Engranajes externos en fila con flechas, rayas de referencia y contador de vueltas. Los ejes se ajustan al tamaño de las ruedas. Un puente permite insertar una rueda intermedia.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F04",
+      "funcion": "Transmisión del disco",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F05.piezas",
+      "funcion": "Patín virtual sobre baldosas de igual largo. La textura indica el trabajo del roce por baldosa en fichas de energía. Un medidor muestra la energía de movimiento que queda.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F05",
+      "funcion": "Freno de láminas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F06.piezas",
+      "funcion": "Pantalla de ondas con eje horizontal de tiempo y eje vertical en marcas de señal. Manijas para frecuencia, amplitud y duración. Dos canales que se pueden superponer.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F06",
+      "funcion": "Visor de señales",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F07.piezas",
+      "funcion": "Panel virtual de pilas y lámparas. Cada casa tiene su propio circuito. Las letras de una ruta representan interruptores consecutivos. Dibuja las rutas de la misma casa como ramas paralelas antes de su lámpara.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F07",
+      "funcion": "Panel de luces",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F08.piezas",
+      "funcion": "Cuadrícula de 7 por 7. Origen abajo a la izquierda en (1,1). El haz entra desde la izquierda hacia la derecha por la fila indicada. Hay sensores fuera del borde y soportes dentro.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F08",
+      "funcion": "Codo de reflejos",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F09.piezas",
+      "funcion": "Mesa de perfil. Una fuente puntual en cero, una silueta perpendicular a la mesa y una pantalla paralela a la silueta. Dos rayos dibujados rozan los extremos de la figura.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F09",
+      "funcion": "Guía de ampliación",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.F10.piezas",
+      "funcion": "Tres focos sobre un disco oscuro. Cada canal tiene símbolo, letra, cifra y barra. Un carril admite un filtro por vez. A la derecha aparecen la muestra y tres medidores.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.F10",
+      "funcion": "Cabezal tricolor",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q01.piezas",
+      "funcion": "Tres viñetas muestran hielo, agua líquida y vapor invisible bajo una lupa de partículas. Hay flechas con nombres y una tira de escenas. La leyenda indica origen y destino de cada flecha.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q01",
+      "funcion": "Ventana de niebla",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q02.piezas",
+      "funcion": "Un molde por molécula, fichas con símbolos y formas, un cajón de repuestos y un contador de copias. H es hidrógeno, O es oxígeno, N es nitrógeno y C es carbono.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q02",
+      "funcion": "Juego de sellos",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q03.piezas",
+      "funcion": "Portamuestras con grupos separados por círculos. Cada círculo encierra una molécula. Tres bandejas rotuladas, una pinza, una reserva y una casilla de descarte.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q03",
+      "funcion": "Archivo de partículas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q04.piezas",
+      "funcion": "Balanza de dos platos, sobres cerrados, pesas virtuales de gramos enteros y una vista ampliada del contenido. El sobre incluye todos los restos.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q04",
+      "funcion": "Balanza de bolsillo",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q05.piezas",
+      "funcion": "Una cinta transporta fichas con tres atributos binarios. El imán retiene las magnéticas, la malla las grandes y el rodillo adherente las pegajosas. Cada máquina tiene dos cajones, retiene y pasa.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q05",
+      "funcion": "Separador de escamas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q06.piezas",
+      "funcion": "Una cubeta virtual con vasitos de agua, cuentas de un tinte ficticio, lupa y contadores. Cada vasito admite hasta la cantidad indicada de cuentas disueltas. No cambia la temperatura.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q06",
+      "funcion": "Borde de cristal",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q07.piezas",
+      "funcion": "Tiras virtuales con seis alturas numeradas desde la base. Cada banda tiene una trama. La referencia está a la izquierda, la muestra al centro y el banco de tintas a la derecha.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q07",
+      "funcion": "Muestrario de bandas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q08.piezas",
+      "funcion": "Los depósitos muestran unidades de tinte y casillas de volumen final. El visor por casilla reparte las unidades en partes iguales. Un dial agrega solo agua y los cartuchos son indivisibles.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q08",
+      "funcion": "Comparador de tintes",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q09.piezas",
+      "funcion": "Dos escenarios con moldes de letras ficticias X, Y y Z. Debajo hay perillas de 1 a 6 y contadores por símbolo. Cada perilla repite el grupo completo de su columna.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q09",
+      "funcion": "Telón de partículas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.Q10.piezas",
+      "funcion": "Diez láminas de fantasía con nombres de catálogo y propiedades medidas. Rayas R, V y A representan luz roja, verde y azul. Hay ranuras para base y cubierta exterior, un rodillo de prueba y un monedero.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.Q10",
+      "funcion": "Estuche de láminas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P01.piezas",
+      "funcion": "Placa 2D de 5 × 5 con columnas hacia la derecha y filas hacia abajo desde (1,1). Hay una chispa, un enchufe, muros y una cinta de flechas con botones Paso y Borrar.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P01",
+      "funcion": "Riel de la chispa",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P02.piezas",
+      "funcion": "Dos cintas horizontales, modelo arriba y ensayo abajo. Encaja formas dentro de marcos Repetir, ajusta el contador y pulsa Tejer. Cada vuelta deja una costura numerada.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P02",
+      "funcion": "Carrete de repetición",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P03.piezas",
+      "funcion": "Un dial entero de 0 a 60 y vagones con cambios. Sobre cada enganche hay un visor para el valor de la rueda. En calibración, varias ruedas idénticas reciben entradas distintas.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P03",
+      "funcion": "Dial de memoria",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P04.piezas",
+      "funcion": "Una rampa de fichas numeradas de 0 a 20 termina en una bifurcación con letreros Sol y Luna. Un tercer carril Estrella aparece al instalar otra compuerta.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P04",
+      "funcion": "Compuerta de brillo",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P05.piezas",
+      "funcion": "Interruptores A, B y, al final, C. Puertas encajables, fichas NO para invertir entradas y una tabla de ensayos. Un 1 es una luz encendida y un 0 es una luz apagada.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P05",
+      "funcion": "Pestillo lógico",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P06.piezas",
+      "funcion": "Una partitura 2D de 0 a 12 pulsos, con filas A, B y C. Las manos marcan toques y las campanas marcan respuestas. Cada evento se representa con un par [pulso, letra].",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P06",
+      "funcion": "Reloj de campanas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P07.piezas",
+      "funcion": "Tira de hasta nueve páginas numeradas desde 1. Cada página lleva una forma. Hay fichas de consulta y cuatro herramientas con ranuras de posición y, cuando corresponda, forma.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P07",
+      "funcion": "Tambor de páginas",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P08.piezas",
+      "funcion": "Mesa 2D con un molde F, casillas de figura fija y una ficha x de contorno punteado. Cada pedido ocupa su fila. En el último tramo hay un segundo molde G y una bandeja intermedia.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P08",
+      "funcion": "Prensa de funciones",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P09.piezas",
+      "funcion": "Cuatro discos rotulados con el estado, una ficha móvil y tres botones de evento. La tabla muestra la fila del estado actual y la columna de cada botón. En modo conjunto aparecen dos tableros enlazados.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P09",
+      "funcion": "Selector de estados",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.P10.piezas",
+      "funcion": "Dos bancos 2D, plano y prototipo. Cada uno tiene cuatro visores numerados. Introduce fichas enteras de 0 a 10 y pulsa Paso. Una bandeja permite guardar las entradas de prueba.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.P10",
+      "funcion": "Banco de verificación",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I01.piezas",
+      "funcion": "Bandeja 2D con sellos de borde liso o dentado, fondo con textura y puntos contables. La lupa amplía la ficha y lee sus rasgos en voz alta.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I01",
+      "funcion": "Lupa de anotación",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I02.piezas",
+      "funcion": "Plano 2D de 0 a 10. Cada dibujo se ubica por cantidad de puntas y curvas. Una cruz marca la consulta y las fichas de archivo llevan su etiqueta.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I02",
+      "funcion": "Mapa de vecinos",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I03.piezas",
+      "funcion": "Ramas 2D con preguntas intercambiables y hojas de luz. Cada rasgo vale 1 si está presente y 0 si falta. Un panel de ejemplos muestra la acción deseada.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I03",
+      "funcion": "Selector de guiños",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I04.piezas",
+      "funcion": "Mesa 2D con postales. El reverso muestra el negativo original, la clase y la versión. Dos sobres guardan lo usado para aprender y lo reservado para evaluar.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I04",
+      "funcion": "Sobre de prueba",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I05.piezas",
+      "funcion": "Cinta 2D con fotogramas, puntuación de 0 a 9 y una pestaña que revela si hay estrella. Umbral deslizante y casilleros de recuento.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I05",
+      "funcion": "Timbre regulable",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I06.piezas",
+      "funcion": "Ventanas 2D con condiciones simuladas, filas de fichas y barras divididas en partes iguales. Un visor permuta entre recuentos y proporciones.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I06",
+      "funcion": "Visor de cobertura",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I07.piezas",
+      "funcion": "Cinta de palabras 2D. Cada tarjeta revela flechas hacia la palabra siguiente. FIN indica cierre. Un contador muestra cuántas veces se vio cada pareja al pedir una pista.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I07",
+      "funcion": "Cinta de versos",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I08.piezas",
+      "funcion": "Tocadiscos 2D con seis grabaciones de dos rasgos cada una y perfil ficticio de cuatro deslizadores. Los gestos Más y Menos actúan solo en esta mesa.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I08",
+      "funcion": "Dial de descubrimiento",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I09.piezas",
+      "funcion": "Pupitre 2D de actas ficticias, borrador del asistente en tiras de campo y valor, tres sellos de revisión y un tablero de edición por fichas.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I09",
+      "funcion": "Sello de evidencia",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "banco.I10.piezas",
+      "funcion": "Sobres 2D con tarjetas ficticias, permisos por uso, avisos de retiro y una luz de revisión humana. La pantalla de estreno muestra una maqueta privada del resultado.",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    },
+    {
+      "alias": "premio.I10",
+      "funcion": "Llave del asistente",
+      "ruta": null,
+      "atlas": null,
+      "pivote": null,
+      "tamano_logico": null,
+      "estado": "por vincular"
+    }
+  ]
+}

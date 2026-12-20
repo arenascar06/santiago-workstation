@@ -1,0 +1,16 @@
+{
+  "mq-inicio": "Elige una pieza de la caja para empezar la pista.",
+  "mq-motor": "Agrega un motor por cada ocho piezas de la pista.",
+  "mq-bateria": "Agrega una batería para tener treinta puntos más de energía.",
+  "mq-ahorro": "Como ya usas todas las baterías, busca piezas que gasten menos.",
+  "mq-orden": "Compara el orden de las piezas con el encargo de la derecha.",
+  "mq-pasos": "Pulsa Paso a paso para probar una pieza a la vez.",
+  "mq-pausa": "Pulsa Pausar para observar la pieza que se enciende.",
+  "mq-seguir": "Pulsa Seguir para continuar o Reiniciar para editar.",
+  "mq-meta": "Elige el siguiente reto en el menú de misiones.",
+  "mq-plano": "Elige una pieza y un color y luego toca el plano.",
+  "mq-encaje": "Si el borde no está verde, pulsa Girar o busca otro espacio.",
+  "mq-mover": "Usa Elegir para mover una pieza o quitarla de la mesa.",
+  "mq-vista": "Arrastra el papel o pulsa Ver todo para centrar tu diseño.",
+  "mq-prueba": "Cuando termines de observar el movimiento, pulsa Detener."
+}

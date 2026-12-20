@@ -1,0 +1,213 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+async function probar(browser,dir){
+ fs.mkdirSync(dir,{recursive:true});
+ const viewport={width:1366,height:768};
+ const context=await browser.newContext({viewport,deviceScaleFactor:1,offline:true});
+ const page=await context.newPage();
+ const pruebas=[],errores=[],muestras=[];
+ const evidencia={viewport,navegador:browser.version(),pruebas,errores,muestras,
+  limites:'Muestras de requestAnimationFrame de cuatro segundos durante una simulación del juego en este navegador. Miden oportunidades de dibujo. No cuentan cuadros físicos presentados ni validan otra GPU, otro equipo o partidas completas.'};
+ const registrar=()=>fs.writeFileSync(path.join(dir,'ampliacion.json'),JSON.stringify(evidencia,null,2));
+ page.on('pageerror',e=>errores.push(e.message.slice(0,300)));
+ page.on('request',req=>{if(/^https?:/.test(req.url()))errores.push('Se intentó abrir '+req.url().slice(0,125))});
+ const foto=nombre=>page.screenshot({path:path.join(dir,nombre+'.png')});
+ async function abrir(j){
+  await page.evaluate(indice=>new Promise((resolve,reject)=>{
+   const limite=setTimeout(()=>reject(Error('No se abrió la actividad '+indice)),16000);
+   const game=document.getElementById('game');
+   function cargado(){
+    if(game.contentDocument?.URL==='about:srcdoc'&&game.contentDocument?.body?.childElementCount){
+     game.removeEventListener('load',cargado);clearTimeout(limite);resolve(true);
+    }
+   }
+   game.addEventListener('load',cargado);
+   window.openGame(indice);
+  }),j);
+  const f=await (await page.locator('#game').elementHandle()).contentFrame();
+  assert.ok(f);
+  await f.evaluate(async()=>{await document.fonts.ready});
+  return f;
+ }
+ async function medir(frame,actividad,selector,indicador){
+  const muestra=await frame.evaluate(({selector,indicador})=>new Promise((resolve,reject)=>{
+   const deltas=[];
+   let t0,prev,visible=true,activo=true;
+   const inicio=document.querySelector(indicador)?.textContent;
+   const timeout=setTimeout(()=>reject(Error('No se completó la medición de animación')),14000);
+   function avanzar(t){
+    visible=visible&&!document.hidden;
+    activo=activo&&!!document.querySelector(selector);
+    if(prev!=null)deltas.push(t-prev);
+    else t0=t;
+    prev=t;
+    if(t-t0<4200){requestAnimationFrame(avanzar);return}
+    clearTimeout(timeout);
+    deltas.sort((a,b)=>a-b);
+    const ms=t-t0,n=deltas.length,p95=deltas[Math.ceil(n*.95)-1];
+    resolve({visible,activo,duracionMs:+ms.toFixed(1),intervalos:n,fps:+(1000*n/ms).toFixed(2),
+     p95Ms:+p95.toFixed(2),maxMs:+deltas.at(-1).toFixed(2),
+     intervalosSobre34ms:deltas.filter(v=>v>34).length,inicio,fin:document.querySelector(indicador)?.textContent});
+   }
+   requestAnimationFrame(avanzar);
+  }),{selector,indicador});
+  muestras.push({actividad,...muestra});
+  registrar();
+  assert.ok(muestra.visible&&muestra.activo,actividad+' debe seguir activa y visible durante toda la muestra');
+ }
+ try{
+  const url=pathToFileURL(path.join(__dirname,'..','El taller de los inventos de Santiago.html')).href;
+  await page.goto(url,{waitUntil:'load',timeout:90000});
+  await page.bringToFront();
+  evidencia.agente=await page.evaluate(()=>navigator.userAgent);
+  const progreso=j=>page.evaluate(i=>window.progress(i),j);
+  const aparatos=await abrir(7);
+  const premios=await progreso(7);
+  assert.match(await aparatos.locator('#tip').textContent(),/Santiago|pieza/i);
+  await foto('tutor-aparatos');
+  await aparatos.locator('#example').click();
+  assert.match(await aparatos.locator('#title').textContent(),/Howard/);
+  for(const [slot,choice] of [1,0,0].entries()){
+   await aparatos.locator(`[data-slot="${slot}"][data-choice="${choice}"]`).click();
+  }
+  await aparatos.locator('#run').click();
+  await aparatos.locator('#result').filter({hasText:'Práctica superada'}).waitFor({timeout:15000});
+  await foto('practica-aparatos');
+  assert.deepEqual(await progreso(7),premios);
+  await aparatos.locator('#example').click();
+  assert.doesNotMatch(await aparatos.locator('#title').textContent(),/Howard/);
+  assert.equal(await aparatos.locator('[data-slot][aria-pressed="true"]').count(),0);
+  pruebas.push('Aparatos · práctica de Howard sin premio ni cambios de piezas');
+  const circuitos=await abrir(3);
+  const sellos=await progreso(3);
+  assert.match(await circuitos.locator('#coachText').textContent(),/Santiago|pieza/i);
+  await circuitos.locator('#example').click();
+  assert.match(await circuitos.locator('#level').textContent(),/Howard/);
+  await circuitos.locator('#help').click();
+  assert.ok((await circuitos.locator('#hint p').textContent()).trim().length>5);
+  await foto('ayuda-circuitos');
+  await circuitos.locator('#example').click();
+  assert.doesNotMatch(await circuitos.locator('#level').textContent(),/Howard/);
+  assert.deepEqual(await progreso(3),sellos);
+  pruebas.push('Circuitos · ayuda, ejemplo y regreso sin premio');
+  const hangar=await abrir(5);
+  await hangar.locator('#contracts').click();
+  assert.equal(await hangar.locator('[data-contract]').count(),18);
+  assert.ok(await hangar.locator('[data-contract="1"]').isDisabled());
+  await foto('contratos-hangar');
+  const modelos=['0010100000','1121210210','0102020000'];
+  for(const [i,modelo] of modelos.entries()){
+   await hangar.locator(`[data-contract="${i}"]`).click();
+   for(const [n,valor] of [...modelo].entries()){
+    await hangar.locator('#parts button').nth(n).click();
+    await hangar.locator('#choices button').nth(Number(valor)).click();
+   }
+   if(i===0)await hangar.locator('#photo').click();
+   await hangar.locator('#run').click();
+   if(i===0){
+    await medir(hangar,'Hangar · Exploradores','#skip:not([hidden])','#badge');
+    assert.notEqual(muestras.at(-1).inicio,muestras.at(-1).fin);
+    await foto('simulacion-hangar');
+   }
+   await hangar.locator('#skip').click();
+   await hangar.locator('#contractsDialog[open]').waitFor();
+   assert.match(await hangar.locator('#brief').textContent(),/Entrega completada/);
+   assert.ok(await hangar.locator(`[data-contract="${i+1}"]`).isEnabled());
+  }
+  await foto('contrato-1-completo');
+  await hangar.locator('#closeBoard').click();
+  assert.equal((await progreso(5)).some(Boolean),false);
+  pruebas.push('Hangar · primer contrato completo con tres diseños y tres entregas sin alterar las misiones');
+  const maquinas=await abrir(6);
+  await maquinas.locator('#journey').click();
+  assert.match(await maquinas.locator('#number').textContent(),/Etapa 1 de 12/);
+  await maquinas.locator('[data-part="cinta"]').click();
+  await maquinas.locator('[data-part="camara"]').click();
+  await maquinas.locator('#play').click();
+  await maquinas.locator('#next').waitFor({timeout:14000});
+  assert.match(await maquinas.locator('#journey').textContent(),/1\/12/);
+  await foto('campana-maquinas');
+  await maquinas.locator('#next').click();
+  assert.match(await maquinas.locator('#number').textContent(),/Etapa 2 de 12/);
+  assert.equal((await progreso(6)).some(Boolean),false);
+  pruebas.push('Máquinas · La primera chispa desbloquea Control de tráfico sin alterar los retos clásicos');
+  // La primera etapa dura menos de cuatro segundos. El lavado de cinco ratones mantiene la máquina en marcha.
+  await maquinas.locator('#mission').selectOption('0');
+  for(let i=0;i<2;i++)await maquinas.locator('[data-part="cinta"]').click();
+  await maquinas.locator('#play').click();
+  await medir(maquinas,'Máquinas · Lavado y secado','#mission:disabled','#position');
+  assert.notEqual(muestras.at(-1).inicio,muestras.at(-1).fin);
+  await foto('simulacion-maquinas');
+  await maquinas.locator('#reset').click();
+  let sala=await abrir(9);
+  const secciones=['Mi taller','Crear una idea','Diario','Álbum','Biblioteca','Glosario','Historia','patentes','Guía del profesor'];
+  const ver=i=>sala.locator(`[data-page="${i}"]`).click();
+  const certificado={name:'Lámpara de bolsillo',problem:'Alumbrar el camino',how:'Un sensor abre el circuito con luz.',novel:'Ajuste para leer en la feria'};
+  const nota={guess:'Con más piezas gastará más energía.',result:'La segunda cinta consume un punto más.'};
+  for(const [i,nombre] of secciones.entries()){
+   await ver(i);
+   assert.ok((await sala.locator('#page').innerText()).toLowerCase().includes(nombre.toLowerCase()),nombre);
+   if(i===0)assert.equal(await sala.locator('[data-room]').count(),8);
+   if(i===1){
+    nota.question=await sala.locator('#challenge').textContent();
+    await foto('sala-1');
+    await sala.locator('#useIdea').click();
+    assert.equal(await sala.locator('#question').inputValue(),nota.question);
+    continue;
+   }
+   if(i===2){
+    for(const k of ['guess','result'])await sala.locator('#'+k).fill(nota[k]);
+    await sala.locator('#saveNote').click();
+    assert.match(await sala.locator('#live').textContent(),/guardada/);
+   }
+   if(i===3)await sala.locator('.files img').first().waitFor();
+   if(i===4){
+    await sala.locator('#step').click();
+    assert.equal(await sala.locator('#timeline').inputValue(),'10');
+   }
+   if(i===5){
+    await sala.locator('#search').fill('energia');
+    assert.match(await sala.locator('#terms').textContent(),/Energía/);
+   }
+   if(i===7){
+    for(const [k,v] of Object.entries(certificado))await sala.locator('#'+k).fill(v);
+    await sala.locator('#stamp').click();
+    await sala.locator('#dialog[open]').waitFor();
+    assert.equal(await sala.locator('#dialog h2').textContent(),certificado.name);
+    await foto('sala-certificado');
+    await sala.locator('#dialog').getByRole('button',{name:'Volver'}).click();
+   }
+   await foto('sala-'+i);
+  }
+  pruebas.push('Sala · nueve vistas, idea al diario, álbum, biblioteca por pasos, glosario y patente');
+  await page.reload({waitUntil:'load',timeout:90000});
+  sala=await abrir(9);
+  await ver(2);
+  await sala.locator('button.frame').first().click();
+  for(const [k,v] of Object.entries(nota))assert.equal(await sala.locator('#'+k).inputValue(),v);
+  await ver(7);
+  await sala.locator('button.frame').first().click();
+  const leido=await sala.locator('#dialog').textContent();
+  for(const v of Object.values(certificado))assert.ok(leido.includes(v));
+  await sala.locator('#dialog').getByRole('button',{name:'Volver'}).click();
+  const recarga=await abrir(6);
+  assert.match(await recarga.locator('#journey').textContent(),/1\/12/);
+  const sellado=await abrir(5);
+  assert.match(await sellado.locator('#contracts').textContent(),/3\/18/);
+  assert.deepEqual(await progreso(3),sellos);
+  assert.deepEqual(await progreso(7),premios);
+  pruebas.push('Recarga · texto íntegro de la nota y la patente, avances separados y prácticas sin premios');
+  assert.deepEqual(errores,[]);
+  console.log('Edge · ampliación y sala de control',JSON.stringify(muestras));
+ }catch(err){
+  errores.push(err.message.slice(0,450));
+  await foto('fallo-ampliacion').catch(()=>{});
+  throw err;
+ }finally{
+  registrar();await context.close();
+ }
+}
+module.exports=probar;

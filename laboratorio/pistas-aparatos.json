@@ -1,0 +1,20 @@
+{
+  "ap-elegir": "Santiago, lee qué hace cada pieza. Elige una de abajo.",
+  "ap-colocar": "Toca el lugar del tablero donde quieres poner la pieza.",
+  "ap-amarillo": "Busca el borde naranja y toca el círculo amarillo.",
+  "ap-verde": "Ahora toca el círculo verde que está justo a su derecha.",
+  "ap-extensor": "Elige Extensor para que la luz dure un paso más.",
+  "ap-probar": "Pulsa Probar para ver si tu aparato cumple la meta.",
+  "ap-mirar": "Sigue el paso amarillo. ¿Qué hace ahora tu aparato?",
+  "ap-seguir": "Pulsa Seguir para ver los pasos que faltan.",
+  "ap-fallo": "Busca la primera cruz. Cambia una pieza y prueba otra vez.",
+  "ap-bien": "¡Lo lograste! Ya puedes probar otro reto.",
+  "ap-pila": "Pulsa Pila llena para darle energía a la luz.",
+  "ap-frio": "Elige Solo en frío para que la luz se apague al calentarse.",
+  "ap-luz": "Pulsa Bombilla para convertir la energía en luz.",
+  "ap-ruta": "Elige una ruta. La primera es la más fácil para empezar.",
+  "ap-zona": "Prepara el auto. Pulsa Elegir zona y busca la bandera.",
+  "ap-distinto": "Cambia una pieza de tu auto. La pintura sola no cuenta.",
+  "ap-mismo": "Usa el auto del primer tramo. Toca la pista para recuperarlo.",
+  "ap-ajuste": "Lee qué falta y ajusta tu auto antes de volver a la pista."
+}

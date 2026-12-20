@@ -1,0 +1,211 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hangar · Taller Remake</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0b343e;font-family:'Trebuchet MS','Segoe UI',sans-serif;color:#103d48;--ink:#103d48;--paper:#fff9e9}
+#cabina{width:1366px;height:768px;position:absolute;top:50%;left:50%;transform-origin:center;background:radial-gradient(ellipse at 50% 0%,#fcf3d9,#f0dfb8)}
+button,a{font:inherit;color:inherit;border:none;background:none;text-decoration:none;cursor:pointer;font-weight:700;transition:background .15s,transform .15s}button:hover:not(:disabled),a:hover{transform:translateY(-2px)}button:focus-visible,a:focus-visible{outline:4px solid #009fbe;outline-offset:3px}button:disabled{cursor:default}
+header,.row,.heading,nav,.options,button,a,.stats{display:flex;align-items:center}header{height:92px;background:linear-gradient(#124a57,#0e3845);color:#fff6dd;padding:0 31px;border-bottom:5px solid #cc8b3c;gap:21px}
+header a{border:1.5px solid #77a4a5;border-radius:10px;gap:8px;padding:12px 15px;font-size:18px}header a:hover,nav button:hover:not(:disabled){background:#256172}
+h1,h2,p,h3{margin:0}h1{font-size:34px;letter-spacing:-1px}small,.caps{font-size:14px;text-transform:uppercase;font-weight:800;letter-spacing:1.9px}small{color:#ffcb75}.heading{gap:12px}.heading>svg{width:55px;height:55px}
+nav{margin-left:auto;gap:10px}nav button{border-radius:12px;padding:10px 14px 10px 11px;gap:8px;color:#fdf7df;font-size:18px;border:1px solid #679196}
+nav i{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#082d38;color:#f6e3bf;font: bold 18px Arial}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:#ffcf72;color:#103d48;border-color:#ffcf72}nav .ok i{background:#147268;color:white}
+.row{margin:19px 30px 0;gap:18px;align-items:stretch}#escena,aside,.panel{overflow:hidden;border-radius:22px;border:3px solid var(--ink);box-shadow:0 5px 0 #ad966d;background:var(--paper)}#escena{position:relative;width:894px;height:424px;background:#a0e2db}#escena>svg{display:block;width:100%;height:100%}
+#hud{position:absolute;bottom:0;left:0;right:0;height:47px;display:flex;align-items:center;background:#103c49;color:#fff6dc;padding:0 18px;gap:16px;font-weight:bold;font-size:18px;font-variant-numeric:tabular-nums}
+#hud svg{width:24px;height:24px}#hud span{min-width:112px}#hud #speed{min-width:97px}#hud #chrono{min-width:70px}#hud b{font-size:22px;color:#ffd17d}
+#rail{height:12px;flex:auto;border-radius:12px;background:#062831;box-shadow:0 1px 0 #4d7380;overflow:hidden}#rail div{height:100%;background:repeating-linear-gradient(110deg,#ffc354 0 10px,#f7ac44 10px 18px);width:0}
+#surface{position:absolute;top:16px;left:18px;padding:8px 14px;color:#fff8de;background:#103d48;border-radius:30px;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:bold}#surface:before{content:'';height:10px;width:10px;background:#ffbf53;border-radius:50%}
+aside{flex:1;display:flex;flex-direction:column;padding:22px 24px 19px}
+#level{color:#a34222}h2{font-size:32px;letter-spacing:-.8px;margin:4px 0 4px}#goal{font-size:19px;line-height:1.28;min-height:74px}
+.stats{justify-content:space-between;border-block:2px dotted #c9b992;padding:12px 0;margin:10px 0 14px;text-align:center}
+.stats div{width:33%;font-size:15px;color:#435c5a;font-weight:bold}.stats div+div{border-left:1px solid #d8c9a8}.stats strong{color:var(--ink);font-size:20px;display:block;margin-bottom:4px}.stats strong.bad{color:#b33221}
+#hint{background:#dfefdf;padding:12px 14px;border-radius:13px;flex:1;border-left:5px solid #30806c}#hint h3{font-size:19px;margin-bottom:5px}#hint p{font-size:17px;line-height:1.27}#hint.no{background:#ffe5c8;border-color:#d86431}#hint.ok{background:#ceedd6;border-color:#147058}
+.panel{margin:19px 30px 0;display:grid;grid-template-columns:1fr 1fr 1fr 259px;height:192px;padding:18px 0;background:linear-gradient(#fffae9,#f9efd6)}
+.panel section{padding:0 18px;border-right:1px solid #d6c59f}.panel section h3{display:flex;align-items:baseline;gap:8px;font-size:21px;margin-bottom:10px}.panel section span{font-size:15px;color:#5b6963;font-weight:normal;margin-left:auto}
+.options{gap:8px}.options button{flex:1;flex-direction:column;gap:5px;font-size:17px;position:relative;border:2px solid #cebd9c;box-shadow:0 3px 0 #cebd9c;border-radius:13px;background:#fffcef;padding:9px 0 8px;min-height:104px;justify-content:center}
+.options svg{width:68px;height:52px;overflow:visible}.options button[aria-pressed=true]{border-color:#116659;background:#d3efe0;box-shadow:0 3px 0 #116659}
+.options button[aria-pressed=true]:after{content:'✓';position:absolute;right:4px;top:4px;width:20px;height:20px;line-height:20px;border-radius:20px;background:#146455;color:white;font-size:14px}
+#actions{padding:6px 19px 0;display:flex;flex-direction:column;gap:13px}#actions button{justify-content:center;gap:11px;border-radius:14px}#go{height:83px;color:white;font-size:25px;background:linear-gradient(#e44624,#bf3019);box-shadow:0 5px 0 #812917;border:2px solid #89280f}#go.next{background:linear-gradient(#147f70,#106050);border-color:#174b40;box-shadow:0 5px 0 #153e34}
+#again{font-size:18px;height:45px;color:#295760}#again:hover{background:#ebdfc1}#again svg{width:23px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#hud{gap:12px;font-size:16px}#hud span{min-width:90px}#hud b{font-size:19px}#rail{max-width:195px}#hud #dist{min-width:128px}
+#sound{padding:8px 11px;border:1px solid #78a2a0;border-radius:10px;justify-content:center;width:118px;font-size:15px}#sound[aria-pressed=true]{background:#216452}#sound:hover{background:#346373}#goal{min-height:72px}#hint p{font-size:16.8px}#hint h3{font-size:18px}#hint{padding:11px 13px}.options svg{width:74px}#hint p{line-height:1.23}nav button{font-size:17px}#surface{font-size:16px}
+</style></head><body><div id="cabina">
+<header><a href="../Inicio.html">← Inicio</a>
+<div class="heading"><svg viewBox="0 0 64 64" fill="#ffca70"><g transform="rotate(35 32 32)"><path d="M29 5q3-7 6 0l2 17 23 14v6l-24-7-1 16 8 6v4l-11-3-11 3v-4l8-6-1-16-24 7v-6l23-14Z"/></g></svg><div><small>Taller de Santiago</small><h1>Hangar de vuelo</h1></div></div>
+<nav aria-label="Pruebas"></nav><button id="sound" aria-pressed="false">Sonido · No</button></header>
+<main><div class="row"><div id="escena">
+<svg viewBox="0 0 888 418" role="img" aria-label="Avión biplano dorado con alas rojas en una pista entre montañas.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2d94bd"/><stop offset=".58" stop-color="#94e0dc"/><stop offset="1" stop-color="#ffe7ab"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe299"/><stop offset=".15" stop-color="#fff2b8"/><stop offset=".38" stop-color="#ffbf3d"/><stop offset=".69" stop-color="#e39b24"/><stop offset=".92" stop-color="#ac581f"/><stop offset="1" stop-color="#77341d"/></linearGradient>
+<linearGradient id="red" x2=".06" y2="1"><stop stop-color="#ff9d61"/><stop offset=".25" stop-color="#fb5331"/><stop offset=".67" stop-color="#d4271f"/><stop offset="1" stop-color="#8d1f19"/></linearGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#ebfff5"/><stop offset=".3" stop-color="#72d9dd"/><stop offset="1" stop-color="#155572"/></linearGradient>
+<radialGradient id="sun"><stop offset=".68" stop-color="#fffbd5"/><stop offset=".69" stop-color="#ffedb0" stop-opacity=".7"/><stop offset="1" stop-color="#ffefb4" stop-opacity="0"/></radialGradient>
+<g id="cloud" fill="#fffae2"><path d="M0 0q5-13 27-13c7-24 29-30 54-12q33-61 67 1 32-8 45 19l23 5Z"/><path d="M10 6h100M145 7h35" stroke="#fff6df" stroke-width="3" stroke-linecap="round"/></g>
+<pattern id="skyline" width="950" height="320" patternUnits="userSpaceOnUse">
+<path fill="#76b5b0" d="M0 218l109-100 81 68 73-53 99 83 142-118 84 82 81-46 88 61 63-43 130 66v100H0Z"/>
+<path fill="#e3f2d7" d="m50 172 59-54 47 40-43-17-20 17-8-5Zm390-21 64-53 53 52-34-13-11 11-15-20-23 20-8-9Z"/>
+<path fill="#498e8a" d="M0 240Q170 134 350 245T680 204Q795 135 950 240V320H0Z"/>
+<path fill="#5d9978" d="M0 244Q146 290 293 225T610 240Q740 183 950 244V319H0Z"/>
+<path fill="#92ad63" d="M0 260Q110 220 270 266T600 254Q735 225 950 260v56H0Z"/>
+</pattern>
+<g id="pine"><path d="M0 0v-46" stroke="#5c5037" stroke-width="6"/><path d="M0-63-16-27h7L-21-7H21L9-27h7Z" fill="#22605c"/><path d="M0-63-16-27h7L-21-7H0Z" fill="#317759"/></g>
+<pattern id="trees" width="395" height="314" patternUnits="userSpaceOnUse"><use href="#pine" x="45" y="294"/><use href="#pine" transform="translate(81 298) scale(.8)"/><use href="#pine" transform="translate(118 294) scale(1.3)"/><use href="#pine" transform="translate(266 291) scale(.8)"/></pattern>
+<pattern id="stripe" width="124" height="40" patternUnits="userSpaceOnUse"><path d="M8 19h78" stroke="#f7ecd4" stroke-width="7"/></pattern>
+<g id="wheel"><path d="M-15-31 1 0 18-41" fill="none" stroke="#183640" stroke-width="6"/><circle r="15" fill="#152937" stroke="#0a1820" stroke-width="2"/><circle r="10" fill="#344c50"/><circle r="7" fill="url(#gold)"/><circle r="3" fill="#753716"/></g>
+<g id="blade"><path d="M-5 1Q-22-54-5-81Q13-90 4-39L3 1Z" fill="#643523" stroke="#49271c" stroke-width="2"/><path d="M-10-70q3-20 14-9l1 9Z" fill="#ffd995"/><path d="M-9-61q-5 23 3 48" fill="none" stroke="#925736" stroke-width="3"/></g>
+</defs>
+<rect width="888" height="374" fill="url(#sky)"/><circle cx="714" cy="80" r="75" fill="url(#sun)"/>
+<g id="clouds" opacity=".9"><use href="#cloud" x="25" y="127"/><use href="#cloud" transform="translate(368 69) scale(.65)"/><use href="#cloud" x="756" y="124"/><use href="#cloud" x="1025" y="127"/><use href="#cloud" transform="translate(1368 69) scale(.65)"/></g>
+<rect width="888" height="315" fill="url(#skyline)"/><rect width="888" height="304" fill="url(#trees)"/>
+<path d="M0 296h888v78H0Z" fill="#638355"/><path d="M0 311h888v54H0Z" fill="#506972"/><path d="M0 314h888M0 362h888" stroke="#e4c48b" stroke-width="4"/><rect width="888" y="323" height="37" fill="url(#stripe)"/>
+<g id="wind"><path d="M103 306V175" stroke="#225061" stroke-width="6"/><circle cx="103" cy="175" r="7" fill="#efb950"/><path d="m106 181 87 25-2 13-85-9Z" fill="#f65527" stroke="#a43e21"/><path d="m122 186 15 4-2 23-16-2Zm30 9 15 4-3 17-15-2Z" fill="#fff6d2"/></g>
+<g id="mark"><path d="M0 306V166" stroke="#284352" stroke-width="4"/><path d="M0 167h73l-10 14 10 14H0Z" fill="#f5b443" stroke="#6f4722" stroke-width="2"/><text id="marker" text-anchor="middle" x="31" y="187" font-size="15" font-weight="bold" fill="#402d17"></text></g>
+<ellipse id="shadow" rx="181" ry="9" fill="#071e26" opacity=".4"/>
+<g id="plane" stroke-linejoin="round" stroke-linecap="round">
+<g id="backwing"></g>
+<use href="#wheel" x="110" y="62"/>
+<path d="M-168-9Q-189-23-190-71Q-171-100-139-29L-128-6Z" fill="url(#red)" stroke="#81291d" stroke-width="2"/>
+<circle cx="-173" cy="-49" r="12" fill="#ffefd5"/><circle cx="-173" cy="-49" r="8" fill="#14607a"/><circle cx="-173" cy="-49" r="4" fill="#ffc04c"/>
+<path d="M-172-21Q-68-28 39-51L116-48V42Q48 48-162-3Z" fill="url(#gold)" stroke="#8b481e" stroke-width="2.4"/>
+<path d="M-150-16Q-83-20-19-32" fill="none" stroke="#fff0ad" stroke-width="3"/>
+<path d="M-148-14l-55 10q-17 6 5 8l51-8 16-8Z" fill="url(#red)" stroke="#9e3320" stroke-width="2"/>
+<path d="M-131-4l-5 8" stroke="#37322c" stroke-width="3"/><circle cx="-137" cy="8" r="6" fill="#273843"/>
+<path d="M-37-36Q-34-73-9-75Q21-78 31-48Q3-35-37-36Z" fill="url(#glass)" stroke="#24434a" stroke-width="3"/>
+<path d="M-30-56Q-22-69-8-69" fill="none" stroke="#e5ffff" stroke-width="4"/>
+<path d="M-47-36Q-4-36 35-48" stroke="#873924" fill="none" stroke-width="6"/>
+<g id="battery"></g>
+<g id="engine"></g>
+<use href="#wheel" x="62" y="68"/>
+<g id="nearwing"></g>
+<g id="rotor" transform="translate(159 -4)"><g id="spin"><use href="#blade"/><use href="#blade" transform="rotate(180)"/></g><circle r="17" fill="url(#gold)" stroke="#703819" stroke-width="2"/><path d="M-9-6Q-4-14 9-8" fill="none" stroke="#fff2ad" stroke-width="3"/></g>
+</g></svg>
+<div id="surface"></div><div id="hud"><span id="dist"></span><span id="speed"></span><span id="alt"></span><span id="time"></span><span id="energy"></span><div id="rail"><div></div></div></div></div>
+<aside><div id="level" class="caps"></div><h2></h2><p id="goal"></p><div class="stats"><div><strong id="mass"></strong>Masa total</div><div><strong id="take"></strong>Despegue</div><div><strong id="life"></strong>Autonomía</div></div><div id="hint" role="status"><h3></h3><p></p></div></aside></div>
+<div class="panel"><section><h3>Alas<span></span></h3><div class="options"></div></section><section><h3>Motor<span></span></h3><div class="options"></div></section><section><h3>Batería<span></span></h3><div class="options"></div></section><div id="actions"><button id="go">▶ Volar</button><button id="again">↺ Reiniciar</button></div></div>
+</main></div><script>
+"use strict";
+const stages=[
+ {name:'Despegue',cargo:.8,runway:16,d:70,t:17,h:2,title:'Correo urgente',goal:'Despega en 16 m de pista y lleva 800 g hasta los 70 m. Cruza a 2 m de altura o más.',tip:'Las alas grandes empujan más aire hacia abajo y levantan más peso a la misma velocidad.'},
+ {name:'Ascenso',cargo:.3,runway:48,d:105,t:9,h:12,title:'Sobre la colina',goal:'Pasa a 12 m de altura o más al cruzar los 105 m. Tienes 9 segundos y llevas 300 g.',tip:'Un motor potente acelera más, pero consume más energía. Busca una batería que dure hasta la meta.'},
+ {name:'Autonomía',cargo:.45,runway:65,d:630,t:65,h:2,title:'El vuelo más largo',goal:'Lleva 450 g hasta los 630 m sin agotar la batería. Sigue volando a 2 m de altura o más.',tip:'Con alas anchas despegas antes, pero aumenta la resistencia del aire. Elige bien cuánto gastar.'}];
+const wings=[.25,.43,.68],powers=[90,165,265],cells=[.52,1.04,1.65];
+function model(a,p){
+ const [i,j,k]=p,S=wings[i],m=1.0+[.14,.24,.38][i]+[.15,.26,.4][j]+[.16,.31,.5][k]+a.cargo;
+ const F=[4.8,7.7,11.4][j],v0=Math.sqrt(2*m*9.81/(1.225*S*1.12)),duration=3600*cells[k]/powers[j];
+ return {S,m,F,v0,duration};
+}
+function simulate(a,p){
+ const b=model(a,p),frames=[];let x=0,v=0,h=0,t=0,lift=null,result='tiempo';
+ const stop=Math.min(a.t,b.duration);
+ for(let k=0;;k++){
+  t=Math.min(k/100,stop);
+  if(v>=b.v0&&lift===null&&x<=a.runway) lift=x;
+  frames.push([t,x,v,h,Math.max(0,100*(1-t/b.duration))]);
+  if(x>=a.d){result=h>=a.h?'ok':'altura';break}
+  if(lift===null&&x>=a.runway){result='pista';break}
+  if(t>=b.duration){result='bateria';break}
+  if(t>=a.t)break;
+  const dt=Math.min(.01,stop-t);
+  const drag=(.0126+.019*b.S)*v*v,up=lift===null?0:Math.min(.17,.042*(v-b.v0),Math.max(0,(20-h)*.08));
+  v=Math.max(0,v+dt*((b.F-drag)/b.m-(lift===null?.42:9.81*up)));
+  h+=dt*v*up;x+=dt*v*Math.sqrt(1-up*up);
+ }
+ return {...b,x,v,h,lift,t,result,frames};
+}
+const $=id=>document.getElementById(id),q=s=>document.querySelector(s),groups=[...document.querySelectorAll('.options')],done=[false,false,false],num=(n,f=1)=>n.toFixed(f).replace('.',',');
+let stage=0,p=[0,0,0],raf=0,next=false,flying=false,sound=false,audio,osc,vol;
+const labels=[['Cortas','Medias','Largas'],['Eco','Sport','Turbo'],['Ligera','Media','Grande']];
+function fit(){$('cabina').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')'}
+addEventListener('resize',fit);fit();
+const move=(id,t)=>$(id).setAttribute('transform',t);
+function battery(k){return '<rect x="-2" y="-2" width="'+(16+10*k)+'" height="19" rx="3" fill="#264750" stroke="#583224" stroke-width="1.5"/><path stroke="#2b4952" stroke-width="3" d="M'+(14+10*k)+' 4v7"/>'+Array.from({length:k+1},(_,i)=>'<rect class="cell" x="'+(1+10*i)+'" y="1" width="7" height="13" rx="1.5" fill="#9ce598"/>').join('')}
+function engine(k){
+return '<rect x="-36" y="-43" width="41" height="86" rx="8" fill="url(#red)" stroke="#823a22" stroke-width="2"/><path d="M-26-42V42M-22-42V42" stroke="#ffd78a" stroke-width="3"/><ellipse rx="35" ry="45" fill="url(#gold)" stroke="#783618" stroke-width="2"/><ellipse rx="29" ry="39" fill="#233945"/><g transform="scale(.78 1)">'+Array.from({length:5+2*k},(_,i)=>'<g transform="rotate('+360*i/(5+2*k)+')"><rect x="-7" y="-34" width="14" height="21" rx="5" fill="#a8bcbc" stroke="#101c28" stroke-width="2"/><path d="M-6-26H6m0 4H-6" stroke="#455c68" stroke-width="2"/></g>').join('')+'</g><circle r="15" fill="url(#gold)"/>';
+}
+function wing(front,k){
+const w=.77+k*.195;
+let s='<g transform="scale('+w+' 1)"><path d="M-85-65V21M-61-68V17M-86-66-61 17M-62-67-84 21" fill="none" stroke="#213c4b" stroke-width="3"/><path d="M-84-64V21M-60-67V17" stroke="#dee9d6" stroke-width="1.5"/>';
+for(const y of [-80,6])s+='<g transform="translate(0 '+y+')"><path d="M-150 15Q-162 8-144 3L-12-10 74-8Q88-3 70 3L-75 15Z" fill="url(#red)" stroke="#832617" stroke-width="2"/><path d="M-147 7-17-7H57" stroke="#ff9e60" stroke-width="2" fill="none"/><path d="M-117 2l5 13M-105 0l5 14" stroke="#ffda98" stroke-width="6"/></g>';
+return '<g transform="translate(24 0) '+(front?'':'scale(-.96 1) translate(0 -15)')+'">'+s+'</g>';
+}
+function render(){
+$('nearwing').innerHTML=wing(true,p[0]);$('backwing').innerHTML=wing(false,p[0]);
+$('battery').innerHTML='<g transform="translate(-82 -20) rotate(-2)">'+battery(p[2])+'</g>';
+$('engine').innerHTML='<g transform="translate(119 -4) scale('+(1+p[1]*.055)+')">'+engine(p[1])+'</g>';
+}
+function feedback(title,msg,cls=''){$('hint').className=cls;q('#hint h3').textContent=title;q('#hint p').textContent=msg}
+function nav(){[...q('nav').children].forEach((e,i)=>{e.innerHTML='<i>'+(done[i]?'✓':i+1)+'</i>'+stages[i].name;e.className=done[i]?'ok':'';e.setAttribute('aria-pressed',i===stage)})}
+function tone(freq,dur,delay=0){
+ if(!sound||!audio)return;
+ const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.075,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.01)
+}
+function mute(){if(osc){vol.gain.setTargetAtTime(0,audio.currentTime,.024);osc.stop(audio.currentTime+.12);osc=null}}
+function motor(){if(sound&&!osc){osc=audio.createOscillator();vol=audio.createGain();vol.gain.value=.023;osc.frequency.value=65;osc.type='triangle';osc.connect(vol);vol.connect(audio.destination);osc.start()}}
+$('sound').onclick=()=>{if(!audio){try{audio=new AudioContext()}catch(e){return}}audio.resume();sound=!sound;$('sound').setAttribute('aria-pressed',sound);$('sound').textContent=sound?'Sonido · Sí':'Sonido · No';if(sound){tone(525,.2);if(flying)motor()}else mute()};
+function lock(v){flying=v;document.querySelectorAll('nav button,.options button').forEach(b=>b.disabled=v);if(!v)mute()}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(t,x,v,h,e){
+const a=stages[stage],progress=Math.min(x/a.d,1),scale=1.25-.5*Math.min(1,x/34),px=380+progress*130,py=338-scale*84-h*8;
+move('plane','translate('+px+' '+py+') rotate('+(h>0&&h<19.9?-8:0)+') scale('+scale+')');
+move('shadow','translate('+px+' 335) scale('+scale+' 1)');$('shadow').setAttribute('opacity',.41-h*.017);
+move('spin','scale(.46 1) rotate('+(still?-15:-14+t*1370+x*16)+')');
+if(!still){
+  for(const [id,k] of [['skyline',.63],['trees',2.4],['stripe',8]])$(id).setAttribute('patternTransform','translate('+(-x*k)+' 0)');
+  move('clouds','translate('+(-x*.18)+' 0)');move('wind','translate('+(-x*8)+' 0)');
+}
+const target=stage===0?a.runway:a.d;
+move('mark','translate('+(px+(target-x)*(stage===0?24:7))+' 0)');
+$('marker').textContent=target+' m';
+$('dist').innerHTML='<b>'+Math.min(a.d,Math.floor(x))+'</b> / '+a.d+' m';
+$('speed').innerHTML='<b>'+Math.round(v*3.6)+'</b> km/h';
+$('alt').innerHTML='Altura <b>'+num(h)+'</b> m';
+$('time').innerHTML='<b>'+num(t)+'</b> s';
+$('energy').innerHTML='Batería <b>'+Math.ceil(e)+'</b> %';
+q('#rail div').style.width=e+'%';
+document.querySelectorAll('#battery .cell').forEach((b,i)=>b.setAttribute('fill',e>100*i/(p[2]+1)?e>20?'#9ce598':'#ffa147':'#35525b'));
+if(osc)osc.frequency.setTargetAtTime(62+v*4+13*p[1],audio.currentTime,.045);
+}
+function setUp(){
+const a=stages[stage],b=model(a,p);next=false;nav();render();paint(0,0,0,0,100);
+$('surface').textContent='Pista de '+a.runway+' m  ·  Carga de '+Math.round(a.cargo*1000)+' g';
+$('level').textContent='Prueba 0'+(stage+1)+' / 03';q('h2').textContent=a.title;$('goal').textContent=a.goal;
+$('mass').textContent=num(b.m,2)+' kg';$('take').textContent=num(b.v0*3.6)+' km/h';$('life').textContent=num(b.duration)+' s';
+groups.forEach((el,i)=>{el.previousElementSibling.lastElementChild.textContent=[num(b.S,2)+' m²',powers[p[1]]+' W',num(cells[p[2]],2)+' Wh'][i];[...el.children].forEach((b,j)=>b.setAttribute('aria-pressed',p[i]===j))});
+$('go').textContent='▶ Volar';$('go').className='';feedback('Pista de vuelo',a.tip);
+}
+function change(i){cancelAnimationFrame(raf);lock(false);stage=i;p=[[0,1,0],[1,2,0],[1,1,1]][i];setUp()}
+function grade(b){
+ const a=stages[stage],win=b.result==='ok';
+ if(win){
+ done[stage]=true;nav();next=done.includes(false);
+ feedback(next?'¡Prueba superada!':'¡Tres pruebas superadas!',[
+ 'Despegaste a los '+num(b.lift)+' m. Al alcanzar la velocidad de despegue, las alas ya pueden sostener el peso del avión.',
+ 'Cruzaste a '+num(b.h)+' m de altura en '+num(b.t)+' s. La batería alimentó el motor durante todo el ascenso.',
+ '¡Recorriste 630 m! El motor de menor consumo dejó energía para otros '+num(b.duration-b.t)+' s de vuelo.'][stage],'ok');
+ $('go').textContent=next?'Siguiente →':'▶ Repetir';$('go').className='next';[523,659,784,1047].forEach((n,i)=>tone(n,.4,i*.1));
+ }else{
+ let msg=b.result==='pista'?'Se acabó la pista antes del despegue. '+(p[0]<2?'Prueba alas más largas para despegar a menor velocidad.':p[1]===0?'Aumenta la potencia para ganar velocidad antes.':'Reduce el peso con una batería más ligera.'):
+ b.result==='bateria'?'La batería duró '+num(b.duration)+' s. '+(p[2]<2?'Prueba una batería con más capacidad.':stage===2?'Reduce la potencia para gastar menos energía por segundo.':'Acorta las alas para reducir la resistencia del aire.'):
+ b.result==='altura'?'Faltó altura al cruzar la meta. Un ala más grande puede empezar a elevar el avión antes.':
+ 'Faltaron '+Math.ceil(a.d-b.x)+' m al terminar el tiempo. '+(p[1]===2?'Usa alas más cortas para reducir la resistencia del aire.':'Prueba un motor más potente para acelerar antes.');
+ feedback('Ajusta tu avión',msg,'no');$('go').textContent='▶ Repetir';tone(330,.23);tone(294,.31,.14);
+ }}
+function run(){
+ if(flying){cancelAnimationFrame(raf);lock(false);setUp();return}
+ if(next){change(done.indexOf(false));return}
+ const b=simulate(stages[stage],p),start=performance.now(),rate=stage===2?9:1.8;
+ lock(true);motor();$('go').textContent='■ Detener';$('go').className='';
+ feedback('Prueba en marcha','Observa la velocidad de despegue y cuánta energía queda al subir. El reloj avanza a velocidad ×'+num(rate)+'.');
+ function step(now){const i=Math.min(b.frames.length-1,Math.max(0,Math.floor((now-start)*rate/10)));paint(...b.frames[i]);if(i===b.frames.length-1){lock(false);grade(b)}else raf=requestAnimationFrame(step)}
+ raf=requestAnimationFrame(step);
+}
+groups.forEach((g,i)=>labels[i].forEach((n,j)=>{const b=document.createElement('button');
+let art=i===0?'<g transform="translate(11 19) scale(.27)">'+wing(true,j)+wing(false,j)+'</g>':i===1?'<g transform="scale(.47)">'+engine(j)+'</g>':'<g transform="translate('+(-10-6*j)+' -9) scale(1.23)">'+battery(j)+'</g>';
+b.innerHTML='<svg aria-hidden="true" viewBox="-38 -26 76 52">'+art+'</svg>'+n;
+b.onclick=()=>{p[i]=j;setUp();tone(330*2**(j/4),.14)};g.append(b)}));
+stages.forEach((a,i)=>{const b=document.createElement('button');b.onclick=()=>change(i);q('nav').append(b)});
+$('go').onclick=run;$('again').onclick=()=>change(stage);change(0);
+</script></body></html>

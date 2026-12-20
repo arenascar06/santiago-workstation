@@ -1,0 +1,140 @@
+
+const el=id=>document.getElementById(id),zona=el('escena'),clave='cielo.v1';
+let jugador,temporal=false,bloqueado=false,voz=false,puerta='M',generacion=0,temporizador,actual,ensayo,practica=false,sonidos;
+function arrancar(){
+ const guardado=parent.readSession(clave,null);
+ jugador=perfil(guardado);
+ if(guardado!==null&&(guardado?.version!==1||!grupos.every(k=>Array.isArray(guardado[k])&&guardado[k].every(id=>niveles.has(id))))){
+  bloqueado=true;
+  const previo=parent.readSession('cielo.copia',null);
+  pantalla(`<article class="carta"><h2>Necesitamos otra copia</h2><p>No se pudo leer el perfil. Puedes explorar sin cambiarlo.</p><div class="fila">${previo?.version===1?`<button onclick="restaurar()">Recuperar copia anterior</button>`:''}<button onclick="plaza()">Seguir sin guardar</button></div></article>`);return
+ }
+ puerta=jugador.ultimo[0];jugador.abierto?plaza():carta()
+}
+function restaurar(){jugador=perfil(parent.readSession('cielo.copia',null));bloqueado=false;guardar();plaza()}
+function guardar(){
+ if(!bloqueado){
+  const viejo=parent.readSession(clave,null);
+  if(viejo?.version===1&&viejo.resueltos?.length!==jugador.resueltos.length)parent.saveSession('cielo.copia',viejo);
+  temporal=!parent.saveSession(clave,structuredClone(jugador))
+ }
+ contador()
+}
+function contador(){el('estado').textContent=(bloqueado||temporal?'Temporal · ':'')+resumen(jugador).puntos+' puntos'}
+function sonido(n=0){
+ if(!voz)return;
+ try{
+  sonidos??=new AudioContext();
+  const osc=sonidos.createOscillator(),g=sonidos.createGain(),t=sonidos.currentTime;
+  osc.frequency.value=[392,440,523,587,659][n%5];osc.connect(g);g.connect(sonidos.destination);
+  g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+.37);osc.start();osc.stop(t+.38)
+ }catch{}
+}
+function audio(){voz=!voz;el('sonido').textContent='Sonido · '+(voz?'Sí':'No');sonido()}
+function detener(){clearTimeout(temporizador);generacion++}
+function pantalla(html){
+ detener();actual=null;practica=false;zona.innerHTML=html;contador();window.scrollTo(0,0)
+}
+function carta(paso=0){
+ const textos=guion.apertura[0].tomas.filter(t=>t.canal==='Amanda');
+ pantalla(`<div class="carta"><small>LA CARTA QUE NO CABÍA　/　LÍA</small>
+ <svg viewBox="0 0 700 208" width="100%" aria-label="La ventana de la abuela y el sobre de Amanda"><rect width="700" height="208" rx="18" fill="#153858"/>
+ <path fill="#fbc46e" d="M58 37a35 35 0 1 0 49 43A40 40 0 0 1 58 37"/>
+ ${serie(28).map(i=>`<circle cx="${(127*i+26)%692}" cy="${(17*i+7)%132}" r="${i%4===0?2:1}" fill="#ffe699"/>`).join('')}
+ <path d="M0 208V155L82 98l105 66 58-45 114 46 61-29 91 48 80-75 109 42v57" fill="#0b2238"/>
+ <g transform="translate(500,32)" stroke="#cc8e4e" stroke-width="7"><rect width="138" height="145" rx="4" fill="#ffe19b"/><path d="M69 0v142M0 70h138"/></g>
+ <path d="M559 154q-58-12-41-49 26 1 41 44-17-62 19-62 9 33-19 67 21-45 52-33-21 37-52 33" fill="#318777"/><path fill="#bc643d" d="M535 149h46l-8 29h-30Z"/>
+ <g transform="rotate(-7 300 100)"><rect x="171" y="32" rx="5" width="250" height="151" fill="#fff4d8"/><path d="m175 37 120 96L417 37M176 178l83-75m79 0 79 75" fill="none" stroke="#d4a05c" stroke-width="4"/><circle cx="296" cy="127" r="20" fill="#da6840"/><text x="287" y="134" fill="white">★</text></g>
+ ${paso===2?'<text x="439" y="63" font-size="56" fill="#fffabb">✦</text>':''}</svg>
+ <h2>${paso?'La primera estrella':'Un sobre bajo la puerta'}</h2>
+ ${paso===0?`<p>${textos[0].texto}</p>`:paso===1?`<p>${textos.slice(1,4).map(x=>x.texto).join(' ')}</p><p><b>Bitácora</b>　Acerca el agujerito a la luz. Yo sostengo la caja.</p>`:`<p>¡Ahí está! Una lámpara, un agujero y una caja. Haz un proyector que Amanda pueda llevar en bicicleta.</p>`}
+ <div class="fila"><button class="primario" id="carta" onclick="${paso===2?'plaza()':'carta('+(paso+1)+')'}">${['Abrir la carta','Colocar la tarjeta','Explorar la plaza'][paso]}</button>${paso<2?'<button onclick="plaza()">Omitir</button>':'<button onclick="jugar(\'M01-01\')">Ir a la prensa</button>'}</div></div>`)
+ if(paso===2)sonido(3)
+}
+function emblema(s){
+ const dibujo={
+ M:'<ellipse cx="95" cy="112" rx="65" ry="16" stroke-dasharray="5 6"/><path d="M54 115 94 38l45 79M94 22v17M61 70q31 22 67 0"/><circle cx="94" cy="38" r="12" fill="#e48857"/>',
+ F:'<circle cx="97" cy="81" r="46"/><circle cx="97" cy="81" r="10" fill="#ffce70"/><path d="M97 37v33m0 21v34M51 81h34m23 0h34M66 50l62 62m-62 0 62-62M97 81l47-21h21"/><circle cx="162" cy="60" r="7" fill="#e48857"/>',
+ Q:'<path d="M68 56l26 54 34-51Z"/><circle cx="68" cy="56" r="23" fill="#cd724c"/><circle cx="94" cy="110" r="25" fill="#3ca6a0"/><circle cx="128" cy="59" r="19" fill="#b3a2e9"/>',
+ P:'<path d="M71 39v20h48v40h29m-53 0h-39v17"/><rect x="38" y="19" width="65" height="26" rx="6" fill="#e17343"/><rect x="86" y="62" width="62" height="26" rx="6" fill="#1e8e84"/><rect x="23" y="109" width="65" height="26" rx="6" fill="#5582aa"/>',
+ I:'<circle cx="83" cy="70" r="44" fill="#214665"/><path d="m115 102 32 30" stroke-width="14"/><path d="M55 70l24-19 28 25-34 13Z" stroke-width="2"/><circle cx="55" cy="70" r="5"/><circle cx="79" cy="51" r="5"/><circle cx="107" cy="76" r="5"/><circle cx="73" cy="89" r="5"/>'
+ };
+ return `<svg viewBox="0 0 190 154" aria-hidden="true"><g fill="none" stroke="#ffe2a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">${dibujo[s]}</g></svg>`
+}
+function plaza(s=puerta){
+ puerta=s;const r=resumen(jugador),v=guion.salas[s];
+ if(!jugador.abierto){jugador.abierto=true;guardar()}
+ pantalla(`<div class="barra"><div><small>LA PLAZA DE LOS CINCO PORTALES</small><h2>¿Qué parte quieres construir?</h2></div><div class="fila"><button onclick="carta()">Carta de Amanda</button><button class="oro" onclick="jugar('${jugador.ultimo}')">${jugador.intento?'Retomar '+jugador.ultimo:'Ir a la prensa'}</button></div></div>
+ <section class="portales">${salas.map((k,i)=>{
+  const x=guion.salas[k];return `<button data-portal="${k}" class="puerta" style="--fondo:${x.color}" aria-pressed="${s===k}" onclick="sonido(${i});plaza('${k}');el('entrar').focus()">${emblema(k)}<strong>${x.nombre}</strong><span>${x.materia}</span>${r.modulos.includes(k)?'✓ ':''}${jugador.resueltos.filter(id=>id[0]===k).length} / 200</button>`
+ }).join('')}</section>
+ <div class="panel linea"><div><small>${v.modulo.toUpperCase()}</small><h3>${v.pregunta}</h3><p>${v.entrada}</p></div><button id="entrar" class="primario" onclick="sala('${s}')">Entrar →</button></div>
+ <div class="barra"><p>${r.modulos.length} de 5 módulos propios · Completa una misión por sala para estrenar el proyector.</p><button class="oscuro" onclick="cartas()">Cartas y recuerdos</button></div>`)
+}
+function sala(s){
+ puerta=s;const r=resumen(jugador),v=guion.salas[s];
+ pantalla(`<div class="barra"><h2>${v.nombre}</h2><span>${v.materia} · ${v.modulo}</span></div><p>${v.pregunta}</p>
+ <div class="rejilla">${juegos.filter(b=>b.id[0]===s).map(b=>`<button data-banco="${b.id}" onclick="banco('${b.id}')"><small>${b.id}　 ${r.m['resueltos_'+b.id]} / 20</small><strong>${b.nombre}</strong><small>${r.piezas.includes(b.id)?'✓ ':''}${b.pieza}</small></button>`).join('')}</div>
+ <div class="fila"><button class="oro" onclick="jugar('${s}01-01')">Primera misión</button><button onclick="plaza()">Ver las cinco salas</button></div>`)
+}
+function marca(id){
+ return jugador.resueltos.includes(id)?'✓ Resuelto':jugador.aplazados.includes(id)?'Aplazado':jugador.demostrados.includes(id)?'Practicado':jugador.borradores[id]?'En curso':'Nuevo'
+}
+function banco(k){
+ const b=guion.juegos[k];
+ pantalla(`<div class="barra"><button onclick="sala('${k[0]}')">← ${guion.salas[k[0]].nombre}</button><h2>${b.nombre}</h2><small>PIEZA · ${b.pieza}</small></div>
+ <p>${b.encargo}</p>`+b.misiones.map(m=>`<strong>${m.nombre.split(' · ')[0]}　${m.escenarios.filter(id=>jugador.resueltos.includes(id)).length}/5</strong><div class="rejilla" style="margin:4px 0 10px">${m.retos.map(e=>`<button style="min-height:69px" class="${jugador.resueltos.includes(e.id)?'activo':''}" data-reto="${e.id}" onclick="jugar('${e.id}')">${e.nombre}<small>${e.id} · ${marca(e.id)}</small></button>`).join('')}</div>`).join(''))
+}
+function tablero(){
+ const r=resumen(jugador);
+ pantalla(`<div class="barra"><h2>Mi avance</h2><button onclick="cartas()">Cartas y recuerdos</button></div>
+ <div class="panel"><h3>${jugador.resueltos.length} / 1.000 retos · ${r.cerradas.length} / 200 misiones · ${r.piezas.length} / 50 piezas · ${r.logros.length} / 70 logros</h3>
+ <p>${jugador.sin_ayuda.length} sin ayuda · ${jugador.resueltos.length-jugador.sin_ayuda.length} con apoyo · ${jugador.aplazados.length} aplazados · ${jugador.demostrados.filter(id=>!jugador.resueltos.includes(id)).length} en práctica sin resolver</p>
+ <div class="fila">${salas.map(s=>`<button onclick="sala('${s}')">${guion.salas[s].nombre} · ${r.m['misiones_'+s]}/40</button>`).join('')}</div>
+ ${jugador.aplazados.length?'<details><summary>Retomar aplazados</summary>'+jugador.aplazados.map(id=>`<button onclick="jugar('${id}')">${id}</button>`).join(' ')+'</details>':''}</div>
+ <div class="rejilla">${premios.map(p=>`<div class="panel"><small>${p.id} · ${r.logros.includes(p.id)?'✓ CONSEGUIDO':r.m[p.metrica]+' / '+p.umbral}</small><h3>${p.nombre}</h3><p>${p.condicion}</p>${r.logros.includes(p.id)?p.premio:''}</div>`).join('')}</div>`)
+}
+function cartaGanada(n){
+ const [c,i]=[[0,2],[0,8],[1,1],[1,5],[1,10]][n-1],t=guion.cartas_y_desenlace[c].tomas[i];
+ return '<p><b>'+t.canal+'</b>　'+t.texto+'</p>'
+}
+function cartas(){
+ const r=resumen(jugador);
+ pantalla(`<div class="barra"><h2>Cartas y recuerdos</h2><button onclick="carta()">La primera carta</button></div><article class="panel">
+ ${serie(r.modulos.length).map(i=>cartaGanada(i+1)).join('')||'Completa cinco retos de una misma misión para recibir otra carta.'}
+ ${misiones.filter(m=>r.cerradas.includes(m.id)).map(m=>`<details><summary>${m.id} · ${m.recuerdo}</summary>${m.escena_de_cierre.texto}<p>${m.pregunta}</p></details>`).join('')}</article>`)
+}
+function mesa(){
+ const r=resumen(jugador),listo=r.modulos.length===5;
+ pantalla(`<div class="barra"><h2>${listo?'La noche del estreno':'Ensayo con piezas prestadas'}</h2><button class="oro" id="proyectar" onclick="proyectar()">${listo?'Estrenar':'Ensayar'}</button></div>
+ <div class="zona"><article class="panel"><svg id="proyeccion" viewBox="0 0 640 255"></svg><div class="fila"><button onclick="avanzarLuz()">Siguiente luz</button><button onclick="detener()">Pausa</button><button onclick="cartas()">Mis cartas</button></div><p id="historia" aria-live="polite">Elige las piezas y enciende la luz. ${listo?'La abuela de Amanda está esperando.':'Necesitas una misión de cada sala para el estreno.'}</p></article>
+ <aside>${salas.map(s=>`<p><b>${guion.salas[s].modulo} · ${r.modulos.includes(s)?'propio':'prestado'}</b></p><select aria-label="${guion.salas[s].modulo}" onchange="jugador.opciones.${s}=this.selectedIndex;guardar();detener();luz(0)">${guion.salas[s].opciones.map((x,i)=>`<option ${(jugador.opciones[s]||0)===i?'selected':''}>${x}</option>`).join('')}</select>`).join('')}</aside></div>`);
+ luz(0)
+}
+let puntos=0;
+function luz(n){
+ const op=jugador.opciones,svg=el('proyeccion');puntos=n;
+ const coords=[[120,106],[178,59],[252,75],[318,45],[405,105],[494,56],[488,167],[405,105],[310,184],[225,164],[120,106],[151,118]];
+ const color=op.Q?'#c6bcff':'#ffd878';
+ svg.innerHTML=`<g opacity=".6">${serie(86).map(i=>`<circle cx="${(39*i+9)%640}" cy="${(i*67)%240}" r="${i%3?1:2}" fill="${color}"/>`).join('')}</g><g transform="rotate(${(op.M?180:0)+(op.F?0:n*1.4)} 320 128)">
+ <polyline stroke="${color}" stroke-width="3" stroke-dasharray="${op.Q?'2 7':'13 3'}" fill="none" points="${coords.slice(0,n).join(' ')}"/>
+ ${coords.slice(0,n).map(([x,y])=>`<text font-size="29" x="${x-11}" y="${y+8}" fill="${color}">✦</text>`).join('')}</g>
+ <text x="25" y="234" fill="white">${!op.I&&n?'Pez de luz':''}</text>`;
+ if(n===12){
+  if(resumen(jugador).modulos.length===5){
+   confirmarEstreno(jugador);guardar();
+   const t=guion.cartas_y_desenlace[3].tomas;
+   el('historia').innerHTML=`<b>Amanda</b>　${t[6].texto}<p><b>Carmen</b>　${t[7].texto} ${t[13].texto}</p><b>Bitácora</b>　${guion.cartas_y_desenlace[4].tomas[9].texto}`+(jugador.resueltos.length===1000?'<p>★ Mil ventanas · Mira la última ventana. Alguien nos está contestando.</p>':'')
+  }else el('historia').textContent='¡El ensayo funcionó! Completa las cinco salas para llevar la caja a casa de la abuela.'
+ }
+}
+function avanzarLuz(){
+ detener();luz(Math.min(12,puntos+(jugador.opciones.P?2:1)));sonido(puntos)
+}
+function proyectar(){
+ detener();luz(0);
+ el('historia').textContent=guion.cartas_y_desenlace[3].tomas[2].texto;
+ function paso(){avanzarLuz();if(puntos<12&&!jugador.opciones.F)temporizador=setTimeout(paso,480)}
+ paso()
+}
+window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(actual)banco(actual.id.slice(0,3));else parent.home()}})

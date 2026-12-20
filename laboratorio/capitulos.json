@@ -1,0 +1,277 @@
+[
+ [
+  "La carta bajo la puerta",
+  "¡Hola, Santiago! Soy Howard. Vamos a hacer estrellas de luz para Carmen, la abuela de Amanda. Toca Mi misión para empezar.",
+  [
+   [
+    "M01",
+    5,
+    8,
+    "Resuelve los cinco primeros retos de la prensa"
+   ]
+  ]
+ ],
+ [
+  "Un taller sobre ruedas",
+  "¡Ya tenemos el plano! Ahora necesitamos un auto para llevar las piezas a la feria. Ve al garaje y elige las ruedas.",
+  [
+   [
+    "g0",
+    2,
+    0,
+    "Completa dos misiones del Garaje"
+   ],
+   [
+    "garaje",
+    3,
+    0,
+    "Haz tres entregas en Expedición"
+   ]
+  ]
+ ],
+ [
+  "La corriente regresa",
+  "¡Se apagó la luz! Ve a Aparatos. Elige una pila, un interruptor y una lámpara. Luego toca Probar.",
+  [
+   [
+    "g7",
+    2,
+    7,
+    "Construye dos aparatos"
+   ],
+   [
+    "g3",
+    1,
+    3,
+    "Resuelve el faro u otro circuito"
+   ]
+  ]
+ ],
+ [
+  "Los paquetes perdidos",
+  "Hay paquetes perdidos en la bodega. Ve a Rutas de reparto. Usa las flechas para llevar el robot hasta cada caja.",
+  [
+   [
+    "g2",
+    2,
+    2,
+    "Completa dos rutas de reparto"
+   ],
+   [
+    "P01",
+    5,
+    8,
+    "Resuelve los primeros cinco senderos de chispa"
+   ]
+  ]
+ ],
+ [
+  "Un elevador para el barrio",
+  "Las cajas pesan mucho. Vamos a subirlas con una máquina. Primero coloca una cinta. Después prueba un elevador.",
+  [
+   [
+    "g6",
+    3,
+    6,
+    "Supera tres misiones de máquinas"
+   ],
+   [
+    "maquinas",
+    3,
+    6,
+    "Termina tres etapas de la campaña"
+   ],
+   [
+    "F03",
+    5,
+    8,
+    "Resuelve los primeros cinco retos de la grúa"
+   ]
+  ]
+ ],
+ [
+  "Rumbo a las nubes",
+  "Las piezas de vidrio están al otro lado del valle. Ve al hangar, arma un avión y revisa si tiene suficiente combustible.",
+  [
+   [
+    "g1",
+    3,
+    1,
+    "Supera las tres pruebas de vuelo"
+   ],
+   [
+    "g5",
+    2,
+    5,
+    "Cumple dos misiones del Hangar"
+   ],
+   [
+    "hangar",
+    3,
+    5,
+    "Completa tres etapas de los contratos"
+   ]
+  ]
+ ],
+ [
+  "La fábrica de colores",
+  "¡Vamos a darle color a la luz! Entra a la sala Materia. Prueba qué pasa cuando el hielo se convierte en agua.",
+  [
+   [
+    "Q01",
+    5,
+    8,
+    "Completa los primeros cinco cambios de estado"
+   ],
+   [
+    "g7",
+    5,
+    7,
+    "Completa cinco aparatos"
+   ],
+   [
+    "g3",
+    3,
+    3,
+    "Supera los tres circuitos"
+   ]
+  ]
+ ],
+ [
+  "La tormenta",
+  "¡Empezó a llover! Necesitamos traer el motor de la feria. Prueba qué ruedas se agarran mejor al camino.",
+  [
+   [
+    "g4",
+    3,
+    4,
+    "Gana las tres carreras"
+   ],
+   [
+    "garaje",
+    9,
+    0,
+    "Completa nueve entregas de Expedición"
+   ],
+   [
+    "g0",
+    5,
+    0,
+    "Cumple las cinco misiones de Garaje"
+   ]
+  ]
+ ],
+ [
+  "La señal de Amanda",
+  "El viento mezcló las tarjetas de Amanda. Entra al Observatorio. Mira los dibujos y busca qué tienen en común.",
+  [
+   [
+    "I01",
+    5,
+    8,
+    "Clasifica los primeros cinco grupos de tarjetas"
+   ],
+   [
+    "g2",
+    3,
+    2,
+    "Resuelve las tres rutas"
+   ],
+   [
+    "g6",
+    7,
+    6,
+    "Termina siete misiones de Máquinas"
+   ],
+   [
+    "maquinas",
+    7,
+    6,
+    "Alcanza la etapa siete de la campaña"
+   ]
+  ]
+ ],
+ [
+  "Puente aéreo",
+  "La pista se llenó de hielo. Arma un avión para llevar las cajas. Luego prueba otro más veloz. Guarda los dos para compararlos.",
+  [
+   [
+    "g5",
+    5,
+    5,
+    "Supera las cinco misiones del Hangar"
+   ],
+   [
+    "hangar",
+    12,
+    5,
+    "Completa doce etapas aéreas"
+   ],
+   [
+    "garaje",
+    15,
+    0,
+    "Realiza quince entregas de Expedición"
+   ]
+  ]
+ ],
+ [
+  "Todo listo para el estreno",
+  "¡Falta poco para la feria! Prueba las máquinas y los aparatos. Toca Mi misión para ver qué falta.",
+  [
+   [
+    "g7",
+    10,
+    7,
+    "Completa los diez aparatos"
+   ],
+   [
+    "g6",
+    10,
+    6,
+    "Supera las diez misiones de máquinas"
+   ],
+   [
+    "maquinas",
+    12,
+    6,
+    "Finaliza la campaña de máquinas"
+   ],
+   [
+    "hangar",
+    18,
+    5,
+    "Realiza los seis contratos aéreos"
+   ],
+   [
+    "garaje",
+    18,
+    0,
+    "Completa las dieciocho entregas"
+   ]
+  ]
+ ],
+ [
+  "Una ventana encendida",
+  "¡Ya tenemos luz! Reúne las cinco partes del proyector. Toca Mi invento y enciende las estrellas para la abuela de Amanda.",
+  [
+   [
+    "modulos",
+    5,
+    8,
+    "Completa una misión en cada sala"
+   ],
+   [
+    "estreno",
+    1,
+    8,
+    "Proyecta tu cielo con las cinco piezas propias"
+   ]
+  ]
+ ],
+ [
+  "El laboratorio de Santiago",
+  "¡Lo logramos, Santiago! La abuela de Amanda ya puede ver las estrellas. Ahora, ¿qué te gustaría inventar? Prueba la mesa libre.",
+  []
+ ]
+]

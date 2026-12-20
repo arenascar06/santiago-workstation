@@ -1,0 +1,93 @@
+/* Compila el archivo único de Remake sin paquetes externos.
+   Ejecuta en esta misma carpeta: node integrar.cjs */
+const fs=require('fs'),assert=require('node:assert/strict'),vm=require('vm');
+const read=f=>fs.readFileSync(f,'utf8'),b64=f=>fs.readFileSync(f).toString('base64');
+const pics=[0,1,2,3].map(i=>'data:image/jpeg;base64,'+b64('c'+i+'.jpg'));
+const ensamblar=()=>{
+ let css=read('garaje.css').replace('@@TALLER@@',b64('taller.svg'));
+ let logica=['motor.js','vehiculos.js','paisajes.js','banco.js','interfaz.js','pista.js','laboratorio/expedicion.js'].map(read).join('\n;\n');
+ return read('garaje.html').replace('@@CSS@@',()=>css).replace('@@LOGICA@@',()=>logica)
+};
+const datos=f=>JSON.stringify(JSON.parse(read(f))).replaceAll('<','\\u003c');
+function cielo(){
+ let js=['progreso','inicio','matematica','fisica','quimica','programacion','observatorio','plaza','editor'].map(n=>read('cielo/'+n+'.js')).join('\n;\n');
+ return read('cielo/index.html').replace('@@CSS@@',()=>read('cielo/estilo.css')).replace('@@GUION@@',()=>datos('cielo/Guion.json')).replace('@@LOGROS@@',()=>datos('cielo/logros.json')).replace('@@JS@@',()=>js)
+}
+const extras=['','hangar/Hangar.html','rutas/Rutas.html','aparatos/Aparatos.html','banco/Banco de motores.html','aviacion/index.html','maquinas/index.html','circuitos/index.html','cielo/index.html','sala/index.html','planos/index.html'];
+const modules=extras.map((f,j)=>{
+ let s=j===8?cielo():j===9?read(f).replace('@@VIDEOS@@',()=>datos('sala/videos.json')):j?read(f):ensamblar();
+ assert(!s.includes('@@'),f+' tiene marcadores pendientes');
+ if(j===1)s=s.replace('</style>','.options svg{width:60px;height:49px;overflow:hidden}.options button{overflow:hidden}</style>');
+ if(j>0&&j<=4){
+  const saved='parent.progress('+j+')';
+  if(j===4||j===1)s=s.replace('done=[false,false,false]','done='+saved).replace('done[stage]=true;','done[stage]=true;parent.award('+j+',stage);');
+  else{
+   let v=j===2?'stars':'won';
+   s=s.replace(v+'=new Set()',v+'=new Set('+saved+'.map((x,i)=>x?i:-1).filter(x=>x>=0))').replace(v+'.add(level);',v+'.add(level);parent.award('+j+',level);')
+  }
+  s=s.replace('href="../Inicio.html"','href="#" onclick="event.preventDefault();parent.home()"');
+  s=s.replace('</body>','<script>window.addEventListener("keydown",e=>{if(e.key==="Escape")parent.home()})</script></body>');
+  assert(s.includes('parent.award('+j+','));assert(s.includes(saved));assert(!s.includes('../Inicio.html'))
+ }
+ for(let m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1],{filename:f||'Garaje'});
+ assert(!/<(?:img|script|link|audio|video)[^>]+(?:src|href)=["'](?:http|\/\/)/i.test(s));
+ assert(!s.includes('20'+'26'));
+ return Buffer.from(s).toString('base64')
+});
+let src=read('menu.html').replace('__MODULES__',()=>JSON.stringify(modules)).replace('__PICS__',()=>JSON.stringify(pics));
+
+const capitulos=JSON.parse(read('laboratorio/capitulos.json'));
+const pistas=Object.entries(require('./laboratorio/catalogo-pistas.cjs')).map(([id,{texto,archivo}])=>{
+ assert(fs.existsSync(archivo),'Falta grabar '+id+' con narrar-elevenlabs.cjs --pistas');
+ return [id,[texto,b64(archivo)]]
+});
+const recursos={
+
+ ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css'),LAB:['lab','acertijos','plataformas'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('laboratorio/movimiento.wasm'),CENTRAL:b64('laboratorio/central.png'),
+ PISTAS:JSON.stringify(Object.fromEntries(pistas)),HISTORIA:JSON.stringify(capitulos),VOZ:JSON.stringify(capitulos.map((_,i)=>b64('laboratorio/voz/'+i+'.mp3'))),
+ HOWARD:b64('laboratorio/howard.png'),FONDO:b64('laboratorio/fondo.png'),DESPACHO:b64('laboratorio/despacho.png')
+};
+for(const [k,v] of Object.entries(recursos))src=src.replaceAll('@@'+k+'@@',()=>v);
+assert(!src.includes('@@'));
+for(const m of src.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+let body=src.split('<script>')[1].split('</script>')[0];new vm.Script(body);
+const file='El taller de los inventos de Santiago.html';
+let test=process.argv.includes('prueba');
+if(test){
+ let simple=src.replace('__VIDEO__','');
+ fs.writeFileSync('prueba.html',simple);
+ for(let j=0;j<modules.length;j++)fs.writeFileSync('mod'+j+'.html',simple.replace('draw()\n</script>','draw();openGame('+j+');\n</script>'));
+ const scenes={misiones:'mostrarMisiones()',zonas:'zonas()',libreta:'libreta()',grua:'id=2;auto={...baseAuto,chasis:2,cabina:3,motor:2,carga:2,extra:3,ruedas:2,traseras:2};sel="carga";vista()',cantera:'id=4;auto={...baseAuto,chasis:3,cabina:0,motor:3,carga:4,extra:2,ruedas:3,traseras:3,tanque:2,cambio:0};sel="ruedas";vista()'};
+ for(let i=1;i<=6;i++)scenes['pista'+i]='auto={...baseAuto,chasis:2,cabina:3,motor:2,carga:2,extra:3,ruedas:2,traseras:2};salida('+i+');cancelAnimationFrame(raf);run.x=run.meta*.37;run.t=9;run.vel=13;dibujarRuta(run)';
+ for(const [name,cmd] of Object.entries(scenes))fs.writeFileSync(name+'.html',ensamblar().replace('</script>',()=>';'+cmd+';</script>'));
+}else{
+ const film=b64('Intro Remake.mp4');assert(film.length>3000000);
+ let page=src.replace('__VIDEO__',()=>film);
+ fs.writeFileSync(file,page);
+ let m=read(file).match(/id="mp4"[^>]+>([^<]+)/)[1];
+ assert(fs.readFileSync('Intro Remake.mp4').equals(Buffer.from(m,'base64')));
+ console.log('Vídeo incrustado idéntico',page.length)
+}
+let v={},store={'tallerInventosRemake.logros.v1':JSON.stringify(Array.from({length:17},(_,i)=>i===14))};
+for(let k of ['taller','game','pelicula','cards','ver','skip','save','bar','total','intro','cielo','sala']){
+ v[k]={style:{},focus(){},querySelectorAll(){return []},querySelector(){return null},removeAttribute(z){delete this[z]}};
+}
+const ctx={window:{addEventListener(){}},innerWidth:1366,innerHeight:768,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},document:{getElementById:k=>v[k]},atob:s=>Buffer.from(s,'base64').toString('latin1')};
+vm.runInNewContext(body,ctx);
+assert.equal(v.total.textContent,'1 / 42');assert(ctx.progress(4)[0]);
+const original=JSON.stringify(store);
+ctx.openGame(5);ctx.award(0,2);ctx.award(5,5);ctx.award(5,-1);ctx.award(5,2.5);
+assert.equal(JSON.stringify(store),original);
+ctx.award(5,3);ctx.home();assert.equal(v.total.textContent,'2 / 42');
+assert.equal(store['tallerInventosRemake.logros.v1'],JSON.parse(original)['tallerInventosRemake.logros.v1']);
+for(let j=0;j<modules.length;j++){
+ ctx.openGame(j);assert(v.game.srcdoc.includes('<script>'));
+ for(let k=0;k<([5,3,3,3,3,5,10,10][j]||0);k++){ctx.award(j,k);ctx.award(j,k)}
+ ctx.home();if(j===4)ctx.home();assert(!v.taller.hidden)
+}
+assert.equal(v.total.textContent,'42 / 42');
+const reload={...ctx};vm.runInNewContext(body,reload);
+assert.equal(v.total.textContent,'42 / 42');
+const denied={...ctx,localStorage:{getItem(){throw Error('sin lectura')},setItem(){throw Error('sin escritura')}}};
+vm.runInNewContext(body,denied);denied.openGame(6);denied.award(6,8);denied.home();assert.equal(v.total.textContent,'1 / 42');
+console.log('Menú, navegación, persistencia y almacenamiento bloqueado comprobados para 42 objetivos')

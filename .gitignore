@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+*.log
+.codegraph/
+.agents/
+.claude/
+.claude-flow/
+**/resultados-*.json
+/El taller de los inventos de Santiago.html
+/verificar.html
+/prueba.html
+/mod*.html
+/work/
+Thumbs.db
+.DS_Store
