@@ -757,8 +757,13 @@ function confirmarSalidaJuego(){
   avisoSalida('No se pudo guardar','Dejé el juego abierto para que no pierdas tu avance. Pide ayuda para revisar si hay espacio en la computadora y vuelve a intentarlo.','Reintentar');
   return
  }
- // Una pestaña abierta a mano puede rechazar el cierre automático.
- avisoSalida('Partida guardada','¡Hasta pronto, Santiago! Si el juego sigue abierto, cierra esta pestaña con Ctrl + W.','')
+ // Solo una pestaña que sigue abierta necesita la indicación de cierre manual.
+ const confirmar=$('confirmarSalida');
+ confirmar.disabled=true;
+ setTimeout(()=>{
+  if(!parent.closed&&$('dialog').open&&confirmar.isConnected)
+   avisoSalida('Partida guardada','El navegador dejó abierta esta pestaña. Presiona Ctrl + W para cerrar el juego.','')
+ },450)
 }
 $('salirJuego').onclick=()=>{
  if(instalando()||actualizador?.ocupado)return;

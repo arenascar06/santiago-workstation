@@ -15,6 +15,7 @@ nav button:not(.active):hover,.navbtn:hover{background:#226376}nav span{font-siz
 #bench{width:890px;height:414px}#bay{height:346px;position:relative;background:#aecbd0 url("data:image/svg+xml;base64,@@TALLER@@") center/cover}
 #vehicle{display:block;width:884px;height:346px;cursor:pointer;touch-action:none}
 .tools{position:absolute;left:14px;top:12px;gap:6px}.tools button,.help{border:1px solid #72949d;border-radius:9px;padding:8px 13px;background:#112f3af2;color:white;box-shadow:0 2px #0c2933;font-size:16px}.tools button:disabled{opacity:.72}
+#probarLibre{background:var(--accent);color:var(--ink);border-color:#ffe7a7;box-shadow:0 3px #b97227}
 #angle{position:absolute;right:14px;top:12px}.stats{height:62px;background:#0d3b48;color:#fff9e9;justify-content:space-around;gap:0}.stats div{text-align:center;flex:1;border-right:1px solid #528089}.stats div:last-child{border:0}.stats strong{font-size:21px;display:block;line-height:1.18}.stats small{font-size:12px;display:block}
 #info{width:406px;padding:13px 16px;display:flex;flex-direction:column;gap:9px;height:414px}
 .mhead{justify-content:space-between;color:#9e431e}.mhead button{font-size:16px;color:var(--sea);text-decoration:underline;text-underline-offset:3px}
@@ -108,7 +109,7 @@ nav .active span{color:var(--ink)}.slot strong{max-width:100%;overflow-wrap:anyw
 #bench .stats{background:linear-gradient(110deg,#135362,#103946)}
 #bench .stats small{color:#ffdb8e}
 #info .mhead{margin-bottom:1px}
-#info.libre{gap:12px;padding:17px}
+#info.libre{gap:9px;padding:16px}
 #info.libre .stamp{padding:10px 8px;background:#f5e9cc;border-radius:11px;justify-content:space-around;align-items:center;font-weight:bold;font-size:16px}
 #info.libre #title{font-size:30px}
 #info.libre #tip{padding:14px}

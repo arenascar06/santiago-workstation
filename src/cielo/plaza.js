@@ -20,7 +20,8 @@ function arrancar(){
  if(destino==='logros')return tablero();
  if(destino==='obra')return mesa();
  if(destino==='continuar'&&niveles.has(guardado?.ultimo)&&jugador.borradores[guardado.ultimo])return jugar(guardado.ultimo);
- plaza()
+ plaza();
+ if(destino==='recorrido')recorridoHistoria()
 }
 function restaurar(){jugador=perfil(parent.readSession('cielo.copia',null));bloqueado=false;guardar();plaza()}
 function guardar(){
@@ -107,10 +108,7 @@ function rumboCielo(r,salaElegida){
  }
  return mejor
 }
-function recorridoHistoria(){
- callarLectura();
- if(enMarcha&&el('proyeccion'))pausarLuz();
- if(actual&&resultado&&!resultado.pausa&&el('previa')?.disabled)pausa();
+function caminoCielo(){
  const r=resumen(jugador),abierto=jugador.abierto||r.m.resueltos>0;
  const pasos=[{
   titulo:'La carta de Amanda',estado:abierto?'hecho':'actual',accion:abierto?'Releer la carta':'Abrir la carta',
@@ -157,8 +155,27 @@ function recorridoHistoria(){
   detalle:jugador.estreno?'¡Gracias a ti, Carmen vio las estrellas sin salir de casa!':
    listo?'Elige cómo se encenderán las luces y pulsa Estrenar.':'Reúne las cinco piezas del proyector para llevarlo a casa de Carmen.'
  });
+ return {pasos,orden:[...orden]}
+}
+function recorridoHistoria(){
+ callarLectura();
+ if(enMarcha&&el('proyeccion'))pausarLuz();
+ if(actual&&resultado&&!resultado.pausa&&el('previa')?.disabled)pausa();
+ const {pasos,orden}=caminoCielo();
  mostrarRecorrido({titulo:'El cielo de bolsillo',tema:'cielo',pasos,intro:()=>verIntroCielo(),
-  ilustrar:i=>i===0||i===pasos.length-1?escenaCarta(i===0?0:2):efectoProyector([...orden][i-1])})
+  ilustrar:i=>i===0||i===pasos.length-1?escenaCarta(i===0?0:2):efectoProyector(orden[i-1])})
+}
+function pasosCielo(){
+ const {pasos,orden}=caminoCielo();
+ const piezas={M:'Disco',F:'Manivela',Q:'Colores',P:'Luces',I:'Figuras'};
+ const nombres=['Carta',...orden.map(s=>piezas[s]),'Estreno'];
+ const candado='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="8" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3M8 10v2"/></svg>';
+ return `<nav id="pasosCielo" aria-label="Mi recorrido por El cielo de bolsillo">${pasos.map((p,i)=>{
+  const actual=p.estado==='actual',hecho=p.estado==='hecho';
+  const detalle=p.titulo+' · '+(p.accion||p.detalle);
+  return `<button data-estado="${p.estado}" ${actual?'aria-current="step"':''} ${p.abrir?`onclick="caminoCielo().pasos[${i}].abrir()"`:'disabled'}
+   title="${esc(detalle)}" aria-label="${i+1} de 7 · ${p.estado} · ${esc(detalle)}"><b aria-hidden="true">${hecho?'✓':actual?i+1:candado}</b>${nombres[i]}</button>`
+ }).join('')}</nav>`
 }
 function encargoCielo(){
  const f=parent.encargoFeria;
@@ -227,7 +244,7 @@ function carta(paso=0,yaEscucho=false){
  ][paso];
  const titulo=['La promesa de Amanda','¿Cómo llevamos las estrellas a casa de Carmen?','¡Una estrella en la ventana!'];
  const detalle=['Santiago encuentra un sobre al entrar al taller. Ábrelo para descubrir qué quiere hacer Amanda por su abuela Carmen.','Dentro del sobre hay una tarjeta con un agujerito. ¿Qué aparecerá en la ventana si la luz pasa por él?','Santiago propone una caja con una luz y agujeritos para las estrellas. Completa una fila de cinco retos por sala para armarla.'];
- pantalla(`<article class="carta sobre cuentoCielo"><small>EL CIELO DE BOLSILLO　·　${paso+1} DE 3</small>
+ pantalla(`${pasosCielo()}<article class="carta sobre cuentoCielo"><small>CARTA DE AMANDA　·　${paso+1} DE 3</small>
  <h2>${titulo[paso]}</h2>
  <div class="paginaCarta"><div>${escenaCarta(paso,continuar)}<p class="detalleCarta">${detalle[paso]}</p></div>
  <div class="mensajeCarta">${retrato('Amanda')}<div><strong>Amanda</strong><p data-frase="0">${tomas[0].texto}</p>${paso===1?`<p data-frase="1" class="bitacoraCarta"><b>Howard</b>　${tomas[1].texto}</p>`:''}</div>
@@ -248,16 +265,27 @@ function emblema(s){
  return `<svg viewBox="0 0 190 154" aria-hidden="true"><g fill="none" stroke="#ffe2a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">${dibujo[s]}</g></svg>`
 }
 function escucharPortal(){narrar([{canal:'Howard',texto:guion.salas[puerta].entrada}])}
+function pistaPortal(s){
+ const v=guion.salas[s];
+ return `${efectoProyector(s)}<div class="efectoSala"><small>${v.modulo.toUpperCase()}</small><h3>${usosCielo[s]}</h3><p data-frase="0">${v.entrada}</p><div class="fila mandosVoz"><button id="oirPortal" onclick="escucharPortal()">Oír a Howard</button><button onclick="callarLectura()">Detener voz</button><small id="vozActual"></small></div></div>`
+}
+function mostrarPortal(s){
+ if(puerta===s)return;
+ callarLectura();
+ puerta=s;
+ for(const boton of zona.querySelectorAll('[data-portal]'))boton.toggleAttribute('data-destacado',boton.dataset.portal===s);
+ el('pistaPortal').innerHTML=pistaPortal(s)
+}
 function plaza(s=puerta){
- puerta=s;const r=resumen(jugador),v=guion.salas[s];
+ puerta=s;const r=resumen(jugador);
  if(!jugador.abierto){jugador.abierto=true;guardar()}
  const feria=encargoCielo();
- pantalla(`<div class="barra barraPlaza"><div><small>LA PLAZA DE LOS CINCO PORTALES</small><h2>El regalo para Carmen</h2></div><div class="fila"><button onclick="carta()">Carta de Amanda</button>${feria?botonFeria(feria):jugador.intento&&!jugador.resueltos.includes(jugador.ultimo)&&jugador.ultimo!==rumboCielo(r,r.modulos.includes(s)?undefined:s)?.id?`<button onclick="jugar('${jugador.ultimo}')">Retomar ${jugador.ultimo}</button>`:''}${seguirCielo(r,s)}</div></div>
+ pantalla(`${pasosCielo()}<div class="barra barraPlaza"><div><small>LA PLAZA DE LOS CINCO PORTALES</small><h2>El regalo para Carmen</h2></div><div class="fila"><button onclick="carta()">Carta de Amanda</button>${feria?botonFeria(feria):jugador.intento&&!jugador.resueltos.includes(jugador.ultimo)&&jugador.ultimo!==rumboCielo(r,r.modulos.includes(s)?undefined:s)?.id?`<button onclick="jugar('${jugador.ultimo}')">Retomar ${jugador.ultimo}</button>`:''}${seguirCielo(r,s)}</div></div>
  <section class="portales">${salas.map((k,i)=>{
-  const x=guion.salas[k],propia=r.modulos.includes(k);return `<button data-portal="${k}" class="puerta" style="--fondo:${x.color}" aria-pressed="${s===k}" onclick="sonido(${i});plaza('${k}');el('entrar').focus()">${emblema(k)}<strong>${x.nombre}</strong><span>${x.materia}</span>${propia?'✓ En la caja':x.modulo}</button>`
+  const x=guion.salas[k],propia=r.modulos.includes(k);return `<button data-portal="${k}" class="puerta" style="--fondo:${x.color}" ${s===k?'data-destacado':''} onmouseenter="mostrarPortal('${k}')" onfocus="mostrarPortal('${k}')" onclick="sonido(${i});sala('${k}')">${emblema(k)}<strong>${x.nombre}</strong><span>${x.materia}</span>${propia?'✓ En la caja':x.modulo}</button>`
  }).join('')}</section>
- <div class="panel linea">${efectoProyector(s)}<div class="efectoSala"><small>${v.modulo.toUpperCase()}</small><h3>${usosCielo[s]}</h3><p data-frase="0">${v.entrada}</p><div class="fila mandosVoz"><button id="oirPortal" onclick="escucharPortal()">Oír a Howard</button><button onclick="callarLectura()">Detener voz</button><small id="vozActual"></small></div></div><button id="entrar" class="primario" onclick="sala('${s}')">Entrar →</button></div>
- <div class="barra"><p>${r.modulos.length} de 5 piezas propias · ${r.modulos.length===5?jugador.estreno?'¡Carmen ya vio tu regalo! Prueba otro cielo o sigue jugando.':'¡Todo listo! Abre Mi invento para estrenar el regalo.':'Elige las salas en cualquier orden. Completa una fila de cinco retos en cada una para terminar el regalo.'}</p><button class="oscuro" onclick="cartas()">Cartas y recuerdos</button></div>`)
+ <div class="panel linea" id="pistaPortal">${pistaPortal(s)}</div>
+ <div class="barra"><p>${r.modulos.length} de 5 piezas propias · ${r.modulos.length===5?jugador.estreno?'¡Carmen ya vio tu regalo! Prueba otro cielo o sigue jugando.':'¡Todo listo! Abre Mi invento para estrenar el regalo.':'Toca cualquier carpa para ver sus juegos. Completa una fila de cinco retos en cada carpa.'}</p><button class="oscuro" onclick="cartas()">Cartas y recuerdos</button></div>`)
 }
 function sala(s){
  puerta=s;const r=resumen(jugador),v=guion.salas[s],propia=r.modulos.includes(s);

@@ -2,7 +2,7 @@ let run=null,paused=false,acc=false,brake=false,raf=0,prev=0,carry=0,partePendie
 function detener(){cancelAnimationFrame(raf);raf=0;motorSonido(-1);acc=brake=paused=false;marcarPulsadores()}
 function dibujarRuta(r){
  const c=$('road').getContext('2d'),z=r.n;
- const k=.61,x=119+Math.min(1,r.x/r.meta)*145,fin=x+673*k+6*(r.meta-r.x);
+ const k=.61,x=119+Math.min(1,r.x/r.meta)*145,fin=r.libre?Infinity:x+673*k+6*(r.meta-r.x);
  pintarZona(c,z,r.x*6-x,r.t*.45,fin>1450?null:fin);
  const rug=[0,.22,1.5,.63,.48,r.suelo==='Tierra'?1.2:.27,2.1][z];
  let offset=rug*Math.sin(r.x*.36)*Math.min(1,r.vel/6);
@@ -28,13 +28,13 @@ function dibujarRuta(r){
   luz.addColorStop(0,'#fff5ae98');luz.addColorStop(1,'#ffebaa00');
   c.beginPath();c.moveTo(x+416,287);c.lineTo(x+665,244);c.lineTo(x+665,358);c.lineTo(x+416,304);c.fillStyle=luz;c.fill();
  }
- if(z===6&&r.a.carga===4&&r.x/r.meta>.41&&r.x/r.meta<.63){
+ if(!r.libre&&z===6&&r.a.carga===4&&r.x/r.meta>.41&&r.x/r.meta<.63){
   let d=(r.x/r.meta-.54)*8,fX=x+408-d*88,fY=d<0?275+313*d:275-Math.sin(d*3.89)*104;
   c.fillStyle='#6d5350';c.strokeStyle='#3c3334';c.lineWidth=4;c.beginPath();
   for(let i=0;i<7;i++)c.lineTo(fX+Math.cos(i*.9+d)*32,fY+Math.sin(i*.9+d)*24);c.closePath();c.fill();c.stroke();
   if(r.impacto&&r.a.extra===2){c.beginPath();c.arc(x+363,295,82,-1.35,.75);c.lineWidth=7;c.strokeStyle='#bcffff';c.stroke();c.font='bold 25px Trebuchet MS';c.fillStyle='#163d46';c.fillText('¡Escudo activo!',x+385,114)}
  }
- if(paused||manual&&r.t===0&&!r.fin){
+ if(paused||(r.libre||manual)&&r.t===0&&!r.fin){
   c.fillStyle='#082934d9';c.beginPath();c.roundRect(397,113,486,62,15);c.fill();c.fillStyle='#fff2cb';c.textAlign='center';c.font='bold 24px Trebuchet MS';
   c.fillText(paused?'Pausa · Pulsa P para continuar':'Mantén ↑ o Acelerar para salir',640,153)
  }
@@ -44,32 +44,46 @@ function dibujarRuta(r){
   marca.textContent=lectura.dato;
   marca.classList.toggle('fuera',!lectura.cumple&&!misiones[id].meta.kmh);
  }
- txt('speed',Math.floor(r.vel*3.6+.0001)+' km/h');txt('distance',Math.floor(r.x)+' / '+r.meta+' m');txt('time',f(r.t)+' s');
+ txt('speed',Math.floor(r.vel*3.6+.0001)+' km/h');txt('distance',Math.floor(r.x)+(r.libre?'':' / '+r.meta)+' m');txt('time',f(r.t)+' s');
  txt('fuel',f(r.litros,2)+' L');txt('ground',r.suelo);$('ground').classList.toggle('patina',r.resbala);
  $('speed').style.setProperty('--vel',Math.min(100,360*r.vel/r.v.tope)+'%');$('litres').style.width=100*r.litros/r.v.litros+'%';
+ if(r.libre){
+  txt('message',r.resbala?'¡Las ruedas patinan! Prueba otro terreno o cambia las ruedas.':'Acelera con ↑ y frena con ↓. También puedes mantener presionado un pedal. El tanque se llena solo.');
+  return
+ }
  $('travel').style.width=100*r.x/r.meta+'%';
  txt('message',r.resbala?'Las ruedas patinan. Cambia el agarre o baja la potencia.':z===5&&r.a.carga===3?'Jugo '+(r.agitado>100?'agitado ✓':'en la cisterna')+' · Faltan '+Math.ceil(Math.max(0,120-r.t))+' s para amanecer.':(manual?'Mantén ↑ para acelerar. Pulsa ↓ para frenar.':'El auto acelera solo. Cambia el ritmo para ir más rápido.'))
 }
-function salida(n){
- detener();cerrar();const r=iniciar(auto,n);
+function salida(n){abrirPista(n,false)}
+function abrirPista(n,libre){
+ const r=iniciar(auto,n);
+ if(libre&&r.fin){select(r.v.foco);mensaje(r.fallo);return}
+ detener();cerrar();r.libre=libre;
  if(r.fin){volver();mensaje(r.fallo);return}
  run=r;if(!voz)parent.efecto?.('motor');
- txt('metaPista',id?misiones[id].texto:listaZonas[n-1].consejo);
- if(misiones[id].meta)$('metaPista').insertAdjacentHTML('beforeend','<strong id="marcaPista"></strong>');
- txt('zname','Zona '+n+' · '+listaZonas[n-1].nombre+' · '+(manual?'Manual':'Automático'));txt('ztop',misiones[id].titulo);
- txt('pause','Ⅱ Pausa');txt('pace','Ritmo ×'+ritmo);$('gas').disabled=!manual;txt('gas',manual?'↑ Acelerar':'Automático');shown('race',true);document.querySelector('#app>header').inert=true;$('work').inert=true;$('back').focus({preventScroll:true});
+ const conduces=libre||manual;
+ shown('cambiarPista',libre);shown('track',!libre);
+ txt('metaPista',!libre&&id?misiones[id].texto:listaZonas[n-1].consejo);
+ if(!libre&&misiones[id].meta)$('metaPista').insertAdjacentHTML('beforeend','<strong id="marcaPista"></strong>');
+ txt('zname','Zona '+n+' · '+listaZonas[n-1].nombre+' · '+(conduces?'Manual':'Automático'));txt('ztop',libre?'Conducción libre':misiones[id].titulo);
+ txt('pause','Ⅱ Pausa');txt('pace','Ritmo ×'+ritmo);$('gas').disabled=!conduces;txt('gas',conduces?'↑ Acelerar':'Automático');shown('race',true);document.querySelector('#app>header').inert=true;$('work').inert=true;$('back').focus({preventScroll:true});
  prev=carry=0;dibujarRuta(r);bip(700);
  raf=requestAnimationFrame(ciclo)
 }
 function ciclo(now){
  if(!run||run.fin||paused||$('race').hidden)return;
+ // Con el auto libre estacionado, el acelerador vuelve a activar el bucle.
+ if(run.libre&&!acc&&!run.vel){raf=prev=0;motorSonido(-1);return}
+ if(run.libre&&now-prev<30){raf=requestAnimationFrame(ciclo);return}
  const dt=prev?Math.max(0,Math.min((now-prev)*.001,.16)):0;prev=now;
- if(!manual||acc||run.t>0){
+ const conduces=run.libre||manual;
+ if(!conduces||acc||run.t>0){
   carry+=dt*ritmo;
-  while(carry>=.05&&!run.fin){paso(run,manual?(acc?1:0):1,brake);carry-=.05}
-  motorSonido(run.vel);dibujarRuta(run)
+  if(carry<.05){raf=requestAnimationFrame(ciclo);return}
+  while(carry>=.05&&!run.fin){paso(run,conduces?(acc?1:0):1,brake);carry-=.05}
+  motorSonido(run.libre&&!run.vel?-1:run.vel);dibujarRuta(run)
  }
- if(run.fin){detener();resultados(run);return}
+ if(run.fin){detener();if(!run.libre)resultados(run);return}
  raf=requestAnimationFrame(ciclo)
 }
 function pausar(){
@@ -117,10 +131,17 @@ function resultados(r){
 }
 $('back').onclick=volver;
 $('pause').onclick=pausar;
-$('rerun').onclick=()=>salida(run.n);
+$('probarLibre').onclick=()=>abrirPista(1,true);
+$('cambiarPista').onclick=()=>abrirPista(run.n%listaZonas.length+1,true);
+$('rerun').onclick=()=>run.libre?abrirPista(run.n,true):salida(run.n);
 $('pace').onclick=()=>{ritmo=ritmo===1?4:ritmo===4?8:1;txt('pace','Ritmo ×'+ritmo);grabar()};
 function marcarPulsadores(){$('gas').classList.toggle('down',acc);$('brake').classList.toggle('down',brake)}
-function pedal(gas,b){if(pressedOff()&&b)return;if(gas)acc=b;else brake=b;marcarPulsadores()}
+function pedal(gas,b){
+ if(pressedOff()&&b)return;
+ if(gas)acc=b;else brake=b;
+ marcarPulsadores();
+ if(gas&&b&&run.libre&&!raf)raf=requestAnimationFrame(ciclo)
+}
 function pressedOff(){return $('race').hidden||paused||!run||run.fin}
 for(let gas of [true,false]){
  let b=$(gas?'gas':'brake');b.onpointerdown=e=>{if(e.button!==0)return;b.setPointerCapture(e.pointerId);pedal(gas,true)};

@@ -251,7 +251,9 @@ function home(){
  if(cur===4){openGame(0);return}
  if(typeof callar==='function')callar();game.onload=null;
  const prev=cur;
- cur=-1;game.hidden=true;game.removeAttribute('srcdoc');taller.hidden=false;draw();
+ // Quitar srcdoc navega a about:blank y añade una página al historial.
+ // Vaciarlo conserva la misma URL interna y permite cerrar la ventana desde la sala.
+ cur=-1;game.hidden=true;game.srcdoc='';taller.hidden=false;draw();
  (prev===8?$('cielo'):prev===9?$('sala'):$('cards').querySelector('[data-open="'+prev+'"]'))?.focus();
  if(typeof volverAlLab==='function')volverAlLab();
 }

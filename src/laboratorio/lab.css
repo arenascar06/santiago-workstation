@@ -77,3 +77,11 @@
 #lab #diario .escuchaPlan{float:right;margin:1px 0 8px 14px;font-size:15px}
 #diario .guiaPlan{margin:12px 0;font-size:16px}
 #diario .guiaPlan+*{clear:both}
+
+#lab #recorridoRegalo{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;text-align:left;margin:12px 0;background:#162f44;border-color:#457f8f;font-size:20px}
+#recorridoRegalo small,#recorridoRegalo~.paso small{display:block;margin-top:2px}
+#recorridoRegalo .hitosRegalo{display:flex;align-items:center;justify-content:space-between;flex:1;max-width:420px;background:linear-gradient(#70939e,#70939e) center/100% 3px no-repeat}
+.hitosRegalo i{display:grid;place-items:center;width:35px;height:35px;border:2px solid #7f9fac;border-radius:50%;color:#d0dfe6;background:#244256;font-style:normal}
+.hitosRegalo i.listo{color:#103d40;background:#8ce2c1;border-color:#b9f7db}
+.hitosRegalo i.ahora{color:#183045;background:#ffc251;border-color:#ffe795;box-shadow:0 0 0 4px #ffc25138}
+.hitosRegalo svg{width:19px;height:19px}

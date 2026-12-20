@@ -30,11 +30,20 @@ module.exports=async function probarRecorridos(browser,dir){
   await video.waitFor({state:'detached'});
   assert(await p.evaluate(()=>grabacion.paused),nombre+' · no repetir los diálogos del video')
  }
- async function verificar(hechos,total){
-  await click('#abrirRecorrido');
-  const estados=await f.locator('.pasoRuta').evaluateAll(botones=>botones.map(b=>
-   b.disabled&&b.dataset.estado==='bloqueado'?'X':b.getAttribute('aria-current')==='step'?'A':b.dataset.estado==='hecho'?'V':'?'));
-  assert.equal(estados.join(''),'V'.repeat(hechos)+(hechos===total?'':'A'+'X'.repeat(total-hechos-1)));
+ async function pasos(selector,hechos,total){
+  const estados=await f.locator(selector).evaluateAll(botones=>botones.map(b=>{
+   const r=b.getBoundingClientRect();
+   if(!r.width||!r.height||r.top<0||r.left<0||r.bottom>innerHeight+1||r.right>innerWidth+1)return '?';
+   if(b.disabled)return b.dataset.estado==='bloqueado'?'X':'?';
+   return b.getAttribute('aria-current')==='step'?'A':b.dataset.estado==='hecho'?'V':'?'
+  }));
+  assert.equal(estados.join(''),'V'.repeat(hechos)+(hechos===total?'':'A'+'X'.repeat(total-hechos-1)),selector);
+ }
+ const pasosCielo=hechos=>pasos('#pasosCielo [data-estado]',hechos,7);
+ async function verificar(hechos,total,desdeLaboratorio=false){
+  if(desdeLaboratorio)await p.click('#recorridoRegalo');else await click('#abrirRecorrido');
+  await f.locator('#recorridoHistoria[open]').waitFor();
+  await pasos('.pasoRuta',hechos,total);
   assert.equal(await f.locator('.postalRuta svg').first().isVisible(),true);
   assert.equal(await f.locator('#ahoraRuta').isVisible(),false);
   const limites=await w().evaluate(()=>['#recorridoHistoria','.trazoRuta','.notasRuta','#irRuta'].filter(s=>{
@@ -45,13 +54,28 @@ module.exports=async function probarRecorridos(browser,dir){
  }
  try{
   await p.goto(url,{timeout:40000});await p.click('#skip');await p.click('#seguir');
-  await p.click('[data-historia="cielo"]');await p.click('[data-objetivo="0"]');
+  await p.click('[data-historia="cielo"]');
   await completarIntro('cielo');
   await f.locator('#carta').waitFor();
   assert.equal(await f.locator('#vozActual').textContent(),'');
-  await verificar(0,7);await click('#irRuta');
-  await click('#carta');await click('#carta');await click('#carta');
+  await pasosCielo(0);await verificar(0,7);await click('#irRuta');
+  await click('#carta');await pasosCielo(0);
+  await verificar(0,7);await click('#cerrarRuta');
+  assert.match(await f.locator('#carta').innerText(),/Colocar la tarjeta/);
+  await click('#carta');await pasosCielo(1);await click('#carta');
+  await pasosCielo(1);await click('#pasosCielo [data-estado="hecho"]');
+  await f.locator('#carta').waitFor();
+  await f.getByRole('button',{name:'Plaza',exact:true}).click();
+  await click('#volver');await p.click('[data-viaje="cielo"]');
+  await p.click('[data-objetivo="0"]');await f.locator('.portales').waitFor();
+  await click('#volver');await p.click('[data-viaje="cielo"]');
+  await verificar(1,7,true);await click('#cerrarRuta');
+  assert.equal(await f.locator('[data-portal]').count(),5);
+  await click('#pasosCielo [aria-current="step"]');
+  await f.locator('#montaje').waitFor();
+  await f.getByRole('button',{name:'Plaza',exact:true}).click();
   for(let i=0;i<=5;i++){
+   await pasosCielo(i+1);
    await verificar(i+1,7);
    if(i===1){
     await foto('cielo');await click('.pasoRuta');await click('#ahoraRuta');
@@ -60,10 +84,11 @@ module.exports=async function probarRecorridos(browser,dir){
    await click('#cerrarRuta');
    if(i<5)await w().evaluate(i=>{
     const fila=guion.juegos['FQPMI'[i]+'01'].misiones[0];
-    jugador.resueltos.push(...fila.escenarios);guardar()
+    jugador.resueltos.push(...fila.escenarios);guardar();plaza()
    },i)
   }
-  await w().evaluate(()=>{confirmarEstreno(jugador);guardar()});
+  await w().evaluate(()=>{confirmarEstreno(jugador);guardar();plaza()});
+  await pasosCielo(7);
   await verificar(7,7);
   await click('.pasoRuta:nth-child(2)');await click('.tareaRuta');
   assert.equal(await w().evaluate(()=>actual.id),'F01-01');

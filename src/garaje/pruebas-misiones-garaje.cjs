@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const leer=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const juego=new Function('parent','victorias',leer('motor.js')+
  '\nconst $=()=>({}),activo=()=>true,alInicio=()=>{},huellas={},marcas={};let auto,id;\n'+leer('interfaz.js')+
- '\nreturn {presets,misiones,firma,claves,catalogo,simular,evaluar,ganarMision,totalMisiones,superada,'+
+ '\nreturn {presets,misiones,firma,claves,catalogo,simular,evaluar,ganarMision,totalMisiones,superada,iniciar,avanzar:paso,'+
  'paso(a,i){auto=a;id=i;return sugerencia(comprobar(a),requisitos(a,i))}}');
 const premios=[],victorias=Array(5).fill(false),llave='misiones-garaje.v1';
 let guardado;
@@ -35,6 +35,13 @@ const desarmado=Object.fromEntries(claves.map(k=>[k,-1]));
 let montajes=0,maxPasos=0,alternativas=0;
 for(let i=1;i<=50;i++){
  completar(presets[i],i);
+ // La práctica continúa incluso al cruzar la meta con poco combustible y más de seis minutos.
+ for(let zona=1;zona<=6;zona++){
+  const r=api.iniciar(presets[i],zona);
+  Object.assign(r,{libre:true,x:r.meta-.01,vel:10,litros:.000001,t:360});
+  api.avanzar(r);
+  assert(r.x>r.meta&&!r.fin&&!r.fallo&&r.litros>0,'La pista libre se interrumpió en la zona '+zona+' con el auto '+i)
+ }
  // Al cambiar de misión el vehículo se conserva. La ayuda debe conducir a una
  // solución desde cualquier ejemplo, incluso si faltan todas las piezas.
  for(const inicial of [...presets,desarmado]){

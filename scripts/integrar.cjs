@@ -75,11 +75,11 @@ const recursos={
  VERSION:require('../package.json').version,VIDEO_CIELO:b64('video/cielo.mp4'),
  VIDEO_TREN:b64('video/tren.mp4'),VIDEO_TINTA:b64('video/tinta.mp4'),
 
- ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion','recorrido','actualizaciones'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
+ ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion','observatorio','recorrido','actualizaciones'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'imagenes/laboratorio/gesto-'+i+'.png':'imagenes/laboratorio/howard.png'))),
  PORTADAS:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(read('historias/catalogo.json')).capitulos).map(([k,c])=>[k,c.map(t=>t.titulo)]))),
  PISTAS:JSON.stringify(Object.fromEntries(pistas)),HISTORIA:JSON.stringify(capitulos),VOZ:JSON.stringify(capitulos.map((_,i)=>b64('audio/voces/'+i+'.mp3'))),
- HOWARD:b64('imagenes/laboratorio/howard.png'),FONDO:b64('imagenes/laboratorio/fondo.png'),DESPACHO:b64('imagenes/laboratorio/despacho.png')
+ HOWARD:b64('imagenes/laboratorio/howard.png'),FONDO:b64('imagenes/laboratorio/fondo.png'),CUPULA:b64('imagenes/laboratorio/observatorio.webp'),DESPACHO:b64('imagenes/laboratorio/despacho.png')
 };
 for(const [k,v] of Object.entries(recursos))src=src.replaceAll('@@'+k+'@@',()=>v);
 assert(!src.includes('@@'));
