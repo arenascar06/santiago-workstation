@@ -110,9 +110,10 @@ async function probar(browser,dir){
  await frame.click('#home');await p.waitForSelector('#lab');await p.click('#libre');
  const otra=p.frameLocator('#game');await otra.locator('#board').waitFor();
  assert.equal(await p.frames()[1].evaluate(()=>window.planos.total()),10000);
- await otra.locator('#home').click();await p.click('#seguir');await p.click('[data-historia="cielo"]');await foto('capitulos');await p.locator('[data-objetivo="0"]').click();
+ await otra.locator('#home').click();await p.click('[data-viaje="cielo"]');
  await p.frameLocator('#game').locator('#saltarIntroCielo').click();
  await p.frameLocator('#game').locator('#carta').waitFor();
+ await foto('capitulos');
  assert.deepEqual(errores,[]);
  fs.writeFileSync(join(dir,'aventura.json'),JSON.stringify({medida,errores},null,2));console.log('Santiago, voces, saltos, pistas, recuperación y mesa libre comprobados');
  }catch(err){await foto('fallo-aventura');console.error(errores.slice(0,5));throw err}finally{await c.close()}

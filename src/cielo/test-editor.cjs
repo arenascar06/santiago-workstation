@@ -108,7 +108,11 @@ ctx.carta(1);
 const interrumpida=activa;
 ctx.plaza();interrumpida.fin();assert.equal(activa,null);
 for(const [s,v] of Object.entries(guion.salas)){
- ctx.plaza(s);assert.equal(activa,null);ctx.escucharPortal();oir('Howard',v.entrada)
+ ctx.plaza(s);assert.equal(activa,null);ctx.escucharPortal();oir('Howard',v.entrada);
+ const destino=el('escena').innerHTML.match(new RegExp('data-portal="'+s+'"[^>]+onclick="([^"]+)"'));
+ assert.doesNotMatch(el('escena').innerHTML,/id="entrar"/);
+ run(destino[1]);
+ assert.equal(el('escena').innerHTML.split('data-banco="'+s).length-1,10)
 }
 ctx.carta(1);oir('Amanda',[3,5,6].map(i=>guion.apertura[0].tomas[i].texto).join(' '));
 oir('Howard',guion.apertura[1].tomas[2].texto);
@@ -153,8 +157,14 @@ function estados(){
  for(const paso of recorrido.pasos)assert.equal(!!paso.abrir,paso.estado!=='bloqueado');
  return recorrido.pasos.map(p=>p.estado[0]).join('')
 }
-assert.equal(estados(),'abbbbbb');
+function avanceVisible(){
+ const html=el('escena').innerHTML;
+ assert.match(html,/id="pasosCielo"/);
+ return [...html.matchAll(/data-estado="(\w+)"/g)].map(m=>m[1][0]).join('')
+}
+assert.equal(avanceVisible(),'abbbbbb');assert.equal(estados(),'abbbbbb');
 ctx.carta(2);oir('Amanda');assert.equal(estados(),'habbbbb');
+assert.equal(avanceVisible(),'habbbbb');
 // Una fila que no es la primera del mapa también puede ser la primera pieza.
 for(const i of [15,12,14,13,11]){
  ctx.jugar('F08-'+i);ctx.editar(run('actual.solucion'))
@@ -166,6 +176,10 @@ assert.equal(recorrido.pasos[1].titulo,guion.salas.F.modulo);
 assert.equal(recorrido.pasos[1].tareas[0].titulo,guion.juegos.F08.misiones[2].retos[0].nombre);
 assert.equal(recorrido.pasos[2].titulo,guion.salas.P.modulo);
 const original=JSON.stringify(memoria['cielo.v1']);
+recorrido=null;ctx.parent.entradaCielo='recorrido';ctx.arrancar();
+assert.equal(avanceVisible(),'hhabbbb');
+assert.match(el('escena').innerHTML,/data-portal=/);
+assert.equal(recorrido.pasos[2].titulo,guion.salas.P.modulo);
 recorrido.pasos[1].tareas[0].abrir();assert.equal(run('actual.id'),'F08-11');
 recorrido.pasos[0].abrir();oir('Amanda');
 assert.equal(JSON.stringify(memoria['cielo.v1']),original);

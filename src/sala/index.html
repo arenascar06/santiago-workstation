@@ -51,6 +51,8 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 }
 @media(max-width:480px){#actualizacion .emblema{width:44px}.botonesActualizacion button{width:100%}}
 #notasActualizacion{font-size:16px;line-height:1.35;background:#e9f3ef;padding:10px 14px;border-radius:10px;white-space:pre-line;max-height:22dvh;overflow-y:auto}
+#avanceActualizacion{display:flex;align-items:center;gap:12px;color:#0e5958;font-variant-numeric:tabular-nums}
+#progresoActualizacion{flex:1;min-width:0;height:18px;accent-color:#08796f}
 #actualizacion[aria-busy=true] #estadoActualizacion:focus{outline:none}
 .opcionesSala button,.pruebaSala button{display:flex;align-items:center;gap:8px;justify-content:center}
 .opcionesSala svg,.pruebaSala svg{width:23px;height:23px;flex:none}
@@ -255,6 +257,10 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
    <h3 id="estadoActualizacion" tabindex="-1"></h3>
    <p id="textoActualizacion"></p>
    <p id="notasActualizacion" hidden></p>
+  </div>
+  <div id="avanceActualizacion" hidden>
+   <progress id="progresoActualizacion" aria-label="Descarga de la actualización" value="0" max="100"></progress>
+   <strong id="porcentajeActualizacion" aria-hidden="true"></strong>
   </div>
   <button id="mostrarRespaldo" type="button" hidden>Mostrar copia de mi partida</button>
   <div class="row botonesActualizacion">
@@ -883,15 +889,16 @@ const cerrarMisiones=(()=>{
  $('cerrarMisiones').onclick=cerrar;
  return cerrar
 })();
-// La actualización solo comienza con un clic de confirmación. Abrir la ventana
-// no consulta la red y las respuestas de una búsqueda cerrada se descartan.
+// Solo Buscar consulta la red. En la edición portátil también inicia la descarga.
+// Cerrar durante la búsqueda descarta la respuesta antes de tocar la partida.
 const actualizador=parent.actualizaciones;
+const portatil=actualizador?.portatil===true&&!actualizador.instalado;
 const versionEquipo=actualizador?.version;
 $('versionSala').textContent=versionEquipo?'Versión '+versionEquipo:'Versión no disponible';
 $('versionLocal').textContent=versionEquipo||'No disponible';
 const panelActualizacion=$('actualizacion');
 let paquete=null,solicitud=0,faseActualizacion='cerrado',copiaPartida=null,volverDeCopia=null;
-const instalando=()=>['instalando','reinicio','restaurando'].includes(faseActualizacion);
+const instalando=()=>['descargando','instalando','reinicio','restaurando'].includes(faseActualizacion);
 function botonRespaldo(){
  $('mostrarRespaldo').hidden=!copiaPartida?.disponible||!['inicio','alDia','error','sinServicio','errorRespaldo'].includes(faseActualizacion)
 }
@@ -904,20 +911,21 @@ function estadoActualizacion(fase,titulo,texto){
  const ocupado=instalando()||fase==='buscando'||fase==='abriendo';
  $('estadoActualizacion').textContent=titulo;
  $('textoActualizacion').textContent=texto;
+ $('avanceActualizacion').hidden=fase!=='descargando';
  $('notasActualizacion').hidden=!oferta||!paquete.notas;
  $('notasActualizacion').textContent=oferta?paquete.notas||'':'';
  $('novedad').hidden=!paquete;
  $('versionNueva').textContent=paquete?.version||'';
  $('pesoActualizacion').textContent=paquete?.bytes>0?Math.ceil(paquete.bytes/1000000)+' MB':'';
  panelActualizacion.setAttribute('aria-busy',String(ocupado));
- $('cerrarActualizacion').disabled=instalando();
+ $('cerrarActualizacion').disabled=$('home').disabled=$('salirJuego').disabled=$('actualizarJuego').disabled=instalando();
  botonRespaldo();
  $('cerrarActualizacion').hidden=confirmar||restaurar;
  $('cancelarRespaldo').hidden=$('confirmarRespaldo').hidden=!restaurar;
  $('confirmarRespaldo').disabled=!restaurar;
  $('cerrarActualizacion').textContent=['alDia','error','manual','sinServicio'].includes(fase)?'Volver a jugar':'Cerrar';
  $('buscarActualizacion').hidden=!buscar;
- $('buscarActualizacion').textContent=fase==='error'?'Intentar de nuevo':fase==='errorInstalacion'?'Reintentar':'Buscar novedades';
+ $('buscarActualizacion').textContent=portatil?'Buscar y actualizar':fase==='error'?'Intentar de nuevo':fase==='errorInstalacion'?'Reintentar':'Buscar novedades';
  $('instalarActualizacion').hidden=!oferta||manual;
  $('descargaManual').hidden=!manual;
  $('cancelarInstalacion').hidden=!confirmar;
@@ -937,7 +945,8 @@ function cerrarActualizacion(){
 $('actualizarJuego').onclick=()=>{
  if(panelActualizacion.open||instalando())return;
  paquete=null;copiaPartida=null;volverDeCopia=null;
- if(actualizador)estadoActualizacion('inicio','¿Hay una versión nueva?','Para buscar novedades necesitas internet. Tú decides si quieres instalar una actualización.');
+ if(portatil)estadoActualizacion('inicio','¿Hay una versión nueva?','Con internet, pulsa «Buscar y actualizar». Si hay una versión nueva, el taller la descargará, comprobará su firma y guardará tu partida antes de reiniciarse.');
+ else if(actualizador)estadoActualizacion('inicio','¿Hay una versión nueva?','Para buscar novedades necesitas internet. Tú decides si quieres instalar una actualización.');
  else estadoActualizacion('sinServicio','Actualizaciones no disponibles','Esta copia no permite buscar novedades. Puedes seguir jugando.');
  panelActualizacion.showModal();
  $(actualizador?'buscarActualizacion':'cerrarActualizacion').focus();
@@ -972,30 +981,54 @@ $('confirmarRespaldo').onclick=async()=>{
 $('cerrarActualizacion').onclick=cerrarActualizacion;
 panelActualizacion.oncancel=e=>{e.preventDefault();cerrarActualizacion()};
 function mostrarOferta(){
- const manual=!actualizador.instalado||!paquete.compatible;
- estadoActualizacion('oferta','Hay una nueva versión',manual?
-  (!actualizador.instalado&&paquete.compatible?
-   'Esta copia es portátil. Pide ayuda a un adulto para descargar el HTML y sustituir el anterior con el mismo nombre y en la misma carpeta.':
-   'Esta versión necesita el instalador de Windows. Pide ayuda a un adulto para descargarlo de la página oficial.'):
+ if(!actualizador.instalado)return estadoActualizacion('oferta','Se necesita ayuda de un adulto',
+  !paquete.compatible?'Esta versión no tiene una descarga compatible con tu taller. Puedes seguir jugando.':
+  'Esta copia no admite actualizaciones firmadas. Puedes seguir jugando con la versión actual.');
+ estadoActualizacion('oferta','Hay una nueva versión',!paquete.compatible?
+  'Esta versión necesita el instalador de Windows. Pide ayuda a un adulto para descargarlo de la página oficial.':
   'Puedes instalarla ahora o cerrar esta ventana y seguir jugando.')
 }
 function falloActualizacion(error,titulo){
  paquete=null;
  estadoActualizacion('error',titulo,error?.message||'Revisa tu conexión e inténtalo de nuevo cuando quieras.')
 }
+async function descargarPortatil(id){
+ estadoActualizacion('descargando','Descargando la actualización…','Espera con el taller abierto. Comprobaremos la firma y haremos una copia de tu partida antes de reiniciar.');
+ const progreso=$('progresoActualizacion');
+ progreso.value=0;
+ $('porcentajeActualizacion').textContent='0 %';
+ await actualizador.descargarPortatil(paquete.version,({recibidos,total})=>{
+  if(id!==solicitud||faseActualizacion!=='descargando')return;
+  const bytes=total||paquete.bytes;
+  if(!Number.isFinite(recibidos)||!Number.isFinite(bytes)||bytes<=0)return;
+  const porcentaje=Math.min(100,Math.floor(recibidos/bytes*100));
+  if(porcentaje<=progreso.value)return;
+  progreso.value=porcentaje;
+  $('porcentajeActualizacion').textContent=porcentaje+' %';
+  if(porcentaje===100)$('estadoActualizacion').textContent='Comprobando la actualización…'
+ });
+ estadoActualizacion('reinicio','Reiniciando el juego…','Espera a que se abra la nueva versión.')
+}
 $('buscarActualizacion').onclick=async()=>{
  if(!actualizador||!['inicio','alDia','error','errorInstalacion','errorRespaldo'].includes(faseActualizacion))return;
  const id=++solicitud;
+ paquete=null;
  estadoActualizacion('buscando','Buscando novedades…','Puedes cerrar esta ventana y seguir jugando.');
  try{
   const r=await actualizador.buscar();
   if(id!==solicitud)return;
   if(!r.disponible)return estadoActualizacion('alDia','Tu juego está al día','Ya tienes la versión más reciente.');
-  paquete=r;mostrarOferta()
- }catch(e){if(id===solicitud)falloActualizacion(e,'No se pudo buscar una actualización')}
+  paquete=r;
+  if(portatil&&paquete.compatible)await descargarPortatil(id);
+  else mostrarOferta()
+ }catch(e){
+  if(id===solicitud)falloActualizacion(e,faseActualizacion==='descargando'?'No se pudo actualizar el juego':'No se pudo buscar una actualización')
+ }
 };
 $('descargaManual').onclick=async()=>{
  if(faseActualizacion!=='errorInstalacion'&&(faseActualizacion!=='oferta'||actualizador.instalado&&paquete.compatible))return;
+ if(!actualizador.instalado)return estadoActualizacion('manual','Ayuda para un adulto',
+  'Comprueba si hay una versión portátil oficial firmada. Haz una copia de la partida antes de actualizar y conserva la carpeta, el nombre del archivo y el perfil del navegador.');
  const id=++solicitud;
  estadoActualizacion('abriendo','Preparando la ayuda…','Puedes seguir jugando con la versión actual.');
  try{
@@ -1029,8 +1062,13 @@ function confirmarSalidaJuego(){
   avisoSalida('No se pudo guardar','Dejé el juego abierto para que no pierdas tu avance. Pide ayuda para revisar si hay espacio en la computadora y vuelve a intentarlo.','Reintentar');
   return
  }
- // Una pestaña abierta a mano puede rechazar el cierre automático.
- avisoSalida('Partida guardada','¡Hasta pronto, Santiago! Si el juego sigue abierto, cierra esta pestaña con Ctrl + W.','')
+ // Solo una pestaña que sigue abierta necesita la indicación de cierre manual.
+ const confirmar=$('confirmarSalida');
+ confirmar.disabled=true;
+ setTimeout(()=>{
+  if(!parent.closed&&$('dialog').open&&confirmar.isConnected)
+   avisoSalida('Partida guardada','El navegador dejó abierta esta pestaña. Presiona Ctrl + W para cerrar el juego.','')
+ },450)
 }
 $('salirJuego').onclick=()=>{
  if(instalando()||actualizador?.ocupado)return;

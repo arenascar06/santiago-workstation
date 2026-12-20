@@ -1,5 +1,54 @@
 'use strict';
 const assert=require('node:assert/strict'),{join}=require('node:path'),{pathToFileURL}=require('node:url');
+async function probarLibre(p,f,avion){
+ const marco=await (await p.locator('#game').elementHandle()).contentFrame();
+ const clic=sel=>f.locator(sel).click();
+ const llave=avion?'taller.remake.aviacion.v1':'TallerRemake.garaje.v1';
+ const estado=()=>marco.evaluate(k=>localStorage.getItem(k),llave);
+ // Un cambio visible debe viajar con el vehículo y seguir en la mesa al regresar.
+ await clic(avion?'#parts button:last-child':'[data-familia="color"]');
+ await clic(avion?'#choices button:nth-child(2)':'[data-indice="1"]');
+ const antes=await estado();
+ await clic('#probarLibre');
+ assert.equal(await marco.evaluate(()=>run.libre),true);
+ if(avion){
+  await marco.waitForFunction(()=>!run.despegando&&run.h>0);
+  const altura=await marco.evaluate(()=>run.h);
+  await p.keyboard.down('ArrowUp');
+  await marco.waitForFunction(h=>run.h>h+100,altura);
+  await p.keyboard.up('ArrowUp');await clic('#pausaLibre');
+  assert(await marco.evaluate(()=>run.paused));
+  await clic('#pausaLibre');
+  await p.keyboard.down('ArrowDown');
+  await marco.waitForFunction(()=>run.h===0&&run.vel===0);
+  await p.keyboard.up('ArrowDown');
+  assert.match(await f.locator('#faseLibre').innerText(),/Aterrizaste/);
+  await clic('#repetirLibre');await clic('#salirVuelo')
+ }else{
+  await marco.waitForFunction(()=>!raf);
+  await p.keyboard.down('ArrowUp');
+  await marco.waitForFunction(()=>run.vel>5);
+  await p.keyboard.up('ArrowUp');await p.keyboard.down('ArrowDown');
+  await marco.waitForFunction(()=>!run.vel&&!raf);
+  await p.keyboard.up('ArrowDown');
+  const detenido=await marco.evaluate(()=>run.x);
+  await p.keyboard.down('ArrowUp');
+  await marco.waitForFunction(x=>run.x>x,detenido);
+  await p.keyboard.up('ArrowUp');
+  for(let i=1;i<=6;i++){
+   assert.equal(await marco.evaluate(()=>run.n),i);
+   await clic('#cambiarPista')
+  }
+  // Rebasar la meta de una zona no debe abrir resultados ni dar premios.
+  await marco.evaluate(()=>{run.x=run.meta-.01});
+  await p.keyboard.down('ArrowUp');await marco.waitForFunction(()=>run.x>run.meta);
+  await p.keyboard.up('ArrowUp');await clic('#pause');
+  assert(await marco.evaluate(()=>paused&&!run.fin));
+  await clic('#rerun');await clic('#back')
+ }
+ assert.equal(await estado(),antes);
+ await f.locator('#probarLibre').waitFor()
+}
 module.exports=async(browser,dir)=>{
  const p=await browser.newPage({viewport:{width:1366,height:600},offline:true,reducedMotion:'reduce'});
  const f=p.frameLocator('#game'),errores=[];
@@ -63,10 +112,15 @@ module.exports=async(browser,dir)=>{
    if(i===1)await f.locator('#free[aria-pressed=true]').waitFor();
    if(i===2)await p.waitForFunction(()=>game.contentDocument.querySelector('#mission')?.value==='-1');
    if(i<2){
+    await probarLibre(p,f,i===1);
     await f.locator('#missions').click();
     const tabs=i?'[data-group="9"]':'[data-act="grupo9"]';
     await f.locator(tabs).click();
     await f.locator(i?'[data-flight="50"]':'[data-act="reto50"]').click();
+    const titulo=await f.locator('#title').innerText();
+    await f.locator('#probarLibre').click();await p.keyboard.press('Escape');
+    await f.locator('#probarLibre').waitFor();
+    assert.equal(await f.locator('#title').innerText(),titulo,'La prueba libre conserva la misión en curso');
    }
    await volver();
    assert.equal(await p.evaluate(()=>activa),k);
@@ -90,7 +144,7 @@ module.exports=async(browser,dir)=>{
   await p.click('#mapa');await p.click('#regreso');
   assert.equal(await p.evaluate(()=>sonaron.length),n);
   assert.deepEqual(errores,[]);
-  console.log('Modos · 4 estaciones libres, 4 actividades de historia, misión 50 en ambos vehículos, iconos, efectos y guardados separados.')
+  console.log('Modos · conducción y vuelo libre, 4 estaciones libres, 4 actividades de historia, misión 50 en ambos vehículos, iconos, efectos y guardados separados.')
  }catch(e){await p.screenshot({path:join(dir,'fallo-modos.png')});throw e}
  finally{await p.context().close()}
 }

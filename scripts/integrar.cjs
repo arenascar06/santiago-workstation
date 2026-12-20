@@ -75,12 +75,12 @@ const recursos={
  VERSION:require('../package.json').version,VIDEO_CIELO:b64('video/cielo.mp4'),
  VIDEO_TREN:b64('video/tren.mp4'),VIDEO_TINTA:b64('video/tinta.mp4'),
 
- ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion','recorrido','lector-extras','misiones-extra','respaldo','actualizaciones'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
+ ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion','observatorio','recorrido','lector-extras','misiones-extra','respaldo','actualizaciones'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
  CLAVEMISIONES:JSON.stringify(require('./clave-publica.cjs')()),
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'imagenes/laboratorio/gesto-'+i+'.png':'imagenes/laboratorio/howard.png'))),
  PORTADAS:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(read('historias/catalogo.json')).capitulos).map(([k,c])=>[k,c.map(t=>t.titulo)]))),
  PISTAS:JSON.stringify(Object.fromEntries(pistas)),HISTORIA:JSON.stringify(capitulos),VOZ:JSON.stringify(capitulos.map((_,i)=>b64('audio/voces/'+i+'.mp3'))),
- HOWARD:b64('imagenes/laboratorio/howard.png'),FONDO:b64('imagenes/laboratorio/fondo.png'),DESPACHO:b64('imagenes/laboratorio/despacho.png')
+ HOWARD:b64('imagenes/laboratorio/howard.png'),FONDO:b64('imagenes/laboratorio/fondo.png'),CUPULA:b64('imagenes/laboratorio/observatorio.webp'),DESPACHO:b64('imagenes/laboratorio/despacho.png')
 };
 for(const [k,v] of Object.entries(recursos))src=src.replaceAll('@@'+k+'@@',()=>v);
 assert(!src.includes('@@'));
@@ -99,6 +99,17 @@ if(test){
 }else{
  const film=b64('video/intro.mp4');assert(film.length>3000000);
  let page=src.replace('__VIDEO__',()=>film);
+ // El documento de arranque puede seleccionar una copia firmada antes de que
+ // el juego lea o escriba la partida. El modo del lanzador no usa la caché.
+ const gestor=read('laboratorio/portatil.js').replace('@@CLAVEPORTATIL@@',()=>JSON.stringify(require('./publicar-portatil.cjs').publica()));
+ new vm.Script(gestor);
+ const canal='https://api.github.com/repos/arenascar06/santiago-workstation/contents/';
+ const rutas=['indice.json',...Array.from({length:5},(_,i)=>'parte'+(i+1)+'.bin')].map(f=>canal+f);
+ assert.equal(page.split('<script>').length,4);
+ page=page.replace('santiago-workstation/releases;',()=>'santiago-workstation/releases '+rutas.join(' ')+';')
+  .replaceAll('<script>','<script type="application/x-taller">')
+  .replace('</body></html>',()=>'<script id="gestorPortatil">'+gestor+'</script></body></html>');
+ assert(page.includes('id="gestorPortatil"')&&rutas.every(url=>page.slice(0,2400).includes(url)));
  fs.writeFileSync(file,page);
  let m=fs.readFileSync(file,'utf8').match(/id="mp4"[^>]+>([^<]+)/)[1];
  assert(fs.readFileSync('../assets/video/intro.mp4').equals(Buffer.from(m,'base64')));

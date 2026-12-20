@@ -138,7 +138,7 @@ function entrarLibre(j){
  abrirDesdeLab(j)
 }
 function abrirEstacion(i){
- if(i===4){configurarHistoria('cielo');abrirDesdeLab(8);return}
+ if(i===4)return subirAlObservatorio();
  const [zona,,,juego]=estaciones[i],k=i<2?'tren':'tinta',area='RLDA'[i];
  const actual=historiaElegida()&&activa===k;
  const libres=['Arma un auto y pruébalo en la pista.','Arma un avión y haz un vuelo de prueba.','Construye un circuito para los ratones.','Conecta piezas y enciende tu invento.'];
@@ -220,6 +220,7 @@ function describirVentana(){
  $('seguir').textContent='Mi misión →'
 }
 function narrarEncargo(){
+ if(enCupula)return anunciarHistoria();
  if(bienvenida==='bienvenida-inicio'||(!bienvenida&&!historiaElegida()))return recorrerTaller();
  if(bienvenida)return pistaHoward(bienvenida);
  if(activa!=='cielo')return pistaHoward(vozFinalLibro()||activa+'-'+capActual(activa));

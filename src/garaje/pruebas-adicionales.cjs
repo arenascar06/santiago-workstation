@@ -48,6 +48,7 @@ async function prueba(){
   for(const f of ['motor.js','banco.js','interfaz.js'])cargar(f);
   ejecutar('mini=dibujar=ponerLista=()=>{}');
   cargar('pista.js');
+  ejecutar('dibujarRuta=()=>{}');
   assert.equal(buscar('app').dataset.extra,extra.id);
   assert.equal(buscar('title').textContent,extra.titulo);
   assert.match(buscar('mission').textContent,/Zona 4 .*25 s y 0,40 L/);
@@ -57,8 +58,33 @@ async function prueba(){
   assert.doesNotMatch(buscar('panel').innerHTML,/guardadoExtra/);
   ejecutar('select("cabina"); elegir(1); select("ruedas"); elegir(2); select("extra"); elegir(3)');
   assert.equal(ejecutar('requisitos(auto,id).every(c=>c[0])'),true);
+  // Probar el diseño libremente no completa el reto ni altera su configuración.
+  const montaje=ejecutar('firma(auto)');
+  buscar('probarLibre').onclick();
+  for(let zona=1;zona<=6;zona++){
+    assert.equal(ejecutar('run.n'),zona);
+    assert.equal(buscar('ztop').textContent,'Conducción libre');
+    assert.equal(buscar('track').hidden,true);
+    assert.equal(buscar('cambiarPista').hidden,false);
+    assert.equal(buscar('gas').disabled,false);
+    ejecutar('run.x=run.meta-.001; run.litros=0; paso(run)');
+    assert.ok(ejecutar('run.libre && run.x>run.meta && run.litros>0 && !run.fin'));
+    buscar('cambiarPista').onclick();
+  }
+  assert.equal(ejecutar('run.n'),1);
+  buscar('back').onclick();
+  assert.equal(ejecutar('firma(auto)'),montaje);
+  assert.equal(ejecutar('id.adicional'),extra.id);
+  assert.deepEqual(llamadas,[]);
   ejecutar('$("test").onclick()');
   assert.match(buscar('panel').innerHTML,/zone target" data-act="ir4"/);
+  ejecutar('salida(4)');
+  assert.equal(buscar('ztop').textContent,extra.titulo);
+  assert.equal(buscar('track').hidden,false);
+  assert.equal(buscar('cambiarPista').hidden,true);
+  assert.equal(buscar('gas').disabled,true);
+  assert.equal(ejecutar('run.libre'),false);
+  assert.match(buscar('metaPista').textContent,/Zona 4 .*25 s y 0,40 L/);
   ejecutar('const r=simular(auto,4)');
   for(const caso of ['simular(auto,1)','simular({...auto,traseras:1},4)',
     '{...r,fin:false}','{...r,t:25.05}','{...r,litros:r.v.litros-.41}']){

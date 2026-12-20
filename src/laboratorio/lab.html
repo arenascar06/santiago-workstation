@@ -3,12 +3,16 @@
  <button id="plan">Misiones</button><button id="mapa" aria-haspopup="dialog" aria-controls="taller">Juegos</button><button id="consola">Sala de control</button><button id="disco">Guardar</button><button id="charla">Voz · Sí</button><button id="efectos">Efectos · Sí</button></div>
  <div id="lucesTaller" aria-hidden="true"></div>
  <div id="feria" hidden aria-hidden="true"></div>
- <div id="ventana">
+ <div id="ventana" class="historiasLab">
   <button data-viaje="tren" onclick="seleccionarHistoria('tren')"><span>♫</span> El tren de papel <small></small></button>
   <button data-viaje="cielo" onclick="seleccionarHistoria('cielo')"><span>✦</span> El cielo de bolsillo <small></small></button>
   <button data-viaje="tinta" onclick="seleccionarHistoria('tinta')"><span>✎</span> La ciudad de tinta <small></small></button>
  </div>
  <div id="estaciones"></div>
+ <section id="observatorio" aria-label="Observatorio de Santiago" hidden>
+  <div class="historiasLab" aria-label="Próximas historias" role="group"></div>
+  <div class="instruccion">← → Caminar　·　Intro Escuchar a Howard　·　↓ Volver al laboratorio</div>
+ </section>
  <button id="libre" onclick="abrirDesdeLab(10)">▦　Mesa libre</button><button id="casos" onclick="casos()">✦　Misterios <b id="contadorCasos"></b><span id="marcaFeria"></span></button>
  <section id="zona2" hidden>
   <div id="fondoCaso"></div>
@@ -19,7 +23,7 @@
   <div class="casoBar"><button id="volverCaso" onclick="salirCaso()">Volver al laboratorio</button><b id="casoTitulo"></b><button onclick="casos()">Ver casos</button><button id="libretaCaso" onclick="notaCaso()">Pistas</button></div>
  </section>
  <canvas id="santiago" width="164" height="204" aria-label="Santiago, inventor del laboratorio"></canvas>
- <div class="instruccion">← → Caminar　·　Espacio Saltar　·　↑ Telescopio　·　Intro Entrar</div>
+ <div class="instruccion">← → Caminar　·　Espacio Saltar　·　↑ Ir al telescopio　·　Intro Entrar</div>
  <div id="focoGuia" hidden aria-hidden="true"></div>
  <div id="pie"><button id="guia" aria-label="Escuchar a Howard"><img alt="Howard" src="data:image/png;base64,@@HOWARD@@"><small>▶ HOWARD</small></button>
  <div class="encargo"><small id="capitulo"></small><p id="parlamento" role="status"></p></div>

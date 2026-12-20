@@ -208,7 +208,7 @@ function iniciar(a,n){
 function paso(r,acel=1,freno=false,dt=.05){
  if(r.fin)return;
  const {a,n,v}=r,m=v.kg;
- const [pend,rod,z,suelo]=terreno(n,r.x);r.suelo=suelo;
+ const [pend,rod,z,suelo]=terreno(n,r.libre?r.x%r.meta:r.x);r.suelo=suelo;
  const agarre=(pieza(a,'ruedas')[4][z]*.45+pieza(a,'traseras')[4][z]*.55)*m*9.81;
  const objetivo=Math.min(pieza(a,'motor')[4]*1000*pieza(a,'cambio')[3],v.kw*860/Math.max(r.vel,1.3))*acel;
  const empuje=freno?0:Math.min(agarre,objetivo);
@@ -216,13 +216,16 @@ function paso(r,acel=1,freno=false,dt=.05){
  const aire=pieza(a,'chasis')[4]*r.vel*r.vel*(a.extra===1?.84:1)*(1+(a.carga>=2?.38:0));
  const avance=(empuje-m*9.81*(pend+rod)-aire)/m-(freno?7.8:0);
  r.vel=Math.max(0,Math.min(v.tope/3.6,r.vel+avance*dt));
- r.x=Math.min(r.meta,r.x+dt*r.vel);
+ r.x+=dt*r.vel;
+ if(!r.libre)r.x=Math.min(r.meta,r.x);
  r.pico=Math.max(r.pico,r.vel*3.6);
  r.t=Math.round((r.t+dt)*1e6)/1e6;
  if(a.carga===3&&n===5&&suelo==='Tierra')r.agitado=(r.agitado||0)+dt*r.vel;
  const efic=pieza(a,'motor')[3]>1000?.35:.29;
  const potencia= (empuje*r.vel+Math.max(0,objetivo-empuje)*.50)*.001;
  r.litros=Math.max(0,r.litros-(potencia/efic+v.kw*.034)*dt/33480);
+ // En práctica se repite la pista sin meta, reloj límite ni choques de la misión.
+ if(r.libre){if(!r.litros)r.litros=v.litros;return}
  if(n===6&&r.x>r.meta*.54&&a.carga===4){r.impacto=true;if(a.extra!==2)r.fallo='Una roca golpeó el frente. Monta el escudo para proteger la cabina.'}
  r.parado=r.vel<.17&&acel>0&&!freno?r.parado+dt:0;
  if(r.parado>2.5)r.fallo='El auto no puede subir. Prueba las marchas de fuerza, un motor mayor o menos carga.';

@@ -5,6 +5,7 @@ window.actualizaciones=(()=>{
  const pagina='https://github.com/'+repo+'/releases/';
  const sesion=location.protocol==='file:'&&location.hash.match(/^#taller=([1-9]\d{0,4})\.([a-f0-9]{64})$/);
  const local=sesion&&Number(sesion[1])<=65535?'http://127.0.0.1:'+sesion[1]+'/'+sesion[2]+'/':'';
+ const portatil=!local&&window.tallerPortatil;
  const patron=/^(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})$/;
  const mayor=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return (x[0]-y[0]||x[1]-y[1]||x[2]-y[2])>0};
  let oferta=null,ocupado=false,busqueda=0,inicio;
@@ -35,7 +36,7 @@ window.actualizaciones=(()=>{
      const compatible=archivos.length===1&&a.state==='uploaded'&&a.browser_download_url===pagina+'download/v'+v+'/'+nombre&&
       Number.isSafeInteger(a.size)&&a.size>=1024&&a.size<=200*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest);
      const notas=String(r.body||'').split(/\r?\n/).map(s=>s.trim()).find(s=>s&&!s.startsWith('#')&&!s.startsWith('|'))||'';
-     resultado={version:v,disponible:true,compatible,bytes:compatible?a.size:0,notas:notas.replace(/[*_`]/g,'').slice(0,240)}
+     resultado={version:v,disponible:true,compatible,bytes:compatible?a.size:0,sha256:compatible?a.digest.slice(7):'',notas:notas.replace(/[*_`]/g,'').slice(0,240)}
     }
     if(lotes.length<100)break;
     if(i===10)throw Error('Catálogo incompleto')
@@ -53,8 +54,21 @@ window.actualizaciones=(()=>{
  }
  function manual(v){
   verificar(v);
-  // No sacar al jugador del perfil del taller ni abrir otra ventana de Edge.
-  return pagina+'tag/v'+v
+  return 'Taller-Santiago-v'+v+'.html'
+ }
+ async function descargarPortatil(v,progreso){
+  verificar(v);
+  if(!portatil||ocupado||window.respaldo?.ocupado||!oferta.compatible)throw Error('No hay un paquete portátil disponible.');
+  ocupado=true;
+  try{
+   if(!await listo())throw Error('Primero revisa tu partida. La actualización se detuvo.');
+   const ofertaActual=oferta;
+   await portatil.descargar(ofertaActual,progreso,async()=>{
+    if(!guardarViaje()||!reintentarGuardado())throw Error('Primero guarda tu partida. No se reemplazó el juego.');
+    return window.respaldo.preparar(version,v)
+   });
+   location.reload()
+  }catch(e){ocupado=false;throw e}
  }
  async function instalar(v){
   verificar(v);
@@ -78,6 +92,18 @@ window.actualizaciones=(()=>{
   }
  }
  async function confirmarInicio(){
+  if(portatil){
+   try{
+    const id=await window.respaldo.comprobar(version);
+    const actualizado=await portatil.confirmar(version,id);
+    await window.respaldo.cerrar(id);
+    if(actualizado&&cur<0)dialogo('<h2>¡Juego actualizado!</h2><p>Ya tienes la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="cerrarPanel()">Volver al laboratorio</button>');
+    return true
+   }catch{
+    portatil.fallar();
+    return false
+   }
+  }
   if(!local)return false;
   try{
    if(!reintentarGuardado()||!canSave)throw Error();
@@ -93,5 +119,5 @@ window.actualizaciones=(()=>{
   }
  }
  function listo(){return inicio??=confirmarInicio()}
- return Object.freeze({version,instalado:!!local,buscar,manual,instalar,listo,get ocupado(){return ocupado||!!window.respaldo?.ocupado}})
+ return Object.freeze({version,instalado:!!local,portatil:!!portatil,buscar,manual,instalar,descargarPortatil,listo,get ocupado(){return ocupado||!!window.respaldo?.ocupado}})
 })();

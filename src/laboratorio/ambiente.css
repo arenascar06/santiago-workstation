@@ -1,11 +1,11 @@
-#lab #ventana{position:absolute;inset:93px 0 auto;display:flex;justify-content:center;align-items:center;gap:16px;z-index:2}
-#lab #ventana button{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:32px;min-width:224px;justify-content:center;font-size:19px;background:#142d40f7;border-color:#aecaba}
-#lab #ventana .actual{background:#743612;border-color:#ffdc80;box-shadow:0 0 18px #ffad3680,0 4px #301c1e}
-#lab #ventana span{font-size:23px;color:#ffc066}
-#lab #ventana small:empty{display:none}
-#lab #ventana small{letter-spacing:0;font-size:14px;background:#3d1c13;border-radius:14px;padding:4px 8px}
-#lab #estaciones [data-puerta="4"]{width:94px;height:50px!important;top:151px!important}
-#estaciones [data-puerta="4"] span{font-size:0;padding:4px 8px;gap:0;background:#1f2639a0}
+#lab .historiasLab{position:absolute;inset:93px 0 auto;display:flex;justify-content:center;align-items:center;gap:16px;z-index:2}
+#lab .historiasLab button{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:32px;min-width:224px;justify-content:center;font-size:19px;background:#142d40f7;border-color:#aecaba}
+#lab .historiasLab .actual{background:#743612;border-color:#ffdc80;box-shadow:0 0 18px #ffad3680,0 4px #301c1e}
+#lab .historiasLab span{font-size:23px;color:#ffc066}
+#lab .historiasLab small:empty{display:none}
+#lab .historiasLab small{letter-spacing:0;font-size:14px;background:#3d1c13;border-radius:14px;padding:4px 8px}
+#lab #estaciones [data-puerta="4"]{width:193px;height:39px!important;top:157px!important}
+#estaciones [data-puerta="4"] span{font-size:16px;padding:5px 12px;gap:6px;background:#10273eeb}
 #estaciones [data-puerta="4"] span:before{content:"↑";font-size:16px}
 #estaciones [data-puerta="4"].elegido:after{display:none}
 #estaciones button.tarea span{border-color:#ffd265;box-shadow:0 0 18px #ffda7199;background:#123d43}
@@ -43,3 +43,25 @@
 #lucesTaller{position:absolute;top:145px;left:0;right:0;pointer-events:none}
 #lucesTaller svg{width:100%;height:55px;display:block}
 #lab.investigando #lucesTaller{display:none}
+
+/* Segundo piso. El cielo solo se muestra cuando Santiago sube al telescopio. */
+#lab.enCupula{background-image:url(data:image/webp;base64,@@CUPULA@@)}
+#lab.enCupula>:is(#ventana,#estaciones,#libre,#casos,.instruccion,#lucesTaller,#feria),
+#lab.enCupula .cabecera :is(#plan,#mapa,#consola,#disco){display:none}
+#observatorio{position:absolute;inset:0;pointer-events:none}
+#lab #observatorio .historiasLab{top:337px;gap:26px}
+#lab #observatorio button{position:relative;text-align:left;gap:6px;min-width:0;width:219px;padding:6px 11px 6px 6px;border-radius:42px;background:linear-gradient(155deg,#214863,#172340 78%);border-color:#ecc78f;box-shadow:0 5px #452d29,0 9px 16px #10143370}
+#observatorio .simbolo{width:63px;height:63px;flex:none;border-radius:50%;background:radial-gradient(#396383,#0d1c35);border:2px solid #79babe}
+#lab #observatorio button span{color:#fff5d6;font-size:20px}
+#lab #observatorio button small{display:block;font-size:15px;background:none;color:#ffcd7c;padding:0}
+#lab #observatorio button:is(.actual,:hover,:focus-visible){border-color:#ffe196;box-shadow:0 5px #613815,0 0 23px #ffce6f96;background:linear-gradient(145deg,#205578,#22345c);transform:translateY(-6px)}
+#observatorio button.actual:after{content:"▼";position:absolute;bottom:-29px;left:calc(50% - 10px);color:#ffda71;text-shadow:0 1px 4px #1a0d0a}
+#lab.enCupula .cabecera{background:linear-gradient(#0b1939ce,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ #observatorio:not([hidden]) .historiasLab{animation:subirVentanas .52s ease-out}
+ #lab.enCupula #santiago{animation:subirPiso .56s ease-out}
+ #observatorio button{transition:transform .18s}
+ #observatorio button:is(:focus-visible,:hover) .simbolo{animation:saludoInsignia .48s ease-out}
+ @keyframes subirVentanas{from{opacity:0;translate:0 -48px}}
+ @keyframes subirPiso{from{opacity:0;translate:0 108px}70%{translate:0 -6px}}
+}

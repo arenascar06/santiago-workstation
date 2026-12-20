@@ -151,7 +151,7 @@ async function encargos(page,caso){
  await f.locator('[data-portal="M"]').waitFor();
  await f.locator('#volver').click();
  await page.locator('[data-viaje="cielo"]').click();
- await page.locator('#contenido .paso:not([data-objetivo])').click();
+ await page.locator('#contenido .paso:not([data-objetivo]):not(#recorridoRegalo)').click();
  const diario=page.locator('#diario[open]');
  for(const [capitulo,objetivo,grupo] of [[1,0,'M01'],[4,1,'P01'],[5,2,'F03'],[7,0,'Q01'],[9,0,'I01']]){
   caso.paso='Feria '+capitulo;
@@ -187,7 +187,6 @@ async function recorrido(browser,height,ruta){
   await page.goto(pathToFileURL(html).href,{timeout:90000});
   informe.version=await page.locator('meta[name="taller-version"]').getAttribute('content');
   await page.locator('[data-viaje="cielo"]').click();
-  await page.locator('[data-objetivo="0"]').click();
   const f=page.frameLocator('#game');
   await f.locator('#saltarIntroCielo').click();
   const inicio=await f.locator('.cuentoCielo').innerText();

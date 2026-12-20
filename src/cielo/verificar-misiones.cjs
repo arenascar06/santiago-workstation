@@ -195,7 +195,8 @@ function verificar(){
  const lista=[];
  for(const b of juegos){
   jugador=perfil();jugador.abierto=true;
-  plaza();pulsar('[data-portal="'+b.id[0]+'"]');pulsar('#entrar');
+  plaza();pulsar('[data-portal="'+b.id[0]+'"]');
+  exigir(!q('#entrar')&&document.querySelectorAll('[data-banco]').length===10,'La carpa debe abrir sus diez juegos con un toque');
   abrirTarjeta('juego',b.id,b.misiones[0].retos[0],b.nombre,b.misiones[0].id);
   for(const m of b.misiones){
    abrirTarjeta('mision',m.id,m.retos[2],m.nombre.split(' · ')[0],m.retos[0].id);

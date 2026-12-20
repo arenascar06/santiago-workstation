@@ -49,7 +49,7 @@ function dibujarSantiago(x,paso,camina,sentido,flexion=0){
  trazo('M15 66l4 3h-4',null,'#bb6038',2)
 }
 
-const estaciones=[['Garaje',185,241,0],['Hangar',503,215,5],['Máquinas',887,203,6],['Aparatos',1164,242,7],['El cielo de bolsillo',757,101,8]];
+const estaciones=[['Garaje',185,241,0],['Hangar',503,215,5],['Máquinas',887,203,6],['Aparatos',1164,242,7],['Ir al telescopio',757,155]];
 const lab=$('lab'),panel=$('diario'),grabacion=new Audio();
 let mapa=false,camino=0,x=687,seleccion=4,vozActiva=readSession('voz',true)!==false;
 const claveViaje='aventura.v1';
@@ -138,6 +138,8 @@ function narrarDialogo(nombre,texto,continuar){
  return reproducirHoward(audio,nombre==='Howard'?'':nombre,continuar)
 }
 function dialogo(html){
+ // Si Santiago abre un menú al caminar, se cancela la entrada pendiente.
+ if(camino){cancelarMarcha();dibujarSantiago(x,0,false,miradaLab)}
  if(pasoGuia>=0){callar();terminarGuia()}
  $('contenido').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0
 }
@@ -159,18 +161,24 @@ const ideasCielo=[
 ];
 function miRegalo(){
  const partida=readSession('cielo.v1',{}),piezas=avance('modulos'),entregado=avance('estreno');
- const faltaCarta=!partida?.abierto&&!piezas;
- const titulo=faltaCarta?'Una carta bajo la puerta':entregado?'¡Carmen ya ve las estrellas!':'El regalo para Carmen';
- const historia=faltaCarta?'Amanda le prometió a su abuela que verían juntas las estrellas de la feria. Carmen no puede ir a la feria. Hay un sobre para ti en el taller.':
-  entregado?'La luz de tu proyector llegó hasta el techo de Carmen. Gracias a ti, Amanda pudo cumplir su promesa sin que su abuela saliera de casa.':
+ // La primera visita empieza como las otras historias, con el video y la carta.
+ if(!partida?.abierto&&!piezas)return abrirDesdeLab(8);
+ const titulo=entregado?'¡Carmen ya ve las estrellas!':'El regalo para Carmen';
+ const historia=entregado?'La luz de tu proyector llegó hasta el techo de Carmen. Gracias a ti, Amanda pudo cumplir su promesa sin que su abuela saliera de casa.':
   piezas===5?'Ya tienes las cinco piezas. Elige el lugar y el ritmo de las luces. Pulsa Estrenar para mostrarle el cielo a Carmen.':
-  'Construye un proyector que Amanda pueda llevar en bicicleta. Termina una fila de cinco retos en cada sala para conseguir sus piezas.';
- const boton=faltaCarta?'Leer la carta de Amanda':entregado?'Volver a proyectar mi cielo':piezas===5?'Mi invento · Preparar las luces':'Conseguir la siguiente pieza';
- const n=capitulo();
+  'Ayuda a Amanda a construir un proyector. Elige una carpa y completa una fila de cinco retos para ganar su pieza.';
+ const boton=entregado?'Volver a proyectar mi cielo':piezas===5?'Preparar las luces':'Ir a la plaza';
+ const n=capitulo(),hechos=1+piezas+entregado;
+ const candado='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>';
+ const pasos=Array.from({length:7},(_,i)=>i<hechos?'<i class="listo">✓</i>':i===hechos?'<i class="ahora">'+(i+1)+'</i>':'<i>'+candado+'</i>').join('');
  dialogo(`<h2>${titulo}</h2><p>${historia}</p>
- <button class="paso sugerido" data-objetivo="0" onclick="${faltaCarta?'abrirDesdeLab(8)':piezas===5?'irObjetivo(11,1)':'irObjetivo(11,0)'}">${insignia('cielo')}<span>${boton}</span><b>${faltaCarta?'':piezas+' / 5'} →</b></button>
- ${faltaCarta?'':`<div class="guiaPlan"><b>La feria del barrio</b> · ${n===12?'¡Ya llevaste la luz al barrio!':'También puedes ayudar a preparar la feria. Estos encargos se guardan por separado y puedes hacerlos después.'}</div>
- <button class="paso" onclick="mostrarPlan()">${insignia(0)}<span><small>La feria del barrio</small>${n===12?'Ver los encargos':(n+1)+' de 12 · '+capitulos[n][0]}</span><b>${n===12?'✓':'Ir →'}</b></button>`}`)
+ <button id="recorridoRegalo" onclick="window.entradaCielo='recorrido';abrirDesdeLab(8)">
+  <span>Mi recorrido<small>Avance · ${hechos} de 7</small></span>
+  <span class="hitosRegalo" aria-hidden="true">${pasos}</span><span aria-hidden="true">→</span>
+ </button>
+ <button class="paso sugerido" data-objetivo="0" onclick="irObjetivo(11,${piezas===5?1:0})">${insignia('cielo')}<span>${boton}</span><b>${piezas} / 5 piezas →</b></button>
+ <div class="guiaPlan"><b>La feria del barrio</b> · ${n===12?'¡Ya llevaste la luz al barrio!':'También puedes ayudar a preparar la feria. Estos encargos se guardan por separado y puedes hacerlos después.'}</div>
+ <button class="paso" onclick="mostrarPlan()">${insignia(0)}<span><small>La feria del barrio</small>${n===12?'Ver los encargos':(n+1)+' de 12 · '+capitulos[n][0]}</span><b>${n===12?'✓':'Ir →'}</b></button>`)
 }
 function volverAMisionFeria(){
  const n=window.encargoFeria?.capitulo;
@@ -253,9 +261,15 @@ function cancelarMarcha(){
  $('santiago').style.bottom=''
 }
 function caminar(hacia,entrar=false){
- seleccion=hacia;entradaLab=entrar;
- marcarEstacion();
- const meta=Math.max(270,Math.min(1096,estaciones[hacia][1]));
+ let meta;
+ if(enCupula){
+  elegirVentana(hacia);
+  meta=ventanasCupula[hacia].offsetLeft+ventanasCupula[hacia].offsetWidth/2
+ }else{
+  seleccion=hacia;entradaLab=entrar;
+  marcarEstacion();
+  meta=Math.max(270,Math.min(1096,estaciones[hacia][1]))
+ }
  miradaLab=Math.sign(meta-x)||miradaLab;
  const duracion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.abs(x-meta)*1.6;
  destinoLab={inicio:performance.now(),partida:x,meta,duracion};
@@ -273,7 +287,7 @@ function pasoLab(t){
   const {inicio,partida,meta,duracion}=destinoLab;
   const u=duracion?Math.min(1,Math.max(0,(t-inicio)/duracion)):1;
   x=partida+(meta-partida)*u;
-  if(u===1){destinoLab=null;guardarViaje()}
+  if(u===1){destinoLab=null;if(!enCupula)guardarViaje()}
  }
  if(aireLab){
   acumLab+=Math.max(0,Math.min(t-ultimoLab,90));ultimoLab=t;
@@ -363,6 +377,7 @@ function recuperarManual(){
  }
 }
 function iniciarLab(){
+ prepararObservatorio();
  $('estaciones').innerHTML=estaciones.map(([nombre,x,y],i)=>`<button aria-label="${nombre}" data-puerta="${i}" style="left:${x}px;top:${y}px;${i===4?'height:96px;':''}" onclick="caminar(${i},true)"><span>${nombre}</span></button>`).join('');
  $('mapa').onclick=()=>verMapa(true);$('regreso').onclick=()=>verMapa(false);
  $('mapaTren').onclick=()=>abrirLibro('tren','mapa');
@@ -371,6 +386,7 @@ function iniciarLab(){
  taller.onclick=e=>{if(e.target===taller)verMapa(false)};
  $('consola').onclick=()=>abrirDesdeLab(9);$('disco').onclick=recuperacion;
  $('plan').onclick=elegirMision;$('seguir').onclick=()=>{
+  if(enCupula)return bajarAlLaboratorio();
   if(bienvenida){callar();refrescarLab()}
   if(!historiaElegida())elegirMision();
   else if(activa!=='cielo')abrirLibro(activa,vozFinalLibro()?'obra':'inicio');
@@ -384,8 +400,9 @@ function iniciarLab(){
   if(mapa){if(e.key==='Escape')verMapa(false);return}
   if(lab.hidden||e.repeat)return;
   if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON')return;
+  if(enCupula){teclasCupula(e);return}
   let d={ArrowLeft:seleccion===4?1:Math.max(0,seleccion-1),ArrowRight:seleccion===4?2:Math.min(3,seleccion+1),ArrowUp:4,ArrowDown:2,Enter:seleccion}[e.key];
-  if(d!=null){e.preventDefault();document.activeElement?.blur();caminar(d,e.key==='Enter')}
+  if(d!=null){e.preventDefault();document.activeElement?.blur();caminar(d,e.key==='Enter'||e.key==='ArrowUp')}
  });
  taller.hidden=true;lab.hidden=false;refrescarLab()
 }

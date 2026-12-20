@@ -19,6 +19,7 @@ module.exports=async(browser,dir)=>{
  const intentos=()=>p.evaluate(()=>window.intentosCerrar);
  try{
   await p.goto(url);
+  const historialInicial=await p.evaluate(()=>history.length);
   await p.click('#disco');await p.click('#diario .salir');
   const manual=await leer('manual');
   assert.ok(manual);
@@ -28,6 +29,8 @@ module.exports=async(browser,dir)=>{
   await f.locator('[data-eleccion="TR01-B"]').click();
   await f.locator('button[onclick="volverTaller()"]').click();
   await p.click('#consola');
+  await f.locator('#salirJuego').waitFor();
+  assert.equal(await p.evaluate(()=>history.length),historialInicial,'Los cambios de juego no deben crear entradas en el historial');
   const viaje=await leer('aventura.v1');
   assert.notEqual(JSON.parse(viaje).x,JSON.parse(manual).x);
   await f.locator('[data-page="2"]').click();
@@ -84,7 +87,32 @@ module.exports=async(browser,dir)=>{
   assert.equal(await leer('aventura.v1'),viaje);
   assert.equal(await leer('manual'),manual);
   assert.deepEqual(errores,[]);
+  await probarCierreEnAplicacion(browser.browserType(),url);
   console.log('Salida · cancelar, Escape, error de escritura, reintento, cierre bloqueado y real, diario, viaje y copia manual.')
  }catch(e){if(!p.isClosed())await p.screenshot({path:join(dir,'fallo-salida.png')});throw e}
  finally{await contexto.close()}
+}
+
+// Una ventana abierta por script siempre se puede cerrar. El lanzador de Santiago
+// abre una aplicación independiente, donde también importa el historial de cada iframe.
+async function probarCierreEnAplicacion(edge,url){
+ const ctx=await edge.launchPersistentContext('',{
+  channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,offline:true,
+  viewport:{width:1366,height:600},ignoreDefaultArgs:['about:blank'],
+  args:['--app='+url,'--no-first-run','--no-default-browser-check','--disable-background-mode','--autoplay-policy=no-user-gesture-required']
+ });
+ try{
+  const p=ctx.pages()[0]||await ctx.waitForEvent('page'),f=p.frameLocator('#game');
+  await p.click('#skip');
+  await p.click('[data-viaje="tren"]');
+  await f.locator('#saltarPresentacion').click();
+  await f.locator('[data-eleccion="TR01-B"]').click();
+  await f.locator('button[onclick="volverTaller()"]').click();
+  await p.click('#consola');
+  await f.locator('#home').click();
+  await p.click('#consola');
+  await f.locator('#salirJuego').click();
+  assert.equal(await p.evaluate(()=>history.length),1);
+  await Promise.all([p.waitForEvent('close',{timeout:5000}),f.locator('#confirmarSalida').click()]);
+ }finally{await ctx.close()}
 }

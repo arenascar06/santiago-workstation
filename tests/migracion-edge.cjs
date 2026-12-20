@@ -1,4 +1,4 @@
-// node tests/migracion-edge.cjs ruta/Taller-Santiago-v1.5.0.html [ruta/al/juego-actual.html]
+// node tests/migracion-edge.cjs ruta/Taller-Santiago-v1.7.0.html [ruta/al/juego-actual.html]
 // Se usa el HTML oficial anterior, una copia de trabajo y perfiles de ensayo nuevos.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
@@ -7,10 +7,11 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PW_PATH||'playwright');
 const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const huella=f=>hash(fs.readFileSync(f));
-assert.ok(process.argv[2],'Se necesita el archivo oficial de la versión 1.5.0 o 1.6.0');
+assert.ok(process.argv[2],'Se necesita el archivo oficial de la versión 1.5.0, 1.6.0 o 1.7.0');
 const originales={
  '1.5.0':'5b99cd6041514447583ce23533762d72934b351b361a5d4b523f0d80cabde375',
- '1.6.0':'42f6707bcf1ac57c947e5b945302364fabd5b8d94652d8bad19729e7491711bb'
+ '1.6.0':'42f6707bcf1ac57c947e5b945302364fabd5b8d94652d8bad19729e7491711bb',
+ '1.7.0':'28fe636010eedbfbfff1c9a81f3f3f92922adf3973ddac230e782204f3478bdc'
 };
 const suma=huella(process.argv[2]);
 const anterior=Object.keys(originales).find(v=>originales[v]===suma);

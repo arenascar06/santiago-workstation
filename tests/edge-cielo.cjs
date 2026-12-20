@@ -11,13 +11,38 @@ async function probarCielo(browser,dir){
  const foto=name=>page.screenshot({path:join(dir,name+'.png')});
  const click=async sel=>fr.locator(sel).first().click();
  const abrir=async()=>{await page.locator('#mapa').click();await page.locator('#cielo').click();await fr.locator('header').waitFor()};
+ const plaza=()=>fr.getByRole('button',{name:'Plaza',exact:true}).click();
+ async function entrar(s,parte='strong'){
+  const carpa=fr.locator('[data-portal="'+s+'"]'),nombre=await carpa.locator('strong').innerText();
+  await carpa.locator(parte).click();
+  assert.equal(await fr.locator('#entrar').count(),0,nombre+' todavía exige pulsar Entrar');
+  const juegos=await fr.locator('[data-banco]:visible').evaluateAll(bs=>bs.map(b=>b.dataset.banco));
+  assert.deepEqual(juegos,Array.from({length:10},(_,i)=>s+String(i+1).padStart(2,'0')),nombre+' · catálogo con un clic');
+  assert.equal(await fr.locator('.mapaCielo h2').innerText(),nombre)
+ }
  try{
  await abrir();await click('#saltarIntroCielo');await fr.locator('[data-personaje="Amanda"] svg').first().waitFor();
  await foto('carta');await click('#repetirCarta');await click('#carta');await click('#repetirCarta');
  await foto('cartaAbierta');await click('#carta');await click('#carta');
  await foto('plaza');
+ await page.setViewportSize({width:1366,height:600});
+ for(const s of 'MFQPI'){
+  await entrar(s);
+  await click('[data-banco="'+s+'01"]');
+  assert.equal(await fr.locator('[data-mision]:visible').count(),4);
+  assert.equal(await fr.locator('[data-reto]:visible').count(),20);
+  await click('[data-mision="'+s+'01-R1"]');
+  assert(await fr.locator('#montaje[data-juego="'+s+'01"]').isVisible());
+  await click('#escena > .barra button');
+  await click('[data-reto="'+s+'01-02"]');
+  assert.match(await fr.locator('#escena > .barra h3').innerText(),new RegExp('^'+s+'01-02'));
+  await plaza();
+  await entrar(s,'svg');
+  await plaza()
+ }
+ await page.setViewportSize({width:1366,height:768});
  for(let s of 'MFQPI'){
-  await click('[data-portal="'+s+'"]');await click('#entrar');await foto('sala'+s);
+  await entrar(s);await foto('sala'+s);
   await click('[data-banco="'+s+'01"]');await foto('banco'+s);await click('[data-reto="'+s+'01-01"]');
   await foto('inicio'+s);
   const antes=await fr.locator('#estado').innerText();
@@ -44,7 +69,7 @@ async function probarCielo(browser,dir){
    await fr.locator('#guia.completa').waitFor();assert.equal(await fr.locator('#estado').innerText(),puntaje);
    assert.equal(await fr.locator('#fiesta .confeti').count(),0)
   }
-  await fr.getByRole('button',{name:'Plaza',exact:true}).click()
+  await plaza()
  }
  await page.reload();await abrir();assert.equal(await fr.locator('#estado').innerText(),'50 puntos');
  let w=page.frames()[1];

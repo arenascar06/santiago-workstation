@@ -22,7 +22,7 @@ main{max-width:1366px;margin:auto;padding:18px 3vw 24px}
 .portales{display:grid;grid-template-columns:repeat(5,1fr);gap:17px;margin:14px 0 28px;align-items:end}
 .puerta{position:relative;background:linear-gradient(#153754,#13324b 54%,var(--fondo));border:4px solid #70989b;color:white;border-radius:120px 120px 19px 19px;min-height:285px;padding:15px 6px 18px;box-shadow:0 6px #091e33,0 13px 0 #b7824c}
 .puerta svg{display:block;width:100%;height:150px}.puerta strong{display:block;font-size:23px;color:#ffe2a1}.puerta span{display:block;font-size:16px;font-weight:400;margin:5px 0 12px}
-.puerta[aria-pressed=true]{border-color:#ffcb69;box-shadow:0 0 24px #ffcc6744,0 7px #8e5427}.puerta[aria-pressed=true] svg{animation:subir .45s ease-out}
+.puerta[data-destacado]{border-color:#ffcb69;box-shadow:0 0 24px #ffcc6744,0 7px #8e5427}.puerta[data-destacado] svg{animation:subir .45s ease-out}
 @keyframes subir{from{transform:translateY(9px)}}
 .linea{display:flex;align-items:center;gap:20px;justify-content:space-between}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
@@ -55,7 +55,7 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
 .puerta svg g{transform-origin:center;animation:flotar 4s ease-in-out infinite}
 .puerta:nth-child(2n) g{animation-delay:-2s}
 .puerta svg{background:radial-gradient(ellipse,#70e1e62b,transparent 61%)}
-.puerta[aria-pressed=true]:after{content:'★';position:absolute;top:6px;right:14%;font-size:28px;color:#ffe696;text-shadow:0 0 8px #feba50}
+.puerta[data-destacado]:after{content:'★';position:absolute;top:6px;right:14%;font-size:28px;color:#ffe696;text-shadow:0 0 8px #feba50}
 .tallerCielo .panel{padding:10px 14px}
 .rutaCielo{background:linear-gradient(115deg,#10304a,#255d71);border-radius:14px;margin-bottom:6px;color:#fff8e6;gap:8px;padding:8px 14px 8px 4px;font-size:16px}
 .rutaCielo strong{display:block;font-size:19px;color:#ffda86}
@@ -244,6 +244,17 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
 @media(max-width:600px){.bancosCielo,.rondaCielo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.tarjetaCielo:is(:hover,:focus-visible) .figuraCielo{transform:none}}
 /* Carta, decisiones de Santiago y mesa del proyector. */
+#pasosCielo{display:grid;grid-template-columns:repeat(7,1fr);gap:15px;max-width:1120px;margin:0 auto 10px;background:linear-gradient(#75aaa9,#75aaa9) center/90% 3px no-repeat}
+#pasosCielo button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;border-radius:24px;padding:5px;background:#14394d;border-color:#648e9a;color:#d7e6e9;opacity:1}
+#pasosCielo b{display:grid;place-items:center;border-radius:50%;background:#0e2d42;width:23px;height:23px;color:#fffbeb}
+#pasosCielo [data-estado=hecho]{background:#11645e;color:white;border-color:#78dec2}
+#pasosCielo [data-estado=hecho] b{background:#87e5c9;color:#123c46}
+#pasosCielo [aria-current]{background:var(--oro);border-color:#fff1bc;color:#103749}
+#pasosCielo button:enabled:hover{border-color:white}
+@media(max-width:960px){
+ #pasosCielo{display:flex;flex-wrap:wrap;gap:6px;background:none}
+ #pasosCielo button{padding:3px 9px;font-size:14px}
+}
 .cuentoCielo{max-width:1120px;padding:18px 25px;margin-block:1vh}
 .cuentoCielo>small,.mensajeCarta strong,.piezaMesa small{color:#166765}
 .cuentoCielo h2{margin:4px 0 13px}
@@ -311,9 +322,12 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
 .luzNueva{animation:llegar .26s ease-out}
 @media(min-width:961px) and (max-height:700px){
  main:has(.cuentoCielo,.mesaCielo){padding-block:7px}
+ #pasosCielo{margin-bottom:6px}
+ #pasosCielo button{padding:3px}
  .cuentoCielo{padding:10px 19px;margin:0 auto}
  .cuentoCielo h2{font-size:26px;margin:2px 0 6px}
  .ventanaCarta{max-height:212px}
+ .cuentoCielo:has(.planesCarta) .ventanaCarta{max-height:clamp(180px,calc(100vh - 420px),212px)}
  .detalleCarta,.mensajeCarta p{font-size:16px;line-height:1.27}
  .mensajeCarta{padding:10px;gap:7px 12px}
  .mensajeCarta .invitada{flex-basis:118px}
@@ -331,6 +345,14 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
  .mesaCielo:has(#repetirCarmen) #proyeccion{height:137px}
  .mesaCielo .mandosLuz{margin-block:5px}
  .mesaCielo .dialogoCielo p{font-size:15px}
+}
+@media(min-width:961px) and (min-height:691px) and (max-height:800px){
+ main:has(>#pasosCielo){padding-block:8px}
+ .cuentoCielo{margin-block:0}
+ .cuentoCielo:has(.planesCarta) .ventanaCarta{max-height:calc(100vh - 500px)}
+ .puerta{min-height:calc(100vh - 500px)}
+ .puerta svg{height:min(150px,100vh - 635px)}
+ .portales+.linea{padding-block:14px}
 }
 @media(max-width:960px){
  .paginaCarta,.planesCarta{grid-template-columns:1fr}

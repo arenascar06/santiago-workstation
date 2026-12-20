@@ -1,6 +1,6 @@
 # Publicar misiones de Garaje y proteger la partida
 
-Esta función se incorporó después de la versión 1.6.0. La primera instalación requiere la ayuda de un adulto. Las ediciones 1.5.0 y 1.6.0 todavía no saben leer misiones firmadas.
+Esta función se incorporó después de la versión 1.7.0. La primera instalación requiere la ayuda de un adulto. Las ediciones anteriores todavía no saben leer misiones firmadas. Para actualizar el programa completo sigue [la guía de actualización portátil](actualizacion-portatil.md).
 
 ## Desde la computadora de desarrollo
 
@@ -10,6 +10,7 @@ Utiliza Node.js 24 o posterior. Ejecuta los comandos desde la raíz del reposito
 
 ```sh
 node scripts/misiones.cjs iniciar
+node scripts/publicar-portatil.cjs iniciar
 ```
 
 El comando crea una clave privada P-256 en `~/.taller-santiago/publicador.pem` y escribe **solo la clave pública** en `src/laboratorio/clave-misiones.json`. En Windows la carpeta privada cuelga de tu perfil de usuario. El archivo PEM no tiene contraseña. Restringe su acceso a tu usuario, evita carpetas compartidas y guarda una copia cifrada fuera del proyecto. Nunca lo publiques ni lo copies al equipo de Santiago. El comando reutiliza la clave existente y se detiene si no coincide.
@@ -17,7 +18,7 @@ El comando crea una clave privada P-256 en `~/.taller-santiago/publicador.pem` y
 Guarda en Git el archivo público, compila y distribuye una primera versión del juego con esa clave. Mientras el archivo público contenga `null`, la compilación sirve para desarrollo, la importación y la búsqueda de misiones se bloquean y el proceso de preparación de la publicación se detiene. La prueba de Edge incorpora una clave efímera solo en otra copia temporal.
 
 ```sh
-git add src/laboratorio/clave-misiones.json
+git add src/laboratorio/clave-misiones.json src/laboratorio/clave-portatil.json
 git commit -m "Fijar la clave pública de misiones"
 node scripts/integrar.cjs
 node tests/ejecutar.cjs
@@ -67,7 +68,7 @@ Comprueba que la publicación conserve el texto exacto. Los cambios que puedan h
 
 - **Con conexión permitida**. Entra en **Sala de control → Misiones nuevas → Buscar en internet**. Al confirmar **Descargar misiones**, el catálogo verificado queda en el equipo. Juega desde la misma sección sin internet. La búsqueda es voluntaria. El juego no consulta GitHub al iniciar.
 - **Con conexión bloqueada**. Un adulto puede llevar `taller-misiones.json` en un dispositivo de confianza y elegir **Misiones nuevas → Abrir archivo → Guardar misiones**. Se aplica la misma firma. Si el control parental bloquea el selector de archivos, deja la protección activa.
-- **Actualización del programa**. En **Actualizar juego → Buscar novedades**, la versión instalada usa el lanzador original y requiere sus permisos de red previos. La portátil ofrece instrucciones para un adulto sin abrir otra ventana. Las misiones adicionales no requieren descargar ni ejecutar otro programa.
+- **Actualización del programa**. En **Actualizar juego**, la versión instalada usa el lanzador original y requiere sus permisos de red previos. En la portátil con clave configurada, pulsa **Buscar y actualizar**. Las misiones adicionales se pueden guardar por separado.
 
 ### Qué se guarda y cómo volver atrás
 
