@@ -36,6 +36,13 @@ const muestra=partida.obra.radio;
 assert.equal(muestra.marcas.length,12);
 assert.equal(muestra.tempo,72);
 assert.equal(muestra.marcas[1].musica,'');
+assert.match(ctx.radioSecuencia(muestra,0).find(t=>t.voz).linea,/tú diriges la función/);
+for(const i of [9,10,11]){
+  ctx.radioElegir(i);
+  const cola=ctx.radioSecuencia(muestra,i);
+  assert.ok(cola.length&&cola.every(t=>!t.voz||t.propia));
+  assert.doesNotMatch(nodos.radioMesa.innerHTML,/semilla|maceta|enredadera|sombra|Busco un poco de tierra/i);
+}
 assert.equal(reproducciones,0);
 ctx.tallerRadio();
 assert.equal(partida.obra.radio.version,muestra.version);
@@ -170,3 +177,39 @@ while(siguiente)pulso();
 assert.equal(nodos.radioEstado.textContent,'Fin de la toma','El texto debe avanzar si no hay clip');
 assert.equal(JSON.stringify(partida.creaciones),historial);
 console.log('Radioteatro · 24 intervenciones, 6 fragmentos, lectura del jugador, música simultánea, pausa y voz silenciada.');
+
+// La despedida empieza después de la última réplica, solo en la función elegida.
+for(const salida of ['A','B'])for(const llegada of ['A','B']){
+  partida.decisiones.TR01='TR01-'+salida;
+  partida.decisiones.TR12='TR12-'+llegada;
+  ctx.tallerRadio();
+  assert.match(nodos.radioMesa.innerHTML,/id="radioDesenlace"/);
+  ctx.radioElegir(11);
+  ctx.radioEmitir('marca');
+  while(siguiente)pulso();
+  assert.doesNotMatch(nodos.radioMesa.innerHTML,/radioLibroAbierto/);
+  ctx.parent.narrarDialogo=(nombre,texto,fin)=>{finVoz=fin;return true};
+  ctx.radioEmitir();
+  while(siguiente)pulso();
+  assert.ok(finVoz);
+  assert.doesNotMatch(nodos.radioMesa.innerHTML,/radioLibroAbierto/);
+  acabarVoz();
+  const fin=nodos.radioMesa.innerHTML;
+  assert.match(fin,/radioLibroAbierto/);
+  assert.match(fin,/Vanessa y Santiago/);
+  assert.ok(fin.includes("escucharDecision('TR12','TR12-"+llegada+"')"));
+  assert.match(fin,/página estaba en blanco/);
+  assert.match(fin,/Sin ella, nadie habría oído el «ras, ras» de la semilla/);
+  assert.match(fin,salida==='A'?/tus dos golpes/:/el papel al viento/);
+  assert.match(fin,llegada==='A'?/En la azotea/:/En el patio de la escuela/);
+  ctx.radioEmitir('paso',0);
+  assert.doesNotMatch(nodos.radioMesa.innerHTML,/radioLibroAbierto/);
+  ctx.parent.narrarDialogo=()=>false;
+}
+delete partida.decisiones.TR03;
+ctx.tallerRadio();
+assert.doesNotMatch(nodos.radioMesa.innerHTML,/radioDesenlace/);
+ctx.radioElegir(11);ctx.radioEmitir();
+while(siguiente)pulso();
+assert.doesNotMatch(nodos.radioMesa.innerHTML,/radioLibroAbierto|radioArbol|radioEnredadera|semilla|sombra|maceta/);
+console.log('Última página · 4 combinaciones de salida y destino. Sin desenlace en ensayos o tomas sueltas.');

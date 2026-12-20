@@ -49,6 +49,7 @@ function sincronizarGuia(){
  if(i>=0&&i!==pasoGuia)iluminarPaso(i)
 }
 function recorrerTaller(){
+ rostroGuia();
  bienvenida='bienvenida-inicio';
  reproducirHoward(pistasHoward[bienvenida][1],'',()=>{if(grabacion.ended)terminarGuia()});
  iluminarPaso(0)

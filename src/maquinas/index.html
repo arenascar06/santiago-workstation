@@ -339,6 +339,98 @@ const stages=[
  ['MAQ-11','La fábrica de ecos',2,4,'Arma la ida con ascensor, cinta, atasco, subida, cámara, bajada, tubo, cinta, muelle, ducha y montaña rusa. Haz el regreso en orden inverso.', 'ascensor cinta espera subida camara bajada tubo cinta muelle ducha feria'],
  ['MAQ-12','La ciudad de Santiago',2,4,'Construye cuatro barrios. Cada uno lleva ascensor, cinta, servicio, bajada, cámara y enlace. Reparte estos servicios sin repetirlos. Lavado, peluquería, túnel y montaña rusa.', 'ascensor cinta ducha bajada camara enlace']
 ].map(([code,name,n,b,brief,recipe],i)=>({code,name,n,b,brief,recipe:recipe.split(' '),size:(i+1)*2}));
+// Las 12 etapas de Santiago conservan sus claves de guardado 10 a 21.
+// Los encargos nuevos continúan la lista de misiones sin ocupar esas claves.
+const primerEncargo=tasks.length+stages.length;
+const indiceMision=id=>id>=primerEncargo?id-stages.length:id;
+const encargos=[
+ ['La sesión de fotos','lote',4,'ducha cinta corte muelle camara'],
+ ['La rampa del correo','lote',3,'ascensor curva enlace bajada espera cinta'],
+ ['Excursión bajo tierra','lote',3,'tobogan tunel cinta tunel curva camara'],
+ ['Rescate en el tejado','lote',3,'tubo muelle curva helio bajada cinta camara'],
+ ['El cine del parque','lote',4,'camara cinta espera tunel cinta bajada camara'],
+ ['El equipo de limpieza','lote',3,'portal ducha cinta cinta corte cinta espera camara'],
+ ['La pista de patinaje','lote',4,'cinta subida curva bajada curva enlace muelle camara'],
+ ['El globo mensajero','lote',3,'helio camara tubo muelle cinta curva espera bajada ducha'],
+ ['Censo de atracciones','lote',2,'camara feria tunel tobogan portal curva helio muelle camara'],
+ ['La estación orbital','lote',2,'canon portal curva tubo helio portal espera cinta bajada camara'],
+ ['Carrera en dos pistas','doble',3,'subida muelle bajada curva camara'],
+ ['Dos turnos de lavado','doble',3,'ducha cinta cinta corte espera camara'],
+ ['Dos repartos aéreos','doble',3,'tubo helio camara bajada cinta espera'],
+ ['El bosque del eco','doble',3,'tunel curva subida bajada camara cinta enlace'],
+ ['Los trenes gemelos','doble',3,'cinta ascensor tobogan curva tunel espera cinta'],
+ ['Dos islas en globo','doble',2,'helio curva camara bajada muelle tubo camara'],
+ ['La torre de la feria','doble',2,'ascensor feria tobogan curva tunel camara cinta enlace'],
+ ['El salto entre mundos','doble',2,'portal espera canon helio bajada camara cinta ducha'],
+ ['Señales en las minas','doble',2,'camara tobogan tunel curva espera cinta ascensor muelle helio'],
+ ['Trenes de medianoche','doble',2,'cinta tubo bajada portal camara espera tunel curva enlace cinta'],
+ ['El puente de cristal','espejo',3,'subida tunel cinta curva bajada enlace camara'],
+ ['Reflejos en el lago','espejo',2,'ascensor camara tobogan ducha cinta muelle helio'],
+ ['Explora la cueva','espejo',2,'tubo tunel curva cinta espera camara ascensor bajada'],
+ ['Prueba de sonido','espejo',2,'canon espera curva tunel muelle camara cinta helio'],
+ ['El salón de espejos','espejo',2,'corte cinta camara espera ascensor bajada tobogan ducha curva'],
+ ['La frontera de luz','espejo',2,'portal cinta subida camara bajada helio enlace muelle tunel'],
+ ['De feria en feria','espejo',2,'feria tobogan camara tunel curva cinta subida espera bajada muelle'],
+ ['El regreso de la nave','espejo',2,'canon tubo enlace camara ascensor curva bajada espera helio cinta'],
+ ['Dos caras del reloj','espejo',2,'camara subida espera cinta muelle bajada curva tubo helio enlace tunel'],
+ ['El tren reversible','espejo',2,'cinta tunel curva ascensor bajada camara espera tobogan muelle enlace tubo cinta'],
+ ['Tres pisos de juegos','parque',2,'ascensor * curva bajada camara','muelle tunel tobogan'],
+ ['Paradas de fotografía','parque',2,'camara cinta * espera camara','helio corte ducha'],
+ ['Cuatro lanzamientos','parque',2,'cinta * bajada camara','tubo canon muelle helio'],
+ ['Los túneles del metro','parque',2,'tunel * cinta espera','curva ascensor portal subida'],
+ ['El paseo de las islas','parque',2,'helio camara bajada * cinta enlace','ducha corte tunel'],
+ ['Las tres estaciones','parque',2,'subida * curva bajada espera camara','feria ascensor portal'],
+ ['El parque de cámaras','parque',2,'camara * tobogan cinta espera','portal canon helio muelle'],
+ ['La cumbre del circo','parque',2,'muelle * curva bajada camara','feria tunel tubo portal'],
+ ['Las cuatro temporadas','parque',2,'tunel cinta * bajada camara enlace','ducha helio espera tubo'],
+ ['Festival de inventos','parque',2,'camara * cinta curva espera bajada','portal feria tubo canon']
+].map(([nombre,tipo,n,lista,opciones])=>{
+ const tramo=lista.split(' '),paradas=opciones?.split(' ')||[];
+ const nombres=tramo.map(k=>pieces[k]?.[0]||'★'),ruta=nombres.join(' → ');
+ const gasto=tramo.reduce((s,k)=>s+(pieces[k]?.[1]||0),0);
+ const veces=tipo==='lote'?1:paradas.length||2;
+ const size=tramo.length*veces;
+ const b=Math.ceil(n*(gasto*veces+paradas.reduce((s,k)=>s+pieces[k][1],0))/30);
+ let meta,pista;
+ if(tipo==='lote'){
+  meta='Empieza con '+nombres[0]+' y termina con '+nombres.at(-1)+'. En medio usa solo estas piezas, en cualquier orden. '+nombres.slice(1,-1).join(', ')+'.';
+  pista='Un orden posible es '+ruta+'.';
+ }else if(tipo==='doble'){
+  meta='Haz dos vueltas iguales. Sigue este orden en cada vuelta. '+ruta+'.';
+  pista='Cuando tengas las primeras '+tramo.length+' piezas, pulsa Duplicar. La segunda vuelta se agrega al final.';
+ }else if(tipo==='espejo'){
+  meta='Para la ida, usa en cualquier orden '+nombres.join(', ')+'. Regresa por las mismas piezas en orden inverso.';
+  pista='Tras colocar las '+tramo.length+' piezas de ida, pulsa En espejo. Se repite la última para empezar el regreso.';
+ }else{
+  meta='Arma '+veces+' tramos de '+ruta+'. En cada ★ usa una parada distinta. '+paradas.map(k=>pieces[k][0]).join(', ')+'.';
+  pista='Cada tramo tiene '+tramo.length+' piezas. Elige una parada para el espacio '+(tramo.indexOf('*')+1)+' y cámbiala en el siguiente tramo.';
+ }
+ const recursos='Viajan '+n+' ratones. Para '+size+' piezas necesitas '+(size<=8?'un motor':Math.ceil(size/8)+' motores')+' y '+(b===1?'una batería.':b+' baterías.');
+ return {tipo,n,b,size,tramo,paradas,texto:[nombre,meta,recursos,pista]}
+});
+const encargo=id=>encargos[id-primerEncargo];
+const esEspejo=id=>id===20||encargo(id)?.tipo==='espejo';
+const totalMisiones=tasks.length+encargos.length;
+const idMision=i=>i<tasks.length?i:i+stages.length;
+function pasoEncargo(e,path){
+ const {tipo,tramo,size,paradas}=e,mitad=tramo.length;
+ const lote=tipo==='lote',espejo=tipo==='espejo';
+ const quedan=lote?tramo.slice(1,-1):espejo?[...tramo]:[...paradas];
+ for(let i=0;i<=path.length;i++){
+  if(i===size)return i===path.length?{}:{quitar:i};
+  const pieza=espejo&&i>=mitad?path[size-1-i]:tramo[i%mitad];
+  const flexible=lote&&i>0&&i<size-1||espejo&&i<mitad||pieza==='*';
+  if(i===path.length){
+   if(i===mitad&&(tipo==='doble'||espejo))return {copiar:true};
+   return {pieza:flexible?quedan[0]:pieza}
+  }
+  if(flexible){
+   const pos=quedan.indexOf(path[i]);
+   if(pos===-1)return {quitar:i};
+   quedan.splice(pos,1);
+  }else if(path[i]!==pieza)return {quitar:i}
+ }
+}
 const journeyKey='taller.remake.maquinas.santiago.v1';
 const stage=id=>stages[id-10];
 function journeyRead(store){
@@ -371,7 +463,7 @@ function stageText(s){
  };
  return [s.name,s.brief,pista,ayuda[s.code]||parte];
 }
-const missionText=id=>stage(id)?stageText(stage(id)):tasks[id]||free;
+const missionText=id=>stage(id)?stageText(stage(id)):encargo(id)?.texto||tasks[id]||free;
 function stageReview(s,path){
  if(path.length!==s.size)return `Tu máquina tiene ${path.length} piezas. Para esta etapa necesitas ${s.size}.`;
  const tramo=s.recipe;
@@ -394,8 +486,8 @@ function stageReview(s,path){
  const fallo=path.findIndex((k,i)=>k!==recorrido[i%recorrido.length]);
  return fallo<0?'':'La primera pieza que se desvía del encargo es la número '+(fallo+1)+'.';
 }
-const cycles=id=>stage(id)?.n??(id===0?5:id===1?2:1);
-const maxB=id=>stage(id)?.b??[1,1,1,4,2,2,2,1,3,3][id]??4;
+const cycles=id=>stage(id)?.n??encargo(id)?.n??(id===0?5:id===1?2:1);
+const maxB=id=>stage(id)?.b??encargo(id)?.b??[1,1,1,4,2,2,2,1,3,3][id]??4;
 function initial(id){
  return {path:id===0?['ducha','cinta','cinta']:[],m:1,b:1,n:cycles(id)};
 }
@@ -408,8 +500,8 @@ function read(store){
  try{
   const raw=JSON.parse(store.getItem(key));
   if(!raw)return fallback;
-  for(let id=-1;id<10;id++)if(valid(raw.designs?.[id],id))fallback.designs[id]=raw.designs[id];
-  if(Number.isInteger(raw.mission)&&raw.mission>=-1&&raw.mission<10)fallback.mission=raw.mission;
+  for(let id=-1;id<primerEncargo+encargos.length;id++)if(!stage(id)&&valid(raw.designs?.[id],id))fallback.designs[id]=raw.designs[id];
+  if(Number.isInteger(raw.mission)&&raw.mission>=-1&&(raw.mission<10||encargo(raw.mission)))fallback.mission=raw.mission;
  }catch{}
  return fallback;
 }
@@ -426,6 +518,12 @@ function problem(d){
 // Solo la ruta que realmente completó todos los ciclos puede ganar.
 function review(id,d){
  if(stage(id))return stageReview(stage(id),d.path);
+ const e=encargo(id);
+ if(e){
+  const error=pasoEncargo(e,d.path).quitar;
+  if(error!=null)return 'Revisa la pieza '+(error+1)+'. Cámbiala o quítala para seguir el encargo.';
+  return d.path.length===e.size?'':'Llevas '+d.path.length+' de '+e.size+' piezas. Sigue la marca naranja.';
+ }
  const p=d.path;
  const count=k=>p.filter(x=>x===k).length;
  const launches=count('muelle')+count('canon');
@@ -644,6 +742,7 @@ const rutasCortas=[
  'ascensor '.repeat(12)+'muelle muelle muelle muelle'
 ].map(c=>c.split(' '));
 function siguientePieza(id,path){
+ if(encargo(id))return pasoEncargo(encargo(id),path);
  const s=stage(id),n=path.length;
  let ruta=[...(s?.recipe||rutasCortas[id]||['cinta'])],libres=[1,5,6,7,8,9,18,19].includes(id);
  if(id===17)ruta=Array(4).fill(ruta).flat();
@@ -690,7 +789,7 @@ function guiaAccion(id,d,sel,r,corriendo){
   const caro=d.path.lastIndexOf('canon');
   return quitar(caro<0?n-1:caro);
  }
- if(guia.copiar)return indicar('#copy',id===20?'Pulsa En espejo':'Pulsa Duplicar',id===20?'Copia la ida en orden inverso.':'Copia este tramo al final de la pista.');
+ if(guia.copiar)return indicar('#copy',esEspejo(id)?'Pulsa En espejo':'Pulsa Duplicar',esEspejo(id)?'Copia la ida en orden inverso.':'Copia este tramo al final de la pista.');
  if(n&&sel!==n-1)return indicar(`[data-slot="${n-1}"]`,'Toca la casilla '+n,'Así, la próxima pieza quedará al final.');
  if(guia.pieza){
   const k=guia.pieza,nombre=pieces[k][0],s=stage(id);
@@ -702,7 +801,10 @@ function guiaAccion(id,d,sel,r,corriendo){
 let senal;
 function indicarPaso(){
  if(senal)senal.classList.remove('objetivo');
- const g=guiaAccion(id,d,selected,attempt,active);
+ const g=pendientes?{
+  selector:'#play',titulo:pendientes===1?'Una estación':pendientes+' estaciones pendientes',
+  texto:'El ratón se detendrá al final. Pausar cancela los pasos pendientes.'
+ }:guiaAccion(id,d,selected,attempt,active);
  senal=document.querySelector(g.selector);
  senal?.classList.add('objetivo');
  $('guideTitle').textContent=g.titulo;
@@ -713,7 +815,9 @@ let store;
 try{store=window.localStorage}catch{}
 const state=read(store),journey=journeyRead(store);
 let id=journey.active??state.mission,d,selected=-1,attempt=null,active=false,undo=[],hint=0,drag=null,frame=0,elapsed=0,stamp=null;
-const completed=typeof parent.progress==='function'?parent.progress(6):Array(10).fill(false);
+// En modo paso a paso cuenta también el tramo en curso. En continuo vale cero.
+let pendientes=0;
+const completed=typeof parent.progress==='function'?parent.progress(6):Array(totalMisiones).fill(false);
 function persist(){
  let saved;
  if(stage(id)){
@@ -732,16 +836,19 @@ function log(message,tone=''){
  $('log').dataset.tone=tone;
 }
 function missions(){
- $('mission').innerHTML=tasks.map((t,i)=>`<option value="${i}">${completed[i]?'★ ':''}${i+1}. ${t[0]}</option>`).join('')+'<option value="-1">Diseño libre</option>';
+ $('mission').innerHTML=Array.from({length:totalMisiones},(_,i)=>{
+  const k=idMision(i);
+  return '<option value="'+k+'">'+(completed[i]?'★ ':'')+(i+1)+'. '+missionText(k)[0]+'</option>'
+ }).join('')+'<option value="-1">Diseño libre</option>';
  $('mission').innerHTML+='<optgroup label="Aventura de Santiago">'+stages.map((s,i)=>
   '<option value="'+(i+10)+'" '+(i>journey.done.length?'disabled':'')+'>'+(i<journey.done.length?'★ ':i>journey.done.length?'🔒 ':'')+(i+1)+'. '+s.name+'</option>').join('')+'</optgroup>';
  $('mission').value=String(id);
  $('journey').textContent='Santiago · '+journey.done.length+'/'+stages.length;
- $('copy').hidden=![17,19,20,21].includes(id);
- $('copy').textContent=id===20?'En espejo':'Duplicar';
- $('stars').textContent='★ '+completed.filter(Boolean).length+' / 10';
- $('next').hidden=stage(id)?!journey.done.includes(stage(id).code):id<0||!completed[id];
- $('next').textContent=id===9||id===21?'Libre →':stage(id)?'Etapa '+(id-8)+' →':'Siguiente →';
+ $('copy').hidden=![17,19,20,21].includes(id)&&!['doble','espejo'].includes(encargo(id)?.tipo);
+ $('copy').textContent=esEspejo(id)?'En espejo':'Duplicar';
+ $('stars').textContent='★ '+completed.filter(Boolean).length+' / '+totalMisiones;
+ $('next').hidden=stage(id)?!journey.done.includes(stage(id).code):id<0||!completed[indiceMision(id)];
+ $('next').textContent=id===idMision(totalMisiones-1)||id===21?'Libre →':stage(id)?'Etapa '+(id-8)+' →':'Siguiente →';
 }
 function metrics(){
  const spent=attempt?attempt.spent:cost(d),limit=30*d.b;
@@ -759,7 +866,7 @@ function controls(){
  const lock=!!attempt&&!attempt.finished;
  $('board').classList.toggle('lock',lock);
  $('play').textContent=active?'Pausar':lock?'Seguir':'Probar';
- $('step').disabled=active;
+ $('step').disabled=active&&(!pendientes||attempt.steps+pendientes>=d.path.length*d.n);
  $('next').disabled=lock;
  $('mission').disabled=$('journey').disabled=lock;
  $('copy').disabled=lock||d.path.length===0||d.path.length>12;
@@ -787,7 +894,7 @@ function redraw(){
 }
 function stop(){
  parent.callar?.();
- active=false;
+ active=false;pendientes=0;
  cancelAnimationFrame(frame);
  elapsed=0;stamp=null;
  attempt=null;
@@ -797,11 +904,11 @@ function reset(){
  log('Lista para probar. Reiniciar conserva las piezas y recupera toda la energía.');
 }
 function choose(i){
- if(i>=10&&(!stage(i)||i>10+journey.done.length))return;
+ if(!Number.isInteger(i)||i<-1||i>=10&&!encargo(i)&&(!stage(i)||i>10+journey.done.length))return;
  stop();id=i;d=(stage(i)?journey:state).designs[i]||initial(i);hint=0;undo=[];
  selected=d.path.length-1;
  missions();
- $('number').textContent=stage(id)?'Etapa '+(id-9)+' de 12 · '+stage(id).size+' piezas':id===-1?'Diseño libre':'Misión '+(id+1)+' de 10';
+ $('number').textContent=stage(id)?'Etapa '+(id-9)+' de 12 · '+stage(id).size+' piezas':id===-1?'Diseño libre':'Misión '+(indiceMision(id)+1)+' de '+totalMisiones+(encargo(id)?' · '+encargo(id).size+' piezas':'');
  $('title').textContent=missionText(id)[0];
  $('brief').textContent=missionText(id)[1];
  
@@ -890,7 +997,7 @@ function finishStep(){
  advance(attempt);
  const r=attempt;
  if(r.finished){
-  active=false;
+  active=false;pendientes=0;
   if(r.error){parent.efecto?.('error');log(r.error,'bad')}
   else{
    parent.saveSession?.('invento.maquinas.v1',{...r.d,path:[...r.d.path],id});
@@ -903,8 +1010,8 @@ function finishStep(){
     }
     missions();
    }else if(id!==-1){
-    completed[id]=true;
-    if(typeof parent.award==='function')parent.award(6,id);
+    completed[indiceMision(id)]=true;
+    if(typeof parent.award==='function')parent.award(6,indiceMision(id));
     missions();
    }
    const logro=id===21?'¡Construiste la ciudad, Santiago!':stage(id)?'¡Etapa superada! Pulsa Etapa '+(id-8)+' para continuar.':id===-1?'¡Tu invento funciona!':'¡Misión cumplida!';
@@ -925,31 +1032,37 @@ function tick(now){
  const i=attempt.steps%d.path.length;
  if(attempt.spent+pieces[d.path[i]][1]>30*d.b){finishStep();return}
  animatePiece(i,t);
- if(t===1){finishStep();elapsed=0}
+ if(t===1){
+  finishStep();elapsed=0;
+  if(pendientes){
+   pendientes--;
+   if(!pendientes){active=false;stamp=null}
+   controls();
+  }
+ }
  if(active)frame=requestAnimationFrame(tick);
 }
 function pause(){
  parent.callar?.();
- active=false;stamp=null;cancelAnimationFrame(frame);controls();
+ active=false;pendientes=0;stamp=null;cancelAnimationFrame(frame);controls();
  log('Pausa. Continúa con Seguir o avanza una estación. Para editar pulsa Reiniciar.');
 }
 function play(single){
- if(active){pause();return}
+ if(active){
+  if(!single)pause();
+  else if(pendientes&&attempt.steps+pendientes<d.path.length*d.n){pendientes++;controls()}
+  return;
+ }
  if(!attempt||attempt.finished){
   stop();
   attempt=start(id,d);
   if(attempt.error){const msg=attempt.error;stop();redraw();log(msg,'bad');return}
   redraw();
  }
- if(single){
-  elapsed=0;
-  const i=attempt.steps%d.path.length;
-  if(attempt.spent+pieces[d.path[i]][1]<=30*d.b)animatePiece(i,1);
-  finishStep();
- }else{
-  active=true;stamp=null;log('Sigue al ratón en la pista de arriba. El borde verde marca la pieza que está usando.');
-  frame=requestAnimationFrame(tick);
- }
+ pendientes=single?1:0;
+ active=true;stamp=null;
+ log('Sigue al ratón en la pista de arriba. El borde verde marca la pieza que está usando.');
+ frame=requestAnimationFrame(tick);
  controls();
 }
 function ayudaHoward(){
@@ -1022,7 +1135,7 @@ function bind(){
  $('step').onclick=()=>play(true);
  $('reset').onclick=reset;
  $('mission').onchange=e=>choose(Number(e.target.value));
- $('next').onclick=()=>choose(id===9||id===21?-1:id+1);
+ $('next').onclick=()=>choose(id===idMision(totalMisiones-1)||id===21?-1:id===9?primerEncargo:id+1);
  $('journey').onclick=()=>choose(10+Math.min(stages.length-1,journey.done.length));
  $('howard').onclick=()=>{
   indicarPaso();
@@ -1038,7 +1151,7 @@ function bind(){
   if(texto)log(texto+' '+detalle);
  };
  $('copy').onclick=()=>edit(()=>{
-  const tramo=id===20?d.path.toReversed():[...d.path];
+  const tramo=esEspejo(id)?d.path.toReversed():[...d.path];
   d.path.push(...tramo);selected=d.path.length-1;
  });
  $('hint').onclick=()=>{

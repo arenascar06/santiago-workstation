@@ -91,10 +91,24 @@ header{height:75px}.row,.bar{margin-top:8px}.bar{height:176px}
 @keyframes resplandor{50%{box-shadow:0 5px #812917,0 0 0 7px #ffaf4777}}
 @keyframes ronda{0%{box-shadow:0 0 0 5px #d2602677}85%,100%{box-shadow:0 0 0 16px #d2602600}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#mission{width:319px;padding:10px 6px;font:700 17px 'Trebuchet MS',sans-serif;color:#103d48;border:2px solid #f3be4d;border-radius:10px;background:#fff9e9}
+nav button{font-size:16px;padding:7px;gap:5px}
+#title{font-size:26px}
+#bench.compacto .unit{width:94px;left:-47px}
+#bench.compacto .unit svg{max-width:86px}
+#bench.compacto .unit.empty{font-size:16px}
+#bench.compacto .unit.empty span{font-size:14px}
+#bench.compacto .port{left:27px}
+#bench.compacto .port.in{left:-65px}
+.pieces.avanzado{gap:7px;width:1005px}
+.pieces.avanzado button{flex:1;min-width:0;display:block;padding:6px 8px;position:relative}
+.pieces.avanzado svg{position:absolute;top:4px;left:5px;width:39px;height:39px}
+.pieces.avanzado b{height:34px;line-height:34px;font-size:17px;padding-left:38px;margin-bottom:3px}
+.pieces.avanzado span{display:block;font-size:15px;min-height:94px}
 </style></head><body>
 <div id="cabina">
 <header><a href="../Inicio.html"><svg width="20" height="16" viewBox="0 0 20 16"><path d="M8 1L1 8l7 7M1 8h18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Volver al laboratorio</a>
-<div class="title"><svg width="55" height="55" viewBox="0 0 60 60" fill="none" stroke="#ffcf78" stroke-linejoin="round" stroke-width="3.4"><rect x="6" y="6" width="48" height="48" rx="12"/><path d="M0 30H16V19H30V41H44V30H60"/></svg><div><small>Taller de Santiago</small><h1>Banco de aparatos</h1></div></div><nav aria-label="Elige un reto"></nav></header>
+<div class="title"><svg width="55" height="55" viewBox="0 0 60 60" fill="none" stroke="#ffcf78" stroke-linejoin="round" stroke-width="3.4"><rect x="6" y="6" width="48" height="48" rx="12"/><path d="M0 30H16V19H30V41H44V30H60"/></svg><div><small>Taller de Santiago</small><h1>Banco de aparatos</h1></div></div><nav aria-label="Accesos a retos"></nav><select id="mission" aria-label="Elige una misión"></select></header>
 <div id="coach"><button id="voice" title="Escuchar a Howard">Howard</button><p id="coachText"></p><button id="example">Ejemplo guiado</button></div>
 <main class="row"><section id="board" aria-label="Tablero de señales"><div class="top"><div id="steps" aria-label="Pasos para construir el aparato"></div><strong id="state">Mesa de señales</strong><div class="legend"><i class="disc amber"></i>Salida<span class="arrow">→</span><i class="disc"></i>Entrada</div><span id="step">8 pasos</span></div><div id="bench"></div><div id="tracks"></div></section>
 <aside><div id="level" class="caps"></div><h2 id="title"></h2><p id="goal"></p><div class="tools"><span id="stats"></span><span id="links"></span></div><section id="hint" role="status"><h3></h3><p></p></section><div class="actions"><button id="help">Dame una pista</button><button id="back">Deshacer</button></div></aside></main>
@@ -124,27 +138,95 @@ door:box(20,9,60,81,blue,3)+box(28,17,44,73,white,2)+path('M28 17l31 10v63H28Z',
 inv:box(7,11,86,78,blue,12)+box(13,17,74,65,white)+path('M21 50h9m40 0h10')+path('M30 29L61 50 30 71Z',red)+circle(66,50,6,yellow),
 mem:box(7,11,86,78,teal,12)+box(13,17,74,65,white)+path('M33 48V38a17 17 0 0 1 34 0v10',blue)+box(26,40,48,33,yellow,6)+circle(50,54,5,ink)+path('M50 59v5'),
 ext:box(7,11,86,78,yellow,12)+box(13,17,74,65,white)+path('M21 64h10V36h20v28h29',teal)+path('M51 36h18v28','none',red)+path('M72 29v14m-7-7h14','none',red),
+ret:box(7,11,86,78,blue)+circle(50,50,33,white)+path('M50 25V50L69 61M50 17v5M50 78v5M17 50h5m56 0h5','none','#145467'),
+cambio:box(7,11,86,78,'#ce98ea')+box(13,17,74,65,white)+path('M19 54h15V30h32v24h15M24 67H44M56 67H77M34 62v10M66 62v10','none','#803a8e'),
 beat:box(7,11,86,78,red,12)+box(13,17,74,65,white)+path('M19 64h6V35h13v29h16V35h13v29h12','none','#167568')+path('M26 73h11m17 0h13')
 };
 const comp={
  inv:['Inversor','Convierte Sí en No y No en Sí.',s=>s.map(v=>1-v)],
  mem:['Memoria','Guarda el primer Sí y lo repite hasta el final.',s=>s.map((v,i)=>+s.slice(0,i+1).includes(1))],
  beat:['Ritmo','Solo deja pasar un Sí en los pasos 1, 3, 5 y 7.',s=>s.map((v,i)=>i%2?0:v)],
- ext:['Extensor','Alarga cada Sí un paso más.',s=>s.map((v,i)=>v||s[i-1]||0)]
+ ext:['Extensor','Alarga cada Sí un paso más.',s=>s.map((v,i)=>v||s[i-1]||0)],
+ ret:['Retardo','Mueve la señal un paso a la derecha. El primer paso será No.',s=>s.map((v,i)=>s[i-1]||0)],
+ cambio:['Cambio','Da Sí si la señal cambia. Empieza en No.',s=>s.map((v,i)=>+(v!==(s[i-1]||0)))]
 };
 const levels=[
  {tab:'Faro',name:'Luz en el puerto',goal:'El botón se pulsa una vez. Mantén la lámpara encendida durante los 8 pasos.',from:'push',a:'Pulsador',to:'lamp',b:'Lámpara',input:'10000000',target:'11111111',hints:['¿Qué pieza recuerda el primer sí aunque después lleguen varios no?','Coloca Memoria. Une cada salida amarilla con la entrada verde de la siguiente pieza.'],learn:'La memoria conserva el primer pulso. Por eso la luz sigue encendida después de soltar el botón.'},
  {tab:'Ventilador',name:'Un poco más de aire',goal:'El sensor dice Sí con frío. Haz que el ventilador gire con calor y un paso más cuando vuelva el frío.',from:'cold',a:'Frío',to:'fan',b:'Ventilador',input:'11001101',target:'00111011',hints:['Primero convierte los no del sensor en sí. Luego haz que cada sí dure un paso más.','Pon Inversor primero y Extensor después. El orden cambia el resultado.'],learn:'El inversor detecta el calor y el extensor alarga cada impulso. Si intercambias las piezas, la respuesta cambia.'},
  {tab:'Alarma',name:'La puerta secreta',goal:'La puerta cerrada da un Sí. Al abrirse, haz sonar la alarma en los pasos impares, aunque vuelva a cerrarse.',from:'door',a:'Cerrada',to:'alarm',b:'Alarma',input:'11011111',target:'00101010',hints:['Convierte la apertura en un sí. Recuerda ese momento y al final deja pasar solo los pasos impares.','Prueba esta secuencia de izquierda a derecha. Inversor, Memoria y Ritmo.'],learn:'La memoria conserva el aviso de apertura. Ritmo lo transforma en pulsos que hacen sonar la alarma por turnos.'}
 ];
+const ordenAyuda=[['mem'],['inv','ext'],['inv','mem','beat']];
+const entradas={push:'Pulsador',cold:'Frío',door:'Cerrada'};
+const salidas={lamp:['Lámpara','Enciende la lámpara'],fan:['Ventilador','Haz girar el ventilador'],alarm:['Alarma','Activa la alarma']};
+// Los ocho pulsos de la meta son fijos. El juego acepta cualquier montaje que los produzca.
+for(const [name,from,to,input,target,orden,historia] of [
+ ['Guardia de hielo','cold','lamp','01000010','10101000','inv beat','Una luz avisa cuándo revisar el hielo.'],
+ ['Último abordaje','door','alarm','00100001','11000000','mem inv','Suena la campana antes de cerrar el vagón.'],
+ ['Burbujas al aire','push','fan','01110100','00110000','beat ext','El ventilador empuja las burbujas al escenario.'],
+ ['Luz de camerino','door','lamp','01010001','10000110','ext inv','Los actores esperan su señal para salir.'],
+ ['Brisa del invernadero','cold','fan','01111100','11010111','beat inv','Las orquídeas necesitan descansos entre ráfagas.'],
+ ['Sombra de dragón','push','lamp','01100000','01111000','ext ext','Alarga la luz para que se vea la cola del dragón.'],
+ ['Campana de bici','push','alarm','01110000','00101000','ext beat','Dos timbrazos anuncian la llegada del cartero.'],
+ ['El puesto de helados','cold','lamp','00111101','01111101','inv beat inv','La luz indica cuándo servir cada pedido.'],
+ ['El túnel de hojas','door','fan','00100100','11100000','mem inv ext','Mueve las hojas durante los tres primeros pasos.'],
+ ['Cometas en el patio','push','fan','01010000','11000111','ext inv ext','Dales viento al salir y otra vez al aterrizar.'],
+ ['Alerta de escarcha','cold','alarm','01100011','10001010','inv ext beat','Los jardineros esperan tres avisos de frío.'],
+ ['Foto de llegada','push','lamp','00111100','01000001','inv beat ret','Demora los destellos un paso para tomar dos fotos.'],
+ ['Llamado al andén','door','alarm','10010010','10100010','ret inv beat','El tren necesita tres avisos antes de salir.'],
+ ['La cocina del barco','cold','fan','01101000','11100101','ret ret inv','Saca el vapor sin enfriar los platos.'],
+ ['Vuelo de prueba','push','fan','10001110','11111100','ret inv ext','Mantén el viento durante seis pasos seguidos.'],
+ ['Pasillo de estrellas','door','lamp','01110011','00111100','ret beat ext','Ilumina el pasillo a mitad de la función.'],
+ ['Dos avisos de nieve','cold','alarm','00111001','00100010','inv ret beat','Separa los avisos para dar tiempo a cerrar el techo.'],
+ ['El museo despierta','door','alarm','00011001','10010000','mem inv cambio','Marca el inicio del turno y el primer cierre.'],
+ ['Luciérnagas de papel','cold','lamp','01000111','00011011','inv cambio inv','Usa la luz para dibujar dos pares de destellos.'],
+ ['Campanas del parque','push','alarm','01101101','00000101','cambio beat ret','Los dos últimos avisos van en pasos pares.'],
+ ['Las dos vitrinas','door','lamp','01011101','10000100','cambio ext inv','Enciende una vitrina al principio y otra más tarde.'],
+ ['Molino de colores','push','fan','01101100','10111110','ext cambio inv','Deja que el molino tome impulso y vuelva a girar.'],
+ ['El té está listo','cold','alarm','10011010','10100000','ext cambio beat','Dos señales cortas avisan que hay que servir el té.'],
+ ['El horno del taller','door','fan','01000001','11110101','inv ret beat inv','Saca el calor sin apagar la llama del horno.'],
+ ['Código de linterna','push','lamp','10000101','10011000','inv cambio ext inv','Un pulso corto y uno largo guían al bote.'],
+ ['El reloj de la plaza','cold','alarm','10000010','10010001','ret inv cambio cambio','Los vecinos esperan tres campanadas.'],
+ ['Pasos en la pasarela','door','lamp','00010001','01010000','mem inv beat ret','Dos destellos indican cuándo cruzar.'],
+ ['Vuelo de las semillas','push','fan','01001000','01110101','ret inv beat inv','Reparte las semillas con ráfagas desiguales.'],
+ ['El observatorio','cold','alarm','10000110','10000011','ret beat inv cambio','Da un aviso al abrir y dos antes de cerrar.'],
+ ['Las dos lunas','push','lamp','00011000','10000010','ext inv cambio beat','Hay que fotografiar la luna al salir y al volver.'],
+ ['Avisos en el puerto','door','alarm','00100010','10001010','mem cambio inv beat','Los barcos reconocen el código de la compuerta.'],
+ ['La feria del cacao','cold','fan','01101010','01111010','cambio beat inv ret','Enfría el chocolate antes de empacarlo.'],
+ ['Señal en la niebla','push','lamp','01110101','01001000','cambio ext inv ret','Dos luces separadas guían al avión.'],
+ ['Cortina de aire','door','fan','10011100','10111010','ext beat ret inv','Atrapa el polvo al abrir la puerta del taller.'],
+ ['Cambio de estación','cold','alarm','01110010','10010100','ret inv ext cambio','El tren recibe una clave de tres sonidos.'],
+ ['Carrera de veleros','push','fan','00001100','11101011','inv ret beat ret inv','Pon viento en las velas y deja dos pausas.'],
+ ['Luces de la pista','door','lamp','10000011','01010100','inv cambio inv beat ret','El piloto pide luces en tres pasos pares.'],
+ ['El mural se seca','cold','fan','00001001','00011000','inv cambio ext inv ret','Seca la pintura con una sola ráfaga de dos pasos.'],
+ ['La caja de música','door','alarm','00001001','11001000','mem beat inv cambio cambio','Un sonido largo y otro corto abren la caja.'],
+ ['Pista de patinaje','push','lamp','01100001','01000100','ext inv cambio beat ret','Señala dos saltos con cuatro pasos de diferencia.'],
+ ['La clave del faro','cold','alarm','00001111','10100100','inv ret inv ext cambio','Da tres avisos con pausas cada vez más largas.'],
+ ['Velas en el lago','door','fan','00010100','11011100','mem cambio inv cambio ext','Dos soplos largos impulsan los barcos de papel.'],
+ ['El techo de cristal','push','lamp','00011111','11011101','cambio inv ret beat inv','Ilumina el techo y deja dos pausas para ver el cielo.'],
+ ['Órbita segura','cold','alarm','01111001','00101101','inv ext cambio inv ret','El cohete necesita cuatro avisos para despegar.'],
+ ['Desfile de globos','door','fan','10010110','11110001','beat ret inv cambio ext','Infla los globos y dales un último empujón.'],
+ ['Las dos estaciones','cold','lamp','00101110','01000100','ret inv cambio beat ret','La señal de luz debe repetirse cuatro pasos después.'],
+ ['El concierto final','push','alarm','00100011','01000101','mem cambio inv beat ret','Coordina el cierre de la feria con tres campanadas.']
+]){
+ const claves=orden.split(' '),pasos=[...target].flatMap((bit,i)=>bit==='1'?[i+1]:[]);
+ const objetivo=pasos.slice(0,-1).join(', ')+' y '+pasos.at(-1);
+ const extra=levels.length<14?4:levels.length<20?5:6;
+ const primeras=claves.map(k=>comp[k][0]);
+ const goal=historia+' '+salidas[to][1]+' solo en los pasos '+objetivo+'.';
+ const hints=['Empieza con '+primeras[0]+'. '+comp[claves[0]][1],primeras.join(' → ')+'. Une los círculos de izquierda a derecha.'];
+ const learn='Última pieza · '+primeras.at(-1)+'. '+comp[claves.at(-1)][1];
+ levels.push({name,goal,from,a:entradas[from],to,b:salidas[to][0],input,target,hints,learn,extra});
+ ordenAyuda.push(claves)
+}
 const parts=Object.keys(comp),won=new Set();
 let level=0,slots=[],links=[],pick='',port=-1,chosen=-1,historyA=[],tick=-1,run=false,done=false,shown=false,iv=null,hintN=0;
 let feedback=['','',''];
 const lesson={...levels[0],name:'Un pulso más largo',goal:'Haz que la luz dure dos pasos y luego se apague. Puedes practicar sin cambiar tus logros.',target:'11000000',hints:['Busca una pieza que alargue el pulso inicial.','Elige Extensor y colócalo en el centro. Sigue los círculos de izquierda a derecha.'],learn:'El extensor añade un paso de luz después del pulso. Mira las dos primeras columnas de Tu aparato.'};
 let practice=null;
-const L=()=>practice?lesson:levels[level], N=()=>level+1;
+const L=()=>practice?lesson:levels[level], N=()=>ordenAyuda[level].length;
+const bandeja=()=>parts.slice(0,L().extra||4);
 function labels(){
- q('#level').textContent=practice?'Ejemplo de Howard':'Reto '+(level+1)+' de 3';q('#title').textContent=L().name;q('#goal').textContent=L().goal;
+ q('#title').textContent=L().name;q('#goal').textContent=L().goal;
 }
 function example(){
  if(run)return;
@@ -174,7 +256,7 @@ function destino(){
  if(hintN>=2)return slots.findIndex((v,i)=>v!==ordenAyuda[level][i]);
  return -1;
 }
-const ordenAyuda=[['mem'],['inv','ext'],['inv','mem','beat']];
+
 function sugerencia(){
  if(fase()!==1)return '';
  if(practice&&slots[0]!=='ext')return 'ext';
@@ -233,7 +315,7 @@ function undo(){
  [slots,links]=historyA.pop();edit();info('Un paso atrás','Puedes probar otra pieza o modificar tus conexiones.');drawAll();
 }
 function choose(k){
- if(run||!parts.includes(k))return;
+ if(run||!bandeja().includes(k))return;
  if(chosen>=0){setSlot(chosen,k);return}
  port=-1;pick=pick===k?'':k;
  if(pick)info('Elegiste '+comp[pick][0],comp[pick][1]+' Toca otra pieza si quieres cambiar de idea.');
@@ -241,7 +323,7 @@ function choose(k){
  drawAll();
 }
 function setSlot(i,k){
- if(run||!Number.isInteger(i)||i<0||i>=N()||(k!==''&&!parts.includes(k)))return;
+ if(run||!Number.isInteger(i)||i<0||i>=N()||(k!==''&&!bandeja().includes(k)))return;
  if(!k){port=-1;chosen=chosen===i?-1:i;info(chosen>=0?'Espacio '+(i+1):'Selección cancelada',chosen>=0?'Pulsa una de las piezas de abajo para colocarla en este espacio.':'Elige una pieza o pulsa una salida amarilla.');drawAll();return}
  if(slots[i]===k){pick='';chosen=port=-1;info('La misma pieza','El aparato sigue igual. Puedes probarlo o elegir otra pieza.');drawAll();return}
  save();slots[i]=k;edit();
@@ -304,11 +386,13 @@ function nodePort(i,side){
 }
 function circuit(){
  const p=[L().from,...slots,L().to],last=p.length-1;
+ const compacto=N()>=4,borde=compacto?46:62;
+ q('#bench').className=compacto?'compacto':'';
  const coords=p.map((k,i)=>[91+Math.round(736*i/last),117+(i%2?18:-18)]);
  const signalsNow=signals(),output=signalsNow[N()];
  let wire='',nodes='';
  for(let i=0;i<last;i++){
-   const x=coords[i][0]+62,y=coords[i][1],ex=coords[i+1][0]-62,ey=coords[i+1][1],m=(x+ex)/2;
+   const x=coords[i][0]+borde,y=coords[i][1],ex=coords[i+1][0]-borde,ey=coords[i+1][1],m=(x+ex)/2;
    const d='M'+x+' '+y+' C'+m+' '+y+' '+m+' '+ey+' '+ex+' '+ey;
    const proximo=fase()===3&&i===(port>=0?port:links.indexOf(false));
    const active=links[i]&&tick>=0&&signalsNow[i][tick];
@@ -326,7 +410,7 @@ function circuit(){
    const cls='unit'+(!k?' empty':'')+(live?' on':'')+(marcado?' ready':'');
    const tag=fixed?'div':'button';
    const centro=k?draw(icons[k])+'<b class="foot">'+label+'</b>':
-    (marcado&&pick?draw(icons[pick]):'<b>+</b>')+label+'<span>'+(marcado&&pick?'Toca aquí':chosen===i-1?'Elegido':'Para tu pieza')+'</span>';
+    (marcado&&pick?draw(icons[pick]):'<b>+</b>')+label+'<span>'+(marcado&&pick?'Toca aquí':chosen===i-1?'Elegido':'Tu pieza')+'</span>';
    const accion=fixed?'':'id="hueco-'+(i-1)+'" aria-label="Espacio '+i+(k?' con '+label:' vacío')+'" onclick="setSlot('+(i-1)+',pick)" '+(run?'disabled':'');
    nodes+='<div class="cell" style="left:'+coords[i][0]+'px;top:'+coords[i][1]+'px"><'+tag+' class="'+cls+'" '+accion+'>'+centro+'</'+tag+'>'+(i?nodePort(i,'in'):'')+(i!==last?nodePort(i,'out'):'')+'</div>';
  });
@@ -340,9 +424,17 @@ function tracks(){
  }).join('')+'</div>').join('');
 }
 function drawAll(){
- q('nav').innerHTML=levels.map((l,i)=>'<button class="'+(won.has(i)?'ok':'')+'" aria-current="'+(level===i)+'" onclick="begin('+i+')"><i>'+(won.has(i)?'✓':i+1)+'</i>'+l.tab+'</button>').join('');
+ const inicio=Math.min(Math.floor(level/3)*3,levels.length-3);
+ q('nav').innerHTML=levels.slice(inicio,inicio+3).map((l,j)=>{
+  const i=inicio+j;
+  return '<button class="'+(won.has(i)?'ok':'')+'" aria-current="'+(level===i)+'" onclick="begin('+i+')" title="'+l.name+'"><i>'+(won.has(i)?'✓':i+1)+'</i>'+(l.tab||'Reto '+(i+1))+'</button>'
+ }).join('');
+ q('#mission').innerHTML=levels.map((l,i)=>'<option value="'+i+'">'+(won.has(i)?'★ ':'')+(i+1)+' · '+l.name+'</option>').join('');
+ q('#mission').value=String(level);
+ q('#level').textContent=practice?'Ejemplo de Howard':'Reto '+(level+1)+' de '+levels.length+' · ★ '+won.size;
+ q('.pieces').className='pieces'+(L().extra>4?' avanzado':'');
  const ayuda=sugerencia();
- q('.pieces').innerHTML=parts.map(k=>'<button id="pieza-'+k+'" class="'+(ayuda===k?'guide':'')+'" aria-pressed="'+(pick===k)+'" onclick="choose(\''+k+'\')" '+(run?'disabled':'')+'>'+draw(icons[k])+'<span><b>'+comp[k][0]+'</b>'+comp[k][1]+'</span></button>').join('');
+ q('.pieces').innerHTML=bandeja().map(k=>'<button id="pieza-'+k+'" class="'+(ayuda===k?'guide':'')+'" aria-pressed="'+(pick===k)+'" onclick="choose(\''+k+'\')" '+(run?'disabled':'')+'>'+draw(icons[k])+'<span><b>'+comp[k][0]+'</b>'+comp[k][1]+'</span></button>').join('');
  status();circuit();tracks();
 }
 function help(){
@@ -356,7 +448,7 @@ function pulse(){
   clearInterval(iv);iv=null;run=false;const a=signals()[N()],b=L().target;
   const diff=a.findIndex((x,i)=>x!==+b[i]);done=diff===-1;
   if(done&&practice){info('¡Ejemplo terminado!',L().learn,'ok');tick=a.lastIndexOf(1)}
-  else if(done){won.add(level);info(won.size===3?'¡Tres aparatos listos!':'¡Funciona!',L().learn,'ok');tick=a.lastIndexOf(1)}
+  else if(done){won.add(level);info(won.size===levels.length?'¡50 circuitos listos!':'¡Funciona!',L().learn,'ok');tick=a.lastIndexOf(1)}
   else{tick=-1;info('Revisa el paso '+(diff+1),'La meta dice «'+(+b[diff]?'sí':'no')+'» y tu aparato dio «'+(a[diff]?'sí':'no')+'». Cambia una pieza o pide una pista. Las uniones se conservan.','no')}
   drawAll();return;
  }
@@ -374,6 +466,7 @@ function test(){
  edit();run=shown=true;
  info('Sigue la señal','El color amarillo marca qué piezas están activas. Mira si la última fila coincide con la meta.');drawAll();pulse();iv=setInterval(pulse,540);
 }
+q('#mission').onchange=e=>begin(Number(e.target.value));
 q('#go').onclick=test;q('#back').onclick=undo;q('#clear').onclick=()=>begin(level,!!practice);q('#help').onclick=help;
 q('#example').onclick=example;
 function pistaActual(){

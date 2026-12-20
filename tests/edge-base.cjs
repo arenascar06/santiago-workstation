@@ -73,6 +73,7 @@ async function probar(browser,dir){
     await frame.locator('#reset').click();
     assert.equal(await cinta.isEnabled(),true);
     for(let i=0;i<25;i++)await frame.locator('#step').click();
+    await frame.locator('#next').waitFor({timeout:30000});
     await logrado(6,0);
     assert.equal(await frame.locator('#energy').textContent(),'30 / 30');
     await frame.locator('#photo').click();
@@ -141,6 +142,7 @@ async function probar(browser,dir){
   await page.locator('#regreso').click();
   await comprobarRegreso();
   await page.locator('[data-viaje="tren"]').click();
+  await page.frameLocator('#game').locator('#saltarPresentacion').click();
   await page.frameLocator('#game').locator('.barraLibro button').first().click();
   await comprobarRegreso();
   await page.locator('#mapa').click();

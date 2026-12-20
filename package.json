@@ -1,6 +1,6 @@
 {
   "name": "santiago-s-workstation",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "El taller de los inventos de Santiago",
   "engines": {
@@ -11,6 +11,8 @@
     "test": "node tests/ejecutar.cjs",
     "installer": "npm run build && node instalador/crear.cjs",
     "test:edge": "npm run build && node scripts/integracion-edge.cjs && node tests/edge.cjs",
-    "test:installer": "npm run build && node instalador/test-instalador.cjs"
+    "test:installer": "npm run build && node instalador/test-paquete.cjs && node instalador/test-instalador.cjs",
+    "test:misiones": "npm run build && node tests/misiones.cjs",
+    "release:prepare": "npm run installer && node scripts/preparar-release.cjs"
   }
 }

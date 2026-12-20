@@ -8,7 +8,6 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Instalar El taller de los inventos de Santiago")]
-[assembly: AssemblyVersion("1.3.0.0")]
 
 static class Taller {
     const string Titulo = "El taller de los inventos de Santiago";
@@ -22,35 +21,32 @@ static class Taller {
     static string escritorio = Carpeta(Environment.SpecialFolder.DesktopDirectory);
     static string inicio = Carpeta(Environment.SpecialFolder.Programs);
     static string Pagina { get { return Path.Combine(destino, "Santiago.html"); } }
+    static string Lanzador { get { return Path.Combine(destino, "TallerSantiago.exe"); } }
     static string Icono { get { return Path.Combine(destino, "Taller.ico"); } }
     static string Enlace(string carpeta) { return Path.Combine(carpeta, Nombre + ".lnk"); }
-    static string Edge() {
-        foreach (var carpeta in new[] { Environment.SpecialFolder.ProgramFilesX86,
-                Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.LocalApplicationData }) {
-            string exe = Path.Combine(Carpeta(carpeta), @"Microsoft\Edge\Application\msedge.exe");
-            if (File.Exists(exe)) return exe;
-        }
-        throw new InvalidOperationException("Instala Microsoft Edge y vuelve a abrir este instalador.");
-    }
     static string Argumentos() {
         return "--app=\"" + new Uri(Pagina).AbsoluteUri + "\" --user-data-dir=\"" + perfil +
             "\" --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required --start-maximized";
     }
-    static void Acceso(string carpeta, string navegador, bool quitar) {
+    static void Acceso(string carpeta, bool quitar, bool validar=false) {
         string archivo = Enlace(carpeta);
         if (quitar && !File.Exists(archivo)) return;
         Directory.CreateDirectory(carpeta);
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic enlace = shell.CreateShortcut(archivo);
         try {
-            if (File.Exists(archivo) && !String.Equals(enlace.Arguments, Argumentos(), StringComparison.Ordinal)) {
+            bool propio = String.Equals(enlace.TargetPath,Lanzador,StringComparison.OrdinalIgnoreCase) && enlace.Arguments=="";
+            bool anterior = String.Equals(enlace.Arguments,Argumentos(),StringComparison.Ordinal)
+                && String.Equals(Path.GetFileName(enlace.TargetPath),"msedge.exe",StringComparison.OrdinalIgnoreCase);
+            if (File.Exists(archivo) && !propio && !anterior) {
                 if (quitar) return;
                 throw new IOException("Ya hay otro acceso con este nombre. Renómbralo antes de continuar.\n" + archivo);
             }
             if (quitar) { File.Delete(archivo); return; }
-            enlace.TargetPath = navegador;
+            if (validar) return;
+            enlace.TargetPath = Lanzador;
             enlace.WorkingDirectory = destino;
-            enlace.Arguments = Argumentos();
+            enlace.Arguments = "";
             enlace.IconLocation = Icono + ",0";
             enlace.Description = Titulo;
             enlace.Save();
@@ -74,16 +70,23 @@ static class Taller {
         }
     }
     static void Instalar() {
-        string navegador = Edge();
+        Equipo.Edge();
+        Acceso(escritorio,false,true);
+        Acceso(inicio,false,true);
         Directory.CreateDirectory(destino);
+        Extraer("arranque", Lanzador);
         Extraer("juego", Pagina);
         Extraer("icono", Icono);
-        Acceso(escritorio, navegador, false);
-        Acceso(inicio, navegador, false);
+        File.Delete(Pagina+".pendiente");
+        File.Delete(Pagina+".anterior");
+        Acceso(escritorio, false);
+        Acceso(inicio, false);
     }
     static void Quitar() {
-        Acceso(escritorio, "", true);
-        Acceso(inicio, "", true);
+        File.Delete(Lanzador);
+        Acceso(escritorio, true);
+        Acceso(inicio, true);
+        foreach (string sufijo in new[]{".pendiente",".anterior",".descarga"}) File.Delete(Pagina+sufijo);
         File.Delete(Pagina);
         File.Delete(Icono);
         if (Directory.Exists(destino) && Directory.GetFileSystemEntries(destino).Length == 0)
@@ -124,7 +127,7 @@ static class Taller {
                 ventana.Refresh();
                 try {
                     Instalar();
-                    if (jugar.Checked) Process.Start(Edge(), Argumentos());
+                    if (jugar.Checked) Process.Start(Lanzador);
                     else MessageBox.Show("¡Todo listo! Abre Taller de Santiago desde el escritorio.", Titulo);
                     ventana.Close();
                 } catch (Exception ex) {
@@ -158,7 +161,7 @@ static class Taller {
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             foreach (string lugar in new[] {escritorio,inicio}) {
                 dynamic acceso = shell.CreateShortcut(Enlace(lugar));
-                if (acceso.Arguments!=Argumentos() || !String.Equals(acceso.TargetPath,Edge(),StringComparison.OrdinalIgnoreCase)
+                if (acceso.Arguments!="" || !String.Equals(acceso.TargetPath,Lanzador,StringComparison.OrdinalIgnoreCase)
                     || !acceso.IconLocation.StartsWith(Icono)) return 2;
             }
         }

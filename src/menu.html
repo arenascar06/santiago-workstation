@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; frame-src 'self' data: blob:; media-src data: blob:; img-src data: blob:; connect-src 'none'; font-src data:;">
+<meta name="taller-version" content="@@VERSION@@">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; frame-src 'self' data: blob:; media-src data: blob:; img-src data: blob:; connect-src http://127.0.0.1:* https://api.github.com/repos/arenascar06/santiago-s-workstation/releases; font-src data:;">
 <title>El taller de los inventos de Santiago</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark}body{background:#082d3a;font:18px 'Trebuchet MS','Segoe UI',sans-serif;margin:0;color:#fff4d1;overflow:hidden}button{color:inherit;background:none;font:inherit;cursor:pointer;border:0}button:focus-visible{outline:4px solid #fff;outline-offset:4px}button:hover{filter:brightness(1.08)}
@@ -41,7 +42,7 @@
 <div id="taller" hidden role="dialog" aria-modal="true" aria-labelledby="nombreJuegos">
 <section id="listaJuegos">
  <header><h1 id="nombreJuegos">Elige un juego</h1>
-  <div class="progresoMapa">Retos superados <span class="rail"><i id="bar"></i></span><b id="total">0 / 72</b></div>
+  <div class="progresoMapa">Retos superados <span class="rail"><i id="bar"></i></span><b id="total">0 / 400</b></div>
   <button id="regreso">Volver al laboratorio</button>
  </header>
  <main id="cards"></main>
@@ -63,7 +64,7 @@ const modules=__MODULES__;
 __INSIGNIAS__
 const info=[
  ['Garaje','Construye un auto para cada terreno.',0,4,'Carreras','Prueba tu motor en la pista.'],
- ['Hangar','Diseña un avión para llevar tu carga.',5,1,'Pruebas de vuelo','Despega y aterriza en el lugar indicado.'],
+ ['Hangar','Diseña un avión para llevar tu carga.',5,1,'Pruebas de vuelo','Despega y cruza la meta a la altura indicada.'],
  ['Circuito de ratones','Conecta piezas y prueba tu recorrido.',6,2,'Rutas de reparto','Guía al robot hasta las cajas.'],
  ['Aparatos','Enciende luces, alarmas y motores.',7,3,'Circuitos','Conecta las piezas y sigue la señal.']
 ];
@@ -75,12 +76,14 @@ const $=s=>document.getElementById(s),taller=$('taller'),game=$('game'),media=$(
 const key='tallerInventosRemake.logros.v1', newKey='tallerInventosRemake.misiones.v1';
 const ids=[
  ['BD4200','BD4201','BD4202','BD4203','BD4204'],
- ['vuelo1','vuelo2','vuelo3'],['ruta1','ruta2','ruta3'],['circuito1','circuito2','circuito3'],['carrera1','carrera2','carrera3'],
+ ...['vuelo','ruta','circuito','carrera'].map(tipo=>Array.from({length:50},(_,i)=>tipo+(i+1))),
  Array.from({length:5},(_,i)=>'BD'+(4000+i)),
- Array.from({length:10},(_,i)=>'BD'+(6000+i)),
- Array.from({length:10},(_,i)=>'BD'+(7300+2*i))
+ Array.from({length:50},(_,i)=>'BD'+(6000+i)),
+ Array.from({length:50},(_,i)=>'BD'+(7300+2*i))
 ];
-const anteriores=ids.slice(0,5).flat(), nuevos=ids.slice(5).flat(), todos=anteriores.concat(nuevos);
+// Los primeros 17 indicadores conservan sus posiciones en las partidas anteriores.
+const anteriores=[...ids[0],...ids.slice(1,5).flatMap(grupo=>grupo.slice(0,3))];
+const todos=ids.flat(),nuevos=todos.filter(id=>!anteriores.includes(id));
 let canSave=true,cur=-1;
 const logros=new Set();
 function readLocal(k,def){
@@ -122,7 +125,7 @@ function award(j,i){
  recuperar();
  if(j>0&&j<5&&typeof efecto==='function')efecto('logro');
  logros.add(ids[j][i]);
- if(j<5)saveLocal(key,anteriores.map(id=>logros.has(id)));
+ if(anteriores.includes(ids[j][i]))saveLocal(key,anteriores.map(id=>logros.has(id)));
  else saveLocal(newKey,nuevos.filter(id=>logros.has(id)));
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key===newKey){recuperar();if(cur===-1)draw()}});
@@ -141,12 +144,12 @@ function saveSession(k,value){
  return saveLocal('tallerInventosRemake.'+k,value)
 }
 // Los primeros cinco retos de cada vehículo conservan sus códigos de partida.
-const totalRetos=todos.length+30;
+const totalRetos=todos.length+2*(50-5);
 function ganadasExtra(j){
  const k=j===0?'garaje':j===5?'hangar':'';
  if(!k)return 0;
  const guardadas=readSession('misiones-'+k+'.v1',[]);
- return Array.isArray(guardadas)?new Set(guardadas.filter(i=>Number.isInteger(i)&&i>=6&&i<=20)).size:0
+ return Array.isArray(guardadas)?new Set(guardadas.filter(i=>Number.isInteger(i)&&i>=6&&i<=50)).size:0
 }
 function totalGanados(){return logros.size+ganadasExtra(0)+ganadasExtra(5)}
 function album(){
@@ -165,7 +168,7 @@ function photo(title,src){
 
 function fit(){taller.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')';if($('lab'))$('lab').style.transform=taller.style.transform}
 window.addEventListener('resize',fit);fit();
-const cuenta=j=>(progress(j).filter(Boolean).length+ganadasExtra(j))+' / '+(j===0||j===5?20:ids[j].length);
+const cuenta=j=>(progress(j).filter(Boolean).length+ganadasExtra(j))+' / '+(j===0||j===5?50:ids[j].length);
 for(const [id,tipo] of Object.entries({mapaTren:'tren',mapaTinta:'tinta',cielo:'cielo',mapaLibre:'libre',sala:'sala'})){
  const boton=$(id);
  if(boton)boton.innerHTML=insignia(tipo)+boton.textContent
@@ -181,6 +184,7 @@ function draw(){
  $('cielo').onclick=()=>{configurarHistoria('cielo');openGame(8)};$('sala').onclick=()=>openGame(9);
 }
 function openGame(j){
+ if(window.actualizaciones?.ocupado)return;
  if(!Number.isInteger(j)||!modules[j])return;
  if(typeof callar==='function')callar();if($('lab'))$('lab').hidden=true;cur=j;taller.hidden=true;game.hidden=false;
  const html=decodeURIComponent(escape(atob(modules[j])));
@@ -188,6 +192,7 @@ function openGame(j){
  game.srcdoc=html;game.focus()
 }
 function home(){
+ if(window.actualizaciones?.ocupado)return;
  if(cur===4){openGame(0);return}
  if(typeof callar==='function')callar();game.onload=null;
  const prev=cur;
@@ -236,5 +241,5 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('intro').hidden
 draw()
 </script><script>
 @@LAB@@
-iniciarLab();introDeSesion()
+iniciarLab();introDeSesion();window.actualizaciones.listo()
 </script></body></html>

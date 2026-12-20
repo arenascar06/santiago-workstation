@@ -4,7 +4,10 @@ const leer=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const partida={obra:{},decisiones:{},creaciones:{}};
 let html='',confirmar=false,estreno=-1,persistida,perdida;
 const mesa={},fantasma={},hoja={setPointerCapture(){},focus(){},getBoundingClientRect:()=>({left:0,top:0,width:800,height:432})};
+const voces=[];
 const contexto=vm.createContext({
+  escucharDecision:(cap,id)=>voces.push([cap,id]),
+  parent:{retratoInvitado:nombre=>`<svg aria-label="${nombre}"></svg>`},
   partida,pagina:s=>html=s,guardarHistoria(){persistida=JSON.stringify(partida.obra);return true},
   capituloVista:n=>estreno=n,confirm:()=>confirmar,
   document:{getElementById:()=>mesa,querySelector:s=>s.endsWith('#muralGesto')?fantasma:hoja},
@@ -54,6 +57,8 @@ pulsar('tipo','trama');
 hoja.onkeydown({key:' ',preventDefault(){}});
 assert.equal(partida.obra.marcas.at(-1).tipo,'trama');
 pulsar('mostrar');
+assert.doesNotMatch(html,/muralRegreso|data-mural="escuchar"/);
+assert.equal(voces.length,0,'el ensayo no revela el cierre');
 assert.equal(html.match(/<figure>/g).length,4);
 pulsar('modo','CI12-B');
 assert.match(html,/muralCalle/);
@@ -82,4 +87,39 @@ for(let i=0;i<3;i++){
 tallerMural();
 assert.match(html,/muralCalle/);
 assert.equal(JSON.stringify(partida.obra),persistida);
-console.log('Mural · 12 elecciones, cancelación y confirmación, dibujo relativo, capas, mover, borrar, deshacer, teclado, archivo protegido, guardado y dos vistas.');
+for(const id of ['CI12-A','CI12-B']){
+  partida.decisiones.CI12=id;
+  voces.length=0;
+  tallerMural();
+  assert.deepEqual(voces,[['CI12',id]],'al abrir el estreno se oye a Gabriela');
+  assert.match(html,/data-personaje="Gabriela"/);
+  assert.match(html,/data-mural="escuchar"/);
+  pulsar('paso',1);
+  pulsar('modo',id==='CI12-A'?'CI12-B':'CI12-A');
+  assert.equal(voces.length,1,'recorrer las imágenes no repite la frase');
+  pulsar('escuchar');
+  assert.deepEqual(voces,[['CI12',id],['CI12',id]],'se repite la elección guardada');
+}
+for(const bandera of [true,false])for(const vacia of [true,false]){
+  partida.decisiones.CI02=bandera?'CI02-B':'CI02-A';
+  partida.obra=vacia?{marcas:[],vacia:true}:JSON.parse(persistida);
+  const antes=JSON.stringify(partida);
+  tallerMural();
+  for(const modo of ['CI12-A','CI12-B']){
+    pulsar('modo',modo);
+    const escena=html.match(/<aside class="muralRegreso".*?<\/aside>/s)?.[0];
+    assert.ok(escena);
+    assert.equal(escena.match(/class="perroHistoria"/g).length,2);
+    assert.match(escena,/aria-label="Gabriela"/);
+    assert.match(escena,/Tú la completaste, Santiago/);
+    assert.match(escena,bandera?/la bandera de rombos/:/el farol con luna/);
+    assert.match(escena,vacia?/reservaste la esquina/:modo==='CI12-A'?/abre el álbum/:/sigue con el dedo/);
+    assert.equal(/tu dibujo|el tuyo/.test(escena),!vacia);
+    pulsar('paso','1');
+    assert.ok(html.includes(escena));
+    assert.equal(JSON.stringify(partida),antes);
+  }
+  pulsar('editar');
+  assert.doesNotMatch(html,/muralRegreso/);
+}
+console.log('Mural · 12 elecciones, cancelación y confirmación, dibujo relativo, capas, mover, borrar, deshacer, teclado, archivo protegido, guardado y ocho variantes del regreso.');

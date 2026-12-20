@@ -47,12 +47,12 @@ nav button:not(.active):hover,.navbtn:hover{background:#226376}nav span{font-siz
 #panel{padding:24px 28px;border-radius:25px;box-shadow:0 8px #08252fc9;width:1050px;max-height:733px;overflow:auto;border-color:#104653}
 #panel h2{font-size:30px}#panel>p{margin:10px 0 16px;line-height:1.35}
 .totalGaraje,.serie span{display:inline-block;color:#fff;background:var(--sea);padding:4px 12px;border-radius:14px;font-size:17px;letter-spacing:0;vertical-align:middle}
-.seriesGaraje{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.serie{display:flex;align-items:center;gap:12px;padding:12px 11px;font-size:19px;border:2px solid #92b1a9;background:#e6f1e8;border-radius:12px}
-.serie small{letter-spacing:0;font-size:16px}.serie span{margin-left:auto;font-size:15px;background:#d0e1d6;padding:4px 10px;color:var(--ink)}
+.seriesGaraje{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.serie{display:flex;align-items:center;gap:7px;padding:7px 9px;font-size:17px;border:2px solid #92b1a9;background:#e6f1e8;border-radius:12px}
+.serie small{letter-spacing:0;font-size:15px;white-space:nowrap}.serie span{margin-left:auto;font-size:15px;background:#d0e1d6;padding:3px 7px;color:var(--ink)}
 .serie[aria-pressed=true]{color:#fff9e9;border-color:#0d3a40;background:var(--sea);box-shadow:0 3px #0d3a40}
 .serie[aria-pressed=true] span{background:var(--accent)}
-.misionesGaraje .mline{min-height:145px;background:#fffefa}
+.misionesGaraje .mline{min-height:136px;padding:10px;background:#fffefa}
 .misionesGaraje .mline.on{background:#ffe6a5;border-color:#a06015}
 .misionesGaraje .mline.hecha:not(.on){border-color:var(--sea);background:#e2f2e5}
 .misionesGaraje .mline small{color:#8e451b;font-size:13px;letter-spacing:1px}

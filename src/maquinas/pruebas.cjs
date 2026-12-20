@@ -13,12 +13,19 @@ node('board').setPointerCapture=()=>{};
 let raf,disposed=false;
 const ctx={
  document:{body:node("body"),getElementById:node,querySelectorAll:s=>s==='[data-insert]'?[opcion]:s==='[data-part]'?[directo]:[],querySelector:node,addEventListener(){}},
- parent:{progress:()=>Array(10).fill(false),award:(m,i)=>awards.push([m,i]),home(){disposed=true}},
+ parent:{progress:()=>Array(50).fill(false),award:(m,i)=>awards.push([m,i]),home(){disposed=true}},
  window:{get localStorage(){throw Error('Sin permiso')},addEventListener(){}},
  innerHeight:768,innerWidth:1366,
- requestAnimationFrame:fn=>{raf=fn;return 1},cancelAnimationFrame:()=>{raf=null}
+ requestAnimationFrame:fn=>{
+  assert.ok(!raf,'No se pueden programar dos viajes en paralelo');
+  raf=now=>{raf=null;fn(now)};return 1
+ },cancelAnimationFrame:()=>{raf=null}
 };
-const api=vm.runInNewContext(js+'\n;({guiaAccion,stages,journey,journeyRead,journeySave,start,advance,valid,initial,read,save,cost,pieces,drawing,choose,edit,play,reset,get:()=>({attempt,d,active})})',ctx);
+function terminarAnimacion(){
+ for(let i=0;raf&&i<=120*16;i++)raf(100000+i*50);
+ assert.ok(!raf,'Quedó una animación en marcha');
+}
+const api=vm.runInNewContext(js+'\n;({guiaAccion,encargos,stages,journey,journeyRead,journeySave,start,advance,valid,initial,read,save,cost,pieces,drawing,choose,edit,play,reset,get:()=>({attempt,d,active})})',ctx);
 const {start,advance,valid,initial,read,save,cost,pieces,drawing}=api;
 const repeat=(k,n)=>Array(n).fill(k);
 const solutions=[
@@ -89,7 +96,8 @@ api.play(false);
 assert.equal(raf,null);assert.equal(api.get().active,false);
 assert.equal(api.get().attempt.steps,1);
 api.edit(()=>assert.fail('No se debe editar en pausa'));
-api.play(true);assert.equal(api.get().attempt.steps,2);
+api.play(true);assert.equal(api.get().attempt.steps,1,'Paso a paso debe animar antes de terminar la estación');
+terminarAnimacion();assert.equal(api.get().attempt.steps,2);
 api.reset();assert.equal(api.get().attempt,null);
 api.play(false);
 for(let i=0;raf&&i<1000;i++)raf(i*70);
@@ -144,6 +152,7 @@ for(const [i,path] of etapas.entries()){
   assert.equal(api.get().d.path.join(),path.join());
  }else api.edit(()=>Object.assign(api.get().d,plan));
  for(let step=0;step<r.steps;step++)api.play(true);
+ terminarAnimacion();
  assert.equal(extra.length,i+1);
  assert.deepEqual(extra.at(-1),['maquinas','MAQ-'+String(i+1).padStart(2,'0')]);
  assert.equal(node('next').hidden,false);
@@ -158,6 +167,7 @@ assert.equal(node('mission').value,'-1');
 assert.deepEqual(awards,[[6,0]]);
 api.choose(10);
 for(let i=0;i<6;i++)api.play(true);
+terminarAnimacion();
 assert.equal(extra.length,12);
 assert.equal(journeyRead({getItem:()=>'{"active":20,"done":["MAQ-04"]}'}).active,null);
 assert.equal(journeySave({setItem(){throw Error()}},journey),false);
@@ -276,16 +286,78 @@ function comprobarViaje(){
  assert.equal(new Set(clips.values()).size,keys.length+1);
  assert.equal(api.get().attempt.error,'');
  // Al reiniciar un viaje, el primer efecto se reproduce otra vez. Silenciar no impide viajar.
- api.reset();api.play(true);assert.equal(pistasSonoras.at(-1),'cinta');
+ api.reset();api.play(true);terminarAnimacion();assert.equal(pistasSonoras.at(-1),'cinta');
  const antes=inicios.length;
  ctx.parent.efecto=reproducir;
- boton.onclick();api.play(true);
+ boton.onclick();api.play(true);terminarAnimacion();
  assert.equal(inicios.length,antes);
  assert.equal(api.get().attempt.steps,2);
  delete ctx.parent.efecto;
  console.log('Ratón · 2 viajes de 24 estaciones, cámara y recorrido continuo, 18 sonidos con señal, pausa, reinicio y silencio.');
 }
 comprobarViaje();
+function comprobarPasos(){
+ const ruta='ascensor muelle bajada tunel tubo corte helio canon ducha camara'.split(' ');
+ const sonidos=[],inventos=[];
+ ctx.parent.efecto=k=>sonidos.push(k);
+ ctx.parent.saveSession=(k,v)=>inventos.push([k,v]);
+ const pasos=n=>{for(let i=0;i<n;i++)node('step').click()};
+ const avanzar=()=>node('play').click();
+ const x=id=>Number(node(id).attrs.transform.match(/^translate\(([^ ]+)/)[1]);
+ api.choose(-1);api.edit(()=>Object.assign(api.get().d,{path:ruta,b:2,m:2,n:1}));
+ for(const [i,k] of ruta.entries()){
+  pasos(1);
+  const r=api.get().attempt;
+  assert.equal(r.steps,i);
+  assert.equal(r.spent,cost({...r.d,path:ruta.slice(0,i)}));
+  const inicio=94+132*i;
+  raf(0);
+  assert.equal(x('traveller'),inicio);
+  for(let t=50;t<=300;t+=50)raf(t);
+  assert.ok(x('traveller')>inicio+40&&x('traveller')<inicio+90);
+  assert.ok(x('viaCircuito')<-74*i&&x('viaCircuito')>-74*(i+1));
+  assert.ok(+node('effect').attrs.opacity>.9);
+  assert.equal(node('sceneName').textContent,pieces[k][0]);
+  assert.equal(r.steps,i);
+  assert.equal(inventos.length,0);
+  terminarAnimacion();
+  assert.equal(x('traveller'),inicio+132);
+  assert.equal(x('viaCircuito'),-74*(i+1));
+  assert.equal(r.steps,i+1);
+  assert.equal(api.get().active,false);
+  assert.equal(node('play').textContent,i<9?'Seguir':'Probar');
+ }
+ assert.deepEqual(sonidos,[...ruta,'logro']);
+ assert.equal(api.get().attempt.spent,33);
+ assert.equal(inventos.length,1);
+ // Pausar conserva la posición del ratón y cancela los clics que aún no empezaron.
+ api.reset();pasos(4);raf(0);raf(75);avanzar();
+ const antes=x('traveller');
+ assert.equal(raf,null);pasos(1);raf(1000);
+ assert.equal(x('traveller'),antes);
+ terminarAnimacion();assert.equal(api.get().attempt.steps,1);
+ pasos(3);raf(100);raf(160);node('reset').click();
+ assert.equal(api.get().attempt,null);assert.equal(raf,null);
+ pasos(1);terminarAnimacion();avanzar();terminarAnimacion();
+ assert.equal(api.get().attempt.steps,10);
+ assert.equal(inventos.length,2);
+ api.reset();api.edit(()=>{api.get().d.b=1});
+ pasos(10);terminarAnimacion();
+ assert.equal(api.get().attempt.steps,8);assert.equal(api.get().attempt.spent,29);
+ assert.match(api.get().attempt.error,/agotó/);assert.equal(inventos.length,2);
+ // La misión inicial requiere cinco ratones que recorren cinco estaciones cada uno.
+ api.choose(0);api.edit(()=>Object.assign(api.get().d,solutions[0]));
+ const ganados=awards.length;
+ sonidos.length=0;pasos(25);assert.equal(node('step').disabled,true);
+ assert.equal(awards.length,ganados);assert.equal(inventos.length,2);
+ terminarAnimacion();
+ assert.deepEqual(sonidos,[...Array(5).fill(solutions[0].path).flat(),'logro']);
+ assert.deepEqual(awards.slice(ganados),[[6,0]]);assert.equal(inventos.length,3);
+ assert.equal(node('step').disabled,false);assert.equal(node('energy').textContent,'30 / 30');
+ delete ctx.parent.efecto;delete ctx.parent.saveSession;
+ console.log('Paso a paso · 10 tramos individuales, pausa, continuar, reinicio, batería agotada y 25 clics en cola.');
+}
+comprobarPasos();
 // La caja rápida y el menú insertan detrás de la casilla marcada y conservan su orden.
 api.choose(-1);
 node('clear').click();
@@ -327,7 +399,7 @@ function recorreGuia(id){
   assert.ok(titulo&&texto);
   if(selector==='#play'){
    assert.equal(run(id,d).error,'','Guía de la misión '+id);
-   return duplica;
+   return id>=22?d:duplica;
   }
   const parte=selector.match(/data-part="(\w+)"/),ajuste=selector.match(/data-adjust="(\w+)".*data-delta="(-?\d+)"/);
   if(parte){
@@ -335,7 +407,7 @@ function recorreGuia(id){
    d.path.push(parte[1]);
   }else if(ajuste)d[ajuste[1]]+=Number(ajuste[2]);
   else if(selector==='#copy'){
-   d.path.push(...(id===20?d.path.toReversed():[...d.path]));duplica++;
+   d.path.push(...(id===20||id>=42&&id<52?d.path.toReversed():[...d.path]));duplica++;
   }else assert.fail('Sugerencia inesperada en '+id+' · '+selector);
  }
  assert.fail('La guía no llegó a Probar en '+id)
@@ -349,4 +421,54 @@ assert.match(js,/parent\.callar/);
 assert.doesNotMatch(js,/Alí/);
 assert.match(drawing(solutions[0]),/id="traveller"/);
 assert.ok(drawing({...initial(-1),path:Array(24).fill('cinta')}).length<170000);
-console.log('Guía visual · 10 misiones, 12 etapas, diseño libre, copias y reparación comprobados.');
+// Comprobación independiente por encargo. Se prueba la regla, no solo la ruta sugerida por la guía.
+assert.equal(api.encargos.length,40);
+const titulos=new Set();
+for(const [i,e] of api.encargos.entries()){
+ const id=22+i,numero=i+11;
+ const orden=e.tramo.toReversed();
+ const path=e.tipo==='lote'?[e.tramo[0],...orden.slice(1,-1),e.tramo.at(-1)]:
+  e.tipo==='doble'?[...e.tramo,...e.tramo]:
+  e.tipo==='espejo'?[...orden,...e.tramo]:
+  e.paradas.toReversed().flatMap(p=>e.tramo.map(k=>k==='*'?p:k));
+ const d={...initial(id),path,b:e.b,m:Math.ceil(path.length/8)};
+ assert.ok(!titulos.has(e.texto[0]));titulos.add(e.texto[0]);
+ assert.ok(e.texto.slice(1).every(t=>t.length>30&&!t.includes('undefined')));
+ const acierto=run(id,d);
+ assert.equal(acierto.error,'','Encargo '+numero);
+ assert.equal(acierto.steps,path.length*d.n);
+ assert.equal(acierto.spent,cost(d));
+ assert.ok(run(id,{...d,path:path.slice(0,-1)}).error,'Incompleto '+numero);
+ assert.ok(run(id,{...d,b:d.b-1}).error,'Sin energía '+numero);
+ assert.ok(run(id,{...d,m:d.m-1}).error,'Sin motor '+numero);
+ const mal=[...path];
+ if(e.tipo==='parque'){
+  const primera=e.tramo.indexOf('*');
+  mal[primera+e.tramo.length]=mal[primera]
+ }else mal[mal.length-1]=mal.at(-1)==='enlace'?'bajada':'enlace';
+ assert.ok(run(id,{...d,path:mal}).error,'Cambio de pieza '+numero);
+ const juego={mission:id,designs:{[id]:d}};
+ assert.ok(save(mem,juego));
+ assert.equal(read(mem).mission,id);
+ assert.equal(read(mem).designs[id].path.join(),path.join());
+}
+const informe=[];
+for(let i=0;i<50;i++){
+ const id=i<10?i:i+12,plan=i<10?solutions[i]:recorreGuia(id);
+ node('mission').onchange({target:{value:String(id)}});
+ assert.match(node('number').textContent,new RegExp('^Misión '+(i+1)+' de 50'));
+ assert.ok(node('title').textContent&&node('brief').textContent.length>35);
+ for(let j=0;j<2;j++){node('hint').click();assert.match(node('log').textContent,/^Pista · .{20}/)}
+ api.edit(()=>Object.assign(api.get().d,{...plan,path:[...plan.path]}));
+ node('play').click();terminarAnimacion();
+ assert.deepEqual(awards.at(-1),[6,i]);
+ assert.equal(node('log').dataset.tone,'good');
+ assert.ok(!node('next').hidden);
+ informe.push({numero:i+1,titulo:node('title').textContent,piezas:plan.path.length,energia:cost(plan)});
+ node('next').click();
+ assert.equal(node('mission').value,String(i===49?-1:i===9?22:id+1));
+}
+assert.equal(node('stars').textContent,'★ 50 / 50');
+assert.equal(extra.length,12,'Las 50 misiones no cambian las etapas de Santiago');
+console.log('Ratones · '+informe.length+'/50 misiones con victoria, premio, dos pistas y avance. Diseños y etapas conservados.');
+console.log('Guía visual · 50 misiones, 12 etapas, diseño libre, copias y reparación comprobados.');

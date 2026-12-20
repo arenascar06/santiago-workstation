@@ -10,10 +10,10 @@ const result={
  metodo:'Ejecución del script del HTML con vm. Controles, teclado y reloj simulados. Oráculo independiente con máscaras de ocho bits. Se incluye el espacio vacío y se permiten piezas repetidas.',
  limites:[
   'El cableado admitido por el juego es una cadena de izquierda a derecha. Se prueban todos los subconjuntos de uniones y también los intentos individuales de salto, retorno y bucle.',
-  'La cobertura exhaustiva se refiere a tableros y operaciones individuales. Se ensayan secuencias representativas de historial, navegación y reproducción, sin enumerar las infinitas secuencias posibles.',
+  'La cobertura exhaustiva de los tres primeros retos se refiere a tableros y operaciones individuales. Se ensayan secuencias representativas de historial, navegación y reproducción, sin enumerar las infinitas secuencias posibles.',
   'Sin navegador. Se comprueba el marcado generado y la lógica de sus controles. Quedan fuera el dibujo en pantalla, el reloj real y la integración del menú externo.'
  ],
- comprobaciones:0,retos:[],regresiones:[],patrones:{},recorridos:{}
+ comprobaciones:0,retos:[],regresiones:[],patrones:{},recorridos:{misiones:[]}
 };
 let contexto='';
 function check(ok,what){
@@ -33,6 +33,8 @@ function ref(x,k){
  if(k==='mem')return x?(2**(Math.floor(Math.log2(x))+1))-1:0;
  if(k==='beat')return x&170;
  if(k==='ext')return x|(x>>1);
+ if(k==='ret')return x>>1;
+ if(k==='cambio')return x^(x>>1);
  throw Error('Componente desconocido '+k);
 }
 function products(options,n){
@@ -67,7 +69,8 @@ function shape(slots,links){
 }
 function checkEmpty(k){
  const s=g.s;eq(s.level,k,'Reto activo');
- shape(Array(k+1).fill(''),Array(k+2).fill(false));
+ const n=cases[k][3].split(' ').length;
+ shape(Array(n).fill(''),Array(n+1).fill(false));
  check(!s.run&&!s.done&&!s.shown&&s.tick===-1&&s.port===-1&&s.chosen===-1&&!s.pick&&!s.history,'Estado inicial');
  eq(timers.size,0,'Reloj detenido');eq(el('#go').disabled,false,'Probar disponible');
  renderMatch(/ unknown/g,'#tracks',8,'Pasos por descubrir');
@@ -79,12 +82,15 @@ function launch(){
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
  eq(scripts.length,1,'Script de juego');
  vm.runInContext(scripts[0][1],env,{filename:'Aparatos.html'});
- g=vm.runInContext('({levels,parts,comp,won,begin,connect,choose,setSlot,undo,test,help,pulse,signals,drawAll,'+
+ g=vm.runInContext('({levels,parts,bandeja,ordenAyuda,comp,won,begin,connect,choose,setSlot,undo,test,help,pulse,signals,drawAll,'+
   'get s(){return {slots,links,level,port,pick,chosen,done,shown,run,tick,feedback,hintN,history:historyA.length}},'+
   'load(a,b){slots=a;links=b;historyA=[];edit()},'+
   'paint(on){drawAll=on?this.drawAll:()=>{}}})',env);
- eq(g.parts.join(','),parts.join(','),'Bandeja de piezas');
- eq(g.levels.length,3,'Retos');checkEmpty(0);
+ eq(g.bandeja().join(','),parts.join(','),'Bandeja de piezas iniciales');
+ for(let i=3;i<g.levels.length;i++){
+  const l=g.levels[i];cases.push([l.tab,l.input,l.target,g.ordenAyuda[i].join(' ')])
+ }
+ eq(g.levels.length,50,'Retos');checkEmpty(0);
  for(const [i,[tab,input,target]] of cases.entries()){
   const l=g.levels[i];eq(l.tab,tab,'Nombre');eq(l.input,input,'Entrada');eq(l.target,target,'Meta');
  }
@@ -198,7 +204,7 @@ function assemble(bySlot=false){
   const select=()=>press('.pieces',"choose('"+p+"')"),place=()=>press('#bench','setSlot('+i+',pick)');
   if(bySlot){place();select()}else{select();place()}
  }
- for(let i=0;i<k+2;i++){
+ for(let i=0;i<=g.s.slots.length;i++){
   press('#bench','connect('+i+',false)');press('#bench','connect('+(i+1)+',true)');
  }
  eq(g.s.feedback[0],'Todo listo','Preparado para jugar');click('#go');
@@ -239,7 +245,7 @@ function regressions(){
  ok('Cancelar por segunda pulsación o Escape');
  g.setSlot(0,'mem');g.setSlot(0,'mem');click('#back');checkEmpty(0);
  ok('Repetir una pieza conserva el historial útil');
- for(const i of [-1,3,20,NaN,Infinity,0.5,null,undefined,'0']){
+ for(const i of [-1,50,77,NaN,Infinity,0.5,null,undefined,'0']){
   g.begin(i);g.connect(i,true);g.connect(i,false);g.setSlot(i,'inv');checkEmpty(0);
  }
  for(const p of ['invalid','toString','__proto__',null,undefined,4]){
@@ -275,10 +281,9 @@ function regressions(){
  for(const order of products([0,1,2],3).filter(a=>new Set(a).size===3)){
   start(order[0]);
   for(const [j,k] of order.entries()){
-   press('nav','begin('+k+')');assemble(j===1);finish();
+   el('#mission').onchange({target:{value:String(k)}});assemble(j===1);finish();
    eq(g.won.size,j+1,'Logros distintos');renderMatch(/class="ok"/g,'nav',j+1,'Marcas de logro');
-   if(j<2)eq(el('#go').textContent,'Siguiente →','Quedan retos sin resolver');
-   else eq(g.s.feedback[0],'¡Tres aparatos listos!','Final de campaña');
+   eq(el('#go').textContent,'Siguiente →','Quedan retos sin resolver');
    click('#go');if(j<2)check(!g.won.has(g.s.level),'Siguiente reto pendiente');
    checkEmpty(g.s.level);eq(g.won.size,j+1,'Conserva logros tras cambiar');
   }
@@ -288,13 +293,46 @@ function regressions(){
  ok('Los seis órdenes de victoria ofrecen avanzar al siguiente reto pendiente');
  start(0);
  for(let k=0;k<3;k++){
-  checkEmpty(k);assemble();finish();if(k===2)eq(el('#go').textContent,'Volver a jugar','Volver al inicio');click('#go');
+  checkEmpty(k);assemble();finish();click('#go');
  }
- checkEmpty(0);assemble();finish();eq(g.won.size,3,'Repetición sin duplicar logros');click('#clear');checkEmpty(0);
+ checkEmpty(3);g.begin(0);assemble();finish();eq(g.won.size,3,'Repetición sin duplicar logros');click('#clear');checkEmpty(0);
  ok('Completar los tres retos, volver a jugar y repetir sin duplicar logros');
 }
+function campaign(){
+ start(0);
+ const ids=new Set(),formas=new Set();
+ for(const [i,l] of g.levels.entries()){
+  contexto='Circuito '+(i+1)+' · '+l.name;
+  checkEmpty(i);
+  eq(el('#mission').value,String(i),'Selector de misiones');
+  renderMatch(/<option /g,'#mission',50,'Total de misiones');
+  check(!ids.has(l.name)&&!formas.has(l.input+l.target),'Objetivo y título únicos');
+  ids.add(l.name);formas.add(l.input+l.target);
+  check(l.goal.length>30&&l.hints.length===2&&l.hints.every(h=>h.length>20)&&l.learn.length>20,'Consigna, pistas y cierre');
+  const n=cases[i][3].split(' ').length,opciones=[...g.bandeja()];
+  const soluciones=[];
+  for(let tam=0;tam<=n;tam++)for(const cadena of products(opciones,tam)){
+   if(bits(cadena.reduce(ref,parseInt(l.input,2)))===l.target)soluciones.push(cadena.join(' '))
+  }
+  eq(soluciones.length,1,'Solución única sin atajos');
+  eq(soluciones[0],cases[i][3],'Pistas y resultado calculado de forma independiente');
+  click('#help');click('#help');
+  check(el('.pieces').innerHTML.includes('id="pieza-'+soluciones[0].split(' ')[0]+'" class="guide"'),'La pista resalta el inicio');
+  assemble(i%2===0);finish();
+  eq(g.won.size,i+1,'Logro del reto');
+  eq(g.signals().at(-1).join(''),l.target,'Señal del montaje');
+  if(i===49){
+   eq(el('#go').textContent,'Volver a jugar','Cierre de las misiones');
+   eq(g.s.feedback[0],'¡50 circuitos listos!','Final de los circuitos')
+  }
+  result.recorridos.misiones.push({numero:i+1,nombre:l.name,solucion:soluciones[0],resultado:l.target});
+  click('#go')
+ }
+ checkEmpty(0);eq(g.won.size,50,'Logros al volver al inicio');
+ console.log('Circuitos · 50/50 misiones resueltas mediante controles y oráculo de ocho bits.')
+}
 try{
- launch();patterns();for(let k=0;k<3;k++)matrix(k);regressions();
+ launch();patterns();for(let k=0;k<3;k++)matrix(k);regressions();campaign();
  result.totales={};
  for(const key of Object.keys(result.retos[0]))if(typeof result.retos[0][key]==='number')
   result.totales[key]=result.retos.reduce((a,r)=>a+r[key],0);

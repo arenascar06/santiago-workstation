@@ -37,3 +37,26 @@
 .tintaTab .tiGuia button{min-width:36px;min-height:36px;font-size:15px}
 .tintaTab .tiGuia button[aria-pressed=true]{background:#96dfce;color:#173c45}
 .tintaTab .tiPluma{stroke-dasharray:9 6}
+
+.tintaTab .tiLuzPasos{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:6px 0 2px}
+.tintaTab .tiLuzPaso{display:grid;justify-items:center;background:#ffebca;color:#7c3915;border-radius:8px;padding:3px 9px;font-size:14px}
+.tintaTab .tiLuzPaso.cumple{background:#c5ebd6;color:#095344}
+.tintaTab .tiLuzLeyenda{display:flex;justify-content:space-between;font-size:14px}
+.tintaTab .tiLuzLeyenda span+span::before{content:'→　'}
+.tintaTab .tiDial>b{display:block;margin-bottom:3px;font-size:14px;text-transform:capitalize}
+.tintaTab .tiEscala{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.tintaTab .tiEscala button{padding:0;min-height:32px;font-size:16px;border:1px solid #7d8f8a;box-shadow:none}
+.tintaTab .tiEscala button[aria-pressed=true]{outline:3px solid #bd5b19;outline-offset:1px;position:relative}
+.tintaTab .tiEscala button:hover{transform:translateY(-3px);box-shadow:0 3px 0 #e49d35}
+.tintaTab .tiCaja:has(.tiDial){gap:6px}
+.tintaTab .tiPapel:has(.tiLuzPaso)>svg{max-height:205px}
+.tintaTab .tiPapel:has(.tiLuzPaso) [role=button]:hover{opacity:1;filter:drop-shadow(0 0 3px #ffdb66)}
+.tintaTab .tiCaja>svg{display:block;width:100%;height:112px}
+.tintaTab .tiPapel:has(.tiRed)>svg{max-height:54px;margin-bottom:5px}
+.tintaTab .tiPapel:has(.tiRed)>svg:first-child:not(:only-of-type){max-height:38px}
+.tintaTab .tiParte:has(+.tiParte){min-width:0}
+
+.tintaTab .tiModelo{padding:2px 4px}
+.tintaTab .tiModelo svg{display:block;width:35px;height:32px}
+.tintaTab .tiSelloBoton{display:inline-flex;gap:5px;align-items:center}
+.tintaTab .tiRed button svg,.tintaTab .tiSelloBoton svg{vertical-align:middle;pointer-events:none}

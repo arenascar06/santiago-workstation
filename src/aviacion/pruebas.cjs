@@ -2,13 +2,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const script=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]);
 assert.equal(script.length,2);
-const winners=[
- [2,2,2,2,0,2,2,1,2,0],
- [1,1,0,1,2,1,1,2,1,0],
- [0,0,0,0,1,0,0,0,0,0],
- [2,2,2,3,0,2,2,1,3,1],
- [2,2,0,2,0,2,2,1,3,3]
-];
+const modelos=require('./soluciones.json');
+assert.equal(modelos.length,50);
+const winners=modelos.slice(0,5);
 let nuevas=[];
 let storage={},deny=false,events=[],frame=null,inventos=[];
 function mock(){
@@ -38,13 +34,13 @@ for(const a of [base,...winners]){
  assert.doesNotMatch(plane(a),/NaN|undefined|<image|<script/);
 }
 assert.match(html,/<header>\s*<button id="home" class="navbtn">Volver al laboratorio/);
-const count=Array(20).fill(0),fail=new Set();
+const count=Array(50).fill(0),fail=new Set();
 let complete=0;
 function enumerate(a){
  if(a.length<9){for(let j=0;j<catalog[a.length].length;j++)enumerate([...a,j]);return}
  complete++;
  a.push(0);
- for(let i=-3;i<20;i++){
+ for(let i=-3;i<50;i++){
   const v=flight(a,i<0?-1:i,i<0?i+3:0);
   assert(v.end>=0&&v.end<=1&&v.arrival>0&&v.total>v.empty&&v.arrival<=v.total);
   if(v.won){
@@ -54,7 +50,8 @@ function enumerate(a){
  }
 }
 enumerate([]);
-assert.deepEqual(count,[2,200,405,22,12,5,53,40,25,8,59,6,2,37,18,9,2,1,17,1]);
+assert.deepEqual(count,[2,200,405,22,12,5,53,40,25,8,59,6,2,37,18,9,2,1,17,1,
+ 18,16,13,12,11,11,10,9,8,8,7,6,6,6,5,5,5,4,4,3,3,3,3,2,2,2,2,1,1,1]);
 assert.equal(complete,34992);
 for(let i=0;i<winners.length;i++){
  const a=winners[i];
@@ -160,18 +157,19 @@ win.chooseLeg(17);hit('run');hit('skip');assert.equal(extra.length,18);
 win.selectMission(2);assert.equal(get('stage'),-1);
 assert.equal(events.length,5);
 console.log('Contratos · 18 entregas ×',complete,'montajes · victorias',Array.from(counter).join(', '));
-// Las 15 rutas nuevas se ganan jugando sin aumentar los 42 logros del menú.
-const otras=['0010100000','0121100200','1101200010','0101120000','1221210210','0120100000','0010210200','0210200000','1102001010','0203021200','0222021000','1211120210','2203002130','0121210000','2223022130'].map(s=>Array.from(s,Number));
+// Los vuelos 6 a 50 guardan sus premios sin cambiar los cinco logros originales.
+const otras=modelos.slice(5);
 const ampliado=mock(),aer=ampliado.context,boton=id=>ampliado.dom(id).onclick();
 aer.parent.progress=()=>[true,true,true,true,true];
 const av=s=>vm.runInContext(s,aer);
-assert.equal(av('missions.length'),20);
-assert.equal(av('new Set(missions.map(m=>m[0])).size'),20);
+assert.equal(av('missions.length'),50);
+assert.equal(av('new Set(missions.map(m=>m[0])).size'),50);
 boton('missions');
-for(let g=0;g<4;g++){
+for(let g=0;g<10;g++){
  ampliado.dom('missionTabs').children[g].onclick();
  for(let k=1;k<=5;k++)assert(ampliado.dom('flightList').html.includes('data-flight="'+(5*g+k)+'"'));
  assert(ampliado.dom('flightList').html.includes('data-flight="0"'));
+ assert.doesNotMatch(ampliado.dom('flightList').html,/NaN|undefined/);
 }
 boton('closeMissions');boton('free');
 boton('angle');assert.equal(av('separado'),true);assert.equal((aer.piezasSueltas(aer.api.base).match(/data-plane-part=/g)||[]).length,10);
@@ -185,21 +183,21 @@ for(const [j,a] of otras.entries()){
  assert.equal(inventos.at(-1).mision,n-1);
  assert.deepEqual(inventos.at(-1).modelo,a);
  assert.equal(events.length,5);
- assert.equal(ampliado.dom('count').textContent,n+' / 20');
+ assert.equal(ampliado.dom('count').textContent,n+' / 50');
  assert.equal(av('ganadas.size'),j+1);
 }
 boton('run');boton('skip');
-assert.deepEqual(nuevas,Array.from({length:15},(_,i)=>i+6));
+assert.deepEqual(nuevas,Array.from({length:45},(_,i)=>i+6));
 assert.equal(events.length,5);
 const recarga=mock();
-assert.equal(vm.runInContext('ganadas.size',recarga.context),15);
-assert.equal(vm.runInContext('mission',recarga.context),19);
-nuevas=[5,6,6,20,21,10.3,'7'];
+assert.equal(vm.runInContext('ganadas.size',recarga.context),45);
+assert.equal(vm.runInContext('mission',recarga.context),49);
+nuevas=[5,6,6,20,51,10.3,'7'];
 assert.equal(vm.runInContext('ganadas.size',mock().context),2);
-console.log('20 misiones · 5 clásicas y 15 nuevas, selección, repetición, perfil e inventos de Misterios.');
+console.log('50 misiones · 5 clásicas y 45 adicionales, selección, repetición, perfil e inventos de Misterios.');
 storage[KEY]='{"model":[-20],"slots":[9]}';assert.equal(mock().model.join(),base.join());
 storage[KEY]='{';assert.equal(mock().model.join(),base.join());
 deny=true;const blocked=mock();assert.equal(blocked.dom('mode').textContent,'Temporal');
 blocked.context.selectMission(2);blocked.dom('run').onclick();blocked.dom('skip').onclick();
 assert.deepEqual(events.at(-1),[5,2]);
-console.log('Hangar OK',complete,'diseños × 23 rutas y misiones. Victorias',count,'fallos distintos',fail.size);
+console.log('Hangar OK',complete,'diseños × 53 rutas y misiones. Victorias',count,'fallos distintos',fail.size);

@@ -49,6 +49,8 @@ async function probar(){
   ({ctx,p}=await abrir());
   assert.deepEqual(await leido(),guardado);
   assert(await p.evaluate(k=>!!localStorage.getItem(k),copia[0]));
+  await ctx.close();ctx=null;
+  await require('./probar-actualizacion.cjs')(chromium,pagina,perfil);
   console.log('Accesos de escritorio e Inicio, instalación, autoguardado, copia manual, actualización y reinstalación en Edge sin conexión comprobados.');
  }finally{if(ctx)await ctx.close()}
 }

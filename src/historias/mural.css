@@ -29,3 +29,30 @@
 #muralMesa .muralUno{max-width:660px}
 #muralMesa .muralPasos{justify-content:center;margin-top:10px}
 @media(max-width:990px){#muralMesa .muralEdicion{grid-template-columns:1fr}#muralMesa .muralGaleria{min-height:120px}#muralMesa .muralCalle{overflow-x:auto;grid-template-columns:repeat(4,minmax(235px,1fr))}}
+#muralMesa .conRegreso{gap:14px;padding:12px;grid-template-columns:55fr 45fr}
+#muralMesa .muralRegreso{background:#fff5d8;border-radius:11px;overflow:hidden;width:100%}
+#muralMesa .muralRegreso>svg{display:block;width:100%;background:#ffdba4}
+#muralMesa .muralRegreso>div{padding:12px 18px}
+#muralMesa .muralRegreso h3{font-size:22px;color:var(--acento);margin-bottom:5px}
+#muralMesa .muralRegreso p{margin:0;line-height:1.32}
+#muralMesa .muralRegreso p+p{margin-top:7px}
+#muralMesa .muralRegreso strong{color:#15625e}
+#muralMesa .conRegreso:has(.muralCalle){grid-template-columns:1fr;gap:19px}
+#muralMesa .muralCalle+.muralRegreso{display:grid;grid-template-columns:34% 1fr;align-items:center}
+@media(max-height:720px) and (min-width:1081px){
+ #muralMesa .conRegreso{grid-template-columns:46fr 54fr;padding:7px 10px}
+ #muralMesa .muralRegreso>svg{height:clamp(105px,22vh,155px)}
+ #muralMesa .muralRegreso>div{padding:8px 14px}
+ #muralMesa .muralRegreso h3{font-size:20px}
+ #muralMesa .muralRegreso p{font-size:16px;line-height:1.24}
+ #muralMesa .muralCalle+.muralRegreso{grid-template-columns:30% 1fr}
+ #muralMesa .muralCalle+.muralRegreso>svg{height:auto}
+}
+@media(max-width:1080px){
+ #muralMesa .conRegreso,#muralMesa .muralCalle+.muralRegreso{grid-template-columns:1fr}
+ #muralMesa .muralRegreso>svg{max-height:160px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #muralMesa .muralCarrera{animation:muralVuelta 1.9s ease-out}
+ @keyframes muralVuelta{from{transform:translateX(-196px)}35%{transform:translate(-100px,-6px)}58%{transform:translateX(-53px)}80%{transform:translate(-18px,-5px)}}
+}

@@ -56,3 +56,71 @@
   border-radius:4px;border-bottom:2px solid #8ebabb;
 }
 .trenTab .trNota.sonando{background:#ffca62;color:#112e35;border-bottom-color:#dc4737;transform:translateY(-2px)}
+
+.trenTab .trSello,.trenTab .trMastil{display:block;align-self:center;width:32px;height:32px;margin:auto}
+.trenTab .trDuo strong{display:flex;align-items:center;gap:3px;width:112px;justify-content:end}
+.trenTab .trDuo .trSello{width:30px;margin:0}
+.trenTab [data-dibujo=bandera],.trenTab .trMastil{width:20px;height:20px}
+.trenTab [data-dibujo=pin]{width:24px;height:24px}
+.trenTab .trPapel .trSello{display:inline-block;vertical-align:middle;width:22px;height:22px;margin-right:5px}
+.trenTab .trTarjetas{display:flex;justify-content:center;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-bottom:5px}
+.trenTab .trTarjetas span{display:inline-block;background:#ffde9e;padding:4px 8px;border:1px solid #bc8d4d;border-radius:6px;font-size:14px}
+.trenTab .trFila:has([data-dibujo=vagón]),.trenTab .trFila:has([data-dibujo=voz]){align-items:end}
+.trenTab .trFila:has([data-dibujo=bandera]) button{padding:4px;min-width:27px}
+.trenTab .trFila:has([data-dibujo=voz]) select{max-width:74px}
+.trenTab .trFila:has([data-dibujo=vagón]) .trEl{min-width:68px}
+.trenTab .trFila:has([data-dibujo=altura]) .trEl{min-width:84px}
+.trenTab .trFila:has([data-dibujo=altura]) .trSello{width:44px;height:44px}
+@media(max-height:680px) and (min-width:1081px){
+ .trenTab .trGuia{margin-bottom:5px;padding-bottom:4px}
+ .trenTab .trGuia svg{height:29px}
+ .trenTab .trFila,.trenTab .trAudio{margin:5px auto}
+ .trenTab .trSello{height:27px}
+ .trenTab .trAudio{padding:5px 7px}
+ .trenTab .trTarjetas span{padding:2px 6px}
+}
+
+.trenTab[data-mesa=L10] .trFila,.trenTab[data-mesa=L08] .trFila{flex-wrap:nowrap}
+.trenTab[data-mesa=L10] .trEl{flex:0 1 32%;min-width:0}
+.trenTab[data-mesa=L10] .trEl select{font-size:14px}
+.trenTab[data-mesa=R09] .trFila{gap:3px}
+.trenTab[data-mesa=R09] .trEl:has(select){min-width:62px}
+.trenTab[data-mesa=R09] select{padding:4px 2px;font-size:14px}
+.trenTab[data-mesa=R08] .trFila:has(.trMastil){gap:3px}
+.trenTab[data-mesa=R08] .trFila:has(.trMastil) button{min-width:26px;padding:3px}
+.trenTab[data-mesa=R08] .trNota{min-width:16px;padding:4px 2px}
+@media(max-width:850px){
+ .trenTab[data-mesa=L10] .trFila,.trenTab[data-mesa=L08] .trFila{flex-wrap:wrap}
+ .trenTab[data-mesa=L10] .trEl{flex:1 1 100%}
+}
+
+/* La última página se abre en el estudio, sin tapar los controles de reproducción. */
+.radioLibroAbierto{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  color:#263944;background:#8a463e;padding:7px;border:3px solid #382839;
+  border-radius:22px;box-shadow:0 5px #0b1828;
+}
+.radioHoja{
+  padding:13px 24px 14px;min-width:0;box-shadow:0 3px #bba581;
+  background:linear-gradient(to left,#dcc5a2,transparent 7%),#fff6dc;
+  border-radius:14px 23px 6px 13px;
+}
+.radioHoja+.radioHoja{border-radius:23px 14px 13px 6px;background:linear-gradient(to right,#dcc5a2,transparent 7%),#fff6dc}
+.radioHoja h2{font-size:clamp(21px,1.85vw,27px);color:#883637;text-align:center;line-height:1.1;margin-bottom:6px}
+.radioHoja svg{display:block;width:100%;height:clamp(117px,23vh,196px)}
+.radioBrote,.radioAbrazo{margin:2px auto 8px}
+.radioBrote{overflow:hidden;border-radius:28px 6px;max-width:calc(clamp(117px,23vh,196px) * 3.158)}
+.radioHoja p{font-size:clamp(16px,2.6vh,19px);line-height:1.28;margin:0 0 6px}
+.radioFirma{display:block;font:bold italic 23px Georgia,serif;text-align:right;color:#9c3833;transform:rotate(-2deg);padding:0 15px 4px}
+@keyframes radioBoceto{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes radioCrece{0%{transform:scale(.045,.02);opacity:0}14%{opacity:1}72%{transform:scale(.83,1.035)}100%{transform:scale(1)}}
+@keyframes radioTinta{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:no-preference){
+ .radioAbrazo,.radioHoja p{animation:radioBoceto .6s ease-out both}
+ .radioBrote{animation:radioBoceto .65s .3s both}
+ .radioBrote .radioArbol,.radioBrote .radioEnredadera{animation:radioCrece 1.75s 1.1s ease-out both;transform-origin:344px 155px}
+ .radioBrote .radioEnredadera{transform-origin:310px 124px}
+ .radioHoja+.radioHoja p{animation-delay:1.3s}
+ .radioFirma{animation:radioTinta 1.5s 2s both}
+}
+@media(max-width:850px){.radioLibroAbierto{grid-template-columns:1fr;gap:7px}.radioHoja+.radioHoja,.radioHoja{border-radius:10px}}

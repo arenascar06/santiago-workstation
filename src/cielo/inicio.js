@@ -19,7 +19,7 @@ function modelo(e,a){
   let total=d.inicio,activos=0;
   function molde(){
    const n=Math.max(d.meta,total,1),r=Math.min(14,335/Math.min(n,25),51/Math.ceil(n/25));
-   const insignias=serie(n).map(i=>'<circle cx="'+(27+i%25*(r*2+1))+'" cy="'+(23+Math.floor(i/25)*(r*2+1))+'" r="'+(r*.87)+'" stroke="#35535a" stroke-width="1.6" fill="'+(i>=total?'#fff9e5':i>=d.meta?'#e36d4b':'#069484')+'"/>'+(i<total&&r>=7?'<text class="estrella" x="'+(27+i%25*(r*2+1))+'" text-anchor="middle" y="'+(23+Math.floor(i/25)*(r*2+1)+r*.4)+'" font-size="'+r*1.3+'" fill="#ffeeaa">★</text>':'')).join('');
+   const insignias=serie(Math.max(total,d.meta)).map(i=>'<circle cx="'+(27+i%25*(r*2+1))+'" cy="'+(23+Math.floor(i/25)*(r*2+1))+'" r="'+(r*.87)+'" stroke="#35535a" stroke-width="1.6" fill="'+(i>=total?'#fff9e5':i>=d.meta?'#e36d4b':'#069484')+'"/>'+(i<total&&r>=7?'<text class="estrella" x="'+(27+i%25*(r*2+1))+'" text-anchor="middle" y="'+(23+Math.floor(i/25)*(r*2+1)+r*.4)+'" font-size="'+r*1.3+'" fill="#ffeeaa">★</text>':'')).join('');
    return grafico('<rect width="735" height="115" rx="17" fill="#f6deaf"/>'+insignias+'<text x="20" y="147" fill="#143846" font-size="21" font-weight="bold">'+total+' pulsos · Molde de '+d.meta+'</text>',740,156)
   }
   cuadros.push(molde());
@@ -64,13 +64,16 @@ function modelo(e,a){
    return d.flechas_fijas[i+1]?'<b>🔒 '+s+'</b>':boton(s?s+' ×':'Paso '+(i+1),{...a,flechas:tira.with(i,null)},s?'activo':'','data-destino="agua"')
   }).join('')+'</div>';
   const hueco=tira.indexOf(null);
-  html='<div id="vistaPaso">'+cuadros.at(-1)+'</div>'+html+'<div class="fila">'+Object.keys(d.leyenda).map(s=>boton(s,{...a,flechas:hueco<0?tira:tira.with(hueco,s)},'','draggable="true" data-origen="agua"')).join('')+'</div>';
+  const marcas=Object.entries(d.marcas).map(([i,estado])=>'<b>Paso '+i+' · '+estado+'</b>').join('　→　');
+  html='<div id="vistaPaso">'+cuadros.at(-1)+'</div><div class="marcasAgua">'+marcas+'</div>'+html;
+  if(tira.some((s,i)=>!d.flechas_fijas[i+1]))html+='<div class="fila">'+Object.keys(d.leyenda).map(s=>boton(s,{...a,flechas:tira.with(hueco,s)},'','draggable="true" data-origen="agua" '+(hueco<0?'disabled':''))).join('')+'</div>';
   ok=!fallo&&(d.inicio==null||!a.inicio||a.inicio===d.inicio)
  }else if(b==='P01'){
   const seq=a.cinta??d.cinta_averiada??'',ruta=[d.origen];let pos=d.origen,anilla=0;
   function placa(){return grafico(serie(25).map(i=>{
    const xy=[1+i%5,1+Math.floor(i/5)],at=p=>igual(p,xy),n=d.anillas.findIndex(at);
-   return '<g transform="translate('+(i%5*41)+' '+(Math.floor(i/5)*41)+')"><rect x="1" y="1" width="38" height="38" rx="6" fill="'+(d.muros.some(at)?'#244657':ruta.some(at)?'#8ad4b5':'#ffe8b7')+'"/><text class="'+(at(pos)?'chispa':'')+'" x="20" y="27" font-size="19" text-anchor="middle">'+(at(pos)?'★':at(d.meta)?'⚑':n>=0?'◎'+(n+1):d.tunel.some(at)?'◉':'')+'</text></g>'
+   const marcas=(at(pos)?'★':'')+(at(d.meta)?'⚑':'')+(n>=0?'◎'+(n+1):d.tunel.some(at)?'◉':'');
+   return '<g transform="translate('+(i%5*41)+' '+(Math.floor(i/5)*41)+')"><rect x="1" y="1" width="38" height="38" rx="6" fill="'+(d.muros.some(at)?'#244657':ruta.some(at)?'#8ad4b5':'#ffe8b7')+'"/><text class="'+(at(pos)?'chispa':'')+'" x="20" y="27" font-size="'+(marcas.length>2?13:marcas.length===2?16:19)+'" text-anchor="middle">'+marcas+'</text></g>'
   }).join(''),205,205)}
   cuadros.push(placa());
   for(const f of seq){
@@ -83,7 +86,19 @@ function modelo(e,a){
   if(cambio&&(seq.length!==cambio.length||[...seq].filter((f,i)=>cambio[i]!==f).length!==1))mensaje='Cambia exactamente una flecha de '+cambio;
   ok=!mensaje&&seq.length<=d.maximo&&igual(pos,d.meta)&&anilla===d.anillas.length;
   mensaje||=ok?'¡La estrella llegó a la bandera!':'Llegaste a ('+pos+'). Anillas '+anilla+' de '+d.anillas.length+'. Meta ('+d.meta+').';
-  html='<div id="vistaPaso">'+cuadros.at(-1)+'</div><div class="fila">Cinta '+seq.length+'/'+d.maximo+' '+[...seq].map((f,i)=>boton(f,{cinta:seq.slice(0,i)+seq.slice(i+1)},'activo')).join('')+'</div><div class="fila">'+[...d.flechas].map(f=>boton(f,{cinta:seq+f},'pieza',seq.length>=d.maximo?'disabled':'')).join('')+boton('Borrar',{cinta:seq.slice(0,-1)})+'</div>'
+  if(cambio){
+   const filas=[...cambio].map((f,i)=>{
+    const opciones=[...d.flechas].map(x=>{
+     const editar={cinta:cambio.slice(0,i)+x+cambio.slice(i+1)};
+     return '<option value="'+esc(json(editar))+'" '+((seq[i]||f)===x?'selected':'')+'>'+x+'</option>'
+    }).join('');
+    return '<label>Paso '+(i+1)+' <select aria-label="Cambiar flecha '+(i+1)+'" onchange="editar(JSON.parse(this.value))">'+opciones+'</select></label>'
+   });
+   html='<div id="vistaPaso">'+cuadros.at(-1)+'</div><p>Original · '+cambio+'</p><b>Elige un solo cambio</b><div class="repararCinta">'+filas.join('')+'</div>'
+  }else{
+   html='<div id="vistaPaso">'+cuadros.at(-1)+'</div><div class="fila">Cinta '+seq.length+'/'+d.maximo+' '+[...seq].map((f,i)=>boton(f,{cinta:seq.slice(0,i)+seq.slice(i+1)},'activo')).join('')+'</div><div class="fila">'+[...d.flechas].map(f=>boton(f,{cinta:seq+f},'pieza',seq.length>=d.maximo?'disabled':'')).join('')+boton('Borrar',{cinta:seq.slice(0,-1)})+'</div>'
+  }
+  if(d.tunel.length)html+='<p>Túnel · ('+d.tunel[0]+') → ('+d.tunel[1]+')</p>';
  }else{
   const par=d.modo==='pareja',grupo=a.pareja||[],labels={...d.anotaciones,...a.etiquetas},todas=Object.entries(d.sellos);
   function clase(s){const ks=Object.keys(d.criterio);return ks.some(k=>s[k]==='?')?'revisar':ks.every(k=>s[k]===d.criterio[k])?'entra':'fuera'}

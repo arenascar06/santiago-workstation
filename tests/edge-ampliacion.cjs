@@ -158,14 +158,24 @@ async function probar(browser,dir){
   await foto('simulacion-maquinas');
   await maquinas.locator('#reset').click();
   let sala=await abrir(9);
-  const secciones=['Mi taller','Crear una idea','Diario','Álbum','Biblioteca','Glosario','Historia','patentes','Guía del profesor'];
-  const ver=i=>sala.locator(`[data-page="${i}"]`).click();
+  const secciones=['Mis aventuras','Crear una idea','Diario','Álbum','Cómo funciona','Glosario','Inventos reales','Fichas de inventos','Experimentos'];
+  const ver=async i=>{
+   const pagina=[0,8,2,3,4,4,4,3,8][i];
+   await sala.locator(`[data-page="${pagina}"]`).click();
+   if(pagina!==i)await sala.locator(`[data-sub="${i}"]`).click()
+  };
+  assert.equal(await sala.locator('[data-page]').count(),5);
   const certificado={name:'Lámpara de bolsillo',problem:'Alumbrar el camino',how:'Un sensor abre el circuito con luz.',novel:'Ajuste para leer en la feria'};
   const nota={guess:'Con más piezas gastará más energía.',result:'La segunda cinta consume un punto más.'};
   for(const [i,nombre] of secciones.entries()){
    await ver(i);
    assert.ok((await sala.locator('#page').innerText()).toLowerCase().includes(nombre.toLowerCase()),nombre);
-   if(i===0)assert.equal(await sala.locator('[data-room]').count(),8);
+   if(i===0){
+    assert.equal(await sala.locator('[data-room]').count(),8);
+    assert.equal(await sala.locator('[data-aventura]').count(),3);
+    assert.ok(await sala.locator('[data-aventura]').last().evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight))
+   }
+   if(i===8)assert.equal(await sala.locator('[data-experimento]').count(),3);
    if(i===1){
     nota.question=await sala.locator('#challenge').textContent();
     await foto('sala-1');
@@ -197,7 +207,7 @@ async function probar(browser,dir){
    }
    await foto('sala-'+i);
   }
-  pruebas.push('Sala · nueve vistas, idea al diario, álbum, biblioteca por pasos, glosario y patente');
+  pruebas.push('Sala · cinco secciones, idea al diario, álbum, animaciones, glosario y ficha');
   await page.reload({waitUntil:'load',timeout:90000});
   sala=await abrir(9);
   await ver(2);

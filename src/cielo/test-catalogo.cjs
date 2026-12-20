@@ -15,6 +15,12 @@ for(const b of Object.values(guion.juegos)){
    assert(r.ok,'Testigo rechazado '+r.mensaje);
    assert(!context.modelo(e,{}).ok,'vacío aprobado');
    assert(r.html.length>20&&Array.isArray(r.pasos)&&r.pasos.length<=512);
+   if(b.id==='M01'&&e.datos.meta===0)assert(!r.html.includes('<circle'),'El molde vacío aún tiene un punto');
+   const inicio=context.modelo(e,{}).html;
+   if(b.id==='M04'&&e.datos.puntos)e.datos.puntos.forEach((p,i)=>assert(inicio.includes('>'+String.fromCharCode(65+i)+'</button>'),'Falta etiqueta de la estrella '+p));
+   if(b.id==='Q01')for(const [paso,marca] of Object.entries(e.datos.marcas))assert(inicio.includes('Paso '+paso+' · '+marca),'No se ve la marca del paso '+paso);
+   if(b.id==='P01'&&e.datos.cinta_averiada)assert.equal((inicio.match(/aria-label="Cambiar flecha /g)||[]).length,e.datos.cinta_averiada.length);
+   if(b.id==='M10')assert(!inicio.includes('aria-label=""'));
    probados++;
   }catch(err){fallos.push(e.id+' '+err.message)}
  }

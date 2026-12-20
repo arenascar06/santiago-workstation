@@ -70,6 +70,14 @@ assert.equal(el('sonido').disabled,true);memoria['efectos.v1']=true;
 assert.equal(run('actual.id'),'I01-01');assert.equal(ctx.parent.entradaCielo,undefined);
 ctx.parent.entradaCielo='logros';ctx.arrancar();assert.match(el('escena').innerHTML,/Mi avance/);
 ctx.arrancar();assert.match(el('escena').innerHTML,/data-portal=/);
+ctx.parent.entradaCielo='carta';ctx.arrancar();assert.match(el('escena').innerHTML,/La promesa de Amanda/);
+ctx.carta(1);assert.match(el('escena').innerHTML,/Tocar la tarjeta/);
+ctx.carta(2);for(const idea of ['prensa','luz','mesa'])assert.ok(el('escena').innerHTML.includes('data-idea="'+idea+'"'));
+assert.equal(run('rumboCielo(resumen(jugador)).id'),'I01-02');
+ctx.mesa();assert.match(el('escena').innerHTML,/0\/5 PIEZAS PROPIAS/);
+ctx.proyectar();ctx.pausarLuz();assert.equal(run('enMarcha'),false);
+for(let i=0;i<12;i++)ctx.avanzarLuz();
+assert.equal(run('jugador.estreno'),false);assert.match(el('historia').textContent,/prestadas/);
 for(const s of 'MFQPI')for(let i=2;i<=5;i++){
  ctx.jugar(s+'01-0'+i);ctx.editar(run('actual.solucion'))
 }
@@ -77,6 +85,9 @@ assert.equal(el('estado').textContent,'375 puntos');
 ctx.mesa();ctx.proyectar();for(let i=0;i<12;i++)ctx.avanzarLuz();
 assert.equal(audio.filter(k=>k==='carmen-final').length,1);
 assert.match(el('historia').innerHTML,/data-personaje="Carmen"/);
+assert.equal(run('rumboCielo(resumen(jugador))'),undefined);
+assert.match(el('historia').innerHTML,/Carmen ya ve el cielo/);
+assert.match(el('proyeccion').innerHTML,/camaCarmen/);assert.match(el('historia').innerHTML,/cinco piezas de Santiago/);
 ctx.tablero();assert.equal(audio.at(-1),'silencio');
 ctx.carta();ctx.salirCielo();assert.deepEqual(audio.slice(-2),['silencio','salir']);
 // Los turnos de voz se simulan sin crear audio ni depender de temporizadores.
@@ -109,6 +120,33 @@ ctx.desplegarRecuerdo(detalle);oir('Carmen',tomas[1][5].texto);
 detalle.dataset={recuerdo:'M01-R1'};ctx.desplegarRecuerdo(detalle);
 assert.equal(activa.texto,guion.juegos.M01.misiones[0].escena_de_cierre.texto);
 detalle.open=false;ctx.desplegarRecuerdo(detalle);assert.equal(activa,null);
+let vueltas=0;
+ctx.parent.volverAMisionFeria=()=>vueltas++;
+for(const grupo of ['M01','P01','F03','Q01','I01']){
+ ctx.parent.encargoFeria={grupo,cantidad:5};
+ run('jugador=perfil()');ctx.plaza();
+ assert.match(el('escena').innerHTML,/id="seguirFeria"/);
+ for(const id of guion.juegos[grupo].misiones[0].escenarios){
+  ctx.jugar(id);ctx.editar(run('actual.solucion'));
+  assert.equal(el('rumboPieza').innerHTML.includes('Volver a mi misión'),id.endsWith('05'))
+ }
+ ctx.volverALaFeria();assert.equal(activa,null);
+ ctx.plaza();assert.match(el('escena').innerHTML,/id="volverMision"/);
+}
+assert.equal(vueltas,5);
+delete ctx.parent.encargoFeria;delete ctx.parent.volverAMisionFeria;
+run('jugador=perfil();jugador.resueltos=["M","F","Q"].flatMap(s=>guion.juegos[s+"01"].misiones[0].escenarios)');
+ctx.mesa();assert.match(el('historia').innerHTML,/esquinaCarmen/);assert.doesNotMatch(el('historia').innerHTML,/ritmoCarmen/);
+ctx.ajustarCarmen('rincon');assert.equal(run('perfil(jugador).opciones.rincon'),1);
+assert.match(el('proyeccion').innerHTML,/scale\(\.84\)/);
+run('jugador.resueltos.push(...guion.juegos.P01.misiones[0].escenarios)');
+ctx.mesa();assert.match(el('historia').innerHTML,/ritmoCarmen/);
+ctx.ajustarCarmen('ritmo');ctx.proyectar();
+assert.equal(activa,null);assert.equal(run('puntos'),1);assert.equal(run('enMarcha'),false);
+assert.doesNotMatch(el('proyeccion').innerHTML,/camaCarmen/);
+for(let i=1;i<12;i++)ctx.avanzarLuz();
+assert.equal(run('jugador.estreno'),false);assert.equal(activa,null);
+console.log('Cinco encargos de la feria, vuelta a la misión, pistas de Carmen y ensayo sin adelantar el estreno OK.');
 run('jugador.resueltos=[...niveles.keys()]');
 ctx.mesa();ctx.proyectar();oir('Amanda',tomas[3][2].texto);
 for(let i=0;i<12;i++)ctx.avanzarLuz();

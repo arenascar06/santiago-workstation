@@ -20,6 +20,50 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 .areaLibro ul{padding:0;margin:0;list-style:none}.areaLibro li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}.areaLibro li+li{border-top:1px solid #caddd5}
 .areaLibro li span:last-child{font-size:14px;color:#245e5c;white-space:nowrap}
 @media(max-width:570px){.areaLibro li{display:grid;gap:0}.libro{padding:12px}.libro button{font-size:15px;padding:9px}}
+#actualizacion [hidden]{display:none!important}
+#actualizarJuego{display:flex;align-items:center;gap:11px;flex:none;text-align:left;width:100%;padding:10px 12px;font-size:16px;border:1px solid #73d9ca;background:#185965;box-shadow:0 3px #092d39;color:#fff9e7}
+#actualizarJuego:hover{background:#1c6a70}
+#actualizarJuego svg{width:32px;flex:none;color:#ffdc85}
+#versionSala{display:block;font-weight:600;color:#baf4e9;font-size:14px}
+#actualizacion{width:min(552px,94vw);max-height:94dvh;border:3px solid #103544;border-radius:22px;background:#fffdf4;padding:clamp(15px,2.1vw,28px);box-shadow:0 6px #092539}
+#actualizacion .emblema{width:64px;flex:none}
+#actualizacion h2{font-size:clamp(23px,3vw,31px)}
+#actualizacion .versiones{display:flex;gap:10px}
+#actualizacion .versiones>div{display:grid;flex:1;background:#e2f2ee;border:1px solid #b5d8d2;padding:10px 14px;border-radius:12px;min-width:0}
+#actualizacion .versiones strong{font-size:22px;overflow-wrap:anywhere}
+#actualizacion #novedad{background:#ffedc2;border-color:#f3cb76}
+#actualizacion #novedad strong{color:#824503}
+.avisoActualizacion{display:grid;gap:8px;align-content:start;min-height:100px;overflow-wrap:anywhere}
+.avisoActualizacion h3{font-size:21px}
+.botonesActualizacion{justify-content:flex-end;border-top:2px dashed #b8cfca;padding-top:15px}
+#actualizacion[aria-busy=true] .emblema path:first-of-type{animation:flechita .7s ease-in-out infinite alternate}
+@keyframes flechita{to{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#actualizacion[aria-busy=true] .emblema path:first-of-type{animation:none}}
+@media(max-height:720px) and (min-width:741px){
+ .rail{padding:9px 12px;gap:9px}.rail header{gap:6px}.rail h1{font-size:23px}
+ .rail nav{gap:3px}.rail nav button{padding:5px 9px}.rail nav svg{width:22px}
+ .rail footer{padding:3px 8px}.rail footer small{font-size:13px}
+ #actualizarJuego{padding:6px 10px}
+}
+@media(max-width:740px){
+ #actualizarJuego{padding:5px 11px}
+ #actualizarJuego svg{width:26px}#versionSala{display:inline;margin-left:10px}
+}
+@media(max-width:480px){#actualizacion .emblema{width:44px}.botonesActualizacion button{width:100%}}
+#notasActualizacion{font-size:16px;line-height:1.35;background:#e9f3ef;padding:10px 14px;border-radius:10px;white-space:pre-line;max-height:22dvh;overflow-y:auto}
+#actualizacion[aria-busy=true] #estadoActualizacion:focus{outline:none}
+.opcionesSala button,.pruebaSala button{display:flex;align-items:center;gap:8px;justify-content:center}
+.opcionesSala svg,.pruebaSala svg{width:23px;height:23px;flex:none}
+.opcionesSala button[aria-pressed=true]{background:#195665;color:#fff6dc}
+.retosSala{border:2px dashed #82aba5;padding:12px;border-radius:14px}
+.retosSala summary{cursor:pointer;font-weight:bold;color:#175763}
+.retosSala p{margin:12px 0}
+.libro h3 small{font-size:15px;color:#36605e;margin-left:9px}
+.libro>details>summary{margin-left:58px}
+.libro>details[open]>summary{margin-bottom:12px}
+.pruebaSala{border-top:5px solid #da7940}.pruebaSala:nth-child(2){border-color:#7966bd}.pruebaSala:nth-child(3){border-color:#289f8e}
+.pruebaSala p{flex:1}
+@media(max-height:690px){#aventuras{gap:8px}.libro{padding:10px 14px}.libro>details>summary{padding-top:5px}.rail nav{gap:9px}.rail nav button{padding:10px}}
 </style>
 </head>
 <body>
@@ -27,17 +71,52 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
  <aside class="rail">
   <header><button id="home">Volver al laboratorio</button><h1>Sala de control</h1></header>
   <nav id="nav" aria-label="Herramientas del taller"></nav>
+  <button id="actualizarJuego" type="button" aria-label="Actualizar juego" aria-haspopup="dialog" aria-controls="actualizacion" aria-describedby="versionSala">
+   <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 17a13 13 0 0 1 23-7l2 3m0-8v8h-8M31 19a13 13 0 0 1-23 7l-2-3m0 8v-8h8"/><path d="M18 23V12m-5 5 5-5 5 5"/></svg>
+   <span>Actualizar juego<small id="versionSala"></small></span>
+  </button>
   <footer><div id="state" role="status">En esta computadora</div><small>Usa nombres inventados. No escribas tus datos personales.</small></footer>
  </aside>
  <main id="main" tabindex="-1"><div class="stack" id="page"></div><p id="live" role="status"></p></main>
 </div>
 <dialog id="dialog"><div class="stack" id="content"></div></dialog>
+<dialog id="actualizacion" aria-modal="true" aria-labelledby="tituloActualizacion" aria-describedby="textoActualizacion">
+ <div class="stack">
+  <div class="row">
+   <svg class="emblema" viewBox="0 0 72 72" aria-hidden="true" stroke="#143a49" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="36" cy="36" r="34" fill="#d8f2e9"/>
+    <path d="M35 12 54 32H44V46H27V32H17Z" fill="#ffca58"/>
+    <path d="M15 43V56H57V43" stroke="#08796f" fill="none" stroke-width="6"/>
+    <circle cx="51" cy="51" r="12" fill="#fff1cb"/><path d="M51 44V58M44 51H58" fill="none"/>
+   </svg>
+   <div><span class="tag">Sala de control</span><h2 id="tituloActualizacion" tabindex="-1">Actualizar juego</h2></div>
+  </div>
+  <div class="versiones">
+   <div><small>En este equipo</small><strong id="versionLocal"></strong></div>
+   <div id="novedad" hidden><small>Nueva versión</small><strong id="versionNueva"></strong><small id="pesoActualizacion"></small></div>
+  </div>
+  <div class="avisoActualizacion" role="status" aria-live="polite" aria-atomic="true">
+   <h3 id="estadoActualizacion" tabindex="-1"></h3>
+   <p id="textoActualizacion"></p>
+   <p id="notasActualizacion" hidden></p>
+  </div>
+  <div class="row botonesActualizacion">
+   <button id="cerrarActualizacion" type="button">Cerrar</button>
+   <button id="buscarActualizacion" class="teal" type="button">Buscar novedades</button>
+   <button id="instalarActualizacion" class="sun" type="button" hidden>Instalar actualización</button>
+   <button id="descargaManual" class="teal" type="button" hidden>Abrir página oficial</button>
+   <button id="cancelarInstalacion" type="button" hidden>Cancelar</button>
+   <button id="confirmarInstalacion" class="sun" type="button" hidden>Sí, instalar</button>
+  </div>
+ </div>
+</dialog>
 <script>
 'use strict';
 const videos=@@VIDEOS@@;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const pages=['Mi taller','Crear una idea','Diario','Álbum','Biblioteca','Glosario','Historia','Patentes','Guía del profesor'];
+const pages=['Mis aventuras','Inventar un reto','Diario','Mis inventos','Cómo funciona','Glosario','Inventos reales','Mis fichas','Experimentos'];
+const grupos=[[0],[8,1],[2],[3,7],[4,5,6]];
 const symbols=[
  'M4 5H20V16H4ZM8 20H16M12 16V20M7 12L10 9L13 12L17 8',
  'M9 18H15M10 21H14M9 15C9 12 6 13 6 8A6 6 0 0 1 18 8C18 13 15 12 15 15ZM12 15V10',
@@ -71,9 +150,11 @@ function modal(html){
 }
 function show(p){
  stop();active=p;
- $('nav').innerHTML=pages.map((name,i)=>`<button data-page="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${name}</button>`).join('');
+ const grupo=grupos.find(g=>g.includes(p));
+ $('nav').innerHTML=grupos.map(g=>`<button data-page="${g[0]}" aria-pressed="${grupo===g}" onclick="show(${g[0]})">${icon(g[0])}${pages[g[0]]}</button>`).join('');
  $('live').textContent='';
- $('page').innerHTML=[home,ideas,journal,album,library,glossary,historyPage,patent,teacher][p]();
+ const sub=grupo.length===1?'':`<div class="row opcionesSala">${grupo.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${pages[i]}</button>`).join('')}</div>`;
+ $('page').innerHTML=sub+[home,ideas,journal,album,library,glossary,historyPage,patent,experimentos][p]();
  $('main').scrollTop=0;$('main').focus({preventScroll:true});
 }
 const nombresJuego={
@@ -89,12 +170,16 @@ const nombresJuego={
 };
 const areas={M:'Matemática',F:'Física',Q:'Química',P:'Lógica de programación',I:'Inteligencia artificial',R:'Música · Garaje',L:'Lenguaje · Hangar',D:'Dibujo · Máquinas',A:'Arte · Aparatos'};
 function abrirAventura(id,destino){
+ if(destino==='continuar'){
+  const r=leerAventura(id);
+  if(id==='cielo'?r?.modulos===5:r?.capitulos===12)destino='obra'
+ }
  if(id!=='cielo')return parent.abrirLibro(id,destino);
- parent.entradaCielo=destino;
+ parent.configurarHistoria?.('cielo');parent.entradaCielo=destino;
  parent.openGame(8)
 }
 function avanceCielo(){
- const p=parent.readSession('cielo.v1',null);
+ const p=parent.readSession('cielo.v1',{resueltos:[]});
  if(!p||p.version!=null&&p.version!==1||!Array.isArray(p.resueltos))return null;
  const validos=new Set(p.resueltos),conteo={},series=[],piezas=[];
  let visitadas=0,modulos=0,logros=0;
@@ -121,7 +206,7 @@ function avanceCielo(){
  if(Object.values(conteo).reduce((a,b)=>a+b,0)!==retos)return null;
  const cantidad=k=>new Set((p[k]||[]).filter(id=>validos.has(id))).size;
  logros+=[retos>0,visitadas>=2,visitadas===5,cantidad('con_pista')>0,cantidad('comparados')>0,cantidad('leidos')>=5,cantidad('repetidos')>=3,piezas.length>=10,p.estreno===true&&modulos===5,retos===1000].filter(Boolean).length;
- return {retos,conteo,series,piezas,modulos,logros,puntos:10*retos+25*series.length}
+ return {retos,conteo,series,piezas,modulos,estreno:p.estreno===true&&modulos===5,logros,puntos:10*retos+25*series.length}
 }
 function leerAventura(id){
  try{
@@ -144,32 +229,40 @@ function aventura(id,nombre,letras,icono){
  const r=leerAventura(id),cielo=id==='cielo',total=cielo?1000:400;
  const boton=(modo,rotulo)=>`<button class="${modo==='continuar'?'sun':''}" data-abrir="${id}-${modo}" aria-label="${rotulo} · ${nombre}" onclick="abrirAventura('${id}','${modo}')">${rotulo}</button>`;
  const resumen=r?`${r.retos} ${cielo?'escenario':'reto'}${r.retos===1?'':'s'} de ${cielo?'1.000':'400'} · ${cielo?r.modulos+' de 5 módulos':r.capitulos+' de 12 capítulos'} · ${r.logros} de ${cielo?70:30} logros · ${r.puntos} de ${cielo?'15.000':'6.000'} puntos`:'Historial no disponible. Puedes abrir la aventura.';
+ const final=cielo?r?.estreno:r?.capitulos===12;
+ const meta=cielo?(final?'Carmen ya vio tus estrellas. Puedes preparar otro cielo.':r?.modulos===5?'Une las cinco piezas y enciende tu proyector.':'Construye un proyector para que Carmen vea estrellas desde su cama.'):
+  id==='tren'?(final?'Tu cuento ya tiene final. Vuelve a escuchar la función.':'Descubre qué viaja en el paquete y termina el cuento de la radio.'):
+  final?'Los perros ya tienen su calle. Mira cómo quedó tu esquina.':'Dibuja el camino de vuelta de los perros y encuentra la esquina perdida.';
+ const marca=!r?'':cielo?r.modulos+' de 5 piezas':r.capitulos+' de 12 capítulos';
+ const inicio=r&&!r.retos&&!r.capitulos&&!parent.readSession(id+'.v1',null);
  return `<article data-aventura="${id}" class="libro">
- <div class="row spread"><div class="row"><span class="insignia" aria-hidden="true">${icono}</span><div><h3>${nombre}</h3><p>${resumen}</p></div></div>
- <div class="row">${r?boton('logros','Logros'):''}${boton('continuar','Continuar')}</div></div>
- <details><summary>Ver avance por área y juego</summary>
+ <div class="row spread"><div class="row"><span class="insignia" aria-hidden="true">${icono}</span><div><h3>${nombre} <small>${marca}</small></h3><p>${meta}</p></div></div>
+ <div class="row">${boton('continuar',final?'Ver mi obra':inicio?'Empezar':'Continuar')}</div></div>
+ <details><summary>Mi progreso y premios</summary>
+ <div class="row spread"><p>${resumen}</p>${r?boton('logros','Ver premios'):''}</div>
  <div class="row spread"><p>${r?.series.length??'—'} de ${total/5} ${cielo?'misiones':'series'} · ${r?.piezas.length??'—'} de ${total/20} piezas</p><small>Cada grupo reúne cinco retos.</small></div>
  <div class="detalleLibro">${[...letras].map(a=>detalleArea(a,r)).join('')}</div></details></article>`
 }
 function aventuras(){
  return `<section class="stack" id="aventuras" tabindex="-1" aria-labelledby="misAventuras">
- <h3 id="misAventuras">Mis aventuras</h3>
+ <h2 id="misAventuras">Mis aventuras</h2>
  ${aventura('tren','El tren de papel','RL','♫')}
  ${aventura('cielo','El cielo de bolsillo','MFQPI','★')}
  ${aventura('tinta','La ciudad de tinta','DA','✎')}</section>`
 }
 function home(){
- const names=['Garaje','Vuelos','Rutas','Circuitos','Carreras','Hangar','Máquinas','Aparatos'];
- const routes=[0,5,6,7,4,1,2,3],states=names.map((_,j)=>parent.progress(j)),total=states.flat(),done=total.filter(Boolean).length;
- return `<div class="row spread"><h2>Mi taller</h2><button onclick="$('aventuras').focus();$('aventuras').scrollIntoView({block:'start'})">Mis aventuras ↓</button><span class="tag">${parent.album().length} fotos · ${notes.length} notas · ${patents.length} patentes</span></div>
- <div class="banner"><h3>${done} de ${total.length} retos superados</h3><p>${done===total.length?'¡Has superado todas las pruebas del taller! Ponle nombre a tu mejor invento.':'Elige una estación para continuar. Prueba una idea y guarda tus hallazgos en el diario.'}</p><div class="row">${go(1,'Crear una idea','sun')}${go(4,'Ver animaciones')}</div>
- <svg viewBox="0 0 380 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
- <circle cx="244" cy="99" r="126" fill="#22566a"/><circle cx="242" cy="99" r="91" fill="#297182"/><circle cx="242" cy="99" r="67" stroke="#48a9ad" stroke-width="2" fill="none"/><path d="M27 132h82m-36 20h54M130 28h34M341 127h34" stroke="#f3eACA" stroke-width="4" stroke-linecap="round"/>
- <g transform="rotate(-9 208 96)" stroke="#0d3648" stroke-width="4" stroke-linejoin="round"><path fill="#ffd47a" d="M126 105L76 47H116L191 107ZM154 87L82 141H142L224 98Z"/><path fill="#eca452" d="M171 108h93l-18 39h-61Z"/><path fill="#ff663e" d="M102 89Q166 10 278 45Q332 63 333 86Q306 131 204 121Q153 117 102 89Z"/><path d="M107 90Q223 108 331 83Q306 117 218 120Q144 114 107 90Z" fill="#fff0c2"/><path d="M149 67Q204 34 270 56" fill="none" stroke="#ffba80" stroke-width="7" stroke-linecap="round"/><path fill="#ffd47a" d="M179 93L98 81L111 104L207 101Z"/><circle cx="203" cy="134" r="6" fill="#b0f6f1"/><circle cx="229" cy="134" r="6" fill="#b0f6f1"/></g><path fill="#ffd46e" d="M335 14l6 15 14 5-14 4-6 15-4-15-15-4 15-5ZM40 47l4 10 10 3-10 4-4 10-4-10-10-4 10-3Z"/>
- </svg></div><div class="cards">${routes.map(j=>{
-  const a=states[j],n=a.filter(Boolean).length;
-  return `<button class="room" data-room="${j}" onclick="parent.openGame(${j})"><span class="row spread"><b>${names[j]}</b>${icon([10,9,12,11,10,9,12,11][j])}</span><div class="meter"><i style="width:${100*n/a.length}%"></i></div><small>${n} de ${a.length} retos · Entrar →</small></button>`;
- }).join('')}</div>${aventuras()}`;
+ const names=['Garaje','Vuelos','Rutas','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos'];
+ const routes=[0,5,6,7,4,1,2,3],states=names.map((_,j)=>{
+  const base=parent.progress(j),extra=j===0||j===5;
+  return {n:base.filter(Boolean).length+(extra?parent.ganadasExtra?.(j)||0:0),max:extra?50:base.length}
+ });
+ const total=states.reduce((a,s)=>a+s.max,0),done=states.reduce((a,s)=>a+s.n,0);
+ return `${aventuras()}<details class="retosSala"><summary>Retos de los talleres · ${done} de ${total}</summary>
+ <p>${done===total?'¡Has superado todas las pruebas del taller!':'Elige un taller para practicar o superar otro reto.'}</p>
+ <div class="cards">${routes.map(j=>{
+  const {n,max}=states[j];
+  return `<button class="room" data-room="${j}" onclick="parent.openGame(${j})"><span class="row spread"><b>${names[j]}</b>${icon([10,9,12,11,10,9,12,11][j])}</span><div class="meter"><i style="width:${100*n/max}%"></i></div><small>${n} de ${max} retos · Entrar →</small></button>`;
+ }).join('')}</div></details>`;
 }
 const prompts=[
  ['entregar un paquete','levantar una caja','mover pelotas','separar objetos','dar una señal','transportar libros'],
@@ -178,10 +271,10 @@ const prompts=[
 ];
 function challenge(){return '¿Cómo podrías '+idea.map((k,i)=>prompts[i][k]).join(' ')+'?'}
 function ideas(){
- return heading('Crear una idea','Combina tres pistas. Incluso una mezcla extraña puede inspirar un buen invento.')+
+ return heading('Crear una idea','Elige una tarea, un lugar y una regla. Dibuja tu solución en la Mesa libre o guarda la pregunta en el diario.')+
  `<div class="grid">${['¿Qué hace?','¿Dónde funciona?','¿Qué límite tiene?'].map((s,i)=>`<section class="paper stack"><span class="tag">${i+1} · ${s}</span><h3>${prompts[i][idea[i]]}</h3><button onclick="changeIdea(${i})">Cambiar ↻</button></section>`).join('')}</div>
  <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button class="teal" id="useIdea" onclick="draft=challenge();show(2)">Llevar al diario</button><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
- <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(6,'Probar máquinas')}${jump(5,'Montar un avión')}${go(4,'Buscar inspiración')}</div></div>`;
+ <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}${go(4,'Ver cómo funciona')}</div></div>`;
 }
 function changeIdea(i){
  for(let n=0;n<3;n++)if(i===n||i===-1)idea[n]=(idea[n]+1+(i===-1?Math.floor(Math.random()*(prompts[n].length-1)):0))%prompts[n].length;
@@ -216,7 +309,7 @@ function viewPhoto(i){
 }
 function confirmDelete(type,i){
  $('dialog').close();
- modal(`<h3>¿Quieres borrar ${type==='album'?'esta foto':type==='notas'?'esta nota':'esta patente'}?</h3><p>Si la borras, no podrás recuperarla.</p><button id="delete" class="warn" onclick="removeItem('${type}',${i})">Sí, borrar</button>`);
+ modal(`<h3>¿Quieres borrar ${type==='album'?'esta foto':type==='notas'?'esta nota':'esta ficha'}?</h3><p>Si la borras, no podrás recuperarla.</p><button id="delete" class="warn" onclick="removeItem('${type}',${i})">Sí, borrar</button>`);
 }
 function removeItem(type,i){
  const all=type==='album'?parent.album():type==='notas'?notes:patents;
@@ -227,11 +320,11 @@ function removeItem(type,i){
  $('dialog').close();show(active);
 }
 function patent(){
- return heading('Oficina de patentes','Crea una patente de juego para explicar tu invento. Es una simulación escolar. Todo queda en esta computadora.')+
+ return heading('Fichas de inventos','Explica tu mejor idea para que otra persona pueda construirla. Al terminar recibirás un sello del taller.')+
  `<div class="columns"><form class="paper stack" onsubmit="event.preventDefault();register()">
- <h3>Solicitud de papel</h3>${field('name','Nombre del invento','',65,true)}${field('problem','¿Qué problema resuelve?','',145,true)}${field('how','¿Cómo funcionan sus piezas?') }
- ${field('novel','¿Qué tiene de diferente?','',180,true)}<button id="stamp" class="sun" type="submit">Sellar mi patente</button></form>
- <section class="stack"><div class="pad stack"><h3>¿Podría construirlo otra persona?</h3><p>Explica qué pieza inicia el movimiento y cuál produce el resultado. Compara tu invento con algo que ya existe.</p>${go(6,'Explorar inventos')}</div><h3>Mis patentes</h3>
+ <h3>Mi nuevo invento</h3>${field('name','Nombre del invento','',65,true)}${field('problem','¿Qué problema resuelve?','',145,true)}${field('how','¿Cómo funcionan sus piezas?') }
+ ${field('novel','¿Qué tiene de diferente?','',180,true)}<button id="stamp" class="sun" type="submit">Guardar y sellar mi ficha</button></form>
+ <section class="stack"><div class="pad stack"><h3>¿Podría construirlo otra persona?</h3><p>Explica qué pieza inicia el movimiento y cuál produce el resultado. Compara tu invento con algo que ya existe.</p>${go(6,'Explorar inventos')}</div><h3>Mis fichas</h3>
  ${patents.length?patents.map((item,i)=>`<button class="frame strip" onclick="certificate(${i})"><span class="note">${esc(item.name)}</span><small>Ver certificado →</small></button>`).join(''):'<p>Tus certificados aparecerán aquí.</p>'}</section></div>`;
 }
 function register(){
@@ -244,7 +337,7 @@ function register(){
 }
 function certificate(i){
  const item=patents[i];
- modal(`<section class="cert stack"><div class="row spread"><span class="tag">Patente escolar</span><span class="seal">✓</span></div><h2 class="note">${esc(item.name)}</h2>${['problem','how','novel'].map((key,n)=>`<div><strong>${['Problema','Funcionamiento','Novedad'][n]}</strong><p class="note">${esc(item[key])}</p></div>`).join('')}<small>Certificado de juego · El taller de los inventos de Santiago</small></section><button class="warn" onclick="confirmDelete('patentes',${i})">Borrar certificado</button>`);
+ modal(`<section class="cert stack"><div class="row spread"><span class="tag">Invento de Santiago</span><span class="seal">✓</span></div><h2 class="note">${esc(item.name)}</h2>${['problem','how','novel'].map((key,n)=>`<div><strong>${['Problema','Funcionamiento','Novedad'][n]}</strong><p class="note">${esc(item[key])}</p></div>`).join('')}<small>Certificado de juego · El taller de los inventos de Santiago</small></section><button class="warn" onclick="confirmDelete('patentes',${i})">Borrar certificado</button>`);
 }
 const labs=[
  ['Engranajes','La rueda pequeña tiene 16 dientes y la grande tiene 24. ¿Cuál crees que dará más vueltas?','Cada diente que pasa mueve uno de la otra rueda. Al tocarse, giran en sentidos opuestos.',8],
@@ -252,8 +345,8 @@ const labs=[
  ['Cinta transportadora','Dos rodillos hacen avanzar una banda. ¿Hacia dónde va la parte de abajo?','La caja viaja con la parte de arriba. La banda vuelve por debajo para recoger otra caja.',6]
 ];
 function library(){
- return heading('Biblioteca','Investiga cómo se mueven las piezas y examina imágenes de la colección original.')+
- `<div class="row"><button aria-pressed="${!medium}" onclick="medium=0;show(4)">Animaciones del taller</button><button id="archive" aria-pressed="${!!medium}" onclick="medium=1;show(4)">Archivo de imágenes</button></div>`+
+ return heading('Cómo funciona','Mira un mecanismo en movimiento. Usa Paso para descubrir qué pieza mueve a la siguiente.')+
+ `<div class="row"><button aria-pressed="${!medium}" onclick="medium=0;show(4)">Animaciones del taller</button><button id="archive" aria-pressed="${!!medium}" onclick="medium=1;show(4)">Explorar imágenes</button></div>`+
  (medium?archive():`<section class="paper stack"><div class="row">${labs.map(([title],i)=>`<button aria-pressed="${i===lab}" onclick="lab=${i};tick=0;show(4)">${title}</button>`).join('')}</div>
  <p>${labs[lab][1]}</p>
  <svg id="lab" class="lab" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" role="img" aria-label="${labs[lab][0]}">${diagram()}</svg>
@@ -304,13 +397,13 @@ const labels={
 };
 function archive(){
  const g=sampleGroups[medium-1];
- return `<div class="stack pad"><p>Fotogramas de la colección original. Las categorías describen lo que vemos en una imagen de cada vídeo. La duración indicada corresponde a la película de origen.</p>
+ return `<div class="stack pad"><p>Busca una pieza que reconozcas y explica qué crees que mueve.</p>
  <div class="row">${sampleGroups.map(([name],i)=>`<button onclick="medium=${i+1};show(4)" aria-pressed="${medium===i+1}">${name}</button>`).join('')}</div><p>${g[2]}</p></div>
- <div class="files">${g[1].map(i=>`<button class="frame" onclick="still(${i})"><img loading="lazy" src="data:image/jpeg;base64,${videos[i][2]}" alt=""><b>${labels[i]}</b><small>${videos[i][0]}</small></button>`).join('')}</div>`;
+ <div class="files">${g[1].map(i=>`<button class="frame" onclick="still(${i})"><img loading="lazy" src="data:image/jpeg;base64,${videos[i][2]}" alt=""><b>${labels[i]}</b></button>`).join('')}</div>`;
 }
 function still(i){
  const [name,s,jpg]=videos[i],g=sampleGroups[medium-1];
- modal(`<span class="tag">${g[0]}</span><h3>${labels[i]}</h3><img src="data:image/jpeg;base64,${jpg}" alt="${labels[i]}"><small>Fotograma · ${name} · Original de ${Math.round(s)} s</small><p>${g[2]}</p>`);
+ modal(`<span class="tag">${g[0]}</span><h3>${labels[i]}</h3><img src="data:image/jpeg;base64,${jpg}" alt="${labels[i]}"><p>${g[2]}</p><button onclick="$('dialog').close();draft='¿Qué pieza mueve a las demás en '+labels[${i}]+'?';show(2)">Investigar en mi diario</button>`);
 }
 const dictionary=[
  ['Autonomía','Distancia que puedes recorrer antes de quedarte sin combustible o energía.'],
@@ -355,25 +448,136 @@ const stories=[
  [12,'Hermanos Wright','Del taller al aire','Orville y Wilbur Wright trabajaron con bicicletas y estudiaron cómo volar. Experimentaron con las alas y el control del movimiento hasta lograr vuelos con motor.','¿Cómo comprobarías si un cambio de alas ayuda a despegar?']
 ];
 function historyPage(){
- return heading('Historia de los inventos','Seis historias breves inspiradas en la biblioteca original. Las preguntas son propuestas para tus propias pruebas.')+
- `<div class="grid">${stories.map(([n,name,title,summary,q],i)=>`<article class="paper stack"><span class="tag">${name}</span><h3>${title}</h3><p>${summary}</p><strong>${q}</strong><button onclick="draft=stories[${i}][4];show(2)">Investigar en el diario</button><small>Lectura de referencia · BD103${String(n).padStart(2,'0')}.STR</small></article>`).join('')}</div>`;
+ return heading('Inventos reales','Elige una pregunta para investigar en el taller y anótala en tu diario.')+
+ `<div class="grid">${stories.map(([n,name,title,summary,q],i)=>`<article class="paper stack"><span class="tag">${name}</span><h3>${title}</h3><p>${summary}</p><strong>${q}</strong><button onclick="draft=stories[${i}][4];show(2)">Investigar en el diario</button></article>`).join('')}</div>`;
 }
-function teacher(){
- return heading('Guía del profesor','Propuesta de 30 minutos para estudiantes de 9 a 11 años. En parejas, una persona maneja el taller y otra anota los cambios. Intercambien roles en la segunda prueba.')+
- `<div class="grid">
- <article class="pad stack"><span class="tag">5 minutos</span><h3>1 · Predecir</h3><p>Elijan una pregunta y escriban una predicción en el diario antes de abrir el simulador.</p>${go(2,'Abrir diario')}</article>
- <article class="pad stack"><span class="tag">15 minutos</span><h3>2 · Comparar</h3><p>Hagan dos ensayos y cambien una sola pieza. Anoten una medida en cada prueba y sus unidades.</p>${go(0,'Elegir estación')}</article>
- <article class="pad stack"><span class="tag">10 minutos</span><h3>3 · Explicar</h3><p>Comparen los resultados con la predicción. Expliquen por qué cambió la medida y propongan una nueva prueba.</p>${go(7,'Describir el invento')}</article>
- </div><div class="columns"><section class="paper stack"><h3>Preguntas para investigar</h3>
- <p><strong>Hangar.</strong> Cambien el depósito. ¿Qué pasó con la masa al despegar y la autonomía? Guarden los dos modelos para comparar en la misma ruta.</p>
- <p><strong>Máquinas.</strong> Dibujen el orden de las piezas antes de activar la máquina. Avancen paso a paso y localicen la primera diferencia.</p>
- <p><strong>Aparatos.</strong> ¿Qué señal activa la salida? Observen un ciclo y expliquen qué parte sirve de entrada.</p>
- <p><strong>El cielo de bolsillo.</strong> Compartan dos estrategias para el mismo escenario. Justifiquen cada decisión en voz alta.</p></section>
- <section class="paper stack"><h3>Criterios para observar</h3><p>¿Se entiende la predicción? ¿La comparación mantiene las demás condiciones? ¿La explicación cita una observación o una medida?</p><h3>Alcance del taller</h3>
- <p>Los modelos son didácticos. Las cifras sirven para investigar dentro del juego. Toda la actividad se realiza en pantalla.</p><p>Usen apodos. Las fotos y las notas se guardan en el navegador del equipo. Si el guardado es temporal, mantengan la ventana abierta.</p></section></div>`;
+const pruebas=[
+ [5,'Hangar','¿Con qué tanque llega más lejos mi avión?','Arma un avión y revisa su alcance. Cambia solo el tanque y compara las dos distancias.'],
+ [6,'Circuito de ratones','¿Cuánta energía gasta una cinta?','En Diseño libre, usa un ratón y una cinta. Pulsa Paso a paso y anota la energía usada. Reinicia y prueba con dos cintas.'],
+ [2,'Rutas de reparto','¿Puedo acortar la primera entrega?','Elige la ruta 1. Cuenta los pasos al entregar el paquete. Cambia una curva y vuelve a probar.']
+];
+function experimentar(i){
+ const [j,,q]=pruebas[i];
+ if(!notes.some(n=>n.q===q)){
+  notes.unshift({q,guess:'',result:''});
+  if(!save('notas',notes)){show(2);editNote(0);$('live').textContent='La nota es temporal. Mantén el juego abierto.';return}
+ }
+ parent.openGame(j)
 }
-$('home').onclick=()=>{stop();parent.home()};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open)$('home').click()});
+function experimentos(){
+ return heading('Experimentos','Elige una prueba. Guardaré la pregunta en tu diario para que puedas anotar el resultado al volver.')+
+ `<div class="grid">${pruebas.map(([j,nombre,q,pasos],i)=>{
+  const indice=notes.findIndex(n=>n.q===q);
+  return `<article class="paper stack pruebaSala"><span class="tag">${nombre}</span><h3>${q}</h3><p>${pasos}</p>
+  <button class="teal" data-experimento="${i}" onclick="experimentar(${i})">${icon(j===5?9:j===6?12:10)}${indice<0?'Probar':'Repetir la prueba'} →</button>
+  ${indice<0?'':`<button onclick="show(2);editNote(${indice})">${notes[indice].result?'Leer mi resultado':'Anotar qué pasó'}</button>`}</article>`
+ }).join('')}</div>`
+}
+// La actualización solo comienza con un clic de confirmación. Abrir la ventana
+// no consulta la red y las respuestas de una búsqueda cerrada se descartan.
+const actualizador=parent.actualizaciones;
+const versionEquipo=actualizador?.version;
+$('versionSala').textContent=versionEquipo?'Versión '+versionEquipo:'Versión no disponible';
+$('versionLocal').textContent=versionEquipo||'No disponible';
+const panelActualizacion=$('actualizacion');
+let paquete=null,solicitud=0,faseActualizacion='cerrado';
+const instalando=()=>faseActualizacion==='instalando'||faseActualizacion==='reinicio';
+function estadoActualizacion(fase,titulo,texto){
+ faseActualizacion=fase;
+ const buscar=['inicio','alDia','error','errorInstalacion'].includes(fase);
+ const oferta=fase==='oferta',confirmar=fase==='confirmar';
+ const manual=fase==='errorInstalacion'||oferta&&(!actualizador.instalado||!paquete.compatible);
+ const ocupado=instalando()||fase==='buscando'||fase==='abriendo';
+ $('estadoActualizacion').textContent=titulo;
+ $('textoActualizacion').textContent=texto;
+ $('notasActualizacion').hidden=!oferta||!paquete.notas;
+ $('notasActualizacion').textContent=oferta?paquete.notas||'':'';
+ $('novedad').hidden=!paquete;
+ $('versionNueva').textContent=paquete?.version||'';
+ $('pesoActualizacion').textContent=paquete?.bytes>0?Math.ceil(paquete.bytes/1000000)+' MB':'';
+ panelActualizacion.setAttribute('aria-busy',String(ocupado));
+ $('cerrarActualizacion').disabled=instalando();
+ $('cerrarActualizacion').hidden=confirmar;
+ $('cerrarActualizacion').textContent=['alDia','error','manual','sinServicio'].includes(fase)?'Volver a jugar':'Cerrar';
+ $('buscarActualizacion').hidden=!buscar;
+ $('buscarActualizacion').textContent=fase==='error'?'Intentar de nuevo':fase==='errorInstalacion'?'Reintentar':'Buscar novedades';
+ $('instalarActualizacion').hidden=!oferta||manual;
+ $('descargaManual').hidden=!manual;
+ $('cancelarInstalacion').hidden=!confirmar;
+ $('confirmarInstalacion').hidden=!confirmar;
+ $('confirmarInstalacion').disabled=!confirmar;
+ if(panelActualizacion.open){
+  const foco=confirmar?'cancelarInstalacion':oferta?(manual?'descargaManual':'instalarActualizacion'):buscar?'buscarActualizacion':ocupado?'estadoActualizacion':'cerrarActualizacion';
+  $(foco).focus({preventScroll:true})
+ }
+}
+function cerrarActualizacion(){
+ if(instalando())return;
+ solicitud++;paquete=null;faseActualizacion='cerrado';
+ panelActualizacion.close();
+ $('actualizarJuego').focus({preventScroll:true})
+}
+$('actualizarJuego').onclick=()=>{
+ if(panelActualizacion.open||instalando())return;
+ paquete=null;
+ if(actualizador)estadoActualizacion('inicio','¿Hay una versión nueva?','Para buscar novedades necesitas internet. Tú decides si quieres instalar una actualización.');
+ else estadoActualizacion('sinServicio','Actualizaciones no disponibles','Esta copia no permite buscar novedades. Puedes seguir jugando.');
+ panelActualizacion.showModal();
+ $(actualizador?'buscarActualizacion':'cerrarActualizacion').focus()
+};
+$('cerrarActualizacion').onclick=cerrarActualizacion;
+panelActualizacion.oncancel=e=>{e.preventDefault();cerrarActualizacion()};
+function mostrarOferta(){
+ const manual=!actualizador.instalado||!paquete.compatible;
+ estadoActualizacion('oferta','Hay una nueva versión',manual?
+  (!actualizador.instalado&&paquete.compatible?
+   'Esta copia es portátil. Pide ayuda a un adulto para descargar el HTML y sustituir el anterior con el mismo nombre y en la misma carpeta.':
+   'Esta versión necesita el instalador de Windows. Pide ayuda a un adulto para descargarlo de la página oficial.'):
+  'Puedes instalarla ahora o cerrar esta ventana y seguir jugando.')
+}
+function falloActualizacion(error,titulo){
+ paquete=null;
+ estadoActualizacion('error',titulo,error?.message||'Revisa tu conexión e inténtalo de nuevo cuando quieras.')
+}
+$('buscarActualizacion').onclick=async()=>{
+ if(!actualizador||!['inicio','alDia','error','errorInstalacion'].includes(faseActualizacion))return;
+ const id=++solicitud;
+ estadoActualizacion('buscando','Buscando novedades…','Puedes cerrar esta ventana y seguir jugando.');
+ try{
+  const r=await actualizador.buscar();
+  if(id!==solicitud)return;
+  if(!r.disponible)return estadoActualizacion('alDia','Tu juego está al día','Ya tienes la versión más reciente.');
+  paquete=r;mostrarOferta()
+ }catch(e){if(id===solicitud)falloActualizacion(e,'No se pudo buscar una actualización')}
+};
+$('descargaManual').onclick=async()=>{
+ if(faseActualizacion!=='errorInstalacion'&&(faseActualizacion!=='oferta'||actualizador.instalado&&paquete.compatible))return;
+ const id=++solicitud;
+ estadoActualizacion('abriendo','Abriendo la página oficial…','La descarga se hace en tu navegador.');
+ try{
+  await actualizador.manual(paquete.version);
+  if(id===solicitud)estadoActualizacion('manual','Continúa en el navegador','Puedes volver al juego mientras descargas la nueva versión.')
+ }catch(e){if(id===solicitud)falloActualizacion(e,'No se pudo abrir la página oficial')}
+};
+$('instalarActualizacion').onclick=()=>{
+ if(faseActualizacion!=='oferta'||!actualizador.instalado||!paquete.compatible)return;
+ estadoActualizacion('confirmar','¿Instalar la versión '+paquete.version+' ahora?','El juego se reiniciará. Si tienes una nota o una ficha sin guardar, cancela y guárdala primero.')
+};
+$('cancelarInstalacion').onclick=()=>{if(faseActualizacion==='confirmar')mostrarOferta()};
+$('confirmarInstalacion').onclick=async()=>{
+ if(faseActualizacion!=='confirmar')return;
+ estadoActualizacion('instalando','Preparando la actualización…','Mantén el juego abierto. Se reiniciará cuando termine.');
+ try{
+  await actualizador.instalar(paquete.version);
+  estadoActualizacion('reinicio','Reiniciando el juego…','Espera a que se abra la nueva versión.')
+ }catch(e){estadoActualizacion('errorInstalacion','No se pudo instalar la actualización',(e?.message||'Inténtalo de nuevo más tarde.')+' También puedes descargar el instalador desde la página oficial.')}
+};
+$('home').onclick=()=>{if(!instalando()){stop();parent.home()}};
+addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.repeat)return;
+ if(panelActualizacion.open){e.preventDefault();cerrarActualizacion()}
+ else if(!$('dialog').open)$('home').click()
+});
 show(0);
 </script>
 </body>

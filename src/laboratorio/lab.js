@@ -95,6 +95,7 @@ function finDialogo(){
 }
 grabacion.addEventListener('ended',()=>{if(grabacion.ended)finDialogo()});
 function bienvenidaHoward(){
+ rostroGuia();
  const veterano=readSession('bienvenida.v1',false)||logros.size||
   ['aventura.v1','cielo.v1','tren.v1','tinta.v1','aventuraActiva.v1'].some(k=>readSession(k,null)!==null);
  bienvenida=veterano?'bienvenida-regreso':'bienvenida-inicio';
@@ -140,14 +141,71 @@ function dialogo(html){
  $('contenido').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0
 }
 function cerrarPanel(){if(panel.open)panel.close()}
+// La propuesta cambia con el capítulo. El botón destacado siempre abre una tarea pendiente.
+const ideasCielo=[
+ 'Amanda me dejó una carta. Su abuela Carmen quiere ver estrellas desde casa. ¿Podré hacer un cielo con una tarjeta y una lámpara?',
+ '¿Y si llevo el taller en un auto? Primero probaré las ruedas y luego cargaré las piezas.',
+ 'Sin luz no hay estrellas. Voy a encender una lámpara y a probar por dónde pasa la corriente.',
+ 'Programaré al robot para buscar las cajas. Después dibujaré un camino para la chispa.',
+ 'Probaré el recorrido con los ratones antes de mover las cajas. La grúa me ayudará con las más pesadas.',
+ 'Necesito cruzar el valle. Voy a practicar cómo mantener la altura antes de llevar el vidrio.',
+ 'Probaré cómo cambian los materiales. Después conectaré las luces del proyector.',
+ 'La lluvia dejó el camino resbaloso. Voy a probar las ruedas antes de salir por el motor.',
+ 'Ordenaré las tarjetas de Amanda. Si encuentro el patrón, podré enviar las piezas al lugar correcto.',
+ 'Si el camino se congela, llevaré las cajas por aire y haré el último tramo en auto.',
+ 'Antes de la feria probaré cada invento. Solo falta llevar al barrio lo que funcione.',
+ 'Voy a unir mis cinco piezas. Cuando encienda el proyector, el techo de Carmen se llenará de estrellas.'
+];
+function miRegalo(){
+ const partida=readSession('cielo.v1',{}),piezas=avance('modulos'),entregado=avance('estreno');
+ const faltaCarta=!partida?.abierto&&!piezas;
+ const titulo=faltaCarta?'Una carta bajo la puerta':entregado?'¡Carmen ya ve las estrellas!':'El regalo para Carmen';
+ const historia=faltaCarta?'Amanda le prometió a su abuela que verían juntas las estrellas de la feria. Esta noche no podrán salir de casa. Hay un sobre para ti en el taller.':
+  entregado?'La luz de tu proyector llegó hasta el techo de Carmen. Gracias a ti, Amanda pudo cumplir su promesa sin que su abuela saliera de casa.':
+  piezas===5?'Ya tienes las cinco piezas. Encájalas en el proyector para que Amanda pueda llevarlo a casa de Carmen.':
+  'Construye un proyector que Amanda pueda llevar en bicicleta. Termina una fila de cinco retos en cada sala para conseguir sus piezas.';
+ const boton=faltaCarta?'Leer la carta de Amanda':entregado?'Volver a proyectar mi cielo':piezas===5?'Mi invento · Armar el proyector':'Conseguir la siguiente pieza';
+ const n=capitulo();
+ dialogo(`<h2>${titulo}</h2><p>${historia}</p>
+ <button class="paso sugerido" data-objetivo="0" onclick="${faltaCarta?'abrirDesdeLab(8)':piezas===5?'irObjetivo(11,1)':'irObjetivo(11,0)'}">${insignia('cielo')}<span>${boton}</span><b>${faltaCarta?'':piezas+' / 5'} →</b></button>
+ ${faltaCarta?'':`<div class="guiaPlan"><b>La feria del barrio</b> · ${n===12?'¡Ya llevaste la luz al barrio!':'También puedes ayudar a preparar la feria. Estos encargos se guardan por separado y puedes hacerlos después.'}</div>
+ <button class="paso" onclick="mostrarPlan()">${insignia(0)}<span><small>La feria del barrio</small>${n===12?'Ver los encargos':(n+1)+' de 12 · '+capitulos[n][0]}</span><b>${n===12?'✓':'Ir →'}</b></button>`}`)
+}
+function volverAMisionFeria(){
+ const n=window.encargoFeria?.capitulo;
+ home();mostrarPlan(capitulos[n]?.[2].some(([k,m])=>avance(k)<m)?n:capitulo())
+}
 function mostrarPlan(n=capitulo()){
  const [titulo,texto,tareas]=capitulos[n];
- const detalle=tareas.map(([k,m,j,t],i)=>`<button class="paso" data-objetivo="${i}" data-sonido="enlace" onclick="irObjetivo(${n},${i})">${insignia(j===8?'cielo':j)}<span>${t}</span><b>${Math.min(m,avance(k))} / ${m} ${avance(k)>=m?'✓':'→'}</b></button>`).join('');
- dialogo(`<h2>${n<12?'Capítulo '+(n+1)+' · ':''}${titulo}</h2><p>${texto}</p><button onclick="hablar(capitulos[${n}][1])">▶ Escuchar a Howard</button>${detalle}<details><summary>Los doce capítulos</summary>${capitulos.slice(0,12).map(([tit,,tt],i)=>`<button class="paso" data-sonido="pista" onclick="mostrarPlan(${i})">${insignia(['cielo',0,7,2,6,5,7,4,'cielo',5,6,'cielo'][i])}<span>${i+1}. ${tit}</span><b>${tt.every(([k,m])=>avance(k)>=m)?'✓':'Ver'}</b></button>`).join('')}</details>
- <p>Tu progreso también cuenta en los capítulos siguientes. Juega en el orden que prefieras.</p>`)
+ const lugares={M01:'Prensa de estrellas',P01:'Senderos de chispa',F03:'Grúa',Q01:'Materia',I01:'Observatorio',
+  garaje:'Expedición',hangar:'Contratos del Hangar',maquinas:'Campaña de ratones',modulos:'Plaza de los cinco portales',estreno:'Mi invento'};
+ const juegos=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos'];
+ const cuenta=tareas.map(([k,m])=>Math.min(avance(k),m));
+ const ahora=tareas.findIndex(([,m],i)=>cuenta[i]<m);
+ const paso=i=>{
+  const [k,m,j,t]=tareas[i],hecho=cuenta[i]===m;
+  const primeraCarta=k==='M01'&&!readSession('cielo.v1',{})?.abierto;
+  const destino=primeraCarta?'Leer la carta de Amanda':lugares[k]||juegos[j];
+  return `<button class="paso${ahora===i?' sugerido':''}" data-objetivo="${i}" data-sonido="enlace" onclick="irObjetivo(${n},${i})">${insignia(j===8?'cielo':j)}<span><small>${hecho?'Listo':ahora===i?'Ahora':'Otra tarea'} · ${destino}</small>${t}</span><b>${cuenta[i]} / ${m} ${hecho?'✓':'→'}</b></button>`
+ };
+ // La voz acompaña la tarea destacada, sin anunciar pasos que ya terminaron.
+ const clip=({2:'feria-luz',4:'feria-cajas',10:'feria-ensayo',11:vozProyector()})[n];
+ const escuchar=n===11?ahora>=0:ahora===0&&n!==0;
+ const idea=n===0&&avance('estreno')?'¡A Carmen le encantaron las estrellas! Voy a hacer más tarjetas para compartirlas con el barrio.':ideasCielo[n];
+ const propuesta=n<12?`<p class="ideaSantiago"><b>Santiago</b>　«${idea}»</p>`:'';
+ const accion=ahora>=0?paso(ahora):n===12?
+  '<button class="paso sugerido" onclick="irObjetivo(11,1)">✦ Volver a encender mi proyector →</button>':
+  `<button class="paso sugerido" onclick="mostrarPlan()">✓ Capítulo completo · ${capitulo()===12?'Ver el final':'Ir a mi siguiente tarea'} →</button>`;
+ dialogo(`<h2>${n<12?'Feria '+(n+1)+' · '+titulo:'¡Tu taller iluminó la feria!'}</h2>
+ ${propuesta}${accion}
+ ${escuchar?`<button class="escuchaPlan" onclick="${clip?"pistaHoward('"+clip+"')":'hablar(capitulos['+n+'][1])'}">▶ Escuchar a Howard</button>`:''}
+ <p class="guiaPlan">${n===12?texto:'Para regresar, abre <b>El cielo de bolsillo</b> en el laboratorio y elige <b>La feria del barrio</b>.'}</p>
+ ${tareas.map((_,i)=>i===ahora?'':paso(i)).join('')}
+ <details><summary>Los doce capítulos</summary>${capitulos.slice(0,12).map(([tit,,tt],i)=>`<button class="paso" data-sonido="pista" onclick="mostrarPlan(${i})">${insignia(['cielo',0,7,2,6,5,7,4,'cielo',5,6,'cielo'][i])}<span>${i+1}. ${tit}</span><b>${tt.every(([k,m])=>avance(k)>=m)?'✓':'Ver'}</b></button>`).join('')}</details>`)
 }
 function irObjetivo(n,i){
  const [k,m,j]=capitulos[n][2][i];
+ if(j===8&&/^[MFQPI]\d\d$/.test(k))window.encargoFeria={grupo:k,cantidad:m,capitulo:n};
  const acciones={hangar:'#contracts',maquinas:'#journey',garaje:'#expedicion',g0:'#missions',g5:'#missions'};
  if(acciones[k]||j===8){
   game.onload=()=>{
@@ -170,12 +228,12 @@ function marcarEstacion(){
 }
 function refrescarLab(){
  if(pasoGuia>=0)callar();
- bienvenida='';$('guia').querySelector('small').textContent='▶ HOWARD';
+ bienvenida='';rostroGuia();
  $("santiago").style.bottom="";
  const n=capitulo(),[t,p,objetivos]=capitulos[n];
  $('capitulo').textContent='HOWARD　 /　'+(n<12?'CAPÍTULO '+(n+1)+' DE 12　·　':'')+t.toUpperCase();
  $('parlamento').textContent=p;$('charla').textContent='Voz · '+(vozActiva?'Sí':'No');
- $('seguir').textContent=n<12?'Mi misión →':'Ver logros';
+ $('seguir').textContent=n<12?'Mi misión →':'Ver el final';
  marcarEstacion();describirVentana();
  dibujarSantiago(x,0,false,x>680?-1:1)
 }
@@ -302,7 +360,10 @@ function iniciarLab(){
  $('consola').onclick=()=>abrirDesdeLab(9);$('disco').onclick=recuperacion;
  $('plan').onclick=elegirMision;$('seguir').onclick=()=>{
   if(bienvenida){callar();refrescarLab()}
-  if(!historiaElegida())elegirMision();else if(activa==='cielo')mostrarPlan();else abrirLibro(activa)
+  if(!historiaElegida())elegirMision();
+  else if(activa!=='cielo')abrirLibro(activa,vozFinalLibro()?'obra':'inicio');
+  else if(avance('modulos')===5&&!avance('estreno'))irObjetivo(11,1);
+  else miRegalo()
  };
  $('guia').onclick=()=>{if(!vozActiva)$('charla').click();else narrarEncargo()};
  $('charla').onclick=()=>{vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();$('charla').textContent='Voz · '+(vozActiva?'Sí':'No');if(vozActiva)narrarEncargo();else if(bienvenida==='bienvenida-inicio')iluminarPaso(0)};
@@ -317,5 +378,6 @@ function iniciarLab(){
  taller.hidden=true;lab.hidden=false;refrescarLab()
 }
 function volverAlLab(){
+ delete window.encargoFeria;
  mapa=false;lab.hidden=false;lab.inert=false;taller.hidden=true;refrescarLab()
 }

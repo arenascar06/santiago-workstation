@@ -31,10 +31,12 @@ const modules=extras.map((f,j)=>{
  let s=j===11?historias():j===8?cielo():j===9?read(f).replace('@@VIDEOS@@',()=>datos('sala/videos.json')):j?read(f):ensamblar();
  if(j===5)s=s.replace('@@TALLER@@',()=>b64('imagenes/garaje/taller.svg'));
  assert(!s.includes('@@'),f+' tiene marcadores pendientes');
+ if(j===2)s=s.replace('<script src="entregas.js"></script>',()=>'<script>'+read('rutas/entregas.js')+'</script>');
+ if(j===7)s=s.replace('<script src="sensores.js"></script>',()=>'<script>'+read('circuitos/sensores.js')+'</script>');
  if(j===1)s=s.replace('</style>','.options svg{width:60px;height:49px;overflow:hidden}.options button{overflow:hidden}</style>');
  if(j>0&&j<=4){
   const saved='parent.progress('+j+')';
-  if(j===4||j===1)s=s.replace('done=[false,false,false]','done='+saved).replace('done[stage]=true;','done[stage]=true;parent.award('+j+',stage);');
+  if(j===4||j===1)s=s.replace('done=Array(stages.length).fill(false)','done='+saved).replace('done[stage]=true;','done[stage]=true;parent.award('+j+',stage);');
   else{
    let v=j===2?'stars':'won';
    s=s.replace(v+'=new Set()',v+'=new Set('+saved+'.map((x,i)=>x?i:-1).filter(x=>x>=0))').replace(v+'.add(level);',v+'.add(level);parent.award('+j+',level);')
@@ -68,8 +70,9 @@ const dibujos=[read('garaje/vehiculos.js'),fragmento('aviacion/index.html','cons
  fragmento('maquinas/index.html','const pieces=','const tasks='),
  fragmento('maquinas/index.html','const icon={','function miniature(')].join('\n;\n');
 const recursos={
+ VERSION:require('../package.json').version,
 
- ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion','recorrido'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
+ ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion','recorrido','actualizaciones'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'imagenes/laboratorio/gesto-'+i+'.png':'imagenes/laboratorio/howard.png'))),
  PORTADAS:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(read('historias/catalogo.json')).capitulos).map(([k,c])=>[k,c.map(t=>t.titulo)]))),
  PISTAS:JSON.stringify(Object.fromEntries(pistas)),HISTORIA:JSON.stringify(capitulos),VOZ:JSON.stringify(capitulos.map((_,i)=>b64('audio/voces/'+i+'.mp3'))),
@@ -103,22 +106,22 @@ for(let k of ['taller','game','pelicula','cards','ver','skip','oirIntro','save',
 }
 const ctx={window:{addEventListener(){}},innerWidth:1366,innerHeight:768,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},document:{getElementById:k=>v[k]},atob:s=>Buffer.from(s,'base64').toString('latin1')};
 vm.runInNewContext(body,ctx);
-assert.equal(v.total.textContent,'1 / 72');assert(ctx.progress(4)[0]);
+assert.equal(v.total.textContent,'1 / 400');assert(ctx.progress(4)[0]);
 const original=JSON.stringify(store);
 ctx.openGame(5);ctx.award(0,2);ctx.award(5,5);ctx.award(5,-1);ctx.award(5,2.5);
 assert.equal(JSON.stringify(store),original);
-ctx.award(5,3);ctx.home();assert.equal(v.total.textContent,'2 / 72');
+ctx.award(5,3);ctx.home();assert.equal(v.total.textContent,'2 / 400');
 assert.equal(store['tallerInventosRemake.logros.v1'],JSON.parse(original)['tallerInventosRemake.logros.v1']);
 for(let j=0;j<modules.length;j++){
  ctx.openGame(j);assert(v.game.srcdoc.includes('<script>'));
- for(let k=0;k<([5,3,3,3,3,5,10,10][j]||0);k++){ctx.award(j,k);ctx.award(j,k)}
+ for(let k=0;k<([5,50,50,50,50,5,50,50][j]||0);k++){ctx.award(j,k);ctx.award(j,k)}
  ctx.home();if(j===4)ctx.home();assert(!v.taller.hidden)
 }
-assert.equal(v.total.textContent,'42 / 72');
-for(const tipo of ['garaje','hangar'])ctx.saveSession('misiones-'+tipo+'.v1',[6,6,0,21,...Array.from({length:15},(_,i)=>i+6)]);
-ctx.draw();assert.equal(v.total.textContent,'72 / 72');
+assert.equal(v.total.textContent,'310 / 400');
+for(const tipo of ['garaje','hangar'])ctx.saveSession('misiones-'+tipo+'.v1',[6,6,0,51,...Array.from({length:45},(_,i)=>i+6)]);
+ctx.draw();assert.equal(v.total.textContent,'400 / 400');
 const reload={...ctx};vm.runInNewContext(body,reload);
-assert.equal(v.total.textContent,'72 / 72');
+assert.equal(v.total.textContent,'400 / 400');
 const denied={...ctx,localStorage:{getItem(){throw Error('sin lectura')},setItem(){throw Error('sin escritura')}}};
-vm.runInNewContext(body,denied);denied.openGame(6);denied.award(6,8);denied.home();assert.equal(v.total.textContent,'1 / 72');
-console.log('Menú, navegación, persistencia y almacenamiento bloqueado comprobados para 72 objetivos')
+vm.runInNewContext(body,denied);denied.openGame(6);denied.award(6,8);denied.home();assert.equal(v.total.textContent,'1 / 400');
+console.log('Menú, navegación, persistencia y almacenamiento bloqueado comprobados para 400 objetivos')

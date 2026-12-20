@@ -4,7 +4,7 @@ function matematica(e,a){
  const suma=l=>l.reduce((n,x)=>n+x,0),rango=(x,min,max)=>Number.isInteger(x)&&min<=x&&x<=max;
  const numero=(k,n,min=0,max=999)=>mando(n,[k],a[k],min,max);
  const lista=(k,n,t,min=0,max=99)=>serie(n).map(i=>mando(t+' '+(i+1),[k,i],a[k]?.[i],min,max)).join(' ');
- const barras=valores=>grafico(valores.map((x,i)=>'<rect x="'+(30+i*670/valores.length)+'" y="'+(100-x*83/Math.max(...valores,1))+'" width="'+Math.min(60,630/valores.length)+'" height="'+x*83/Math.max(...valores,1)+'" fill="#117c77" rx="4"/><text x="'+(30+i*670/valores.length)+'" y="125">'+x+'</text>').join(''));
+ const barras=(valores,etiquetas=valores)=>grafico(valores.map((x,i)=>'<rect x="'+(30+i*670/valores.length)+'" y="'+(100-x*83/Math.max(...valores,1))+'" width="'+Math.min(60,630/valores.length)+'" height="'+x*83/Math.max(...valores,1)+'" fill="#117c77" rx="4"/><text x="'+(30+i*670/valores.length)+'" y="125">'+(etiquetas[i]??'?')+'</text>').join(''));
  function marcas(k,items){
   let v=a[k]||[];
   return items.map(x=>boton(x,{...a,[k]:v.includes(x)?v.filter(y=>x!==y):[...v,x]},v.includes(x)?'activo':'')).join(' ')
@@ -40,10 +40,13 @@ function matematica(e,a){
   const vs=a.clavijas||[],q=d.puntos||d.saltos||[[d.columna,d.altura]],n=q.length;
   const l=Math.max(6,...q.flat().map(Math.abs),...e.solucion.clavijas.flat().map(Math.abs));
   let p=d.inicio,targets=q.map(([x,y])=>d.puntos?d.eje==='vertical'?[-x,y]:[x,-y]:p?(p=[p[0]+x,p[1]+y]):[x,y]);
-  const referencia=d.puntos?'Refleja en el eje '+d.eje+' los puntos '+d.puntos.map(p=>'('+p+')').join(' → '):d.saltos?'Desde ('+d.inicio+'), salta '+d.saltos.map(p=>'('+p+')').join(' → '):'Columna '+d.columna+' · Altura '+d.altura;
+  const referencia=d.puntos?'Refleja en el eje '+d.eje+' los puntos '+d.puntos.map((p,i)=>String.fromCharCode(65+i)+' ('+p+')').join(' → '):d.saltos?'Desde ('+d.inicio+'), salta '+d.saltos.map(p=>'('+p+')').join(' → '):'Columna '+d.columna+' · Altura '+d.altura;
   html='<b>'+referencia+'</b><div class="fila"><div class="mapa" style="grid-template-columns:repeat('+(l*2+1)+',22px)">'+serie((2*l+1)**2).map(i=>{
    const x=i%(l*2+1)-l,y=l-Math.floor(i/(l*2+1)),pos=[x,y],j=vs.findIndex(t=>igual(t,pos));
-   return boton(j>=0?j+1:igual(pos,d.inicio)?'●':d.puntos?.some(t=>igual(t,pos))?'◇':x===0?y:y===0?x:'·',{clavijas:[...vs.slice(0,n-1),pos]},j>=0?'activo':x*y===0?'eje':'','title="'+pos+'"')
+   const origen=d.puntos?.findIndex(t=>igual(t,pos))??-1;
+   const marca=origen<0?'':String.fromCharCode(65+origen);
+   const icono=marca|| (j>=0?j+1:igual(pos,d.inicio)?'●':x===0?y:y===0?x:'·');
+   return boton(icono,{clavijas:[...vs.slice(0,n-1),pos]},j>=0?'activo':marca?'originalMapa':x*y===0?'eje':'','title="'+pos+'" aria-label="'+marca+' columna '+x+', altura '+y+'"')
   }).join('')+'</div><div><p>→ columna · ↑ altura</p>Clavijas '+vs.length+' / '+n+'<p>'+vs.map(p=>'('+p+')').join(' → ')+'</p>'+boton('Retirar última',{clavijas:vs.slice(0,-1)})+'</div></div>';
   ok=igual(vs,targets);pasos=vs.map((t,i)=>'Parada '+(i+1)+' ('+t+')'+(igual(t,targets[i])?' ✓':' · revisa el punto'))
  }
@@ -85,7 +88,7 @@ function matematica(e,a){
  }
  if(b==='M09'){
   const vs=d.pruebas.map(x=>x??a.faltante),ord=vs.slice().sort((a,b)=>a-b),n=vs.length,unicos=[...new Set(ord)],cant=unicos.map(x=>ord.filter(y=>x===y).length);
-  html=(modo==='completar'?'<p>Pruebas '+d.pruebas.map(x=>x??'?').join(' · ')+' · Promedio que buscas '+d.media_objetivo+'</p>':'')+barras(vs.map(x=>x??0))+(modo==='moda'?marcas('marcas',unicos):modo==='completar'?numero('faltante','Prueba oculta'):numero('valor','Valor'));
+  html=(modo==='completar'?'<p>Pruebas '+d.pruebas.map(x=>x??'?').join(' · ')+' · Promedio que buscas '+d.media_objetivo+'</p>':'')+barras(vs.map(x=>x??0),vs)+(modo==='moda'?marcas('marcas',unicos):modo==='completar'?numero('faltante','Prueba oculta'):numero('valor','Valor'));
   if(vs.every(Number.isFinite)){
    const media=suma(vs)/n,mediana=(ord[Math.floor(n/2)]+ord[Math.floor((n-1)/2)])/2;
    pasos=['Orden · '+ord.join(' · '),'Suma '+suma(vs)+' en '+n+' pruebas'];
@@ -94,7 +97,7 @@ function matematica(e,a){
  }
  if(b==='M10'){
   const p=d.planta.map((row,i)=>row.map((x,j)=>x??a.planta?.[i]?.[j]));
-  html='<div class="fila"><div class="ficha">'+p.map((r,i)=>'<div class="fila">'+r.map((x,j)=>d.planta[i][j]==null?mando('',['planta',i,j],x,0,5):'<b class="cubo" style="height:'+(24+x*7)+'px">'+x+'</b>').join('')+'</div>').join('')+'</div>';
+  html='<div class="fila"><div class="ficha">'+p.map((r,i)=>'<div class="fila">'+r.map((x,j)=>d.planta[i][j]==null?mando('',['planta',i,j],x,0,5).replace('aria-label=""','placeholder="?" aria-label="Fila '+(i+1)+', columna '+(j+1)+'"'):'<b class="cubo" style="height:'+(24+x*7)+'px">'+x+'</b>').join('')+'</div>').join('')+'</div>';
   html+=(modo==='volumen'?numero('cubos','Volumen'):modo==='alzados'?'<div>'+lista('frente',p[0].length,'Frente',0,5)+'<p>'+lista('lado',p.length,'Lado',0,5)+'</p></div>':'Frente '+d.frente+' · Lado '+d.lado+' · '+d.cubos+' cubos')+'</div>';
   if(p.flat().every(x=>rango(x,0,5))){
    const f=p[0].map((_,j)=>Math.max(...p.map(r=>r[j]))),l=p.map(r=>Math.max(...r)),v=suma(p.flat());

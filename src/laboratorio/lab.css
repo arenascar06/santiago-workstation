@@ -12,7 +12,8 @@
 .instruccion{position:absolute;bottom:139px;left:50%;transform:translateX(-50%);border-radius:22px;background:#132739df;padding:5px 16px;font-size:16px;color:white;white-space:nowrap}
 #pie{position:absolute;inset:auto 21px 14px;display:flex;align-items:center;gap:18px;min-height:111px;background:linear-gradient(145deg,#102e3ffa,#112638fa);border:3px solid #c79458;border-radius:21px;padding:10px 17px;box-shadow:0 6px 18px #06132380}
 #pie #guia{padding:0;background:none;border:0;box-shadow:none;position:relative;align-self:stretch;width:104px;flex:none}
-#guia img{width:99px;height:99px;border-radius:50%;border:3px solid #efbd75;position:absolute;left:0;bottom:5px;background:#122b36}
+#guia [data-personaje]{display:block;overflow:hidden}
+#guia img,#guia [data-personaje]{width:99px;height:99px;border-radius:50%;border:3px solid #efbd75;position:absolute;left:0;bottom:5px;background:#122b36}
 #guia small{position:absolute;bottom:-5px;left:0;background:#123a49;border:1px solid #dfaf64;padding:3px 7px;border-radius:12px;font-size:13px}
 #lab #parlamento{font:18px/1.22 'Segoe UI',sans-serif;color:#fff8e3;margin:4px 0 0}
 #lab .encender,#regreso{background:#ffc35c;border-color:#ffe6a7;color:#153042;flex:none;padding:13px 19px}#regreso{margin-left:auto}#ver{margin-left:6px}
@@ -66,3 +67,13 @@
 #diario .modoTaller strong{font-size:24px}
 #diario .modoTaller b{color:#ffdb84;padding:9px 0}
 #lab #diario .continuarViaje{display:block;margin:0 auto}
+
+#lab #diario:has(.guiaPlan){max-height:min(680px,94vh);padding:18px 24px}
+#diario .ideaSantiago{padding:10px 15px;background:#ffdfa0;border-left:5px solid #bd7027;border-radius:5px;margin:10px 0;font-size:19px}
+#diario [data-objetivo] small{display:block;font-size:15px;color:#f8ce80}
+#lab #diario .paso.sugerido{background:linear-gradient(#226457,#15475a);border:3px solid #339c80;box-shadow:0 3px #163047;font-size:20px;padding:10px 15px}
+#lab #diario .paso.sugerido:is(:hover,:focus-visible){border-color:#f09324}
+#diario .sugerido small{font-size:17px}
+#lab #diario .escuchaPlan{float:right;margin:1px 0 8px 14px;font-size:15px}
+#diario .guiaPlan{margin:12px 0;font-size:16px}
+#diario .guiaPlan+*{clear:both}

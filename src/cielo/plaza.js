@@ -15,8 +15,9 @@ function arrancar(){
   pantalla(`<article class="carta"><h2>Necesitamos otra copia</h2><p>No se pudo leer el perfil. Puedes explorar sin cambiarlo.</p><div class="fila">${previo?.version===1?`<button onclick="restaurar()">Recuperar copia anterior</button>`:''}<button onclick="plaza()">Seguir sin guardar</button></div></article>`);return
  }
  puerta=jugador.ultimo[0];
- if(!jugador.abierto)return carta();
+ if(!jugador.abierto||destino==='carta')return carta();
  if(destino==='logros')return tablero();
+ if(destino==='obra')return mesa();
  if(destino==='continuar'&&niveles.has(guardado?.ultimo)&&jugador.borradores[guardado.ultimo])return jugar(guardado.ultimo);
  plaza()
 }
@@ -83,6 +84,76 @@ function pantalla(html){
  callarLectura();
  detener();actual=null;practica=false;zona.innerHTML=html;contador();window.scrollTo(0,0)
 }
+// El siguiente paso se elige por misiones completas, no por la suma de retos sueltos.
+function rumboCielo(r){
+ const hechos=new Set(jugador.resueltos);
+ let mejor;
+ for(const m of misiones){
+  if(r.modulos.includes(m.id[0]))continue;
+  const faltan=m.escenarios.filter(id=>!hechos.has(id));
+  const curso=jugador.intento&&m.escenarios.includes(jugador.ultimo);
+  const n=m.escenarios.length-faltan.length,prioridad=n*2+Number(!!curso);
+  if(mejor&&prioridad<=mejor.prioridad)continue;
+  const id=faltan.find(id=>id===jugador.ultimo&&!jugador.aplazados.includes(id))||faltan.find(id=>!jugador.aplazados.includes(id))||faltan[0];
+  mejor={id,n,prioridad}
+ }
+ return mejor
+}
+function encargoCielo(){
+ const f=parent.encargoFeria;
+ if(!f||!parent.volverAMisionFeria)return;
+ const ids=guion.juegos[f.grupo].misiones[0].escenarios.slice(0,f.cantidad);
+ return {ids,pendiente:ids.find(id=>!jugador.resueltos.includes(id))}
+}
+function volverALaFeria(){
+ callarLectura();detener();parent.volverAMisionFeria()
+}
+function botonFeria(f){
+ return f.pendiente?`<button id="seguirFeria" onclick="jugar('${f.pendiente}')">Feria · ${f.pendiente} →</button>`:
+  '<button id="volverMision" class="oro" onclick="volverALaFeria()">Volver a mi misión</button>'
+}
+function seguirCielo(r){
+ const paso=rumboCielo(r);
+ if(!paso)return `<button id="seguirCielo" class="oro" onclick="mesa()">${r.m.estreno?'Volver a proyectar':'Estrenar con Carmen'} →</button>`;
+ const {id,n}=paso;
+ return `<button id="seguirCielo" class="oro" onclick="jugar('${id}')">${miniaturaCielo(niveles.get(id))}<span>${guion.salas[id[0]].modulo}<small>${n}/5 · Ir a ${id} →</small></span></button>`
+}
+function escenaCarta(paso){
+ const dibujo=`<svg class="ventanaCarta" viewBox="0 0 620 306" role="img" aria-label="${['La feria de noche y el sobre de Amanda','Una lámpara, una tarjeta con un agujero y la planta de Carmen','La luz pasa por el agujero y forma una estrella junto a la planta'][paso]}">
+ <defs><linearGradient id="cieloPostal" x2="0" y2="1"><stop stop-color="#112a4b"/><stop offset="1" stop-color="#5c5883"/></linearGradient></defs>
+ <rect width="620" height="306" rx="18" fill="url(#cieloPostal)"/>
+ ${serie(48).map(i=>`<circle cx="${(127*i+26)%608}" cy="${(17*i+7)%173}" r="${i%4===0?2:1}" fill="#ffe699"/>`).join('')}
+ <path fill="#ffdfa1" d="M67 23a32 32 0 1 0 39 39A35 35 0 0 1 67 23"/>
+ <path d="M0 271V180l61-54 75 68 97-90 112 105 70-70 84 48 36-24 85 52v56Z" fill="#122840"/>
+ <g fill="#f4c67a">${serie(8).map(i=>`<rect x="${21+i*45}" y="192" width="11" height="19" rx="2"/>`).join('')}</g>
+ <path d="M2 85Q185 130 391 28" stroke="#251b40" stroke-width="3" fill="none"/>
+ ${serie(13).map(i=>`<path transform="translate(${10+30*i} ${88+6*i-.9*i*i})" d="M0 0h18L8 24Z" fill="${['#ef8b65','#68e3d3','#ffcf70'][i%3]}"/>`).join('')}
+ <path d="M0 253H620V290Q620 306 604 306H16Q0 306 0 290Z" fill="#925036"/><path d="M0 253H620" stroke="#dda768" stroke-width="9"/>
+ <g transform="translate(409 26)" stroke="#c38450" stroke-width="9"><rect width="179" height="200" rx="7" fill="#f3bc78"/><path d="M90 0v200M0 81h179"/><path d="M1 6q76 49 4 183M174 6q-69 49 0 188" fill="#c55355" stroke="#ac4c53"/><path d="M-9 204h198" stroke-width="15"/></g>
+ <path d="M501 183q-83-28-65-78 39 1 65 72-19-80 22-95 14 29-22 98 25-69 63-48-18 41-63 51" fill="#26756f" stroke="#165559" stroke-width="4"/><path fill="#b8533a" d="M467 166h70l-12 58h-46Z"/><rect x="461" y="162" width="81" height="16" rx="4" fill="#e58958"/>
+ ${paso===0?`<g class="sobreDibujo"><g transform="rotate(-7 235 170)" stroke-linejoin="round" stroke-width="4"><rect x="102" y="101" width="256" height="162" rx="7" fill="#ede0ba" stroke="#e0c284"/><path d="m104 261 124-99 128 99Z" fill="#fff4d8" stroke="#ebc985"/><path d="M102 103 231 201 358 103Z" fill="#fff8de" stroke="#dbb780"/><circle cx="231" cy="192" r="23" fill="#da6840" stroke="#b44034"/><text x="217" y="201" font-size="29" fill="#fff8cb">★</text></g></g>`:`
+ <path d="M128 182 486 35 518 136 128 220Z" fill="#ffed9c" opacity=".16"/>
+ <path d="M126 200 481 84" stroke="#ffed9c" stroke-width="4" stroke-dasharray="9 7" opacity=".84"/>
+ <g transform="translate(123 191) rotate(-18)"><path d="M-64 59 -33 9M-42 64l-16-55" stroke="#eead63" stroke-width="11"/>
+ <rect x="-79" y="-22" width="65" height="55" rx="11" fill="#4badac" stroke="#203853" stroke-width="6"/>
+ <path d="M-35-14 7-28V39L-35 26Z" fill="#e77c41" stroke="#793c3a" stroke-width="5"/>
+ <ellipse cx="7" cy="5" rx="10" ry="29" fill="#ffe68d"/></g>
+ <g transform="rotate(-14 262 157)"><rect x="235" y="94" width="55" height="123" stroke="#ffffdb" stroke-width="3" fill="none" stroke-dasharray="7 7"/>
+ <g class="${paso===1?'tarjetaPendiente':'tarjetaPuesta'}"><rect x="235" y="94" width="55" height="123" rx="6" fill="#f6ce81" stroke="#aa5c3a" stroke-width="4"/><circle cx="262" cy="156" r="10" fill="${paso===1?'#173355':'#fffbd9'}" stroke="#875630" stroke-width="3"/></g></g>
+ ${paso===1?'<path d="M311 229Q364 203 324 168l4 19-4-19 22 3" fill="none" stroke="#ffe37f" stroke-width="5" stroke-linecap="round"/>':'<g class="estrellaPostal"><path d="M267 156 459 54 510 118Z" fill="#fffad0" opacity=".56"/><path d="m475 40 10 29 31 8-30 11-11 34-11-34-31-11 31-8Z" fill="#fff9b9" stroke="#fffbe2" stroke-width="4"/></g>'}`}</svg>`;
+ return paso===2?dibujo:`<button class="tocarCarta" aria-label="${paso===0?'Tocar el sobre':'Tocar la tarjeta'}" onclick="carta(${paso+1})">${dibujo}</button>`
+}
+function propuestasCielo(){
+ const reto=(b,titulo,texto,idea)=>{
+  const ids=guion.juegos[b].misiones[0].escenarios;
+  const id=ids.find(x=>!jugador.resueltos.includes(x))||ids[0];
+  return `<button data-idea="${idea}" onclick="jugar('${id}')">${miniaturaCielo(niveles.get(id))}<span>${titulo}<small>${texto}</small></span></button>`
+ };
+ return `<h3>¿Qué probará primero Santiago?</h3><div class="planesCarta">
+ ${reto('M01','Hacer estrellas','Perfora el disco en la prensa.','prensa')}
+ ${reto('F08','Guiar la luz','Sigue el rayo en los espejos.','luz')}
+ <button data-idea="mesa" onclick="mesa()"><svg viewBox="0 0 96 74" aria-hidden="true"><rect width="96" height="74" rx="11" fill="#204961"/><path d="M50 39 91 6v40Z" fill="#fff696"/><rect x="8" y="22" rx="8" width="44" height="35" fill="#eda247"/><circle cx="29" cy="39" r="12" fill="#fff7cd"/><path d="M29 31v16m-8-8h16" stroke="#20656d" stroke-width="4"/><path d="M51 30h7v19h-7" fill="#8fd9d0"/></svg><span>Probar la caja<small>Ensaya con el proyector.</small></span></button></div>`
+}
 function carta(paso=0){
  const textos=guion.apertura[0].tomas.filter(t=>t.canal==='Amanda');
  const tomas=[
@@ -90,20 +161,15 @@ function carta(paso=0){
   [{canal:'Amanda',texto:textos.slice(1,4).map(t=>t.texto).join(' '),clave:'amanda-carta'},guion.apertura[1].tomas[2]],
   [{canal:'Amanda',texto:'¡Ahí está! Una lámpara, un agujero y una caja. ¿Me ayudas a hacer un proyector que pueda llevar en bicicleta?'}]
  ][paso];
- pantalla(`<div class="carta sobre"><small>LA CARTA QUE NO CABÍA　/　AMANDA</small>
- <svg viewBox="0 0 700 208" width="100%" aria-label="La ventana de la abuela y el sobre de Amanda"><rect width="700" height="208" rx="18" fill="#153858"/>
- <path fill="#fbc46e" d="M58 37a35 35 0 1 0 49 43A40 40 0 0 1 58 37"/>
- ${serie(28).map(i=>`<circle cx="${(127*i+26)%692}" cy="${(17*i+7)%132}" r="${i%4===0?2:1}" fill="#ffe699"/>`).join('')}
- <path d="M0 208V155L82 98l105 66 58-45 114 46 61-29 91 48 80-75 109 42v57" fill="#0b2238"/>
- <g transform="translate(500,32)" stroke="#cc8e4e" stroke-width="7"><rect width="138" height="145" rx="4" fill="#ffe19b"/><path d="M69 0v142M0 70h138"/></g>
- <path d="M559 154q-58-12-41-49 26 1 41 44-17-62 19-62 9 33-19 67 21-45 52-33-21 37-52 33" fill="#318777"/><path fill="#bc643d" d="M535 149h46l-8 29h-30Z"/>
- <g class="sobreDibujo" transform="rotate(-7 300 100)"><rect x="171" y="32" rx="5" width="250" height="151" fill="#fff4d8"/><path d="m175 37 120 96L417 37M176 178l83-75m79 0 79 75" fill="none" stroke="#d4a05c" stroke-width="4"/><circle cx="296" cy="127" r="20" fill="#da6840"/><text x="287" y="134" fill="white">★</text></g>
- ${paso===2?'<text x="439" y="63" font-size="56" fill="#fffabb">✦</text>':''}</svg>
- <div class="relato">${retrato('Amanda')}<div><h2>${paso?'La primera estrella':'Un sobre bajo la puerta'}</h2>
- <p>${tomas[0].texto}</p>${paso===1?`<p><b>Bitácora</b>　${tomas[1].texto}</p>`:''}
- </div></div>
- <div class="fila"><button class="primario" id="carta" onclick="${paso===2?'plaza()':'carta('+(paso+1)+')'}">${['Abrir la carta','Colocar la tarjeta','Explorar la plaza'][paso]}</button>${paso<2?'<button onclick="plaza()">Omitir</button>':`<button onclick="jugar('M01-01')">Ir a la prensa</button>`}</div>
- <div class="fila mandosVoz">${controlesVoz('repetirCarta')}</div></div>`)
+ const titulo=['La promesa de Amanda','Desde su cama, Carmen solo ve la planta','¡Una estrella en la ventana!'];
+ const detalle=['Amanda prometió mostrarle a su abuela las estrellas de la feria. Pero desde la cama, Carmen solo ve una planta. Las estrellas no caben en la bicicleta de Amanda. Por eso le pide ayuda a Santiago.','Al abrir el sobre, Santiago encuentra una tarjeta con un agujerito. ¿Qué pasará si la luz lo atraviesa? Toca la tarjeta para probar.','Santiago tiene un plan. Si un agujero dibuja una estrella, un disco con muchos agujeros puede llenar de estrellas el techo de Carmen.'];
+ pantalla(`<article class="carta sobre cuentoCielo"><small>EL CIELO DE BOLSILLO　·　${paso+1} DE 3</small>
+ <h2>${titulo[paso]}</h2>
+ <div class="paginaCarta"><div>${escenaCarta(paso)}<p class="detalleCarta">${detalle[paso]}</p></div>
+ <div class="mensajeCarta">${retrato('Amanda')}<div><strong>Amanda</strong><p>${tomas[0].texto}</p>${paso===1?`<p class="bitacoraCarta"><b>Bitácora</b>　${tomas[1].texto}</p>`:''}</div>
+ <div class="fila mandosVoz">${controlesVoz('repetirCarta')}</div></div></div>
+ ${paso===2?propuestasCielo():''}
+ <div class="fila accionesCarta"><button class="primario" id="carta" onclick="${paso===2?'plaza()':'carta('+(paso+1)+')'}">${['Abrir la carta','Colocar la tarjeta','Explorar la plaza'][paso]}</button>${paso<2?'<button onclick="plaza()">Omitir</button>':'<button onclick="carta(1)">Ver cómo pasa la luz</button>'}</div></article>`)
  narrar(tomas)
 }
 function emblema(s){
@@ -120,12 +186,13 @@ function escucharPortal(){narrar([{canal:'Howard',texto:guion.salas[puerta].entr
 function plaza(s=puerta){
  puerta=s;const r=resumen(jugador),v=guion.salas[s];
  if(!jugador.abierto){jugador.abierto=true;guardar()}
- pantalla(`<div class="barra"><div><small>LA PLAZA DE LOS CINCO PORTALES</small><h2>Elige una sala y pulsa Entrar</h2></div><div class="fila"><button onclick="carta()">Carta de Amanda</button><button class="oro" onclick="jugar('${jugador.ultimo}')">${jugador.intento?'Retomar '+jugador.ultimo:'Ir a la prensa'}</button></div></div>
+ const feria=encargoCielo();
+ pantalla(`<div class="barra barraPlaza"><div><small>LA PLAZA DE LOS CINCO PORTALES</small><h2>El regalo para Carmen</h2></div><div class="fila"><button onclick="carta()">Carta de Amanda</button>${feria?botonFeria(feria):jugador.intento&&!jugador.resueltos.includes(jugador.ultimo)&&jugador.ultimo!==rumboCielo(r)?.id?`<button onclick="jugar('${jugador.ultimo}')">Retomar ${jugador.ultimo}</button>`:''}${seguirCielo(r)}</div></div>
  <section class="portales">${salas.map((k,i)=>{
   const x=guion.salas[k];return `<button data-portal="${k}" class="puerta" style="--fondo:${x.color}" aria-pressed="${s===k}" onclick="sonido(${i});plaza('${k}');el('entrar').focus()">${emblema(k)}<strong>${x.nombre}</strong><span>${x.materia}</span>${r.modulos.includes(k)?'✓ ':''}${jugador.resueltos.filter(id=>id[0]===k).length} / 200</button>`
  }).join('')}</section>
  <div class="panel linea"><div><small>${v.modulo.toUpperCase()}</small><h3>${v.pregunta}</h3><p>${v.entrada}</p><div class="fila mandosVoz"><button id="oirPortal" onclick="escucharPortal()">Oír a Howard</button><button onclick="callarLectura()">Detener voz</button><small id="vozActual"></small></div></div><button id="entrar" class="primario" onclick="sala('${s}')">Entrar →</button></div>
- <div class="barra"><p>${r.modulos.length} de 5 módulos propios · Resuelve cinco retos de la misma fila en cada sala para estrenar el proyector.</p><button class="oscuro" onclick="cartas()">Cartas y recuerdos</button></div>`)
+ <div class="barra"><p>${r.modulos.length} de 5 piezas propias · ${r.modulos.length===5?jugador.estreno?'¡Carmen ya vio tu regalo! Prueba otro cielo o sigue jugando.':'¡Todo listo! Abre Mi invento para estrenar el regalo.':'Elige las salas en cualquier orden. Completa una fila de cinco retos en cada una para terminar el regalo.'}</p><button class="oscuro" onclick="cartas()">Cartas y recuerdos</button></div>`)
 }
 function sala(s){
  puerta=s;const r=resumen(jugador),v=guion.salas[s];
@@ -188,49 +255,120 @@ function cartas(){
  ${serie(r.modulos.length).map(i=>`<details name="cartasCielo" data-carta="${i+1}" ontoggle="desplegarRecuerdo(this)" ${i===r.modulos.length-1?'open':''}><summary>Carta ${i+1} · ${hablante(cartaGanada(i+1))}</summary><div class="textoRecuerdo"></div></details>`).join('')||'Completa cinco retos de una misma misión para recibir otra carta.'}
  ${misiones.filter(m=>r.cerradas.includes(m.id)).map(m=>`<details name="cartasCielo" data-recuerdo="${m.id}" ontoggle="desplegarRecuerdo(this)"><summary>${m.id} · ${m.recuerdo}</summary><div class="textoRecuerdo"></div></details>`).join('')}</article>`)
 }
+function pistasCarmen(n){
+ if(n<3)return '';
+ const op=jugador.opciones;
+ return `<div class="preferenciasCarmen">
+ <button id="esquinaCarmen" aria-pressed="${!!op.rincon}" onclick="ajustarCarmen('rincon')">
+ <svg viewBox="0 0 70 48" aria-hidden="true"><rect x="1" y="1" width="68" height="46" rx="6" fill="#143a57"/><path d="M11 8h47v33" fill="none" stroke="#8ecfc3" stroke-width="2"/><path d="M8 37v-7h31v7M8 41V28m31 13v-9" stroke="#f7db9c" stroke-width="3"/><path d="M16 28l35-14" stroke="white" stroke-dasharray="3 3"/><text x="44" y="23" fill="#ffe069" font-size="20">★</text></svg>
+ <span>Carmen ve una esquina desde la cama.<b>${op.rincon?'✓ En la esquina · Centrar':'Mover las luces a la esquina'}</b></span></button>
+ ${n<4?'':`<button id="ritmoCarmen" aria-pressed="${!!op.F&&!op.P}" onclick="ajustarCarmen('ritmo')"><span>Carmen quiere nombrar cada estrella.<b>${op.F&&!op.P?'✓ Una a la vez · Volver al giro':'Encender una luz por toque'}</b></span></button>`}
+ </div>`
+}
+function ajustarCarmen(que){
+ const op=jugador.opciones;
+ if(que==='rincon')op.rincon=op.rincon?0:1;
+ else{op.F=op.F&&!op.P?0:1;op.P=0}
+ guardar();mesa()
+}
 function mesa(){
+ if(!jugador.abierto){jugador.abierto=true;guardar()}
  const r=resumen(jugador),listo=r.modulos.length===5;
- pantalla(`<div class="barra"><h2>${listo?'La noche del estreno':'Ensayo con piezas prestadas'}</h2><button class="oro" id="proyectar" onclick="proyectar()">${listo?'Estrenar':'Ensayar'}</button></div>
- <div class="zona"><article class="panel"><svg id="proyeccion" viewBox="0 0 640 255"></svg><div class="fila"><button onclick="avanzarLuz()">Siguiente luz</button><button onclick="detener();callarLectura()">Pausa</button><button onclick="cartas()">Mis cartas</button></div><div id="historia" aria-live="polite">Elige las piezas y enciende la luz. ${listo?'Carmen, la abuela de Amanda, está esperando.':'Necesitas una misión de cada sala para el estreno.'}</div></article>
- <aside>${salas.map(s=>`<p><b>${guion.salas[s].modulo} · ${r.modulos.includes(s)?'propio':'prestado'}</b></p><select aria-label="${guion.salas[s].modulo}" onchange="jugador.opciones.${s}=this.selectedIndex;guardar();detener();callarLectura();luz(0)">${guion.salas[s].opciones.map((x,i)=>`<option ${(jugador.opciones[s]||0)===i?'selected':''}>${x}</option>`).join('')}</select>`).join('')}</aside></div>`);
+ pantalla(`<section class="mesaCielo"><div class="barra"><div><small>${listo?'EN CASA DE CARMEN':'EN EL TALLER DE SANTIAGO'} · ${r.modulos.length}/5 PIEZAS PROPIAS</small><h2>${listo?'Ilumina el techo de Carmen':'Prueba la caja antes de llevarla'}</h2></div>
+ <div class="fila"><button onclick="carta()">Carta de Amanda</button><button class="oro" id="proyectar" onclick="proyectar()">${listo?jugador.estreno?'Repetir función':'Estrenar':'Ensayar'}</button></div></div>
+ <div class="zona"><article class="panel"><svg id="proyeccion" viewBox="0 0 640 255" role="img" aria-label="El proyector dibuja un pez de estrellas junto a la planta"></svg>
+ <div class="fila mandosLuz"><button id="pasoLuz" onclick="avanzarLuz()" disabled>Siguiente luz</button><button id="pausaLuz" onclick="pausarLuz()" disabled>Pausa</button><b id="cuentaLuz"></b><button onclick="cartas()">Mis cartas</button></div>
+ <div id="historia" aria-live="polite"></div></article>
+ <aside><h3>Mi proyector</h3>
+ ${salas.map(s=>`<div class="piezaMesa"><button class="piezaIcono" title="Visitar ${guion.salas[s].nombre}" aria-label="Visitar ${guion.salas[s].nombre}" onclick="sala('${s}')">${emblema(s)}</button>
+ <label>${guion.salas[s].modulo}<small>${r.modulos.includes(s)?'✓ En la caja':'En préstamo'}</small>
+ <select aria-label="${guion.salas[s].modulo}" onchange="jugador.opciones.${s}=this.selectedIndex;guardar();detener();callarLectura();luz(0)">${guion.salas[s].opciones.map((x,i)=>`<option ${(jugador.opciones[s]||0)===i?'selected':''}>${x}</option>`).join('')}</select></label></div>`).join('')}
+ ${listo?'<button class="primario" onclick="plaza()">Volver a la plaza</button>':seguirCielo(r)}</aside></div></section>`);
  luz(0)
 }
-let puntos=0;
+let puntos=0,enMarcha=false;
 function luz(n){
- if(puntos>0&&n===0){
-  callarLectura();el('historia').textContent='Pulsa Estrenar para volver a encender la luz.'
+ const op=jugador.opciones,svg=el('proyeccion'),r=resumen(jugador),listo=r.modulos.length===5;
+ puntos=n;
+ if(!n){
+  enMarcha=false;
+  const paso=listo?jugador.estreno?'Carmen ya vio el regalo. Elige otra combinación y pulsa Repetir función.':'¡La caja cierra! Amanda la llevó en bicicleta a casa de Carmen. Pulsa Estrenar.':'Pulsa Ensayar para probar las piezas prestadas aquí en el taller. Completa una fila de cinco retos por sala para llevar el regalo a Carmen.';
+  el('historia').innerHTML='<p>'+paso+'</p>'+pistasCarmen(r.modulos.length)
  }
- const op=jugador.opciones,svg=el('proyeccion');puntos=n;
+ el('pasoLuz').disabled=n===0||n===12;
+ el('pausaLuz').disabled=n===0||n===12||!!op.F;
+ el('pausaLuz').textContent=n>0&&n<12&&!enMarcha?'Continuar':'Pausa';
+ el('cuentaLuz').textContent=!n?'12 luces para Carmen':n+' / 12 luces';
  const coords=[[120,106],[178,59],[252,75],[318,45],[405,105],[494,56],[488,167],[405,105],[310,184],[225,164],[120,106],[151,118]];
  const color=op.Q?'#c6bcff':'#ffd878';
- svg.innerHTML=`<g opacity=".6">${serie(86).map(i=>`<circle cx="${(39*i+9)%640}" cy="${(i*67)%240}" r="${i%3?1:2}" fill="${color}"/>`).join('')}</g><g transform="rotate(${(op.M?180:0)+(op.F?0:n*1.4)} 320 128)">
- <polyline stroke="${color}" stroke-width="3" stroke-dasharray="${op.Q?'2 7':'13 3'}" fill="none" points="${coords.slice(0,n).join(' ')}"/>
- ${coords.slice(0,n).map(([x,y])=>`<text font-size="29" x="${x-11}" y="${y+8}" fill="${color}">✦</text>`).join('')}</g>
- <text x="25" y="234" fill="white">${!op.I&&n?'Pez de luz':''}</text>`;
+  svg.innerHTML=`${listo?`<g class="cuartoCarmen">
+  <rect x="512" y="11" width="115" height="116" rx="8" fill="#4d4567" stroke="#9f6145" stroke-width="6"/>
+  <path d="M569 11v113M513 58h112M504 127h130" stroke="#d29356" stroke-width="9"/>
+  <path d="M514 13q53 19 0 107M624 13q-54 19 0 107" fill="#be5554"/>
+  <path d="M13 13H500l-21 18H33Z" fill="#fbdaa1" opacity=".12"/>
+  </g>`:''}
+  <g opacity="${n/18}">${serie(86).map(i=>`<circle cx="${(39*i+9)%640}" cy="${(i*67)%240}" r="${i%3?1:2}" fill="${color}"/>`).join('')}</g>
+ <path d="M0 220H640V255H0" fill="#0b2037"/>
+  <g transform="${listo?'translate(145 -56) scale(.73)':''}">
+ <path d="M579 217q-64-15-58-68 31 4 58 60-15-91 23-86 6 46-23 87 35-52 56-35-18 36-56 42" fill="#3b9784"/><path fill="#d77a4e" d="M550 203h59l-11 42h-39Z"/></g>
+  ${listo?`<g class="camaCarmen">
+  <rect x="477" y="217" width="158" height="17" rx="5" fill="#be714e"/>
+  <path d="M486 233v17m142 0v-85" stroke="#df9f62" stroke-width="10"/>
+  <ellipse cx="590" cy="207" rx="33" ry="13" fill="#ffecbc"/>
+  <g transform="rotate(-24 580 183)">
+  <circle cx="606" cy="169" r="15" fill="#e6dff3"/><circle cx="582" cy="179" r="28" fill="#d8cfe4"/>
+  <circle cx="574" cy="184" r="20" fill="#eda579"/>
+  <path d="M553 179q3-26 31-18l13 18-22-10-20 12" fill="#f5e4d8"/>
+  <g fill="#fff4d3" stroke="#40283a" stroke-width="2.4"><circle cx="559" cy="182" r="7"/><circle cx="576" cy="182" r="7"/><path d="M566 182h3"/></g>
+  <g fill="#342c47"><circle cx="558" cy="180" r="2.7"/><circle cx="575" cy="180" r="2.7"/></g>
+  <path d="${n===12?'M565 191q6 8 12 0':'M566 194h7'}" stroke="#913343" stroke-width="2.2" fill="none"/></g>
+  <path d="M469 221q5-34 89-27l25 30H469" fill="#348b93" stroke="#83dac4" stroke-width="4"/>
+  ${n===12?`<path d="m553 205-17-6-19-29m1 1-9-3" stroke="#ffbc8a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text class="luzNueva" x="498" y="161" fill="${color}" font-size="30">✦</text>`:''}</g>`:''}
+ ${n?`<path d="M78 190 ${op.rincon?'84 37 367 115':'141 43 483 136'} 78 208Z" fill="${color}" opacity=".14"/>`:''}
+ <g stroke="#102b3e" stroke-width="4"><rect x="20" y="190" width="60" height="45" rx="8" fill="#eda14e"/><path d="M61 190l18-16 12 25-23 6" fill="#54a19c"/><circle cx="80" cy="187" r="8" fill="${n?color:'#c9dfeb'}"/><circle cx="43" cy="212" r="12" fill="#fff1c9"/></g>
+  <g class="piezasProyector">${salas.map((s,i)=>`<rect x="${18+15*i}" y="235" rx="3" width="13" height="10" fill="${r.modulos.includes(s)?guion.salas[s].color:'#637180'}" stroke="${r.modulos.includes(s)?'#ffdca0':'#9cbdcb'}" stroke-width="2"><title>${guion.salas[s].modulo}</title></rect>`).join('')}</g>
+ <g transform="${op.rincon?'translate(-40 0) scale(.84) ':''}rotate(${(op.M?180:0)+(op.F?0:n*1.4)} 320 128)">
+ <polyline stroke="${color}" stroke-width="2" stroke-dasharray="3 7" opacity=".4" fill="none" points="${coords.join(' ')}"/>
+ ${n?`<polyline stroke="${color}" stroke-width="3" stroke-dasharray="${op.Q?'2 7':'13 3'}" fill="none" points="${coords.slice(0,n).join(' ')}"/>`:''}
+ ${coords.slice(0,n).map(([x,y],i)=>`<text class="${i===n-1?'luzNueva':''}" font-size="29" x="${x-11}" y="${y+8}" fill="${color}">✦</text>`).join('')}</g>
+ <text x="320" text-anchor="middle" y="243" fill="white">${!op.I&&n?'Pez de luz':''}</text>`;
  if(n===12){
-  if(resumen(jugador).modulos.length===5){
-   confirmarEstreno(jugador);guardar();
+  if(listo){
+   if(!jugador.estreno){confirmarEstreno(jugador);guardar()}
+   el('proyectar').textContent='Repetir función';
    const t=guion.cartas_y_desenlace[3].tomas,cierre=guion.cartas_y_desenlace[4].tomas;
    const tomas=[t[6],{...t[7],clave:'carmen-final'},t[13],cierre[9]];
    if(jugador.resueltos.length===1000)tomas.push(cierre[12]);
-   el('historia').innerHTML=(jugador.resueltos.length===1000?'<strong>★ Mil ventanas</strong>':'')+relatoCielo(tomas,'repetirCarmen');
+   el('historia').innerHTML='<strong class="metaCumplida">★ ¡Carmen ya ve el cielo desde su cama! Con las cinco piezas de Santiago, Amanda cumplió su promesa.</strong>'+(jugador.resueltos.length===1000?'<strong>★ Mil ventanas</strong>':'')+relatoCielo(tomas,'repetirCarmen');
    narrar(tomas)
   }else{
-   callarLectura();el('historia').textContent='¡El ensayo funcionó! Completa las cinco salas para llevar la caja a casa de la abuela.'
+   callarLectura();
+   const paso=rumboCielo(r);
+   el('historia').textContent='¡La caja funciona! Aún hay piezas prestadas. Pulsa el botón dorado de la pieza «'+guion.salas[paso.id[0]].modulo+'» para seguir. Llevas '+paso.n+' de 5 retos en esa fila.'
   }
  }
 }
-function avanzarLuz(){
- if(puntos===12)return;
- detener();luz(Math.min(12,puntos+(jugador.opciones.P?2:1)));sonido(puntos)
+function avanzarLuz(auto=false){
+ if(puntos===12||!el('proyeccion'))return;
+ detener();
+ const n=Math.min(12,puntos+(jugador.opciones.P?2:1));
+ enMarcha=auto&&n<12&&!jugador.opciones.F;
+ luz(n);sonido(n);
+ if(enMarcha)temporizador=setTimeout(()=>avanzarLuz(true),jugador.opciones.P?810:480)
+}
+function pausarLuz(){
+ if(!enMarcha){avanzarLuz(true);return}
+ detener();enMarcha=false;el('pausaLuz').textContent='Continuar'
 }
 function proyectar(){
- detener();luz(0);
- const llegada=guion.cartas_y_desenlace[3].tomas[2];
- el('historia').innerHTML=relatoCielo([llegada],'repetirLlegada');
- narrar([llegada]);
- function paso(){avanzarLuz();if(puntos<12&&!jugador.opciones.F)temporizador=setTimeout(paso,480)}
- paso()
+ detener();callarLectura();luz(0);
+ const paso=jugador.opciones.F?' Pulsa Siguiente luz para avanzar.':'';
+ if(resumen(jugador).modulos.length===5){
+  const llegada=guion.cartas_y_desenlace[3].tomas[2];
+  el('historia').innerHTML=relatoCielo([llegada],'repetirLlegada',paso);
+  narrar([llegada])
+ }else el('historia').textContent='Ensayo en el taller con piezas prestadas.'+paso;
+ avanzarLuz(true)
 }
 window.addEventListener('pagehide',()=>{callarLectura();detener()});
 window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(actual)banco(actual.id.slice(0,3));else salirCielo()}})

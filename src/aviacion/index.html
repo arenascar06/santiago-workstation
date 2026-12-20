@@ -116,7 +116,8 @@ section,aside,dialog,#bench{border:3px solid var(--ink);border-radius:20px;backg
 #checklist{margin:10px 0}
 #missionBox{width:min(1170px,96vw);background:#fff6da;border:3px solid #173b4e;max-height:94vh}
 #missionTitle{font-size:28px}
-#missionCount{color:#145d5a;margin-right:auto}#missionTabs{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);margin:17px 0}
+#missionCount{color:#145d5a;margin-right:auto}#missionTabs{display:grid;gap:8px;grid-template-columns:repeat(5,1fr);margin:14px 0}
+#missionTabs button{font-size:16px;padding:7px 4px}
 #flightList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 #flightList button{display:grid;grid-template-columns:26% 1fr;align-items:center;text-align:left;gap:10px;font-weight:500;line-height:1.18;padding:11px;min-height:123px;background:#fffcf3}
 #flightList button[aria-pressed=true]{background:#ccf2de;border:2px solid #11746b}
@@ -140,7 +141,7 @@ section,aside,dialog,#bench{border:3px solid var(--ink);border-radius:20px;backg
  .racktop{height:43px}#parts button{height:35px;padding:2px 5px;font-size:15px}
  #choicePanel{padding:0 9px 8px}
  #choices{margin-top:7px}#choices button{height:121px}#choices button strong{font-size:17px}#choices button small{font-size:14px}
- #missionBox{padding:14px}#missionTabs{margin:12px 0}#flightList button{min-height:108px}
+ #missionBox{padding:14px}#missionTabs{margin:10px 0}#flightList button{min-height:100px;padding:8px;font-size:16px}#flightList{gap:9px}
 }
 @media(max-width:1270px){
  #parts button svg{width:27px}#steps{display:none}
@@ -165,7 +166,7 @@ section,aside,dialog,#bench{border:3px solid var(--ink);border-radius:20px;backg
  <div><small>Taller de Santiago</small><h1>Hangar</h1></div>
  <nav aria-label="Hangar">
   <button id="free">Armar libre</button>
-  <button id="missions">Misiones <span id="count">0 / 20</span></button>
+  <button id="missions">Misiones <span id="count">0 / 50</span></button>
   <button id="models">Mis aviones</button><button id="moreData">Ver datos</button><button id="hint">Ayuda</button>
  </nav>
 </header>
@@ -350,6 +351,79 @@ const missions=[
 const base=[0,0,0,0,1,0,0,0,0,0];
 const valid=(a,partial=false)=>Array.isArray(a)&&a.length===catalog.length&&catalog.every((row,i)=>Number.isInteger(a[i])&&a[i]>=(partial&&i<8?-1:0)&&a[i]<row.length);
 const kg=n=>(''+Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+// Cada vuelo exige un diseño viable para su destino y cumplir todas las metas del encargo.
+const medidasVuelo={
+ total:[0,'Peso al despegar','kg',false],takeoff:[3,'Despegue','m',false],landing:[1,'Frenada','m',false],
+ speed:[3,'Velocidad','km/h',true],range:[5,'Alcance','km',true],ceiling:[1,'Altura máxima','m',true]
+};
+function encargo(nombre,zona,objetivo,piezas,metas,icono,pista){
+ const requisitos=Object.entries(piezas).map(([k,j])=>[+k,names[k]+' · '+catalog[k][j],a=>a[k]===j]);
+ for(const [k,meta] of Object.entries(metas)){
+  const [i,titulo,unidad,minimo]=medidasVuelo[k];
+  requisitos.push([i,titulo+' · '+kg(meta)+' '+unidad+(minimo?' o más':' o menos'),(a,v)=>minimo?v[k]>=meta:v[k]<=meta])
+ }
+ missions.push([nombre,zona,objetivo,requisitos,{metas,icono,pista}]);
+}
+encargo('Vuelo de bautizo',0,'Dos pilotos estrenan el avión de la escuela en una pista corta.',{2:1,3:0},{takeoff:800,range:2000},[3,0],
+ 'Con alas largas y cuatro palas el pistón despega antes. Usa un depósito mediano para el regreso.');
+encargo('Censo de delfines',1,'Dos científicos siguen al grupo de delfines hasta mar abierto.',{2:1,3:1},{range:1000,speed:725},[7,2],
+ 'Ahorra peso con fuselaje ligero y alas delta. Combina flotadores con dos turbohélices.');
+encargo('Gradas de la final',0,'Lleva las gradas sobre el techo y frena antes de la cancha.',{2:2,8:1},{landing:285,speed:645},[8,1],
+ 'Pon la carga sobre un fuselaje mixto. Prueba cuatro palas con el depósito pequeño.');
+encargo('Nubes bajas',1,'Una piloto busca un barco desde lo alto del banco de nubes.',{1:2,2:0},{ceiling:7000,speed:1250},[1,2],
+ 'Las alas delta con cuatro reactores y flotadores permiten ganar altura sobre el mar.');
+encargo('Radio del glaciar',2,'Sube la antena en el techo y deja margen para pasar las cumbres.',{0:1,8:1},{ceiling:7500,speed:1065},[0,1],
+ 'La antena necesita espacio en el techo. Usa alas delta y dos reactores con el depósito grande.');
+encargo('Río de estrellas',2,'Cuatro músicos cruzan la montaña en un avión con hélices.',{2:2,3:1},{range:1250,speed:800},[2,2],
+ 'Junta alas delta y un motor de cuatro palas. El depósito mediano ayuda a cruzar la cordillera.');
+encargo('Puente de lona',0,'Lleva la lona sobre el techo sin superar el peso del puente.',{2:0,8:1},{total:67500,takeoff:300},[3,2],
+ 'Combina dos reactores y un depósito mediano con el fuselaje mixto.');
+encargo('Boya del arrecife',1,'Lleva dos buzos y la boya en el techo. Frena antes del coral.',{2:1,8:1},{speed:900,landing:550},[8,1],
+ 'Con fuselaje mixto y alas largas deja espacio para los flotadores. Prueba dos reactores.');
+encargo('Sol de medianoche',2,'Dos fotógrafos salen antes del amanecer por una pista corta.',{2:1,3:2},{takeoff:125,range:750},[1,2],
+ 'Dos reactores y alas delta dan empuje. Un depósito mediano deja margen para el regreso.');
+encargo('Carrera de cometas',0,'Llega al festival de vuelo con una cabina de cuatro plazas.',{1:2,2:2},{speed:750,total:35000},[2,2],
+ 'Un fuselaje ligero y un depósito pequeño dejan espacio para los cuatro asientos. Prueba dos turbohélices.');
+encargo('Alas del correo',1,'Lleva el correo en el techo con motores de hélice.',{3:1,8:1},{takeoff:675,speed:650},[4,2],
+ 'El correo viaja en el techo. Para acelerar en el agua usa cuatro palas y alas delta.');
+encargo('La base del norte',2,'Sube las cajas del telescopio al observatorio antes de la tormenta.',{8:3},{speed:1100,landing:1900},[8,3],
+ 'Usa bodega y cola doble. Las alas delta y el tren reforzado te ayudan a frenar con las cajas.');
+encargo('Pista de arena',0,'Lleva a los entrenadores en un avión de un solo pistón.',{2:2,3:0},{takeoff:625,speed:475},[3,0],
+ 'Un pistón con cuatro palas aprovecha el fuselaje ligero. Las alas delta dan más velocidad.');
+encargo('Equipo de filmación',1,'Cuatro personas siguen un velero en el mar abierto.',{2:2,3:2},{range:1250,landing:500},[7,2],
+ 'Usa fuselaje mixto, alas delta y depósito grande. La cola doble compensa los reactores.');
+encargo('Balsa de nieve',2,'Lleva en el techo una balsa con un motor de repuesto.',{2:2,8:1},{landing:750,ceiling:3500},[8,1],
+ 'Para la balsa basta un fuselaje mixto. Prueba alas largas, cuatro palas y tren reforzado.');
+encargo('Salto del águila',0,'Una piloto practica despegues y giros a gran velocidad.',{2:0},{takeoff:1030,speed:470,range:5350},[4,2],
+ 'Un solo pistón con cuatro palas ahorra combustible. Prueba alas delta y depósito grande.');
+encargo('Las tres islas',1,'Un avión de pistón visita tres islas sin volver a cargar.',{3:0},{range:750,landing:250,speed:450},[7,2],
+ 'Prueba alas delta y cuatro palas. Para frenar pronto, aligera el depósito.');
+encargo('Pista de hielo',2,'Cuatro pilotos buscan una pista entre dos glaciares.',{2:2},{takeoff:350,speed:750,range:2250},[2,2],
+ 'Cuatro palas, alas largas y depósito grande ayudan al equipo a cruzar el hielo.');
+encargo('Carga frágil',0,'Entrega el techo del invernadero antes de la lluvia.',{8:1},{total:60000,landing:300,speed:900},[0,1],
+ 'Prueba un fuselaje mixto con cabina individual. Reduce el depósito y usa dos reactores.');
+encargo('Rescate en alta mar',1,'Cuatro rescatistas buscan una lancha detrás de la niebla.',{2:2},{ceiling:1400,speed:400,range:4500},[1,2],
+ 'Un pistón con cuatro palas y el depósito grande te permiten buscar la lancha por más tiempo.');
+encargo('Concierto en el polo',2,'Lleva los instrumentos en el techo hasta la base del sur.',{8:1},{speed:660,landing:705,range:825},[8,1],
+ 'Prueba una cabina individual y el fuselaje mixto con alas delta. Elige dos turbohélices.');
+encargo('Museo del aire',0,'Un avión de dos plazas abre la exhibición del museo.',{2:1},{total:30000,takeoff:165,speed:795},[2,1],
+ 'Prueba cuatro palas, alas largas y ruedas normales. El depósito pequeño reduce el peso.');
+encargo('Bajo el arcoíris',1,'Lleva luces en el techo y ameriza junto al malecón.',{8:1},{speed:1000,landing:525,range:1125},[5,2],
+ 'Usa un fuselaje mixto, alas delta, dos reactores y un depósito grande para llegar a la costa.');
+encargo('Olas de frío',2,'Cruza la cordillera con hélices antes del frente frío.',{3:1},{ceiling:6600,range:3075,speed:810},[4,1],
+ 'Prueba dos palas y el fuselaje más liviano. Combina el depósito grande con alas delta.');
+encargo('El tren del valle',0,'Dos reactores llevan el repuesto del tren al valle.',{3:2},{takeoff:140,speed:920,range:1800},[3,2],
+ 'Dos reactores en un fuselaje ligero con alas largas te dan impulso. Prueba el depósito grande.');
+encargo('La isla invisible',1,'Encuentra la isla desde el aire y baja en una cala estrecha.',{},{total:30000,landing:950,range:1000,speed:650},[7,2],
+ 'Los flotadores frenan mejor con poco peso. Prueba alas rectas, dos turbohélices y depósito mediano.');
+encargo('El paso del cóndor',2,'Supera tres cumbres y aterriza en una pista de hielo corta.',{},{ceiling:7500,landing:600,range:1350,speed:1350},[1,2],
+ 'Las alas delta necesitan cuatro reactores para esa velocidad. Refuerza el tren y usa un depósito grande.');
+encargo('Aeropuerto urbano',0,'El aeropuerto pide poco peso y un despegue muy corto.',{},{total:30000,takeoff:550,range:1250,speed:650},[0,0],
+ 'Para acortar el despegue usa dos turbohélices de cuatro palas. Combina alas rectas y depósito mediano.');
+encargo('Estación flotante',1,'Lleva los paneles solares en el techo. Aterriza en el mar.',{8:1},{total:65000,takeoff:300,speed:1000},[8,1],
+ 'Sube los paneles a un fuselaje mixto con dos reactores y alas delta. Revisa el peso del depósito.');
+encargo('Regreso al glaciar',2,'Entrega los patos de goma a la nueva estación del glaciar.',{8:2},{speed:1325,range:750,landing:1725},[8,2],
+ 'Combina bodega, alas delta y cuatro reactores. La cola doble y el tren reforzado equilibran el cargamento.');
 function pendiente(a,id,v){
  return missions[id]?.[3].find(([, ,cumple])=>!cumple(a,v));
 }
@@ -666,9 +740,9 @@ function buttons(id,items,selected,callback){
  Array.from(root.children).forEach((el,i)=>{el.onclick=()=>{if(!run)callback(i)}});
 }
 const claveMisiones='misiones-hangar.v1';
-const grupos=['Clásicas','Escuela de vuelo','Rutas especiales','Pilotos expertos'];
+const grupos=['Clásicas','Escuela','Rutas','Expertos','Explorar','Encargos','Carga','Travesías','Desafíos','Maestros'];
 const avanceMisiones=parent.readSession?.(claveMisiones,[]);
-const ganadas=new Set(Array.isArray(avanceMisiones)?avanceMisiones.filter(n=>Number.isInteger(n)&&n>=6&&n<=20):[]);
+const ganadas=new Set(Array.isArray(avanceMisiones)?avanceMisiones.filter(n=>Number.isInteger(n)&&n>=6&&n<=missions.length):[]);
 let grupo=mission<0?0:Math.floor(mission/5),separado=false;
 function cuentaMisiones(){
  const antiguas=parent.progress?.(5)||[];
@@ -686,13 +760,13 @@ function mostrarMisiones(g=grupo){
  if(run||!Number.isInteger(g)||g<0||g>=grupos.length)return;
  grupo=g;
  const hechas=cuentaMisiones();
- $('missionCount').textContent=hechas.filter(Boolean).length+' / 20 completadas';
- buttons('missionTabs',grupos.map((nombre,j)=>nombre+' · '+hechas.slice(j*5,j*5+5).filter(Boolean).length+'/5'),g,mostrarMisiones);
+ $('missionCount').textContent=hechas.filter(Boolean).length+' / '+missions.length+' completadas';
+ buttons('missionTabs',grupos.map((nombre,j)=>(j*5+1)+'–'+(j*5+5)+' '+nombre+' · '+hechas.slice(j*5,j*5+5).filter(Boolean).length+'/5'),g,mostrarMisiones);
  Array.from($('missionTabs').children).forEach((b,i)=>b.dataset.group=i);
  const dibujos=[8,7,0,5,3,2,2,8,1,7,7,5,4,1,3,3,8,8,4,8],variantes=[2,2,0,2,2,1,2,1,1,2,0,2,2,1,3,2,1,3,2,3];
  $('flightList').innerHTML=missions.slice(5*g,5*g+5).map(([nombre,z,meta],j)=>{
-  const i=5*g+j;
-  return `<button data-sonido="pieza" data-flight="${i+1}" aria-pressed="${mission===i}">${dibujo(dibujos[i],variantes[i])}<span><small>${hechas[i]?'✓ Completada':'Misión '+(i+1)} · ${zones[z].name.slice(4)}</small><strong>${i+1}. ${nombre}</strong>${meta}</span></button>`
+  const i=5*g+j,icono=missions[i][4]?.icono||[dibujos[i],variantes[i]];
+  return `<button data-sonido="pieza" data-flight="${i+1}" aria-pressed="${mission===i}">${dibujo(...icono)}<span><small>${hechas[i]?'✓ Completada':'Misión '+(i+1)} · ${zones[z].name.slice(4)}</small><strong>${i+1}. ${nombre}</strong>${meta}</span></button>`
  }).join('')+
  '<button class="libre" data-flight="0">'+photoSVG(base)+'<span><small>Sin requisitos</small><strong>Armar libre</strong>Elige el destino y prueba todas tus ideas.</span></button>';
  if(!$('missionBox').open)$('missionBox').showModal()
@@ -728,7 +802,7 @@ function menu(){
  const libre=mission<0&&stage<0,z=zones[destination()];
  $('free').setAttribute('aria-pressed',String(libre));
  $('missions').setAttribute('aria-pressed',String(mission>=0));
- $('count').textContent=cuentaMisiones().filter(Boolean).length+' / 20';
+ $('count').textContent=cuentaMisiones().filter(Boolean).length+' / '+missions.length;
  $('contracts').setAttribute('aria-pressed',String(stage>=0));
  $('contracts').textContent='Contratos '+stamps.size+'/18';
  $('right').className=libre?'libre':'';
@@ -750,7 +824,7 @@ function objetivos(v){
  $('requirements').hidden=!lista.length;
  // Los indicadores muestran las medidas que pide la ruta sin abrir Ver datos.
  const peso=mission===4?['En vacío',v.empty,'kg']:[3,19].includes(mission)||stage===17?['Al llegar',v.arrival,'kg']:['Peso actual',v.total,'kg'];
- const pista=[7,17].includes(mission)||[11,14,16].includes(stage)?['Despegue',v.takeoff,'m']:['Frenada',v.landing,'m'];
+ const pista=missions[mission]?.[4]?.metas.takeoff||[7,17].includes(mission)||[11,14,16].includes(stage)?['Despegue',v.takeoff,'m']:['Frenada',v.landing,'m'];
  const datos=[peso,['Velocidad',v.speed,'km/h'],['Altura máx.',v.ceiling,'m'],['Alcance',v.range,'km'],pista];
  $('stats').innerHTML=datos.map(([n,x,u])=>`<div><small>${n}</small><strong>${v.incomplete||!Number.isFinite(x)?'—':kg(x)+' '+u}</strong></div>`).join('')
 }
@@ -997,7 +1071,7 @@ function advice(){
   'Busca piezas ligeras y un solo motor de pistón con dos palas.',
   'Suma carga en la bodega, reactores, depósito grande y tren reforzado. Al quemar combustible, el avión pierde peso.',
   'La carga sola ya pesa 80.000 kg. El límite de 78.000 kg se refiere al avión vacío. Para ganar velocidad prueba alas delta.'
- ][mission]||consejos[mission-5]||'Prueba la zona del valle con un fuselaje ligero, un pistón y alas rectas.';
+ ][mission]||missions[mission]?.[4]?.pista||consejos[mission-5]||'Prueba la zona del valle con un fuselaje ligero, un pistón y alas rectas.';
  const tips=[v.reason||'Pulsa Probar vuelo y observa la altura. '+general,extra,'Un motor de reacción no necesita hélices. Una cola doble equilibra grandes cargas. Mira en rojo lo que supera los límites.'];
  if(stage>=0){
   tips[1]='Santiago, revisa el pedido. '+manifest(legs[stage]);

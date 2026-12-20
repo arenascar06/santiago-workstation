@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
-<title>Banco de motores · Taller Remake</title>
+<title>Carreras · Taller Remake</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0b343e;font-family:'Trebuchet MS','Segoe UI',sans-serif;color:#103d48;--ink:#103d48;--paper:#fff9e9}
 #cabina{width:1366px;height:768px;position:absolute;top:50%;left:50%;transform-origin:center;background:radial-gradient(ellipse at 50% 0%,#fcf3d9,#f0dfb8)}
@@ -29,10 +29,20 @@ aside{flex:1;display:flex;flex-direction:column;padding:22px 24px 19px}
 #actions{padding:6px 19px 0;display:flex;flex-direction:column;gap:13px}#actions button{justify-content:center;gap:11px;border-radius:14px}#go{height:83px;color:white;font-size:25px;background:linear-gradient(#e44624,#bf3019);box-shadow:0 5px 0 #812917;border:2px solid #89280f}#go.next{background:linear-gradient(#147f70,#106050);border-color:#174b40;box-shadow:0 5px 0 #153e34}
 #again{font-size:18px;height:45px;color:#295760}#again:hover{background:#ebdfc1}#again svg{width:23px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+header{height:84px;padding:0 22px;gap:13px}
+h1{font-size:29px}.heading>svg{width:45px}
+header a,.heading h1{white-space:nowrap}
+header nav button[aria-pressed=true]:not(:disabled){background:#ffcf72;color:#103d48}
+nav{gap:7px}nav button{padding:8px 10px;font-size:16px}nav i{font-size:15px;width:25px;height:25px}
+#prueba{font:700 17px 'Trebuchet MS',sans-serif;color:#113847;background:#fff8e2;border:2px solid #ffcb75;border-radius:11px;width:290px;padding:10px 6px}
+#level{font-size:14px;letter-spacing:1.2px}h2{font-size:28px}
+aside{padding:15px 17px}#goal{font-size:18px;min-height:65px;line-height:1.2}
+#hint p{font-size:16px;line-height:1.21}#hint{padding:10px 12px}
+#escena .dato{position:absolute;top:16px;right:16px;font-size:16px;background:#103d48;color:#fff8de;border-radius:18px;padding:8px 13px;font-weight:700}
 </style></head>
 <body><div id="cabina">
-<header><a href="../Inicio.html"><svg width="20" height="16" viewBox="0 0 20 16"><path d="M8 1L1 8l7 7M1 8h18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Volver al garaje</a>
-<div class="heading"><svg viewBox="0 0 64 64" fill="none" stroke="#ffca70"><circle cx="32" cy="32" r="24" stroke-width="10" stroke-dasharray="8.5 6.58"/><circle cx="32" cy="32" r="21" stroke-width="4"/><path d="M18 35a14 14 0 1 1 28 0M29 33l12-11-7 14-4 1Z" stroke-width="3" stroke-linecap="round"/></svg><div><small>Taller de Santiago</small><h1>Banco de motores</h1></div></div><nav aria-label="Elige una prueba"></nav></header>
+<header><a href="../Inicio.html"><svg width="20" height="16" viewBox="0 0 20 16"><path d="M8 1L1 8l7 7M1 8h18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Volver al laboratorio</a>
+<div class="heading"><svg viewBox="0 0 64 64" fill="none" stroke="#ffca70"><circle cx="32" cy="32" r="24" stroke-width="10" stroke-dasharray="8.5 6.58"/><circle cx="32" cy="32" r="21" stroke-width="4"/><path d="M18 35a14 14 0 1 1 28 0M29 33l12-11-7 14-4 1Z" stroke-width="3" stroke-linecap="round"/></svg><div><small>Taller de Santiago</small><h1>Carreras</h1></div></div><nav aria-label="Elige una prueba"></nav><select id="prueba" aria-label="Elegir prueba"></select></header>
 <main><div class="row">
 <div id="escena"><svg viewBox="0 0 888 418" role="img" aria-label="Un auto rojo de carrera se prepara para salir a la pista.">
 <defs>
@@ -95,12 +105,12 @@ aside{flex:1;display:flex;flex-direction:column;padding:22px 24px 19px}
 <g stroke="#172e39" stroke-width="13" fill="none"><path id="pipe" d="M532 235q-3 32-52 32H331m172-30q-3 24-54 30M526 253q-9 27-45 27H331"/></g>
 <use href="#pipe" stroke="#d5a468" stroke-width="7"/>
 <circle cx="411" cy="228" r="41" fill="#fff4cf" stroke="#783423" stroke-width="3"/>
-<text id="num" x="411" y="247" font-family="Georgia,serif" font-size="54" font-style="italic" font-weight="bold" text-anchor="middle" fill="#183941" stroke="none">1</text>
+<text id="num" x="411" y="243" font-family="Georgia,serif" font-size="45" font-style="italic" font-weight="bold" text-anchor="middle" fill="#183941" stroke="none">1</text>
 <path d="M163 270q-3-73 77-74q67 0 77 60l-13 3q-24-61-82-45q-36 8-46 57ZM563 251q18-71 98-54q56 12 62 71l-14 1c-5-50-92-93-133-14Z" fill="url(#red)"/>
 <path fill="none" d="M176 230q25-39 87-26M583 225q23-32 84-19" stroke="#ff9850"/>
 </g><g id="wheels"></g></g>
 </svg>
-<div id="surface">Asfalto</div>
+<div id="surface">Asfalto</div><div class="dato" id="senal"></div>
 <div id="hud">
 <svg viewBox="0 0 24 24" fill="none" stroke="#ffce73" stroke-width="2"><path d="M3 19a10 10 0 1 1 18 0M12 14l5-6M3 14h3M5 7l2 2M12 4v3M21 14h-3"/><circle cx="12" cy="14" r="2"/></svg>
 <span id="speed"><b>0</b> km/h</span>
@@ -123,6 +133,72 @@ const stages=[
 {name:"La recta",route:"Asfalto",goal:"Llega a la meta en 11 s o menos. No necesitas llevar cajas.",d:255,t:11,load:0,slope:0,roll:.018,grip:[.98,.65,.50],fav:0},
 {name:"El reparto",route:"Grava",goal:"Entrega dos cajas en 12 s o menos. El puente solo aguanta 1000 kg.",bridge:1000,d:215,t:12,load:2,slope:0,roll:.043,grip:[.31,.70,.36],fav:1},
 {name:"La subida",route:"Tierra",goal:"Sube al refugio con una caja en 12 s o menos. La cuesta frena el auto.",d:205,t:12,load:1,slope:.15,roll:.05,grip:[.25,.44,.79],fav:2}];
+// Superficie, resistencia al rodar, agarre por rueda, rueda recomendada.
+const superficies=[
+ ["Asfalto",0.018,[0.98,0.65,0.5],0],
+ ["Grava",0.043,[0.31,0.7,0.36],1],
+ ["Tierra",0.05,[0.25,0.44,0.79],2],
+ ["Asfalto mojado",0.028,[0.29,0.53,0.36],1],
+ ["Arena",0.069,[0.22,0.36,0.61],2],
+ ["Pista lisa",0.015,[0.91,0.58,0.4],0],
+ ["Barro",0.082,[0.18,0.31,0.55],2]
+];
+// Pruebas 4–50. Nombre, suelo, metros, segundos, cajas, pendiente (%),
+// peso máximo del puente, velocidad máxima en meta y salida sin patinar.
+for(const [name,suelo,d,t,load,cuesta,bridge,max,seguro] of [
+ ["Los libros del quiosco",0,180,10,1,0],
+ ["Ruedas en la costa",1,205,11,0,1],
+ ["Cajas para la feria",2,155,11,2,2],
+ ["Taller bajo la lluvia",3,165,12,1,0],
+ ["El faro en la arena",4,200,17,1,4],
+ ["El gran circuito",5,320,14,0,2],
+ ["El huerto enlodado",6,160,12,2,3],
+ ["Luces en el puente",0,175,14,1,3,780],
+ ["Piezas del molino",2,180,17,2,3,870],
+ ["Patio de la escuela",1,240,14,0,0,780],
+ ["Vivero de la colina",3,170,15,1,5,750],
+ ["El puente flotante",4,145,13,0,6,700],
+ ["La caja del museo",5,250,14,1,3,825],
+ ["Tablas de la granja",6,165,16,2,2,940],
+ ["Camino del tren",0,230,14,2,8,940],
+ ["La pasarela vieja",2,165,16,0,13,780],
+ ["El refugio nevado",1,205,16,1,10,910],
+ ["El cruce del parque",5,270,13,1,0,0,135],
+ ["Vuelta al mercado",0,245,12,0,6,0,130],
+ ["Música en la plaza",1,190,13,2,3,0,110],
+ ["Junto al estanque",2,220,13,1,2,0,120],
+ ["La pista del puerto",3,135,10,0,1,0,95],
+ ["La granja de Ali",4,160,17,2,4,0,70],
+ ["Arco de bienvenida",5,200,13,2,7,0,110],
+ ["Sendero de cristal",6,140,15,1,6,0,65],
+ ["La curva del teatro",0,255,14,1,8,0,135],
+ ["Calle de adoquines",3,215,18,2,9,0,90],
+ ["Piedras del río",2,255,19,0,3,0,95,1],
+ ["La cosecha de maíz",1,185,10,2,2,0,130,1],
+ ["La rampa de carga",5,265,15,1,11,0,120,1],
+ ["Tazas de Carmen",4,220,15,2,6,0,105,1],
+ ["Túnel de luces",3,205,15,0,8,0,85,1],
+ ["Vitrales de la plaza",0,230,23,2,14,0,65,1],
+ ["Cruce del pantano",6,145,14,1,2,0,100,1],
+ ["La subida de arena",4,160,16,0,12,0,65,1],
+ ["El taller de relojes",1,205,19,1,12,0,105,1],
+ ["Final de montaña",2,220,15,2,16,0,110,1],
+ ["El túnel de cobre",0,285,13,0,8,650,160,1],
+ ["Instrumentos de Ali",2,250,14,1,6,910,115,1],
+ ["Reto del acueducto",3,215,13,1,4,910,120,1],
+ ["Pasarela del bosque",1,230,12,1,9,910,135,1],
+ ["El puente del sol",5,235,13,2,13,1010,125,1],
+ ["Vuelo de cometas",4,235,16,0,7,700,120,1],
+ ["El festival del barro",6,180,17,2,2,850,100,1],
+ ["Piezas del cohete",0,295,16,1,15,780,140,1],
+ ["El paso del glaciar",1,135,12,2,9,925,90,1],
+ ["La copa de Santiago",2,230,13,1,18,940,120,1]
+]){
+ const [route,roll,grip,fav]=superficies[suelo];
+ const goal=['Recorre '+d+' m en '+t+' s '+['sin cajas.','con 1 caja.','con 2 cajas.'][load],
+  bridge?'Puente de hasta '+bridge+' kg.':'',max?'Llega a '+max+' km/h o menos.':'',seguro?'No patines.':''].filter(Boolean).join(' ');
+ stages.push({name,route,d,t,load,slope:cuesta/100,bridge:bridge||undefined,max,seguro,roll,grip,fav,goal,exacta:true})
+}
 const engines=[{f:2200,m:65,limit:34},{f:3700,m:135,limit:50},{f:5200,m:250,limit:65}];
 function specs(a,p){
 const e=engines[p[0]],m=510+e.m+15*p[1]+125*p[2],grip=a.grip[p[1]],cap=m*9.81*grip;
@@ -136,11 +212,13 @@ const dt=Math.min(.01,a.t-t);
 const F=b.maxForce*(1-Math.pow(v/b.e.limit,2));
 v=Math.max(0,v+dt*(F/b.m-9.81*(a.roll+a.slope)-.55*v*v/b.m));
 x+=dt*v;}
-return {...b,t,x,v,frames,win:x>=a.d&&p[2]>=a.load&&(!a.bridge||b.m<=a.bridge)};}
+const velocidad=Math.round(v*3.6);
+const error=p[2]<a.load||a.exacta&&p[2]!==a.load?'carga':b.m>a.bridge?'puente':a.seguro&&b.slip?'patina':x<a.d?'distancia':velocidad>a.max?'velocidad':'';
+return {...b,t,x,v,velocidad,frames,error,win:!error};}
 const $=id=>document.getElementById(id), q=sel=>document.querySelector(sel);
 const labels=[['Ligero','V6','Turbo'],['Lisas','Mixtas','Tacos'],['Sin cajas','1 caja','2 cajas']];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const groups=[...document.querySelectorAll('.options')],done=[false,false,false];
+const groups=[...document.querySelectorAll('.options')],done=Array(stages.length).fill(false);
 let stage=0,p=[0,0,0],running=false,frame=0,next=false,previous=null;
 function fit(){$('cabina').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')'}
 addEventListener('resize',fit);fit();
@@ -171,25 +249,49 @@ function feedback(title,msg,state=''){
 $('hint').className=state;q('#hint h3').textContent=title;q('#hint p').textContent=msg;
 }
 function setButton(txt,tem=false){$('go').textContent=txt;$('go').className=tem?'next':''}
+const ligas=["Arranque","Puentes","Curvas","Sin patinar","Gran final"];
 function nav(){
-[...q('nav').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===stage);b.className=done[i]?'ok':'';b.innerHTML='<i>'+(done[i]?'✓':i+1)+'</i>'+stages[i].name});
+ const inicio=Math.min(Math.floor(stage/3)*3,stages.length-3);
+ [...q('nav').children].forEach((btn,k)=>{
+  const i=inicio+k;
+  btn.innerHTML='<i>'+(done[i]?'✓':'☆')+'</i>'+(i+1);
+  btn.title='Prueba '+(i+1)+' · '+stages[i].name;
+  btn.setAttribute('aria-label',btn.title+(done[i]?'. Superada':''));
+  btn.className=done[i]?'ok':'';
+  btn.setAttribute('aria-pressed',i===stage);
+  btn.onclick=()=>change(i)
+ });
+ $('prueba').innerHTML=ligas.map((liga,g)=>'<optgroup label="'+liga+'">'+stages.slice(10*g,10*g+10).map((a,k)=>{
+  const i=g*10+k;
+  return '<option value="'+i+'">'+(done[i]?'✓ ':'')+(i+1)+' · '+(a.title||a.name)+'</option>'
+ }).join('')+'</optgroup>').join('');
+ $('prueba').value=stage;
+ $('level').textContent='Prueba '+(stage+1)+' / '+stages.length+' · '+ligas[Math.floor(stage/10)]
+}
+function siguiente(){
+ const i=done.indexOf(false,stage+1);
+ return i<0?done.indexOf(false):i
 }
 function prepare(){
 const a=stages[stage],b=specs(a,p);
 next=false;nav();renderCar();
-$('surface').textContent=a.route+'  ·  '+a.d+' m'+(a.slope?'  ·  Pendiente del 15 %':'');
-$('level').textContent='Prueba 0'+(stage+1)+' / 03';
-q('h2').textContent=['Carrera contra el reloj','Entrega en el puente','Rumbo al refugio'][stage];
+$('surface').textContent=a.route+'  ·  '+a.d+' m'+(a.slope?'  ·  Subida del '+Math.round(a.slope*100)+' %':'');
+$('senal').textContent=a.max?'Meta · hasta '+a.max+' km/h':a.bridge?'Puente · '+a.bridge+' kg':'Tiempo · '+a.t+' s';
+
+q('h2').textContent=['Carrera contra el reloj','Entrega en el puente','Rumbo al refugio'][stage]||a.name;
 $('goal').textContent=a.goal;
 $('mass').textContent=b.m+' kg';$('mass').className=b.m>a.bridge?'bad':'';
 $('load').textContent=p[2]*125+' kg';
-$('grip').textContent=b.grip>=.65?'Alto':b.grip>=.42?'Medio':'Bajo';
+$('grip').textContent=b.slip?'Patina':'Firme';$('grip').className=b.slip?'bad':'';
 groups.forEach((g,i)=>[...g.children].forEach((el,j)=>el.setAttribute('aria-pressed',p[i]===j)));
 groups[0].previousElementSibling.lastElementChild.textContent=b.e.f+' N';
-groups[1].previousElementSibling.lastElementChild.textContent=['Para asfalto','Para grava','Para tierra'][p[1]];
-['r1','r2','r3'].forEach((id,i)=>$(id).setAttribute('stop-color',[['#667979','#495f65','#314a53'],['#a39071','#867862','#615b50'],['#cb8e51','#ab693b','#7e4a32']][stage][i]));
+groups[1].previousElementSibling.lastElementChild.textContent=['Asfalto y pista','Grava y lluvia','Tierra y arena'][p[1]];
+['r1','r2','r3'].forEach((id,i)=>$(id).setAttribute('stop-color',[['#667979','#495f65','#314a53'],['#a39071','#867862','#615b50'],['#cb8e51','#ab693b','#7e4a32']][a.fav][i]));
 const tips=['La fuerza del motor se mide en N. Con el mismo peso, más fuerza te ayuda a acelerar.','Busca ruedas que se agarren a la grava. El motor más fuerte también es el que más pesa.','En una subida, las ruedas que patinan desperdician fuerza. Lleva solo la carga que necesitas.'];
-feedback(previous?'Prueba anterior · '+Math.floor(Math.min(previous.x,a.d))+' m':'Pista de taller',tips[stage]);
+feedback(previous?'Prueba anterior · '+Math.floor(Math.min(previous.x,a.d))+' m':'Pista de taller',tips[stage]||(a.seguro?'Busca agarre firme. Si patina, cambia las ruedas o baja la potencia del motor.':
+ a.max?'Mira el velocímetro al cruzar la meta. Con demasiada fuerza te pasarás del límite.':
+ a.bridge?'El peso total incluye motor, ruedas y cajas. Comprueba el peso antes de salir.':
+ 'Revisa las cajas del pedido. En '+a.route.toLowerCase()+' las ruedas de tipo '+labels[1][a.fav].toLowerCase()+' se agarran mejor.'));
 setButton('▶  Probar');
 paint(0,0,0,0);
 }
@@ -209,7 +311,7 @@ document.querySelectorAll('.spin').forEach(el=>el.setAttribute('transform','rota
 for(const [key,rate] of [['hill',1.8],['trees',4],['grain',16],['kerb',14],['dash',16]])$(key).setAttribute('patternTransform','translate('+(-x*rate)+' 0)');
 }
 function lock(flag){
-running=flag;
+running=flag;$('prueba').disabled=flag;
 document.querySelectorAll('nav button,.options button').forEach(btn=>btn.disabled=flag);
 }
 function change(i){
@@ -219,18 +321,24 @@ function judge(r,a){
 previous=r;
 if(r.win){
 done[stage]=true;nav();
-let title=done.every(Boolean)?'¡Tres pruebas superadas!':'¡Meta alcanzada!';
+let title=done.every(Boolean)?'¡50 pruebas superadas!':'¡Meta alcanzada!';
 const text=['Tu motor aceleró lo suficiente para llegar antes de que se acabara el tiempo.','Las ruedas mixtas agarraron la grava y el V6 mantuvo el peso dentro del límite.','Los tacos aprovecharon la fuerza del turbo. Con una sola caja venciste la pendiente.'][stage];
-feedback(title,text,'ok');
+feedback(title,text||'Llegaste en '+r.t.toFixed(2).replace('.',',')+' s a '+r.velocidad+' km/h. '+(a.seguro?'Las ruedas no patinaron.':a.bridge?'Tu auto pudo cruzar el puente.':'¡Completaste el recorrido!'),'ok');
 next=done.some(x=>!x);setButton(next?'Siguiente  →':'▶  Repetir',true);
 }else{
-let msg=p[2]<a.load?'Falta carga. Selecciona '+labels[2][a.load].toLowerCase()+' para cumplir el encargo.':r.m>a.bridge?'El auto pesa '+(r.m-a.bridge)+' kg de más para el puente. Conserva las cajas y cambia a un motor más ligero.':p[1]!==a.fav?'Las ruedas no aprovechan bien la fuerza. Prueba las '+labels[1][a.fav].toLowerCase()+' para esta pista.':p[2]>a.load?'Las cajas extra aumentan el peso y cuesta acelerar. Quita la carga que sobra.':'Te faltaron '+Math.max(1,Math.ceil(a.d-r.x))+' m. Un motor más fuerte puede ayudarte a acelerar más rápido.';
-feedback('Ajusta tu diseño',msg,'no');setButton('▶  Repetir');
+const msg={
+ carga:'El pedido debe ir '+['sin cajas','con una caja','con dos cajas'][a.load]+'. Cambia la carga antes de volver a salir.',
+ puente:'Sobran '+(r.m-a.bridge)+' kg para cruzar. Prueba un motor o unas ruedas más ligeras.',
+ patina:'Las ruedas patinan. Busca agarre firme con otras ruedas o baja la potencia.',
+ velocidad:'Llegaste a '+r.velocidad+' km/h. El límite es '+a.max+' km/h. Prueba un motor más liviano o cambia las ruedas.',
+ distancia:'Faltaron '+Math.ceil(a.d-r.x)+' m. '+(p[1]!==a.fav?'Prueba las ruedas de tipo '+labels[1][a.fav].toLowerCase()+' en esta pista.':p[2]>a.load?'Retira las cajas que sobran.':'Busca más fuerza sin exceder el peso permitido.')
+};
+feedback('Ajusta tu diseño',msg[r.error],'no');setButton('▶  Repetir');
 }
 }
 function run(){
 if(running){cancelAnimationFrame(frame);lock(false);prepare();return}
-if(next){change(done.findIndex(x=>!x));return}
+if(next){change(siguiente());return}
 const a=stages[stage],r=simulate(a,p);lock(true);setButton('■  Detener');
 feedback('En la pista',r.slip?'Las ruedas patinan al salir. Parte de la fuerza del motor se pierde.':'Mira el velocímetro y la distancia. El reloj de la prueba corre tres veces más rápido.');
 const start=performance.now();
@@ -241,9 +349,10 @@ paint(...r.frames[i],i);if(last)judge(r,a);else frame=requestAnimationFrame(tick
 }
 frame=requestAnimationFrame(tick);
 }
-stages.forEach((s,i)=>{const b=document.createElement('button');b.onclick=()=>change(i);q('nav').append(b)});
+for(let i=0;i<3;i++)q('nav').append(document.createElement('button'));
+$('prueba').onchange=()=>change(Number($('prueba').value));
 groups.forEach((el,i)=>labels[i].forEach((name,j)=>{let b=document.createElement('button');b.innerHTML=icon(i,j)+name;b.onclick=()=>{if(p[i]!==j){p[i]=j;prepare()}};el.append(b)}));
 $('again').onclick=()=>change(stage);
 $('go').onclick=run;
-prepare();
+change(Math.max(0,done.indexOf(false)));
 </script></body></html>

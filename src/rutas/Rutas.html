@@ -9,8 +9,30 @@ aside{padding:20px 21px;display:flex;flex-direction:column}aside small{color:#a1
 #edit{gap:8px;margin:5px 0 13px}#edit button{border:1px solid #c9b793;font-size:16px;flex:1;height:40px;border-radius:9px}#edit button:disabled{opacity:.5}aside button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(.97)}
 #tip{padding:12px 13px 10px;background:#e0edde;border-radius:12px;border-left:5px solid #38796a;flex:1;line-height:1.24;font-size:17px}#tip strong{font-size:19px;display:block;margin-bottom:4px}#tip.error{background:#ffe5c5;border-color:#cf4820}#tip.good{background:#ceedd5;border-color:#178262}
 #play{color:white;font-size:24px;min-height:63px;background:linear-gradient(#ed4f28,#c1371d);border-radius:13px;border:2px solid #9e341b;box-shadow:0 4px #862c19;margin-top:14px}#play.go{background:#167861;border-color:#135949;box-shadow:0 4px #154739}#reset{margin-top:11px;min-height:33px;font-size:17px}
+#ruta{background:#fff7da;color:#103947;border:2px solid #f6bd57;border-radius:11px;padding:9px;font:700 18px 'Trebuchet MS',sans-serif;width:338px;margin-left:18px}
+#tools button[hidden]{display:none}
+#tools.extra{grid-template-columns:repeat(3,1fr);gap:7px}
+#tools.extra button{height:66px;font-size:16px}
+#tools.extra svg{height:39px}
+#legend{gap:14px;font-size:15px}
+#legend svg{width:35px}
+#ayuda{color:#164854;background:#ffdf92;border-radius:8px;padding:7px 10px;font-weight:700;font-size:16px;float:right}
+#pistas{width:min(590px,94vw);border:4px solid #194552;border-radius:20px;background:#fff4d3;color:#173948;font:18px 'Trebuchet MS',sans-serif}
+#pistas::backdrop{background:#081c2fca}
+#pistas button{margin:13px auto 0;padding:11px 21px;background:#19615e;color:white;border-radius:12px}
+#reglas p{display:flex;align-items:center;gap:12px;margin:10px 0}
+#reglas svg{width:56px;flex:none}
+#tip{font-size:16px}
+#tip strong{font-size:18px}
+#goal{font-size:17px}
+#robot.salto svg{animation:saltarRuta .30s ease-in-out}
+#robot.enSalida svg{transform:translate(32px,-28px) scale(.43)}
+#robot.portal svg{animation:portalRuta .30s ease-out}
+@keyframes saltarRuta{50%{scale:1.25;translate:0 -25px}}
+@keyframes portalRuta{0%{scale:.12;opacity:.1}65%{scale:1.16}}
+@media(prefers-reduced-motion:reduce){#robot svg{animation:none!important}}
 </style></head><body>
-<div id="app"><header><a href="../Inicio.html">Volver al laboratorio</a><svg viewBox="0 0 50 50" width="50" height="50" stroke="#ffca72" stroke-width="4" fill="none"><path d="M5 39H29V13H46M39 5l8 8-8 8"/><rect x="4" y="16" width="16" height="16" rx="3"/><path d="M12 17v7"/></svg><div><small>Taller de Santiago</small><h1>Rutas de reparto</h1></div><nav aria-label="Elegir ruta"></nav></header>
+<div id="app"><header><a href="../Inicio.html">Volver al laboratorio</a><svg viewBox="0 0 50 50" width="50" height="50" stroke="#ffca72" stroke-width="4" fill="none"><path d="M5 39H29V13H46M39 5l8 8-8 8"/><rect x="4" y="16" width="16" height="16" rx="3"/><path d="M12 17v7"/></svg><div><small>Taller de Santiago</small><h1>Rutas de reparto</h1></div><nav aria-label="Elegir ruta"></nav><select id="ruta" aria-label="Todas las rutas"></select></header>
 <main><article><div class="title"><div id="name"></div><span id="count"></span></div>
 <div id="board"><svg id="vista" viewBox="0 0 872 500" aria-hidden="true"><defs>
 <pattern id="town" width="220" height="500" patternUnits="userSpaceOnUse"><path d="M0 500V398l62-31v32l54-36v47h16V282h21v132h12V350h40v60h15v90" fill="#428987"/><path d="M8 422h39m10 0h39m-88 23h39m10 0h39m116-64h-50" stroke="#9ad4bb" stroke-width="11"/></pattern>
@@ -18,15 +40,18 @@ aside{padding:20px 21px;display:flex;flex-direction:column}aside small{color:#a1
 </defs><circle cx="643" cy="91" r="62" fill="#ffeeba"/><path fill="#fff6d4" d="M20 110q13-24 44-20q24-49 63-15q28-3 41 19q26-3 44 16Zm330 68q16-26 59-18q31-45 71-9q28 0 39 27Zm336-68q9-22 39-24q29-39 63 0q47 2 56 24Z"/><path d="M0 338 121 234 169 266 245 170 409 363 517 295 594 327 736 225 872 328V500H0" fill="#6eb2a5"/><path d="M196 231l49-61 52 61-41-24-11 9-15-11Z" fill="#e1efd8"/><path d="M0 380Q85 302 328 326T872 346V500H0" fill="#74a88d"/><rect width="872" height="500" fill="url(#town)"/><rect width="872" height="500" fill="url(#rivets)"/></svg>
 <div id="robot"><svg viewBox="0 0 88 88" fill="#ef592c" stroke="#143544" stroke-width="3.2" stroke-linejoin="round"><path d="M44 19V6"/><circle cx="44" cy="6" r="4" fill="#ffd45c"/><rect x="23" y="47" width="43" height="28" rx="10"/><rect x="16" y="16" width="57" height="37" rx="13"/><path d="M16 30H9v11h7m57-11h7v11h-7" fill="#ffce67"/><path d="M25 24h39" stroke="#ff9f69" stroke-linecap="round"/><rect x="23" y="27" width="43" height="18" rx="8" fill="#123544"/><path d="M36 32v7m17-7v7" stroke="#95ffde" stroke-width="5" stroke-linecap="round"/><path d="M18 55q-10 5-2 12M69 56q10 3 4 11" fill="none" stroke-width="6"/><path fill="#fff7ce" d="M32 56h24v14H32zM32 56l12 9 12-9" stroke-width="2"/><rect x="23" y="72" width="42" height="12" rx="6" fill="#153745"/><circle cx="32" cy="78" r="4" fill="#f8d26c" stroke="none"/><circle cx="56" cy="78" r="4" fill="#f8d26c" stroke="none"/></svg></div>
 </div><footer id="legend"></footer></article>
-<aside><small id="index"></small><h2>Traza el recorrido</h2><p id="goal"></p><div id="tools"></div><div id="edit" class="row"><button id="erase">✕ Borrar pieza</button><button id="undo">↶ Deshacer</button></div>
+<aside><div><button id="ayuda">Cómo jugar</button><small id="index"></small></div><h2>Traza el recorrido</h2><p id="goal"></p><div id="tools"></div><div id="edit" class="row"><button id="erase">✕ Borrar pieza</button><button id="undo">↶ Deshacer</button></div>
 <div id="tip" role="status"><strong></strong><div></div></div><button id="play">▶ Probar ruta</button><button id="reset">↺ Reiniciar ruta</button></aside></main></div>
+<dialog id="pistas" aria-labelledby="reglasTitulo"><h2 id="reglasTitulo">Cómo hacer esta entrega</h2><div id="reglas"></div><button onclick="$('pistas').close()">Volver a la ruta</button></dialog>
+<script src="entregas.js"></script>
 <script>
 'use strict';
 const levels=[
 {name:'La primera entrega',start:32,end:23,boxes:[18],walls:[3,5,8,11,15,16,24,29,30,35,38]},
 {name:'Entre almacenes',start:24,end:15,boxes:[10,36],walls:[1,2,5,8,13,16,18,19,21,26,27,31,34]},
 {name:'La torre del puerto',start:32,end:7,boxes:[18,0,29],walls:[5,9,10,11,13,15,19,21,23,24,25,31,35,36,37,38]}];
-const directions={R:1,L:-1,U:-8,D:8},names={R:'Derecha',L:'Izquierda',U:'Subir',D:'Bajar',X:'Borrar'};
+if(typeof entregas!=='undefined')levels.push(...entregas);
+const directions={R:1,L:-1,U:-8,D:8},names={R:'Derecha',L:'Izquierda',U:'Subir',D:'Bajar',J:'Resorte',P:'Puente',X:'Borrar'};
 // La salida y la meta son fijas. Solo las demás casillas libres se pueden programar.
 function movimiento(a,i,d){
  if(a.walls.includes(i))return 'blocked';
@@ -37,25 +62,90 @@ function movimiento(a,i,d){
  if(j<0||j>=40||Math.abs(i%8-j%8)>1)return 'edge';
  return a.walls.includes(j)?'wall':j;
 }
+// Solo se completa una salida si el tablero deja un único camino, sin adivinar el plan del jugador.
+function salidaUnica(a){
+ const [entrada,salida]=a.portal;
+ const libres=Object.keys(directions).filter(d=>{
+  const j=movimiento(a,salida,d);
+  return typeof j==='number'&&j!==entrada&&j!==a.start
+ });
+ if(libres.length===1)return libres[0]
+}
 function plan(a,map){
-let i=a.start,path=[i],seen=new Set(),bags=new Set();
-function out(code){return {code,path,at:i,bags:bags.size}}
-while(true){
- if(seen.has(i))return out('loop');
- seen.add(i);
- if(a.boxes.includes(i))bags.add(i);
- if(i===a.end)return out(bags.size===a.boxes.length?'win':'miss');
- const j=movimiento(a,i,map[i]);
- if(typeof j!=='number')return out(j);
- i=j;path.push(j);
-}}
+ let i=a.start,dir='R',path=[i],seen=new Set(),bags=new Set();
+ const out=(code,mark=i)=>({code,path,at:i,bags:bags.size,mark});
+ while(true){
+  if(seen.has(i))return out('loop',path.at(-2));
+  seen.add(i);
+  if(a.boxes.includes(i)){
+   if(a.orden&&a.boxes[bags.size]!==i)return out('order',a.boxes[bags.size]);
+   bags.add(i)
+  }
+  if(i===a.end){
+   if(bags.size!==a.boxes.length)return out('miss');
+   // Los encargos con mecanismos se cumplen usándolos, incluso si existe un atajo.
+   const parada=[...a.portal||[],...a.llave||[],...a.salto||[],...a.puentes||[]].find(k=>!seen.has(k));
+   return parada==null?out('win'):out('skip',parada)
+  }
+  if(i===a.llave?.[1]&&!seen.has(a.llave[0]))return out('lock',a.llave[0]);
+  if(i===a.portal?.[0]){i=a.portal[1];path.push(i);continue}
+  const resorte=a.salto?.includes(i),hueco=a.puentes?.includes(i);
+  if(resorte&&map[i]!=='J')return out('jump');
+  if(hueco&&map[i]!=='P')return out('bridge');
+  if(i===a.portal?.[1]){
+   dir=map[i]||salidaUnica(a);
+   if(!dir)return out('portal')
+  }else if(!resorte&&!hueco)dir=i===a.start?'R':map[i];
+  let j=movimiento(a,i,dir);
+  if(resorte){
+   if(j!=='wall')return out('angle');
+   const medio=i+directions[dir];
+   j=medio+directions[dir];
+   if(j<0||j>=40||Math.abs(j%8-medio%8)>1||a.walls.includes(j))return out('angle')
+  }
+  if(typeof j!=='number')return out(j);
+  i=j;path.push(i)
+ }
+}
 const $=id=>document.getElementById(id),q=s=>document.querySelector(s);
 const orange='#fcad46',ink='#123745';
 function wrap(s){return '<svg viewBox="0 0 108 100" aria-hidden="true" stroke="#113746" stroke-linejoin="round" stroke-width="3.2">'+s+'</svg>'}
 const box='<g fill="#ffc35c"><path d="M18 34 53 18l37 16v37L54 89 18 71Z"/><path d="M54 51 90 34V71L54 89Z" fill="#cb7432"/><path d="M18 34 54 51V89L18 71Z" fill="#f0a344"/><path d="M31 28 43 22 79 39V56L68 61V44Z" fill="#fff0ae" stroke-width="2"/></g>';
 const wall='<rect x="5" y="5" width="98" height="90" rx="8" fill="#16414c"/><rect x="12" y="12" width="84" height="75" rx="4" fill="#265867"/><path d="M17 17 90 82M90 17 17 82" stroke="#10333e" stroke-width="15"/><path d="M17 17 90 82M90 17 17 82" stroke="#487581" stroke-width="8"/><path stroke="#edbe59" stroke-width="6" stroke-dasharray="8 7" d="M15 10h78M15 89h78"/>';
 const gate='<path fill="#17635d" d="M9 91V31Q9 11 28 11H80Q99 11 99 31V91Z"/><path fill="#103545" d="M22 89V46H86V89"/><path fill="#ffe3a3" d="M4 85H104V96H4Z"/><path d="M28 56H80M28 67H80" stroke="#337073" stroke-width="5"/><text x="54" y="36" text-anchor="middle" fill="#fff4c5" stroke="none" font-size="21" font-weight="bold">META</text>';
+const simbolos={
+ J:'<path d="M12 89H96L22 73L86 58L22 44L96 31H12" stroke="#21566b" stroke-width="9" fill="none"/><rect x="11" y="16" width="86" height="18" rx="7" fill="#ff8262"/>',
+ P:'<rect x="4" y="15" width="100" height="72" rx="10" fill="#124756"/><path d="M5 31H103M5 72H103" stroke="#ffd669" stroke-width="6"/>'+[15,36,57,78].map(x=>'<rect x="'+x+'" y="20" width="16" height="61" fill="#edac62" rx="4"/>').join(''),
+ in:'<ellipse cx="55" cy="51" rx="34" ry="45" fill="#482569"/><ellipse cx="55" cy="51" rx="24" ry="35" stroke="#d39df8" fill="none" stroke-width="7"/><path d="M2 42H39V27L63 51 39 75V59H2Z" fill="#ffdf73"/>',
+ out:'<circle cx="54" cy="50" r="46" fill="#123849"/><circle cx="54" cy="50" r="39" fill="#2f2352" stroke="#73f3c5" stroke-width="8"/><circle cx="54" cy="50" r="32" stroke="#c399ff" fill="none"/>',
+ key:'<path fill="#ffd24e" fill-rule="evenodd" d="M27 61L57 31a23 23 0 1 1 17 17L47 75H34V89H12V70ZM82 24a6 6 0 1 0 1 1Z"/>',
+ lock:'<path d="M31 48V29a23 23 0 1 1 46 0V48" fill="none" stroke-width="9"/><rect x="19" y="39" width="70" height="53" rx="9" fill="#ffd24e"/><circle cx="54" cy="59" r="9"/><path d="M54 63V79" stroke-width="7"/>'
+};
+const etiquetas={in:'Entrada al portal',out:'Salida del portal',key:'Llave',lock:'Puerta',J:'Zona de salto',P:'Hueco del puente'};
+function objeto(i){
+ if(a.portal?.includes(i))return i===a.portal[0]?'in':'out';
+ if(a.llave?.includes(i))return i===a.llave[0]?'key':'lock';
+ if(a.salto?.includes(i))return 'J';
+ if(a.puentes?.includes(i))return 'P'
+}
+function dibujoSalida(d){
+ return simbolos.out+(d
+  ?'<path transform="rotate('+({R:0,L:180,U:-90,D:90}[d])+' 54 50)" fill="#abffdf" stroke="#11614e" stroke-width="2" d="M27 41H54V25L82 50 54 75V59H27Z"/>'
+  :'<text x="54" y="68" text-anchor="middle" font-size="51" font-weight="bold" fill="#fff6ca" stroke="none">?</text>')
+}
+function reglas(){
+ const lineas=[];
+ if(a.orden)lineas.push('Recoge las cajas en orden, desde la 1.');
+ if(a.llave)lineas.push('Pasa por la llave antes de la puerta. Pon flechas en ambas.');
+ if(a.portal)lineas.push(map[a.portal[1]]||salidaUnica(a)
+  ?'Entra por el portal amarillo. El robot sigue la flecha verde al salir.'
+  :'Entra por el portal amarillo. Pon una flecha sobre el signo ? del portal verde.');
+ if(a.salto)lineas.push('Coloca el resorte sobre su silueta. Salta un bloque en línea recta.');
+ if(a.puentes)lineas.push('Pon un puente en cada hueco. El robot lo cruza sin girar.');
+ return lineas
+}
 function part(d){
+if(d==='J'||d==='P')return simbolos[d];
 if(!d)return '';
 let hor=d==='R'||d==='L';
 let angle={R:0,L:180,U:-90,D:90}[d];
@@ -68,7 +158,13 @@ function tip(t,b,c=''){$('tip').className=c;q('#tip strong').textContent=t;q('#t
 const speed=matchMedia('(prefers-reduced-motion: reduce)').matches?170:310;
 function move(i,animate=false){robot.style.transition=animate&&speed===310?'transform .28s linear':'none';robot.style.transform='translate('+(i%8*109+13)+'px,'+(Math.floor(i/8)*100+4)+'px)'}
 function bar(){
-[...q('nav').children].forEach((btn,i)=>{btn.disabled=run;btn.className=i===level?'selected':'';btn.innerHTML='<b>'+(stars.has(i)?'✓':i+1)+'</b> Ruta '+(i+1);btn.setAttribute('aria-pressed',i===level)});
+$('ruta').disabled=run;$('ruta').value=level;
+const inicio=Math.min(Math.floor(level/3)*3,levels.length-3);
+[...q('nav').children].forEach((btn,k)=>{
+ const i=inicio+k;btn.disabled=run;btn.className=i===level?'selected':'';
+ btn.innerHTML='<b>'+(stars.has(i)?'✓':i+1)+'</b> Ruta '+(i+1);
+ btn.setAttribute('aria-pressed',i===level);btn.onclick=()=>{if(!run&&i!==level)init(i)}
+});
 [...$('tools').children,$('erase')].forEach(b=>{b.disabled=run;b.className=tool===b.value?'active':'';b.setAttribute('aria-pressed',tool===b.value)});
 $('undo').disabled=!hist.length||run;
 $('count').textContent='Paquetes recogidos · '+taken.size+' de '+a.boxes.length;
@@ -78,32 +174,58 @@ $('play').className=next>=0?'go':'';
 }
 function tile(i){
 let b=tiles[i],w=a.walls.includes(i),end=i===a.end,start=i===a.start,has=a.boxes.includes(i)&&!taken.has(i);
-b.disabled=run||start||end||w;
+const especial=objeto(i),auto=especial==='out'&&!map[i]&&salidaUnica(a);
+b.disabled=run||start||end||w||especial==='in';
 let s=w?wall:end?gate:start?'<path d="M9 86H88V79L105 90 88 99V94H9Z" fill="#ffdb76" stroke-width="2"/>':part(map[i]);
 if(has)s+=map[i]?'<g transform="translate(66 -7) scale(.46)">'+box+'</g>':box;
+if(has&&a.orden)s+='<circle cx="20" cy="20" r="17" fill="#8d341a"/><text x="20" y="28" fill="#fff" text-anchor="middle" stroke="none" font-size="24" font-weight="bold">'+(a.boxes.indexOf(i)+1)+'</text>';
+if(especial){
+ const material=['P','J'].includes(especial);
+ if(material&&!map[i])s='<rect x="4" y="4" width="100" height="92" rx="10" stroke-dasharray="8 5" fill="#113949"/><g opacity=".58">'+simbolos[especial]+'</g>';
+ else if(especial==='out')s=dibujoSalida(map[i]||auto);
+ else if(!material)s+=map[i]?'<g transform="translate(53 0) scale(.52)">'+simbolos[especial]+'</g>':simbolos[especial]
+}
 b.innerHTML=s?wrap(s):'';
-b.setAttribute('aria-label','Fila '+(Math.floor(i/8)+1)+', columna '+(i%8+1)+'. '+(w?'Obstáculo':end?'Meta':start?'Salida hacia la derecha':(has?'Paquete. ':'')+(names[map[i]]||'Vacía')));
+b.setAttribute('aria-label','Fila '+(Math.floor(i/8)+1)+', columna '+(i%8+1)+'. '+(w?'Obstáculo':end?'Meta':start?'Salida hacia la derecha':(has?'Paquete '+(a.orden?a.boxes.indexOf(i)+1:'')+'. ':'')+(especial?etiquetas[especial]+'. ':'')+(auto?'Flecha automática. '+names[auto]:names[map[i]]||(especial==='out'?'Elige una flecha':especial==='in'?'Viaje automático':'Vacía'))));
 }
 function redraw(){
 bar();tiles.forEach((b,i)=>{b.className='tile';tile(i)});
 }
 function edit(){
-clearTimeout(timer);run=false;next=-1;taken.clear();move(a.start);redraw();
+clearTimeout(timer);run=false;next=-1;taken.clear();robot.className="";move(a.start);redraw();
+if(reglas().length)return tip("Visita todas las marcas",reglas().length<3?reglas().join(" "):"Entra en Cómo jugar para ver los mecanismos. Recorre todos y entrega cada paquete.");
 tip('El robot sale hacia la derecha','Elige una cinta o un ascensor. Pulsa en la cuadrícula para colocarlo, también en las casillas con paquetes.');
 }
 function choose(v){if(run||!Object.hasOwn(names,v))return;tool=v;bar()}
 function place(i){
 if(run||!tiles[i]||tiles[i].disabled)return;
 let v=tool==='X'?undefined:tool;
+const tipo=objeto(i);
+if(v&&((v==='P'||v==='J')&&v!==tipo||(tipo==='P'||tipo==='J')&&v!==tipo)){
+ const pieza=tipo==='J'||tipo==='P'?tipo:v;
+ tip('Busca la silueta de '+names[pieza].toLowerCase(),pieza==='P'?'Usa Puente en un hueco oscuro para cruzar sin girar.':'Coloca Resorte sobre el dibujo del resorte. Entra apuntando hacia el bloque.','error');return
+}
 if(map[i]===v)return;
 hist.push({...map});if(v)map[i]=v;else delete map[i];edit();
 }
 function init(n){
-level=n;a=levels[n];map={};hist=[];tool='R';
-$('index').textContent='Ruta 0'+(n+1)+' / 03';$('name').textContent=a.name;
-$('goal').textContent=['Recoge el paquete y llega a la meta sin chocar con los bloques.','Recoge los dos paquetes. Usa los ascensores para cambiar de piso.','Pasa por los tres paquetes antes de entrar en la meta.'][n];edit();
+if(!levels[n])return;level=n;a=levels[n];map={};hist=[];tool='R';
+$('index').textContent='Ruta '+String(n+1).padStart(2,'0')+' / '+levels.length;$('name').textContent=a.name;
+$('goal').textContent=a.goal||['Recoge el paquete y llega a la meta sin chocar con los bloques.','Recoge los dos paquetes. Usa los ascensores para cambiar de piso.','Pasa por los tres paquetes antes de entrar en la meta.'][n];
+$('tools').className=a.salto||a.puentes?'extra':'';
+for(const b of $('tools').children)b.hidden=b.value==='P'?!a.puentes:b.value==='J'?!a.salto:false;
+const iconos=[['in','Portal'],['key','Llave'],['lock','Puerta'],['J','Resorte'],['P','Puente']].filter(([k])=>({in:a.portal,key:a.llave,lock:a.llave,J:a.salto,P:a.puentes})[k]);
+$('legend').innerHTML=(iconos.length?iconos.map(([k,l])=>'<div>'+wrap(simbolos[k])+l+'</div>').join(''):leyenda)+'<span id="counter"></span>';
+edit();
 }
 const errors={
+portal:['Elige cómo salir del portal','Elige una flecha y colócala sobre el signo ? de la salida verde.'],
+lock:['La puerta está cerrada','Primero recoge la llave marcada. Pon una flecha sobre ella para seguir.'],
+order:['Revisa los números','Pasa primero por la caja marcada en rojo.'],
+bridge:['Falta un puente','Pon Puente en el hueco. El robot sigue en línea recta.'],
+jump:['Falta el resorte','Elige Resorte y colócalo sobre su silueta.'],
+angle:['Cambia la entrada','Llega al resorte mirando hacia un bloque. El robot debe aterrizar al otro lado.'],
+skip:['Falta una parada','El robot debe pasar por el mecanismo marcado en rojo antes de entregar la carga.'],
 empty:['Falta una pieza','La casilla marcada está vacía. Pon una cinta o un ascensor para seguir.'],
 wall:['Camino bloqueado','La flecha apunta a un bloque de metal. Cambia el rumbo en la casilla marcada.'],
 loop:['Estamos dando vueltas','El robot regresó a una casilla que ya visitó. Cambia la última flecha, marcada en rojo.'],
@@ -116,15 +238,22 @@ taken.clear();run=true;move(a.start);redraw();tip('Robot en marcha','Sigue el re
 function step(){
 const i=r.path[j];tiles[i].classList.add('visited');
 if(a.boxes.includes(i)){taken.add(i);tile(i);bar()}
-if(++j<r.path.length){move(r.path[j],true);timer=setTimeout(step,speed);return}
-run=false;tiles.forEach((_,idx)=>tile(idx));
+if(++j<r.path.length){
+ const portal=i===a.portal?.[0],salto=a.salto?.includes(i);
+ robot.className=portal?'portal':salto?'salto':'';
+ if(portal||salto||a.llave?.includes(i)||a.puentes?.includes(i))parent.efecto?.('pieza');
+ move(r.path[j],!portal);timer=setTimeout(step,speed);return
+}
+run=false;
+robot.className=r.at===a.portal?.[1]?'enSalida':'';
+tiles.forEach((_,idx)=>tile(idx));
 if(r.code==='win'){
-stars.add(level);next=levels.findIndex((_,k)=>!stars.has(k));
+stars.add(level);opciones();next=levels.findIndex((_,k)=>!stars.has(k));
 const pasos=r.path.length-1;
-const reto=pasos===[9,15,21][level]?'¡Es la ruta más corta posible!':'Intenta llegar en menos pasos.';
-tip(stars.size===3?'¡Las tres rutas completas!':'¡Entrega completada!','Tu robot recogió toda la carga en '+pasos+' pasos. '+reto,'good');
+const reto=level>2?'¡Llegaron todos los paquetes!':pasos===[9,15,21][level]?'¡Es la ruta más corta posible!':'Intenta llegar en menos pasos.';
+tip(stars.size===levels.length?'¡Completaste todas las rutas!':'¡Entrega completada!','Tu robot recogió toda la carga en '+pasos+' pasos. '+reto,'good');
 }else{
-const mark=r.code==='miss'?a.boxes.filter(n=>!taken.has(n)):[r.code==='loop'?r.path[r.path.length-2]:i];
+const mark=r.code==='miss'?a.boxes.filter(n=>!taken.has(n)):[r.mark];
 mark.forEach(n=>tiles[n].classList.add('bad'));
 if(r.code==='miss'&&mark.length>1)tip('Faltan '+mark.length+' paquetes',errors.miss[1],'error');
 else tip(...errors[r.code],'error');
@@ -133,12 +262,24 @@ bar();
 }
 timer=setTimeout(step,230);
 }
-levels.forEach((_,n)=>{let b=document.createElement('button');b.onclick=()=>{if(!run&&n!==level)init(n)};q('nav').append(b)});
+function opciones(){
+ $('ruta').innerHTML=levels.map(({name},i)=>'<option value="'+i+'">'+(stars.has(i)?'✓ ':'')+(i+1)+' · '+name+'</option>').join('');
+ $('ruta').value=level
+}
+opciones();$('ruta').onchange=()=>{if(!run)init(Number($('ruta').value))};
+$('ayuda').onclick=()=>{
+ const marcas=[a.orden&&box,a.llave&&simbolos.key,a.portal&&dibujoSalida(map[a.portal[1]]||salidaUnica(a)),a.salto&&simbolos.J,a.puentes&&simbolos.P].filter(Boolean);
+ $('reglas').innerHTML='<p>'+wrap(part('R'))+'El robot sale hacia la derecha. Pon flechas en su camino, incluso en las cajas. Cada flecha dice cómo salir de esa casilla.</p>'+
+  reglas().map((t,i)=>'<p>'+wrap(marcas[i])+t+'</p>').join('')+
+  '<p>'+wrap(gate)+'Recoge todos los paquetes y usa todos los mecanismos antes de llegar a la meta. No pases dos veces por la misma casilla.</p>';
+ $('pistas').showModal()
+};
+for(let k=0;k<3;k++)q('nav').append(document.createElement('button'));
 for(let i=0;i<40;i++){let b=document.createElement('button');tiles.push(b);b.onclick=()=>place(i);$('board').insertBefore(b,robot)}
-for(let d of ['R','L','U','D']){let b=document.createElement('button');b.value=d;b.onclick=()=>choose(d);b.innerHTML=wrap(part(d))+names[d];$('tools').append(b)}
-$('legend').innerHTML='<div>'+wrap(box)+'Paquete</div><div>'+wrap(wall)+'Bloque</div><div>'+wrap(part('R'))+'Cinta</div><div>'+wrap(part('U'))+'Ascensor</div><span id="counter"></span>';
+for(let d of ['R','L','U','D','J','P']){let b=document.createElement('button');b.value=d;b.onclick=()=>choose(d);b.innerHTML=wrap(part(d))+names[d];$('tools').append(b)}
+const leyenda='<div>'+wrap(box)+'Paquete</div><div>'+wrap(wall)+'Bloque</div><div>'+wrap(part('R'))+'Cinta</div><div>'+wrap(part('U'))+'Ascensor</div>';
 $('erase').value='X';$('erase').onclick=()=>choose('X');
 $('undo').onclick=()=>{if(hist.length&&!run){map=hist.pop();edit()}};
 $('reset').onclick=()=>init(level);$('play').onclick=play;
-init(0);
+init(Math.max(0,levels.findIndex((_,k)=>!stars.has(k))));
 </script></body></html>

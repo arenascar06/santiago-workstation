@@ -6,7 +6,8 @@ function jugarReto(id){
  if(!e||!e.datos)return mapaLibro();
  actualLibro=e;historialEdicion=[];victoria=false;ejemploLibro=false;
  partida.ultimo=id;partida.vista='reto';guardarHistoria();
- const b=bancoDe(id);
+ const b=bancoDe(id),cap=capitulosLibro[Math.min(11,resumenLibro().capitulos)];
+ const puesto=libro.elecciones[cap.id].bancos.indexOf(b.id),tarea=puesto<0?'':rutaLibro[cap.id][2+puesto];
  pagina(`<div class="retoLibro"><section class="papel"><div class="renglon"><span class="etiqueta">${estacionDe(id).sitio}　·　${esc(b.nombre)}　·　${id}</span><button onclick="listaRetos('${b.id}')">Otros retos</button></div>
  <h2>${esc(e.nombre)}</h2><p class="consigna">${esc(e.consigna)}</p>
  <div id="mesaHistoria"></div>
@@ -15,13 +16,13 @@ function jugarReto(id){
  <button id="limpiarLibro" data-sonido="pieza" onclick="poner({})">Reiniciar</button>
  <button id="revisarLibro" onclick="orientarReto()">¿Qué me falta?</button></div>
  </section>
- <aside class="panelLibro"><div id="guiaReto"><div id="arteReto"></div><p class="accion">${esc(b.accion)}</p>
+ <aside class="panelLibro"><div id="guiaReto"><div id="arteReto"></div>${tarea?`<p class="encargoReto"><b>Capítulo ${libro.elecciones[cap.id].orden}.</b> ${esc(tarea)}</p>`:'' }<p class="accion">${esc(b.accion)}</p>
  <details><summary>Reglas y meta</summary><p>${esc(b.regla)}</p></details>
  <div class="corte"></div><button id="pistaReto" data-sonido="pista" onclick="pedirPista()">Ver pista</button>
  <button id="muestraReto" data-sonido="enlace" onclick="alternarEjemplo()">Ver un ejemplo</button>
  <p id="pistaTexto" aria-live="polite"></p></div>
  <div id="veredicto" role="status"></div>
- <button onclick="capituloVista()">Volver a mi misión</button>
+ <button id="regresarCapitulo" onclick="capituloVista()">Volver a mi misión</button>
  </aside></div>`);
  dibujarEdicion()
 }
@@ -34,7 +35,8 @@ function respuestaVisualLibro(estado,antes){
  if(!area||typeof miniaturaLibro!=='function')return;
  const serie=libro.series.find(s=>s.retos.includes(actualLibro.id));
  const rotulo=ejemploLibro?'Ejemplo':serie.fase+' · '+(serie.retos.indexOf(actualLibro.id)+1)+'/5';
- area.innerHTML=miniaturaLibro(actualLibro,'mesa',estado)+'<div><span class="etiqueta">Cómo jugar</span><strong>'+esc(rotulo)+'</strong></div>';
+ const dibujo=actualLibro.id.startsWith('A02')&&typeof tiMiniatura==='function'?tiMiniatura(actualLibro,estado):miniaturaLibro(actualLibro,'mesa',estado);
+ area.innerHTML=dibujo+'<div><span class="etiqueta">Cómo jugar</span><strong>'+esc(rotulo)+'</strong></div>';
  // Señala el efecto de la elección en la mesa, sin mover controles bajo la pluma.
  if(!antes.length)return;
  for(const [i,[b,valor]] of camposLibro().entries()){
@@ -106,12 +108,19 @@ function celebrarReto(){
  const otros=b.escenarios.filter(e=>!partida.ganados.includes(e.id));
  const proximo=otros.find(e=>e.id>id)||otros[0];
  const cap=capitulosLibro[Math.min(11,cambios.capitulos)],q=libro.elecciones[cap.id];
- const pendiente=q.bancos.find(k=>!cambios.conteo[k]);
+ const pendiente=q.bancos.find(k=>!cambios.conteo[k]),paso=q.bancos.indexOf(b.id);
+ const ruta=rutaLibro[cap.id],sigue=paso<0?'':pendiente?ruta[2+q.bancos.indexOf(pendiente)]:ruta[1];
+ const cierre=cambios.capitulos===12;
+ const destino=paso<0?'capituloVista()':pendiente?`jugarReto('${siguienteJuego(pendiente)}')`:'capituloVista()';
+ const accion=paso<0?(cierre?'Ver el final':'Volver al cuento'):pendiente?irATaller(pendiente):'Elegir qué pasa';
  partida.vista='capitulo';const guardada=guardarHistoria();
  elem('guiaReto').hidden=true;
+ elem('regresarCapitulo').hidden=paso<0||!pendiente;
  elem('controlesReto').hidden=true;elem('mesaHistoria').inert=true;
- elem('veredicto').innerHTML=`<div class="ganaste"><h2>¡Lo lograste!</h2><p>${repetido?(guardada?'Ya habías ganado este reto. Tu nueva versión quedó guardada.':'Tu nueva versión solo durará esta sesión.'):'+'+(cambios.puntos-previo.puntos)+' puntos'}</p>${premios.map(p=>`<p>${esc(p)}</p>`).join('')}${nuevas.map(s=>`<button onclick="escucharPostal('${s}')">▷ Oír postal</button>`).join('')}
- <button class="primario" id="avanzarReto" data-sonido="enlace" onclick="${pendiente?`jugarReto('${siguienteJuego(pendiente)}')`:'capituloVista()'}">${pendiente?'Ir a '+estacionDe(pendiente).sitio:'Seguir la historia'} →</button>
+ elem('veredicto').innerHTML=`<div class="ganaste"><h2>¡Lo lograste!</h2>
+ ${paso<0?'':`<p>${esc(ruta[4+paso])}</p><b>${esc(sigue)}</b>`}
+ <button class="primario" id="avanzarReto" data-sonido="enlace" onclick="${destino}">${accion} →</button>
+ <p>${repetido?(guardada?'Ya habías ganado este reto. Tu nueva versión quedó guardada.':'Tu nueva versión solo durará esta sesión.'):'+'+(cambios.puntos-previo.puntos)+' puntos'}</p>${premios.map(p=>`<p>${esc(p)}</p>`).join('')}${nuevas.map(s=>`<button onclick="escucharPostal('${s}')">▷ Oír postal</button>`).join('')}
  ${proximo?`<button onclick="jugarReto('${proximo.id}')">Otro reto de este juego</button>`:''}
  <button onclick="jugarReto('${id}')">Probar otra idea</button></div>`;
  if(nuevas.length)escucharPostal(nuevas[0]);

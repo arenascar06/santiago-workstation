@@ -1,6 +1,6 @@
 /* Ejecutar con node circuitos/pruebas.cjs desde desarrollo. */
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'index.html'),'utf8').split('<script>')[1].split('</script>')[0];
+const src=fs.readFileSync(path.join(__dirname,'sensores.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'index.html'),'utf8').split('<script>')[1].split('</script>')[0];
 const memory={},awards=[],photos=[],elements={},tickers=new Map();
 const el=id=>elements[id]??={style:{},querySelector:q=>q==='[data-spin]'?null:{focus(){}}};
 let time=0,blocked=false,exits=0,keydown;
@@ -12,7 +12,7 @@ const context={
   setItem:(k,v)=>{if(blocked)throw Error('cuota');memory[k]=v;}
  },
  document:{getElementById:el},
- parent:{progress:id=>{assert.equal(id,7);return Array(10).fill(false);},award:(n,i)=>awards.push([n,i]),
+ parent:{progress:id=>{assert.equal(id,7);return Array(50).fill(false);},award:(n,i)=>awards.push([n,i]),
   photo:(name,svg)=>{photos.push(svg);return true;},home:()=>exits++},
  setTimeout:(fn,ms)=>{if(ms===850)tickers.set(++time,fn);return time;},clearTimeout:k=>tickers.delete(k)
 };
@@ -45,6 +45,9 @@ assert.equal(run('mode'),'win');assert.equal(awards.length,0);
 click('reset');assert.equal(run('current()[0]'),-1);click('example');
 assert.equal(run('practice'),null);assert.equal(run('designs[0][0]'),-1);
 const solutions=[[1,2,0],[1,2,1],[0,1,2],[2,0,1],[1,0,2],[1,0,2],[1,0,1],[0,0,2],[2,0,0],[0,1,1,1]];
+// Una solución independiente por encargo comprueba las salidas en todos sus pasos.
+solutions.push(...'021 210 121 220 101 120 010 112 100 011 012 122 201 002 212 001 022 110 200 020 0020 1022 1002 1221 0120 2211 0202 1010 2122 1101 1200 2221 1102 2112 1012 2002 2101 0010 2021 2210'.split(' ').map(s=>[...s].map(Number)));
+assert.equal(run('missions.length'),50);
 function click(id,dataset){
  el(id).onclick({target:{closest:()=>({dataset})}});
 }
@@ -97,9 +100,9 @@ for(const [i,answer] of solutions.entries()){
  click('run');advance();click('run');click('run');finish();
  assert.equal(run('mode'),'win');assert.deepEqual(awards[i],[7,i]);
  click('run');finish();assert.equal(awards.length,i+1);
- click('next');assert.equal(run('level'),(i+1)%10);
+ click('next');assert.equal(run('level'),(i+1)%50);
 }
-assert.deepEqual([complete,incomplete,winning],[324,508,10]);
+assert.deepEqual([complete,incomplete,winning],[2484,4748,50]);
 click('levels',{level:4});click('example');click('parts',{slot:0,choice:0});click('example');
 assert.equal(run('level'),4);assert.equal(run('JSON.stringify(designs)'),JSON.stringify(solutions));
 assert.equal(run('JSON.stringify(load())'),JSON.stringify(solutions));
@@ -109,5 +112,5 @@ memory[run('key')]='[[false,0,9]]';assert.equal(run('JSON.stringify(load()[0])')
 memory[run('key')]='{';assert.equal(run('load()[0][1]'),-1);
 blocked=true;assert.equal(run('load()[0][0]'),-1);click('reset');assert.equal(el('toast').hidden,false);
 click('home');keydown({key:'Escape'});assert.equal(exits,2);
-console.log('Aparatos · 324 montajes completos, 508 incompletos y 10 soluciones, 93 piezas ilustradas. Pausa, rutas, fotos, cambios y persistencia correctos en DOM simulado.');
+console.log('Aparatos · 2484 montajes completos, 4748 incompletos y 50 soluciones. Pausa, rutas, fotos, cambios y persistencia correctos en DOM simulado.');
 

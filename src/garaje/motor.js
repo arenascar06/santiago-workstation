@@ -38,7 +38,9 @@ const misiones=[
 // El ejemplo orienta el montaje. La meta se evalúa sobre el recorrido real.
 function encargoGaraje(titulo,pedido,zona,condiciones,meta,piezas){
  const ejemplo={...baseAuto,...piezas,traseras:piezas.ruedas??baseAuto.traseras};
- const objetivo=meta.kmh?'Alcanza '+meta.kmh+' km/h.':meta.seg?'Llega en '+meta.seg+' s o menos.':'Gasta hasta '+meta.litros.toFixed(2).replace('.',',')+' L.';
+ const marca=meta.kmh?'Alcanza '+meta.kmh+' km/h':meta.seg?'Llega en '+meta.seg+' s o menos':'';
+ const ahorro=meta.litros?'Gasta hasta '+meta.litros.toFixed(2).replace('.',',')+' L':'';
+ const objetivo=[marca,ahorro].filter(Boolean).join('. ')+'.';
  misiones.push({titulo,texto:pedido+' '+objetivo,zonas:[zona],condiciones,meta,ejemplo});
 }
 encargoGaraje('Dúo del muelle','Transporta al fotógrafo y su cámara.',1,
@@ -71,7 +73,71 @@ encargoGaraje('Desvío por el bosque','Ahorra combustible con el volquete lleno.
  {carga:4,cabina:2,extra:0},{litros:15},{chasis:3,cabina:2,ruedas:3,carga:4,motor:3,cambio:1,extra:0,tanque:2});
 encargoGaraje('Turno de madrugada','Transporta roca antes de que salga el sol.',5,
  {carga:4,extra:3,cabina:3},{seg:73},{chasis:3,cabina:3,ruedas:3,carga:4,motor:3,cambio:2,extra:3,tanque:2});
+encargoGaraje('Pan recién hecho','Lleva a dos panaderos antes del desayuno.',5,
+ {cabina:1,motor:0,ruedas:1},{seg:40},{cabina:1,motor:0,ruedas:1,extra:0,tanque:2});
+encargoGaraje('Ronda escolar','Lleva a seis personas al museo del puerto.',1,
+ {plazas:6,chasis:1},{kmh:202},{chasis:1,cabina:2,carga:1,extra:3,cambio:2});
+encargoGaraje('Noche en la sierra','Abre paso al equipo médico con la baliza.',3,
+ {cabina:3,extra:3,chasis:0},{kmh:220},{cabina:3,ruedas:1,extra:3,tanque:0});
+encargoGaraje('Rescate en la nieve','Lleva al equipo de rescate con su equipaje.',4,
+ {carga:1,cabina:3,extra:0},{seg:25},{cabina:3,ruedas:2,carga:1,extra:0,tanque:2});
+encargoGaraje('Rocas sueltas','Protege a tres geólogos de las rocas.',6,
+ {cabina:2,extra:2,chasis:1},{seg:21},{chasis:1,cabina:2,motor:2,ruedas:1,extra:2,tanque:0,cambio:2});
+encargoGaraje('Limonada helada','Lleva jugo a los puestos de la feria.',1,
+ {carga:3,cabina:0,extra:0},{litros:1.15},{chasis:2,motor:2,ruedas:1,carga:3,extra:0,tanque:0});
+encargoGaraje('Puente de hielo','Remolca un auto atrapado en la nieve.',4,
+ {carga:2,cabina:1,extra:3},{seg:30},{chasis:2,cabina:1,motor:2,ruedas:1,carga:2,extra:3,tanque:0});
+encargoGaraje('Canasta de dulces','Entrega caramelos a los excursionistas.',2,
+ {carga:5,cabina:2,cambio:1},{seg:41},{chasis:3,cabina:2,motor:3,ruedas:3,carga:5,extra:0});
+encargoGaraje('Un gran desvío','Lleva piedra para abrir un camino.',3,
+ {carga:4,cabina:0,extra:2},{litros:26.36},{chasis:3,motor:3,ruedas:3,carga:4,extra:2});
+encargoGaraje('Camión de auxilio','Remolca un auto al taller del valle.',5,
+ {carga:2,cabina:3,ruedas:1},{kmh:146},{chasis:2,cabina:3,motor:2,ruedas:1,carga:2,extra:0,tanque:0,cambio:2});
+encargoGaraje('Relevo bajo cero','Sube a los cuatro jueces y sus maletas.',4,
+ {carga:1,cabina:0,extra:3},{litros:0.14},{motor:0,carga:1,extra:3,cambio:0});
+encargoGaraje('Jugo de montaña','Protege la cisterna de las rocas.',6,
+ {carga:3,extra:2,cabina:1},{seg:29},{chasis:3,cabina:1,motor:3,ruedas:3,carga:3,extra:2,tanque:0,cambio:2});
+encargoGaraje('La regata','Transporta a dos pilotos al muelle.',1,
+ {cabina:1,cambio:2,extra:1},{kmh:220},{cabina:1,carga:1,cambio:2});
+encargoGaraje('Rampa del mirador','Sube la grúa con tres mecánicos.',3,
+ {carga:2,cabina:2,cambio:0},{seg:61},{chasis:2,cabina:2,motor:2,ruedas:1,carga:2,extra:0,tanque:0,cambio:0});
+encargoGaraje('Dulces al valle','Guía al convoy con la luz de tu camión.',5,
+ {carga:5,extra:3,cabina:0},{litros:2.39},{chasis:2,motor:2,ruedas:2,carga:5,extra:3,cambio:0});
+encargoGaraje('Entrega en silencio','Dos observadores viajan al bosque.',2,
+ {motor:0,cabina:1,extra:0},{seg:28,litros:0.15},{cabina:1,motor:0,extra:0});
+encargoGaraje('Rally del hielo','Sigue las huellas hasta el refugio.',4,
+ {chasis:0,cabina:0,extra:1},{kmh:94,litros:0.1},{motor:0,tanque:0,cambio:0});
+encargoGaraje('La ruta del jugo','Lleva la cisterna a la cumbre.',3,
+ {carga:3,cabina:2,tanque:0},{seg:53,litros:1.96},{chasis:2,cabina:2,motor:2,ruedas:1,carga:3,tanque:0});
+encargoGaraje('Torre de roca','Lleva piedra al nuevo faro del puerto.',1,
+ {carga:4,extra:0},{seg:52,litros:12.44},{chasis:3,motor:3,ruedas:3,carga:4,extra:0,cambio:2});
+encargoGaraje('La cueva dorada','Lleva a cinco mineros al campamento.',6,
+ {carga:1,cabina:1,motor:1},{seg:21,litros:0.29},{cabina:1,ruedas:1,carga:1,extra:0,tanque:0,cambio:0});
+encargoGaraje('Semillas de pino','Lleva semillas antes de la lluvia.',2,
+ {cabina:2,ruedas:2,extra:3},{kmh:127,litros:0.17},{cabina:2,motor:0,ruedas:2,extra:3});
+encargoGaraje('Servicio de guardia','Abre paso al equipo médico.',5,
+ {extra:3,cabina:3,motor:0},{seg:39,litros:0.22},{cabina:3,motor:0,extra:3,cambio:2});
+encargoGaraje('Almuerzo en la nieve','Lleva jugo frío a los esquiadores.',4,
+ {carga:3,cabina:0,cambio:0},{seg:33,litros:1.2},{chasis:2,motor:2,ruedas:2,carga:3,extra:0,tanque:0,cambio:0});
+encargoGaraje('Puerto del sol','Lleva los dulces al barco antes de que zarpe.',1,
+ {carga:5,cabina:1,extra:1},{seg:45,litros:1.64},{chasis:2,cabina:1,motor:2,ruedas:2,carga:5,tanque:2});
+encargoGaraje('Vuelta de honor','Conduce el auto de carreras por la sierra.',3,
+ {chasis:0,cabina:0,extra:1},{kmh:176,litros:0.26},{motor:0,tanque:2,cambio:2});
+encargoGaraje('Último remolque','Remolca el auto de la mina.',6,
+ {carga:2,extra:2,cabina:0},{seg:26,litros:6.11},{chasis:2,motor:3,ruedas:2,carga:2,extra:2,tanque:0,cambio:2});
+encargoGaraje('Festival del hielo','Lleva seis músicos al escenario helado.',4,
+ {plazas:6,chasis:1,extra:1},{kmh:112,litros:0.19},{chasis:1,cabina:2,motor:0,ruedas:1,carga:1,tanque:0,cambio:2});
+encargoGaraje('El camino perdido','Lleva roca para reparar el puente.',2,
+ {carga:4,extra:3},{seg:59,litros:14.49},{chasis:3,motor:3,ruedas:3,carga:4,extra:3});
+encargoGaraje('Estrellas del valle','Lleva a cinco observadores al mirador.',5,
+ {cabina:1,carga:1,extra:0},{kmh:150,litros:0.23},{cabina:1,motor:0,carga:1,extra:0,cambio:2});
+encargoGaraje('La cima rocosa','Lleva a tres guías entre las rocas.',6,
+ {cabina:2,extra:2,chasis:2},{seg:31,litros:0.49},{chasis:2,cabina:2,ruedas:1,extra:2,tanque:0,cambio:0});
 function marcaGaraje(r,meta){
+ if(meta.litros&&(meta.seg||meta.kmh)){
+  const marca=marcaGaraje(r,meta.seg?{seg:meta.seg}:{kmh:meta.kmh}),consumo=marcaGaraje(r,{litros:meta.litros});
+  return {...(marca.cumple?consumo:marca),dato:marca.dato+' · '+consumo.dato};
+ }
  if(meta.kmh)return {cumple:r.pico>=meta.kmh-.0001,dato:'Máxima '+Math.floor(r.pico+.0001)+' de '+meta.kmh+' km/h',parte:'cambio',ayuda:'Prueba marchas más largas o reduce el peso.'};
  if(meta.seg)return {cumple:r.t<=meta.seg,dato:'Tiempo '+r.t.toFixed(2).replace('.',',')+' de '+meta.seg+' s',parte:'motor',ayuda:'Ajusta el motor y el agarre para llegar antes.'};
  const gasto=+(r.v.litros-r.litros).toFixed(2);

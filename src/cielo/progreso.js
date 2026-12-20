@@ -10,6 +10,7 @@ function perfil(p){
  if(niveles.has(p.ultimo))base.ultimo=p.ultimo;
  if(Number.isSafeInteger(p.intento))base.intento=p.intento;
  for(const s of salas)if(p.opciones?.[s]===1)base.opciones[s]=1;
+ if(p.opciones?.rincon===1)base.opciones.rincon=1;
  for(const [k,v] of Object.entries(p.borradores||{})){
   if(!niveles.has(k)||!v?.a||typeof v.a!=='object'||!Array.isArray(v.variantes))continue;
   base.borradores[k]=v

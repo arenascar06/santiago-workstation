@@ -24,10 +24,10 @@ function launch(src,plane,reduce){
   const sels=new Map(['nav','h2','#hint p','#hint h3','#rail div'].map(s=>[s,new Element()]));
   const select=s=>{if(!sels.has(s))throw Error('selector '+s);return sels.get(s)};
   const opts=Array.from({length:[...src.matchAll(/class="options"/g)].length},()=>Object.assign(new Element(),{previousElementSibling:{lastElementChild:new Element()}}));
-  const controls=()=>[...select('nav').children,...opts.flatMap(e=>e.children)];
+  const controls=()=>[id('prueba'),...select('nav').children,...opts.flatMap(e=>e.children)];
   const multi=s=>{
     if(s==='.options')return opts;
-    if(s==='nav button,.options button')return controls();
+    if(s==='nav button,.options button')return controls().slice(1);
     if(s==='.spin'||s==='#battery .cell')return [new Element(),new Element()];
     throw Error('selector múltiple '+s)
   };
@@ -55,20 +55,27 @@ function launch(src,plane,reduce){
 function testOne(plane){
   const k=+plane,file=files[k],src=fs.readFileSync($(file),'utf8');
   where=file;
-  check(src.includes('href="../Inicio.html"')&&src.includes('done=[false,false,false]')&&src.includes('done[stage]=true;'),'enlace o ganchos alterados');
+  check(src.includes('href="../Inicio.html"')&&src.includes('done=Array(stages.length).fill(false)')&&src.includes('done[stage]=true;'),'enlace o ganchos alterados');
   const item={archivo:file,sha256:crypto.createHash('sha256').update(src).digest('hex'),niveles:[],bordes:[]};
   report.actividades.push(item);
   const m=launch(src,plane,false);
   const runs=[];
-  for(let j=0;j<3;j++){
+  check(m.stages.length===50&&m.done.length===50,'faltan pruebas');
+  check(new Set(m.stages.map(a=>a.name)).size===50,'título repetido');
+  check(new Set(m.stages.map(a=>a.goal)).size===50,'meta repetida');
+  for(let j=0;j<m.stages.length;j++){
     const a=m.stages[j],results=[],solutions=[];
     for(let q=0;q<27;q++){
       const p=[Math.floor(q/9),Math.floor(q/3)%3,q%3],code=p.join('');
       where=file+' / '+a.name+' / '+code;
       const r=m.simulate(a,p),b=m.spec(a,p),last=r.frames.at(-1);
       const ok=plane?r.result==='ok':r.win;
-      const reason=plane?r.result:ok?'ok':p[2]<a.load?'carga':r.m>a.bridge?'puente':'distancia';
-      const physically=last[1]>=a.d&&last[0]<=a.t+1e-8&&(plane?last[3]>=a.h&&r.lift!==null&&r.lift<=a.runway+1e-8&&last[0]<=b.duration+1e-8:p[2]>=a.load&&(!a.bridge||b.m<=a.bridge));
+      const reason=plane?r.result:ok?'ok':r.error;
+      const physically=last[1]>=a.d&&last[0]<=a.t+1e-8&&(plane?
+        last[3]>=a.h&&(!a.techo||last[3]<=a.techo)&&(!a.reserva||Math.floor(last[4])>=a.reserva)&&
+        r.lift!==null&&r.lift<=a.runway+1e-8&&last[0]<=b.duration+1e-8:
+        (a.exacta?p[2]===a.load:p[2]>=a.load)&&(!a.bridge||b.m<=a.bridge)&&(!a.max||Math.round(last[2]*3.6)<=a.max)&&
+        (!a.seguro||b.e.f<=b.m*9.81*a.grip[p[1]]+50));
       check(ok===physically,'veredicto incompatible con el último fotograma');
       check(eq(r.t,last[0])&&eq(r.x,last[1])&&eq(r.v,last[2])&&(!plane||eq(r.h,last[3])),'se integró un paso extra al terminar');
       check(eq(r.m,b.m)&&b.m>0,'masa incoherente');
@@ -108,13 +115,17 @@ function testOne(plane){
       runs.push({j,p,code,ok,t:r.t});
     }
     where=file+' / '+a.name;
-    check(solutions.join(' ')===expected[k][j],'cambió el conjunto de diseños ganadores');
+    if(j<3)check(solutions.join(' ')===expected[k][j],'cambió el conjunto de diseños ganadores');
     check(solutions.length>0&&solutions.length<27,'debe admitir éxito y fracaso');
     for(let i=0;i<27;i++){
       const a=results[i];if(i%3!==2)check(a.masa<results[i+1].masa,'carga adicional no aumenta masa');
     }
-    item.niveles.push({nombre:a.name,ganadoras:solutions,exitos:solutions.length,fallos:27-solutions.length,combinaciones:results});
+    if(j>=40)check(solutions.length===1,'la liga final exige una única solución');
+    item.niveles.push({prueba:j+1,nombre:a.name,consigna:a.goal,ganadoras:solutions,exitos:solutions.length,fallos:27-solutions.length,combinaciones:results});
   }
+  const ligas=Array.from({length:5},(_,i)=>item.niveles.slice(i*10,i*10+10).reduce((n,x)=>n+x.exitos,0));
+  check(ligas.every((v,i)=>!i||ligas[i-1]>v),'la dificultad debe crecer por liga');
+  item.solucionesPorLiga=ligas;
   function edge(label,ok){where=file+' / borde';check(ok,label);item.bordes.push({prueba:label,superada:ok})}
   const a=m.stages[0],p=plane?[2,1,0]:[2,0,0],sample=m.simulate(a,p),t=sample.t;
   const test=(obj,pick=p)=>m.simulate({...a,...obj},pick);
@@ -146,13 +157,19 @@ function testOne(plane){
   for(const reduced of [false,true]){
     const ui=launch(src,plane,reduced),go=ui.id('go'),again=ui.id('again');
     const locked=()=>ui.controls().every(el=>el.disabled),free=()=>ui.controls().every(el=>!el.disabled);
-    const startSet=j=>plane?['010','120','111'][j]:'000';
+    const startSet=j=>plane&&j<3?['010','120','111'][j]:'000';
+    const select=(g,j)=>{g.id('prueba').value=String(j);g.id('prueba').onchange()};
+    check((ui.id('prueba').innerHTML.match(/<option /g)||[]).length===50,'faltan opciones');
+    const codigo=j=>item.niveles[j].ganadoras[0];
     const click=code=>ui.choose([...code].map(Number));
     const finish=()=>{ui.ticks(5);ui.ticks(23);ui.ticks(89);ui.ticks(71000)};
     for(const run of runs){
       const {j,code,ok}=run;
       where=file+' / HUD '+(reduced?'reducido ':'normal ')+j+' '+code;
-      ui.nav[j].click();check(ui.state().stage===j,'selector de prueba');click(code);
+      select(ui,j);check(ui.state().stage===j,'selector de prueba');
+      check(ui.id('goal').textContent===m.stages[j].goal,'consigna distinta en pantalla');
+      check(!item.niveles[j].ganadoras.includes(ui.state().p.join('')),'la prueba comienza resuelta');
+      click(code);
       check(ui.state().p.join('')===code,'selector de piezas');
       check(ui.groups.every((g,i)=>g.filter(el=>el.attr['aria-pressed']==='true').length===1&&g[+code[i]].attr['aria-pressed']==='true'),'resaltado de opciones');
       const old=ui.done.join(',');
@@ -165,11 +182,11 @@ function testOne(plane){
       check(ok?ui.done[j]:ui.done.join(',')===old,'avance de logros');
       check(ui.state().next===(ok&&ui.done.includes(false)),'siguiente o repetir');
     }
-    check(ui.done.every(Boolean),'se completan las tres pruebas');
-    for(let j=0;j<3;j++){
+    check(ui.done.every(Boolean),'se completan las 50 pruebas');
+    for(let j=0;j<m.stages.length;j++){
       where=file+' / interrupciones '+j;
       for(let mode=0;mode<2;mode++){
-        ui.nav[j].click();const code=expected[k][j].split(' ')[0];click(code);
+        select(ui,j);const code=codigo(j);click(code);
         if(plane)ui.id('sound').click();
         go.click();ui.ticks(280);check(ui.state().busy,'la animación no debe haber acabado');
         if(plane){ui.id('sound').click();ui.id('sound').click()}
@@ -180,20 +197,21 @@ function testOne(plane){
         if(plane){check(ui.sound()[0]===ui.sound()[1],'el motor siguió sonando');ui.id('sound').click()}
       }
     }
-    for(const order of ['012','201']){
+    for(const inicio of [0,2]){
+      const order=Array.from({length:m.stages.length},(_,i)=>(inicio+i)%m.stages.length);
       const g=launch(src,plane,reduced);
       if(plane)g.id('sound').click();
-      g.nav[+order[0]].click();
+      g.nav[inicio].click();
       for(const q of order){
         const j=+q;where=file+' / orden '+order+' / nivel '+j;
-        check(g.state().stage===j,'avance a prueba incorrecta');g.choose([...expected[k][j].split(' ')[0]].map(Number));
+        check(g.state().stage===j,'avance a prueba incorrecta');g.choose([...codigo(j)].map(Number));
         g.id('go').click();g.ticks(0);g.ticks(71000);
         check(g.done[j]&&!g.queue.size,'no se registró la victoria');
         if(g.state().next)g.id('go').click();
       }
       check(!g.state().next&&g.done.every(Boolean)&&g.id('go').textContent.includes('Repetir'),'último nivel no admite repetición');
       g.id('go').click();g.ticks(71000);
-      check(g.done.every(Boolean)&&g.state().stage===+order[2]&&!g.state().busy&&!g.queue.size,'última prueba repetida');
+      check(g.done.every(Boolean)&&g.state().stage===order.at(-1)&&!g.state().busy&&!g.queue.size,'última prueba repetida');
       if(plane)check(g.sound()[0]===g.sound()[1],'cierre de sonido');
     }
   }

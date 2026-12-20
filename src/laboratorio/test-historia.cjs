@@ -25,7 +25,7 @@ assert.equal(ctx.capitulo(),12);assert.equal(ctx.logros.size,42);
 assert.equal(Object.values(ctx.viaje).flat().length,48);
 for(const [j,tipo] of [[0,'garaje'],[5,'hangar']]){
  ctx.lista[j].forEach(id=>ctx.logros.delete(id));
- extras['misiones-'+tipo+'.v1']=[6,6,8,12,14,20,21,0];
+ extras['misiones-'+tipo+'.v1']=[6,6,8,12,14,50,51,0];
  assert.equal(ctx.avance('g'+j),5);assert.equal(ctx.capitulo(),12)
 }
 ctx.cielo.resueltos.shift();assert.equal(ctx.capitulo(),0);

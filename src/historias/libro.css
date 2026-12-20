@@ -125,3 +125,60 @@ button.primario,.barraLibro button:hover{background:var(--oro);color:#122b3d;bor
  .retoLibro .trenTab .trCinta{padding:4px 7px;margin:4px 0}
  .retoLibro .trenTab .trFila{margin:5px 0}
 }
+
+/* La escena y el siguiente paso permanecen juntos. */
+.portadaLibro .papel{padding:18px 22px}
+.portadaLibro h1{font-size:clamp(25px,2.45vw,36px);margin-bottom:10px}
+.portadaLibro .ayudaCapitulo button,.resultadoDecision p button{font-size:15px;min-height:34px;padding:5px 12px}
+.textoEscena b{color:var(--oro)}
+#rumboLibro,.resultadoDecision{margin-top:17px;border-top:2px dashed #a07953;padding-top:13px}
+#rumboLibro>p strong{font-size:20px}
+#rumboLibro .noche{margin-top:14px}
+.resultadoDecision .linea{gap:10px}
+.resultadoDecision .linea .primario{flex:auto}
+.resultadoDecision p b{color:var(--acento)}
+.resultadoDecision{animation:entrada .25s ease-out}
+.encargoReto{border-left:4px solid var(--oro);padding-left:9px;font-size:16px}
+.ganaste .primario{margin-bottom:12px!important}
+@media(max-height:680px) and (min-width:851px){
+ #vista:has(.portadaLibro){padding:9px 0}
+ .portadaLibro .papel{padding:12px 16px}
+ .portadaLibro .etiqueta,.portadaLibro h1,.portadaLibro .entradaHistoria{margin-bottom:6px}
+ .portadaLibro .entradaHistoria{padding-bottom:6px;font-size:15px}
+ .portadaLibro .entradaHistoria .verResumen{min-height:34px}
+ .portadaLibro h1{font-size:26px}
+ .portadaLibro p{font-size:16px;line-height:1.25}
+ .historiaVisual>.paisaje{height:clamp(164px,33vh,220px)}
+ .historiaVisual .textoEscena{padding:12px 16px}
+ .conversacion{padding:10px 13px;min-height:135px}
+ .conversacion .invitado{margin-bottom:-10px}
+ .conversacion button{min-height:34px;padding:5px 12px}
+ .conversacion p{min-height:40px}
+ .capitulos{margin-top:13px}
+ .capitulos button{width:39px;min-height:34px;padding:3px}
+ #rumboLibro,.resultadoDecision{margin-top:11px;padding-top:9px}
+ #rumboLibro .tareas{margin:8px 0;gap:9px}
+ #rumboLibro .tareas button{padding:5px 10px;font-size:16px}
+ #rumboLibro .tareas small{font-size:15px;margin-top:2px}
+ #rumboLibro .tareas .selloLibro{width:74px}
+ .retoLibro .panelLibro{padding:12px}
+ .retoLibro .panelLibro p{font-size:15px;line-height:1.25}
+ .retoLibro .panelLibro .corte{margin:9px 0}
+ .retoLibro .panelLibro button{min-height:36px;padding:6px 10px}
+ .ganaste{padding:10px}
+}
+
+@media(max-height:720px) and (min-width:1081px){
+ #vista:has(#muralMesa,.radioCabina){padding:7px 0}
+ #vista #muralMesa{padding:9px 14px}
+ #vista #muralMesa .muralTitulo{padding-bottom:7px}
+ #vista #muralMesa .muralUtiles{gap:6px;padding:8px 10px}
+ #vista #muralMesa .muralMuestrario svg{width:34px;height:34px}
+ #vista #muralMesa .muralMuestrario{gap:4px}
+ #vista #muralMesa .muralMarco{max-width:calc((100vh - 239px)*1.85);margin:auto}
+ #vista #muralMesa .muralConsejo{text-align:center;padding-top:4px}
+ #vista #muralMesa .muralPie{padding-top:6px;margin-top:6px}
+ #vista #muralMesa .muralGaleria{min-height:calc(100vh - 275px)}
+ #vista #muralMesa .muralUno{max-width:calc((100vh - 293px)*1.85)}
+ #vista #muralMesa .muralLibro{max-width:calc((100vh - 325px)*1.85)}
+}

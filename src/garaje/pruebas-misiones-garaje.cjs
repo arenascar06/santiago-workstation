@@ -15,9 +15,9 @@ const padre={
 };
 const api=juego(padre,victorias);
 const {misiones,presets,simular,evaluar,claves,catalogo,firma}=api;
-assert.equal(misiones.length,21);
-assert.equal(presets.length,21);
-assert.equal(new Set(presets.slice(1).map(firma)).size,20,'Cada ejemplo usa una configuración distinta');
+assert.equal(misiones.length,51);
+assert.equal(presets.length,51);
+assert.equal(new Set(presets.slice(1).map(firma)).size,50,'Cada ejemplo usa una configuración distinta');
 assert.equal(api.totalMisiones(),0);
 const zonas=i=>misiones[i].zonas.length?misiones[i].zonas:[1];
 function completar(a,i){
@@ -33,7 +33,7 @@ function completar(a,i){
 }
 const desarmado=Object.fromEntries(claves.map(k=>[k,-1]));
 let montajes=0,maxPasos=0,alternativas=0;
-for(let i=1;i<=20;i++){
+for(let i=1;i<=50;i++){
  completar(presets[i],i);
  // Al cambiar de misión el vehículo se conserva. La ayuda debe conducir a una
  // solución desde cualquier ejemplo, incluso si faltan todas las piezas.
@@ -55,7 +55,9 @@ for(let i=1;i<=20;i++){
   const a=presets[i],n=zonas(i)[0],r=simular(a,n),m=misiones[i].meta;
   const falla=cambio=>assert(!evaluar({...r,...cambio},i,{}).ok,'Se aceptó un incumplimiento en '+i);
   falla({fin:false});falla({x:r.meta-1});falla({fallo:'Avería'});falla({n:n%6+1});
-  falla(m.seg?{t:m.seg+.05}:m.kmh?{pico:m.kmh-.01}:{litros:r.v.litros-m.litros-.01});
+  if(m.seg)falla({t:m.seg+.05});
+  if(m.kmh)falla({pico:m.kmh-.01});
+  if(m.litros)falla({litros:r.v.litros-m.litros-.01});
   assert(!evaluar(simular(presets[0],n),i,{}).ok,'No debe bastar el modelo inicial en '+i);
   const otra=claves.some(k=>catalogo[k].some((_,j)=>j!==a[k]&&evaluar(simular({...a,[k]:j},n),i,{}).ok));
   assert(otra,'Falta una segunda solución en la misión '+i);
@@ -64,14 +66,14 @@ for(let i=1;i<=20;i++){
  api.ganarMision(i);
  assert.equal(api.totalMisiones(),i);
 }
-api.ganarMision(20);
+api.ganarMision(50);
 assert.deepEqual(premios,Array.from({length:5},(_,i)=>[0,i]));
 assert.deepEqual(victorias,Array(5).fill(true));
-assert.deepEqual(guardado,Array.from({length:15},(_,i)=>i+6));
+assert.deepEqual(guardado,Array.from({length:45},(_,i)=>i+6));
 const reabierto=juego(padre,victorias);
-assert.equal(reabierto.totalMisiones(),20);
-guardado=[20,20,-1,0,5,6.1,21,'6'];
+assert.equal(reabierto.totalMisiones(),50);
+guardado=[20,20,-1,0,5,6.1,51,'6'];
 const saneado=juego(padre,victorias);
 assert(saneado.superada(20)&&!saneado.superada(6));
 assert.equal(saneado.totalMisiones(),6);
-console.log(JSON.stringify({misiones:20,montajes,maxPasos,alternativas,logrosClasicos:premios.length,recuperadas:reabierto.totalMisiones()}));
+console.log(JSON.stringify({misiones:50,montajes,maxPasos,alternativas,logrosClasicos:premios.length,recuperadas:reabierto.totalMisiones()}));

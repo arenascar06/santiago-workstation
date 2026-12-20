@@ -86,6 +86,10 @@ function radioMontaje(datos,partida,ajuste={}){
   const cambio=JSON.stringify(previa.marcas)!==JSON.stringify(marcas);
   return {tempo,marcas,version:(Number(previa.version)||0)+Number(cambio)};
 }
+// Hasta elegir las últimas escenas, se pueden ensayar música y lecturas sin revelar el final.
+function radioReserva(mezcla,k){
+  return k>=9&&mezcla.marcas.slice(0,k+1).some(m=>m.ensayo);
+}
 function radioSecuencia(mezcla,k,solo=false){
   const m=mezcla.marcas[k],op=libro.elecciones[m.id].opciones.find(x=>x.id===m.eleccion),b=m.eleccion.endsWith('-B');
   const ms=60000/mezcla.tempo,cola=[];
@@ -103,14 +107,17 @@ function radioSecuencia(mezcla,k,solo=false){
   if(k===0){
     if(b)nota('fras',1.5);
     else{nota('toc');nota('toc')}
-    lectura('Vanessa',libro.capitulos.tren[11].planos.find(p=>p[0]==='Vanessa')[1]);
+    const entrada=radioConFinal(mezcla)?libro.capitulos.tren[11].planos.find(p=>p[0]==='Vanessa'):
+      libro.capitulos.tren[0].planos.filter(p=>p[0]==='Vanessa').at(-1);
+    lectura(...entrada);
     lectura(op.voz,op.replica);
     return cola;
   }
+  const reserva=radioReserva(mezcla,k);
   if(k===11){
     nota('fras');nota('o');
     nota(b?'do':'tin');
-    lectura('Vanessa',op.replica);
+    if(!reserva)lectura(op.voz,op.replica);
     return cola;
   }
   // Las entradas pertenecen al capítulo, independientemente de la toma elegida.
@@ -132,10 +139,10 @@ function radioSecuencia(mezcla,k,solo=false){
     case 7:
       for(let j=0;j<(b?4:2);j++)nota(b?'tin':'poc',b?0.5:1,b?0.42:0.9);
       break;
-    case 9:nota('fras');lectura(op.voz,op.replica);break;
+    case 9:nota('fras');if(!reserva)lectura(op.voz,op.replica);break;
   }
   const tiempo=m.patron.notas.reduce((t,x)=>t+x.pulsos,0)*ms/m.patron.partes;
-  const locutor=k===9?(b?'Vanessa':'La semilla'):'Santiago';
+  const locutor=k===9&&!reserva?(b?'Vanessa':'La semilla'):'Santiago';
   // Si no cabe bajo la frase, la toma completa se oye entre dos parlamentos.
   const unir=tiempo<=Math.max(1800,m.texto[0].split(/\s+/).length*275)&&k!==1;
   if(!unir)tocar(m.patron);
@@ -147,6 +154,7 @@ function radioSecuencia(mezcla,k,solo=false){
     }else lectura(locutor,s,true);
   });
   if(k===3)lectura(b?'Todo el vagón':'Eco',m.texto.at(-1),true,!b);
+  if(reserva)return cola;
   if(k===10){
     if(b)tocar(radioTema(radioMotivo),0.23,op.voz,op.replica);
     else{
@@ -157,7 +165,7 @@ function radioSecuencia(mezcla,k,solo=false){
   return cola;
 }
 let radioIndice=0,radioPaso=0,radioCursor=-1,radioReloj,radioVersion=0,radioContexto,radioPrueba=false;
-let radioInicioVoz=-1;
+let radioInicioVoz=-1,radioTermino=false;
 const radioSonando=new Set();
 const radioElemento=id=>document.getElementById(id);
 function pararRadio(){
@@ -204,7 +212,7 @@ function radioTextoNota(t){
 function radioMostrar(t,p){
   radioCursor=p;
   const titulo=radioElemento('radioVoz'),frase=radioElemento('radioLinea');
-  titulo.textContent=t.propia?'Santiago · Lee en voz alta'+(t.voz==='Santiago'?'':' ('+t.voz+')'):t.voz||'Banda del tren';
+  titulo.textContent=t.propia?(radioIndice>=9?'Ensayo de Santiago · Lee tu texto':'Santiago · Lee en voz alta'):t.voz||'Banda del tren';
   frase.textContent=t.linea||radioTextoNota(t)+' · '+t.ms+' ms';
   frase.classList.toggle('radioEco',!!t.eco);
   const cursor=radioElemento('radioPartitura');
@@ -218,6 +226,7 @@ function radioMostrar(t,p){
 function radioEmitir(modo='todo',desde){
   const previa=radioPrueba;
   pararRadio();
+  if(radioTermino)radioPintar();
   radioPrueba=modo==='toma'||(modo==='paso'&&previa);
   if(previa||radioPrueba||modo==='marca')radioPaso=0;
   if(Number.isInteger(desde))radioPaso=desde;
@@ -246,6 +255,7 @@ function radioEmitir(modo='todo',desde){
       radioPaso=0;
       if(modo!=='todo'||radioIndice===11){
         radioElemento('radioEstado').textContent=modo==='todo'?'Fin de la función':'Fin de la toma';
+        if(modo==='todo'&&radioConFinal(mezcla))radioPintar(true);
         radioReloj=null;
         return;
       }
@@ -290,6 +300,62 @@ function radioSaludo(clave,persona){
   radioElemento('radioVoz').textContent=persona;
   radioElemento('radioLinea').textContent=texto;
 }
+function radioConFinal(mezcla){
+  return mezcla.marcas.length===12&&mezcla.marcas.every(m=>!m.ensayo);
+}
+function radioUltimaPagina(mezcla){
+  const patio=mezcla.marcas[11].eleccion==='TR12-B',golpes=mezcla.marcas[0].eleccion==='TR01-A';
+  const sonido=golpes?'tus dos golpes, toc, toc':'el papel al viento que elegiste';
+  const lugar=patio?'En el patio de la escuela':'En la azotea';
+  return `<article class="radioLibroAbierto" aria-label="El final que escribieron Santiago y Vanessa">
+    <section class="radioHoja">
+      <h2>Cuando mamá se quedó sin palabras</h2>
+      <svg class="radioAbrazo" viewBox="0 0 510 174" role="img" aria-label="Vanessa acerca a Santiago al micrófono. Los dos firman la última página.">
+        <ellipse fill="#ffdfa2" cx="251" cy="100" rx="210" ry="68"/>
+        <g stroke="#382839" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="translate(59 65) rotate(-6)">
+            <path d="M45 26 78 -14M17 25V14H62v11" stroke-width="5" fill="none"/>
+            <rect y="24" width="98" height="65" rx="11" fill="#ee754c"/>
+            <rect x="6" y="30" width="86" height="51" rx="8" fill="#ffcc65"/>
+            <circle cx="32" cy="55" r="20" fill="#19465a"/><path d="M23 48h18M20 55h24M23 62h18" stroke="#97d3c6"/>
+            <path d="M60 39h25v11H60Z" fill="#fff7d7"/><circle cx="68" cy="66" r="6" fill="#397f8c"/><circle cx="82" cy="66" r="6" fill="#397f8c"/>
+            ${golpes?'<g fill="#a43832"><path d="M15 3v-20l11 5"/><ellipse cx="10" cy="3" rx="6" ry="4"/><path d="M40 -5v-22l10 6"/><ellipse cx="35" cy="-5" rx="6" ry="4"/></g>':'<path d="M15 0Q27 -5 23 -30L51 -39Q52 -17 44 -10Z" fill="#fffced"/><path d="M-9 -8Q-2 -6 9 -9M4 -18h12" fill="none" stroke="#31778b"/>'}
+          </g>
+          <path d="M171 85Q145 1 228 8Q273 7 276 68L289 120Q243 139 151 113Z" fill="#7f4332"/>
+          <path fill="#ac4966" d="M154 152Q159 91 214 94Q279 78 319 105Q355 112 360 152Z"/>
+          <path d="M198 92q17 48 39 1Z" fill="#ffeeae"/>
+          <g transform="rotate(12 223 62)">
+            <path d="M182 53Q173 21 224 20Q273 21 263 67Q253 104 220 102Q181 99 182 53" fill="#f4bc98"/>
+            <path d="M177 66Q158 20 197 13Q239 -5 260 24Q271 34 267 58L241 35Q227 49 211 49l5-9Q198 58 185 55Z" fill="#7f4332"/>
+            <path d="M196 64q7 -10 15 0m24 0q7 -10 14 0M213 80q11 12 21 -1" fill="none"/>
+            <path d="M191 73h8m49 0h8" stroke="#e88572" stroke-width="5"/>
+          </g>
+          <g transform="translate(281 54) rotate(-9)">
+            <path d="M-31 96Q-22 59 0 63Q32 60 38 100Z" fill="#1b546c"/>
+            <path d="M-11 70l13 22 13-20" fill="#f3a934"/>
+            <path d="M-36 28Q-44 -7 0 -6Q43 -4 38 35Q35 69 4 69Q-35 69-36 28Z" fill="#ffbb77"/>
+            <path d="M-38 38Q-46 20 -38 12L-46 10Q-38 -5 -21 -5L-23 -12Q2 -11 13 -5L27 -9Q43 -7 39 10L44 16Q42 25 31 23L21 13Q12 25 -14 23L-24 39Z" fill="#4c2b25"/>
+            <path d="M-36 21H35" stroke="#214d59" stroke-width="7"/>
+            ${[-13,15].map(x=>`<circle cx="${x}" cy="20" r="13" fill="#ffbb4b"/><circle cx="${x}" cy="20" r="8" fill="#146278"/><path d="M${x-4} 21l5 -5" stroke="#abf8ff" stroke-width="2.3"/><path d="M${x-6} 43q5 -9 12 0" fill="none"/>`).join('')}
+            <path d="M-8 53q9 10 20 0" fill="none"/>
+          </g>
+          <path d="M332 116q18 -5 10 25q-21 -2 -17 -12q-12 -4 7 -13" fill="#f4bc98"/>
+          <g fill="#68b8aa"><rect x="372" y="56" width="31" height="53" rx="15"/><path d="M364 91q0 39 24 29q23 0 23 -29m-23 29v31m-18 0h36M373 72h14m-14 10h14m-14 10h14" fill="none"/></g>
+          <path d="M143 153H440" stroke="#78523d"/>
+          <path d="M306 20c-7 -18 -32 -1 -5 19q33 -13 20 -26q-6 -4 -15 7Z" fill="#ed6753" stroke-width="2"/>
+        </g>
+      </svg>
+      <p>La página estaba en blanco. Mamá volvió al micrófono al oír ${sonido}. Dejaste una pausa entre las ruedas. Sin ella, nadie habría oído el «ras, ras» de la semilla pidiendo tierra.</p>
+    </section>
+    <section class="radioHoja">
+      <h2>${lugar}</h2>
+      <div class="radioBrote">${radioDestino(patio)}</div>
+      <p>${patio?'Escribiste el destino en el boleto y lo pusiste como cartel en el cantero. El árbol ya da sombra al banco.':'Doblaste el boleto para hacer una maceta. Las hojas ya rozan la antena de la radio.'} Mamá te abraza y te pasa el lápiz. Esta vez firman juntos.</p>
+      <strong class="radioFirma">Vanessa y Santiago</strong>
+      <button onclick="escucharDecision('TR12','${mezcla.marcas[11].eleccion}')">▷ Volver a oír a Vanessa</button>
+    </section>
+  </article>`;
+}
 function radioDestino(patio){
   return `<svg viewBox="0 0 600 190" role="img" aria-label="${patio?'El árbol del patio de la escuela':'La enredadera de la azotea'}">
     <rect width="600" height="190" fill="#16506b"/><circle cx="482" cy="64" r="37" fill="#ffd786"/>
@@ -298,15 +364,18 @@ function radioDestino(patio){
     <g stroke="#18394b" stroke-linejoin="round" stroke-width="4">
     ${patio?`<path fill="#f9dda8" d="M37 137V72h154v65Z"/><path fill="#da5d4d" d="M17 78l95-53 98 53Z"/>
       <path fill="#245164" d="M94 136V89h39v47M52 92h22v20H52ZM151 92h22v20h-22Z"/>
+      <ellipse cx="344" cy="155" rx="9" ry="6" fill="#af6740"/><g class="radioArbol">
       <ellipse cx="389" cy="162" rx="153" ry="17" fill="#234743" stroke="none" opacity=".5"/>
       <path d="M344 154V71m-1 47 45-49m-45 25-47-31" stroke="#683d31" stroke-width="15" fill="none"/>
-      <path fill="#91c965" d="M267 83q-25-46 33-47 20-48 74-15 74-3 51 61-33 31-86 2-38 25-72-1Z"/>
+      <path fill="#91c965" d="M267 83q-25-46 33-47 20-48 74-15 74-3 51 61-33 31-86 2-38 25-72-1Z"/></g>
+      <path d="M437 149v19m64 -19v19M425 126h85v15h-85Z M420 146h96v9h-96Z" fill="#e3a25f"/>
       <path d="M210 151h123v22H210z" fill="#c65f42"/><path d="M265 151v-32"/>
       <path d="M222 101h84v31h-84Z" fill="#ffe3a1"/><text x="264" y="122" text-anchor="middle" font-size="15" stroke="none">ESCUELA</text>`:
       `<path d="M0 143h600M155 140V51h153v89M134 52h198l-30-20H166Z" fill="#e0ac71"/>
       <path d="M350 146V13m-52 14h101m-83 19h67M318 16v22m68-22v22" stroke="#f7d188"/>
+      <ellipse cx="310" cy="123" rx="8" ry="6" fill="#af6740"/><g class="radioEnredadera">
       <path d="M305 131c108-27-15-52 39-84l31-17" fill="none" stroke="#b4da79" stroke-width="8"/>
-      <path d="M324 120q-58-50-55-7 29 31 55 7M344 79q24-56 52-21-13 25-52 21M341 59q-41-60-48-13 15 27 48 13" fill="#91c965"/>
+      <path d="M324 120q-58-50-55-7 29 31 55 7M344 79q24-56 52-21-13 25-52 21M341 59q-41-60-48-13 15 27 48 13" fill="#91c965"/></g>
       <path d="M266 125h88l-9 42h-67Z" fill="#fcdd94"/><path d="m266 125 44 25 44-25" fill="none"/>
       <path d="M393 28q20-1 21 25l8 9h-42l6-9Z" fill="#ffc44c"/>`}
     </g></svg>`;
@@ -340,8 +409,10 @@ function radioOpciones(m,clave,titulo,id){
 }
 function radioMesaMontaje(m,bancos){
   if(!bancos.length){
-    if(radioIndice===11)return `<b>La semilla encontró su estación</b><p>${m.ensayo?'Este destino es una muestra. Para estrenar, completa las once decisiones anteriores.':'Puedes elegir el otro destino y escuchar una nueva despedida.'}</p>`;
-    return `<b>Presentación de los invitados</b><p>Escucha a los invitados. Santiago, tú lees tus frases cuando aparezca «Tu turno de leer». Elige una marca del 2 al 11 para componer.</p>
+    if(radioIndice===11)return radioConFinal(partida.obra.radio)?
+      '<b>La semilla encontró su estación</b><p>Puedes elegir el otro destino y escuchar una nueva despedida.</p>':
+      '<b>La última página sigue en blanco</b><p>Termina los capítulos y elige la última parada para escuchar la despedida.</p>';
+    return `${radioConFinal(partida.obra.radio)?'<button class="primario" id="radioDesenlace" onclick="radioElegir(11);radioEmitir()">Escuchar el desenlace →</button>':''}<b>Presentación de los invitados</b><p>Escucha a los invitados. Santiago, tú lees tus frases cuando aparezca «Tu turno de leer». Elige una marca del 2 al 11 para componer.</p>
       <div class="radioBtns">${[['Vanessa','vanessa'],['Germán','german'],['Carlos','carlos']].map(([nombre,clave])=>`<button onclick="radioSaludo('${clave}','${nombre}')">▶ ${nombre}</button>`).join('')}</div>`;
   }
   const opciones=m.motivo.map((x,k)=>`<select aria-label="Pulso ${k+1}" onchange="radioCambiar(${k},this.value)">${radioFichas.map(z=>`<option${x===z?' selected':''}${z==='='&&(!k||m.motivo[k-1]==='o')?' disabled':''}>${z}</option>`).join('')}</select>`).join('');
@@ -353,24 +424,28 @@ function radioMesaMontaje(m,bancos){
       <button onclick="radioEditar({musica:'libre',motivo:radioMotivo})">Motivo de muestra</button>`:
       '<small>Elige una toma ganada o arma ocho pulsos en «Mi motivo».</small>'}`;
 }
-function radioPintar(){
+function radioPintar(terminada=false){
   const mezcla=partida.obra.radio,m=mezcla.marcas[radioIndice],c=libro.capitulos.tren[radioIndice];
   const opciones=libro.elecciones[c.id],op=opciones.opciones.find(x=>x.id===m.eleccion);
-  const vista=radioIndice===11?radioDestino(m.eleccion.endsWith('-B')):paisaje('tren',0,partida.decisiones);
+  const estreno=radioConFinal(mezcla),reserva=radioReserva(mezcla,radioIndice);
+  radioTermino=terminada&&estreno;
+  radioElemento('radioCierre').textContent=radioTermino?'La última página que escribieron juntos':estreno?'Tu función está lista, Santiago':'Estudio de radio · Ensayo';
+  const vista=radioIndice===11&&estreno?radioDestino(m.eleccion.endsWith('-B')):paisaje('tren',0,partida.decisiones);
   radioElemento('radioMesa').innerHTML=`<div class="radioMarcas" aria-label="Marcas del relato">${mezcla.marcas.map((x,j)=>
     `<button onclick="radioElegir(${j})" aria-label="${j+1} · ${esc(libro.capitulos.tren[j].titulo)}" aria-pressed="${j===radioIndice}">${j+1}</button>`).join('')}</div>
-    <div class="radioDos">
+    ${radioTermino?radioUltimaPagina(mezcla):''}
+    <div class="radioDos"${radioTermino?' hidden':''}>
       <div class="radioTarjeta">
         <div class="radioFondo">${vista}</div>
-        <div class="radioTexto"><b id="radioVoz">${esc(op.voz)}</b><div id="radioLinea">${esc(op.replica)}</div></div>
+        <div class="radioTexto"><b id="radioVoz">${reserva?'Ensayo':esc(op.voz)}</b><div id="radioLinea">${reserva?'Aquí escucharás la respuesta cuando elijas cómo sigue el cuento.':esc(op.replica)}</div></div>
         <div id="radioPartitura" aria-label="Sonidos y duración"></div>
         <small>○ silencio · ✎ texto · ms milisegundos. Toca una ficha para escuchar ese paso.</small>
       </div>
       <div class="radioTarjeta radioEditor">
         <div class="radioTitulo"><b>${radioIndice+1} · ${esc(c.titulo)}</b>
-          <button onclick="capituloVista(${radioIndice})">Ver capítulo</button></div>
-        <div><b>${esc(op.boton)}</b>${m.ensayo?' · muestra':''}</div>
-        <small>${esc(op.efecto)}</small>
+          ${radioIndice<=Object.keys(partida.decisiones).length?`<button onclick="capituloVista(${radioIndice})">Ver capítulo</button>`:'<button onclick="capituloVista()">Seguir el cuento</button>'}</div>
+        ${reserva?'':`<div><b>${esc(op.boton)}</b>${m.ensayo?' · muestra':''}</div>
+        <small>${esc(op.efecto)}</small>`}
         ${radioMesaMontaje(m,opciones.bancos)}
       </div>
     </div>`;
@@ -380,20 +455,22 @@ function tallerRadio(){
   pararRadio();
   const mezcla=radioMontaje(libro,partida);
   partida.obra.radio=mezcla;
+  const puedeElegir=!!partida.decisiones.TR11,final=radioConFinal(mezcla);
   guardarHistoria();
   pagina(`<div class="radioCabina">
-    <div class="radioTitulo"><b>El tren de papel · Estudio de radio</b>
+    <div class="radioTitulo"><b id="radioCierre"></b>
       <span>${mezcla.tempo} pulsos por minuto · velocidad de la marca 9</span>
-      <button class="primario" onclick="capituloVista(11)">${mezcla.marcas[11].ensayo?'Elegir destino':'Cambiar destino'}</button>
+      <button class="${final?'':'primario'}" onclick="capituloVista()">${final?'Cambiar destino':puedeElegir?'Elegir destino':'Seguir el cuento'}</button>
     </div>
     <div class="radioBtns">
-      <button class="primario" onclick="radioElegir(0);radioEmitir()">▶ Desde el inicio</button>
+      <button class="primario" onclick="radioElegir(0);radioEmitir()">▶ ${final?'Escuchar mi función':'Desde el inicio'}</button>
       <button onclick="radioEmitir()">▶ Continuar</button><button onclick="pararRadio()">Ⅱ Pausa</button>
       <button onclick="radioMover(-1)">‹ Paso anterior</button><button onclick="radioMover(1)">Paso siguiente ›</button>
       <button onclick="radioEmitir('marca')">▶ Solo esta marca</button>
-      <strong id="radioEstado" role="status">En ensayo</strong>
+      <strong id="radioEstado" role="status">${final?'Estreno':'En ensayo'}</strong>
     </div>
     <div id="radioMesa"></div>
   </div>`);
   radioElegir(0);
+  radioElemento('radioEstado').textContent=final?'Estreno':'En ensayo';
 }

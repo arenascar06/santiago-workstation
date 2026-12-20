@@ -10,19 +10,28 @@ function create(){
  const nodes={};
  function dom(id){return nodes[id]??={innerHTML:'',value:'',focus(){},showModal(){this.open=true},close(){this.open=false}}}
  const ctx={document:{getElementById:dom},addEventListener(){},clearInterval(){timer=null},setInterval(fn){timer=fn;return 1},
- parent:{progress:j=>Array([5,3,3,3,3,5,10,10][j]).fill(true),readSession:(k,v)=>memory[k]??v,
+ parent:{progress:j=>Array([5,50,50,50,50,5,50,50][j]).fill(true),readSession:(k,v)=>memory[k]??v,
  saveSession:(k,v)=>{memory[k]=v;return allow},album:()=>memory['album.v1'].slice()}};
  vm.createContext(ctx);vm.runInContext(code,ctx);
  return {ctx,dom,run:cmd=>vm.runInContext(cmd,ctx)};
 }
 const {ctx,dom,run}=create();
 const page=()=>dom('page').innerHTML;
-assert(page().includes('42 de 42')&&page().includes('2 escenarios'));
+assert(page().includes('310 de 400')&&page().includes('2 escenarios'));
+assert.equal((page().match(/5 de 50 retos/g)||[]).length,2);
+ctx.parent.ganadasExtra=j=>j===0?9:45;ctx.show(0);
+assert(page().includes('364 de 400')&&page().includes('14 de 50 retos')&&page().includes('50 de 50 retos'));
+ctx.parent.ganadasExtra=()=>45;ctx.show(0);
+assert(page().includes('400 de 400')&&page().includes('¡Has superado todas las pruebas'));
+delete ctx.parent.ganadasExtra;ctx.show(0);
 assert.equal((page().match(/data-room=/g)||[]).length,8);
 for(let i=0;i<9;i++){
- ctx.show(i);assert(page().includes('<h2>'));assert(!page().includes('undefined'));
+ ctx.show(i);assert.match(page(),/<h2[ >]/);assert(!page().includes('undefined'));
  for(const [,action] of page().matchAll(/on(?:click|input|submit)="([^"]+)"/g))vm.compileFunction(action,[]);
 }
+assert.equal((dom('nav').innerHTML.match(/data-page=/g)||[]).length,5);
+assert(!page().includes('Guía del profesor'));
+assert.equal((page().match(/data-experimento=/g)||[]).length,3);
 ctx.show(1);const start=ctx.challenge();ctx.changeIdea(0);assert.notEqual(start,ctx.challenge());
 run('draft=challenge();show(2)');assert(page().includes(ctx.challenge()));
 dom('question').value='<img onerror=foo>';dom('guess').value='Avanza';ctx.saveNote(-1);assert(page().includes('&lt;img onerror=foo&gt;'));
@@ -44,7 +53,8 @@ const seen=new Set();
 for(let i=1;i<=3;i++){
  run('medium='+i+';show(4)');
  for(const n of run('sampleGroups[medium-1][1]')){
-  assert(!seen.has(n));seen.add(n);assert(page().includes(videos[n][0]));
+  assert(!seen.has(n));seen.add(n);assert(page().includes('still('+n+')')&&page().includes('base64,'+videos[n][2]));
+  assert(!page().includes('>'+videos[n][0]+'<'));
   ctx.still(n);assert(!dom('content').innerHTML.includes('undefined'));dom('dialog').close();
  }
 }
@@ -100,4 +110,4 @@ assert.equal(ctx.avanceCielo().logros,70);
 memory['cielo.v1']=copia;
 console.log('Sala · 3 aventuras, 9 áreas, 90 minijuegos, 6 accesos, 70 logros del cielo y adaptador no disponible OK.');
 allow=false;ctx.saveNote(0);assert(dom('state').textContent.includes('Temporal'));
-console.log('Sala OK · 9 secciones, 3 animaciones,',seen.size,'fotogramas de 67, guardado, edición, borrado y modo temporal.');
+console.log('Sala OK · 5 secciones, 3 experimentos, 3 animaciones,',seen.size,'fotogramas de 67, guardado, edición, borrado y modo temporal.');

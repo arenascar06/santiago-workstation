@@ -97,7 +97,7 @@
     "g1",
     3,
     1,
-    "Supera las tres pruebas de vuelo"
+    "Supera tres pruebas de vuelo distintas"
    ],
    [
     "g5",
@@ -133,7 +133,7 @@
     "g3",
     3,
     3,
-    "Supera los tres circuitos"
+    "Supera tres circuitos distintos"
    ]
   ]
  ],
@@ -145,7 +145,7 @@
     "g4",
     3,
     4,
-    "Gana las tres carreras"
+    "Gana tres carreras distintas"
    ],
    [
     "garaje",
@@ -175,7 +175,7 @@
     "g2",
     3,
     2,
-    "Resuelve las tres rutas"
+    "Completa tres rutas de reparto distintas"
    ],
    [
     "g6",
@@ -223,13 +223,13 @@
     "g7",
     10,
     7,
-    "Completa los diez aparatos"
+    "Completa diez misiones de Aparatos"
    ],
    [
     "g6",
     10,
     6,
-    "Supera las diez misiones de máquinas"
+    "Supera diez misiones del Circuito de ratones"
    ],
    [
     "maquinas",

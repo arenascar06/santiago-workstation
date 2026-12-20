@@ -25,7 +25,7 @@ h1{font-size:30px;letter-spacing:-.8px}
 main{display:grid;grid-template-columns:248px 1fr;gap:18px;margin:12px 20px}
 nav{display:flex;flex-direction:column;gap:6px;height:676px;padding:12px 10px;background:linear-gradient(#184858,#0b3342);border-radius:19px;box-shadow:0 4px #8c7148}
 .label{font-size:14px;text-transform:uppercase;letter-spacing:1.6px;font-weight:900}
-nav .label{color:#ffd28a;margin:5px 10px 6px}
+#grupo{background:#ffdd91;color:#113e4c;border:0;border-radius:9px;min-height:36px;font:700 16px "Trebuchet MS",sans-serif;padding:0 6px}
 nav button{padding:0 9px 0 0;text-align:left;gap:4px;line-height:1.06;flex:1;color:#fff7e5;background:#215363;box-shadow:0 2px #082836}
 nav button[aria-current=true]{background:linear-gradient(#ffe198,#f7bb53);color:#173848;box-shadow:0 3px #b67a33}
 nav button svg{width:70px;flex:none}
@@ -144,6 +144,7 @@ footer #example{background:#ffcb62;color:#103d48}
 </main>
 <div id="toast" hidden role="status"></div>
 </div>
+<script src="sensores.js"></script>
 <script>
 'use strict';
 // Los pares BD7300–BD7319 describen los retos. Los umbrales y tiempos son propios de la simulación.
@@ -192,6 +193,7 @@ const missions=[
 
 // Reproduce el prefijo completo para poder explorar cualquier instante sin perder la memoria de la máquina.
 function sample(id,parts,step){
+ if(missions[id].sensores)return probarSensores(missions[id],id,parts,step);
  const [a,b,c,d]=parts;
  let count=0, lastPull=false, blocked=false,latched=false,disc=0,distance=0;
  let x,y,z,w,out,labels,caption,mode=0;
@@ -327,7 +329,7 @@ function picture(s,mini=false,live=false){
  const speaker=(a,b,active)=>group(a,b,rect(-34,-62,68,129,dark)+dot(0,-32,18,metal)+dot(0,-32,7,ink)+dot(0,24,28,active?brass:metal)+dot(0,24,12,ink));
  const bell=(a,b,active)=>group(a,b,path('M-19 43Q-19 62 0 62Q19 62 19 43Z',ink)+rect(-9,-64,18,30,metal)+path('M-60 40C-29 23 -66 -45 0 -51C66 -45 29 23 60 40Z',brass)+rect(-62,36,124,13,yellow)+line('M-25 -16Q-26 -32 -9 -35',cream,7)+(active?rays(70,0):''));
  let item='';
- switch(id){
+ switch(s.modelo??id){
   case 0:{
    const top=197-mode*2.4;
    item=rect(67,29,82,202,metal,20)+rect(86,46,22,155,cream,10)+line('M97 196V'+top,red,11)+dot(97,197,16,red)+
@@ -417,6 +419,7 @@ function picture(s,mini=false,live=false){
     path('M308 153L309 67L'+(y===2?247:273)+' 97','none',11)+dot(309,66,16,brass)+dot(309,66,6,dark)+
     rect(108,16,111,44,dark)+repeat(7,i=>rect(120+i*13,47-(w?(i*w%4)*5:0),8,6+(w?(i*w%4)*5:0),sea,1));
  }
+ if(s.sensores&&!mini)item=lucesSensores(missions[id],s)+'<g transform="translate(40 42) scale(.82)">'+item+'</g>';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 445 250" role="img" aria-label="'+missions[id].title+'"><defs>'+
   grad('m','#f2f0d9','#8daeb7')+grad('b','#ffe697','#ed9b32')+grad('p','#ff9951','#ca472b')+'</defs>'+
   (mini||live?'':rect(0,0,445,250,'#bce5dd',12))+
@@ -506,8 +509,8 @@ function load(){
  }));
 }
 const by=id=>document.getElementById(id);
-let designs=load(),level=0,step=0,hint=0,timer=null,mode='edit',toastTimer=null,sound=null,enabled=false;
-let earned=typeof parent!=='undefined' && typeof parent.progress==='function'?parent.progress(7):Array(10).fill(false);
+let designs,level=0,step=0,hint=0,timer=null,mode='edit',toastTimer=null,sound=null,enabled=false;
+let earned=typeof parent!=='undefined' && typeof parent.progress==='function'?parent.progress(7):Array(50).fill(false);
 function toast(t){
  const e=by('toast'); e.textContent=t;e.hidden=false;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.hidden=true,2600);
@@ -517,7 +520,8 @@ function save(){
 }
 function play(s){
  if(!enabled || !sound)return;
- const notes=s.id===9&&s.out?(s.out===1?[262,330,392]:[440,392,330]):s.out&&[5,8].includes(s.id)?[740,988]:[];
+ const modelo=s.modelo??s.id;
+ const notes=modelo===9&&s.out?(s.out===1?[262,330,392]:[440,392,330]):s.out&&[5,8].includes(modelo)?[740,988]:[];
  notes.forEach((f,i)=>{
   const start=sound.currentTime+.12*i,o=sound.createOscillator(),g=sound.createGain();
   o.frequency.value=f;g.gain.setValueAtTime(.065,start);g.gain.exponentialRampToValueAtTime(.001,start+.17);
@@ -554,6 +558,8 @@ const resultados=[
  ['Silencio','Disco A','Disco B']
 ];
 const focoInicial=[2,3,2,3,1,1,0,4,1,0];
+crearEncargos(missions,piezas,jobs,resultados,focoInicial);
+designs=load();
 const ejemplo=[1,0,0];
 function objetivo(i){return practice?[1,1,0,1][i]:missions[level].goals[i]}
 function camino(p,s){
@@ -597,8 +603,12 @@ function trials(){
  return frames;
 }
 function navigation(){
- by('score').textContent=earned.filter(Boolean).length+' / 10 misiones';
- by('levels').innerHTML='<div class="label">Tus misiones</div>'+missions.map((m,i)=>
+ const grupo=Math.floor(level/10);
+ by('score').textContent=earned.filter(Boolean).length+' / '+missions.length+' misiones';
+ const etapas=['Inventos','Sensores','Dos señales','Tiempo','Automatización'];
+ by('levels').innerHTML='<select id="grupo" aria-label="Grupo de misiones">'+etapas.map((nombre,k)=>
+  '<option value="'+k+'"'+(k===grupo?' selected':'')+'>'+(k*10+1)+'–'+(k*10+10)+' · '+nombre+'</option>').join('')+'</select>'+
+  missions.map((m,i)=>Math.floor(i/10)!==grupo?'':
   '<button data-level="'+i+'" aria-current="'+(level===i)+'">'+picture(sample(i,empty(i),0),true)+'<span>'+m.title+'</span>'+(earned[i]?'<b class="won" aria-label="Superada">✓</b>':'<b>'+String(i+1).padStart(2,'0')+'</b>')+'</button>').join('');
 }
 function draw(){
@@ -609,7 +619,7 @@ function draw(){
  by('title').textContent=practice?'Ejemplo de Howard · Luz de noche':m.title;
  by('task').textContent=practice?'Enciende la luz solo con frío, por debajo de 40 °C. Tu misión queda guardada.':m.task;
  by('partCount').textContent='Arma tu aparato · '+(p.length-missing)+' de '+p.length+' piezas';
- by('guideTitle').textContent='Meta de cada paso · Toca uno para verlo';
+ by('guideTitle').textContent=m.sensores?'Sensores activos arriba · Meta abajo · Toca un paso para verlo':'Meta de cada paso · Toca uno para verlo';
  by('run').disabled=!!missing;
  by('run').className=!missing&&!trial&&!finished?'ready':'';
  by('example').textContent=practice?'Volver a mi misión':'Ejemplo';
@@ -702,6 +712,11 @@ function mount(){
  resize();window.addEventListener('resize',resize);
  window.addEventListener('keydown',e=>{if(e.key==='Escape')exit();});
  by('home').onclick=exit;
+ by('levels').onchange=e=>{
+  if(e.target.id!=='grupo')return;
+  const grupo=Number(e.target.value);
+  choose(grupo*10);by('grupo').focus()
+ };
  by('levels').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   choose(+b.dataset.level);by('levels').querySelector('[aria-current=true]').focus();

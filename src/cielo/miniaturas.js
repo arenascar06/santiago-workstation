@@ -127,7 +127,7 @@ function miniaturaCielo(e,tipo='reto'){
  case 'F03':
   return plato(trazo('M13 64V11H91L14 27Z',oro)+trazo('M20 63L14 49 24 38 14 27')+perno(79,16,11,coral)+trazo('M69 15V39M89 15V39','none',papel,3)+caja(56,37,46,27,menta)+texto(79,56,d.peso_N+' N',14),d.altura_cm+' cm',d.carrete_cm+' cm');
  case 'F04':
-  return plato(engrane(38,36,27,oro)+engrane(76,48,19,menta)+texto(82,25,d.sentido_entrada==='horario'?'↻':'↺',26,papel),d.entrada_dientes+' ⚙',d.entrada_vueltas+' vuelta'+(d.entrada_vueltas>1?'s':''));
+  return plato(engrane(38,36,27,oro)+engrane(76,48,19,menta)+texto(82,30,d.sentido_entrada==='horario'?'↻':'↺',23,papel),d.entrada_dientes+' ⚙',d.entrada_vueltas+' vuelta'+(d.entrada_vueltas>1?'s':''));
  case 'F05':
   return plato(fila(d.costes.length,i=>caja(9+i*97/d.costes.length,51,97/d.costes.length,13,[papel,menta,oro,coral][d.costes[i]||0],3))+trazo('M18 17v21H62Q74 38 74 27L71 24H45L35 17Z',coral)+perno(28,44,7,azul)+perno(60,44,7,azul)+flecha(92,24),d.inicio??'?',d.costes.map(c=>c??'?').join(' · '));
  case 'F06':{
@@ -203,7 +203,7 @@ function miniaturaCielo(e,tipo='reto'){
  case 'I01':
   return plato(caja(12,14,59,47,menta)+lente(58,32)+fila(Math.min(6,d.criterio.puntos||d.sellos.A.puntos||1),i=>disco(49+9*(i%3),28+8*Math.floor(i/3),3,tinta)),d.criterio.borde||'puntos',d.criterio.puntos??d.criterio.fondo);
  case 'I02':{
-  const pin=([x,y],s)=>grupo(16+10*x,62-y*6,s);
+  const pin=([x,y],s)=>grupo(20+8*x,59-y*4,s);
   return plato(caja(11,7,95,59,papel)+Object.values(d.ejemplos).map(p=>pin(p,perno(0,0,5,p[2]==='ala'?coral:azul))).join('')+pin(d.consulta,estrella(0,0,10)),d.consulta.join(' · '),'k = '+d.k)
  }
  case 'I03':

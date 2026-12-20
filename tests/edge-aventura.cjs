@@ -62,6 +62,7 @@ async function probar(browser,dir){
  const maquina=p.frameLocator('#game');
  for(let i=0;i<2;i++)await maquina.locator('[data-part="cinta"]').click();
  for(let i=0;i<25;i++)await maquina.locator('#step').click();
+ await maquina.locator('#next').waitFor({timeout:30000});
  assert(await p.evaluate(()=>readSession('invento.maquinas.v1',{}).path.length===5&&clipsJuego.has('cinta')&&clipsJuego.has('ducha')));
  await maquina.locator('#home').click();
  assert.match(await p.locator('#contadorCasos').textContent(),/Retomar caso 1/);

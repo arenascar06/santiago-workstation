@@ -2,7 +2,7 @@ let historial=[],resultado=null,velocidad=430;
 function jugar(id,reiniciar=false){
  callarLectura();detener();practica=false;historial=[];resultado=null;
  actual=niveles.get(id);if(!actual){plaza();return}
- puerta=id[0];jugador.ultimo=id;jugador.aplazados=jugador.aplazados.filter(x=>x!==id);
+ puerta=id[0];jugador.abierto=true;jugador.ultimo=id;jugador.aplazados=jugador.aplazados.filter(x=>x!==id);
  if(reiniciar||!jugador.borradores[id])jugador.borradores[id]={a:{},pista:0,demo:false,variantes:[],id:++jugador.intento};
  ensayo=jugador.borradores[id];guardar();editor();window.scrollTo(0,0)
 }
@@ -59,11 +59,19 @@ function pasosVisibles(terminado){
  el('guia').className=terminado?'rutaCielo completa':'rutaCielo';
  el('fase').textContent=terminado?'¡Reto resuelto!':practica?'Ejemplo de Amanda':'Tu turno';
  const ayudaActiva=!terminado&&!practica;
+ const m=guion.juegos[actual.id.slice(0,3)].misiones.find(m=>m.escenarios.includes(actual.id));
+ const hechos=m.escenarios.filter(id=>jugador.resueltos.includes(id)).length;
+ const r=resumen(jugador),pieza=guion.salas[puerta].modulo;
+ el('metaPieza').textContent=practica?'EJEMPLO · SIN PUNTOS':pieza+' · '+(r.modulos.includes(puerta)?'✓ ':'')+hechos+' / 5';
+ const feria=terminado&&hechos===5?encargoCielo():null;
+ const entrega=feria&&!feria.pendiente&&feria.ids.includes(actual.id);
+ el('rumboPieza').innerHTML=terminado&&hechos===5?entrega?botonFeria(feria):seguirCielo(r):'';
  el('miniAlternar').hidden=!ayudaActiva;
  el('miniCielo').hidden=!ayudaActiva;
  if(ayudaActiva)mostrarMini();
  else el('gesto').textContent=terminado?'Avanza con Siguiente o pulsa Repetir para intentarlo de nuevo.':'Observa los pasos. Vuelve a tu diseño cuando quieras.';
- el('sig').className=terminado?'oro resaltar':'';
+ if(terminado&&hechos===5)el('gesto').textContent=entrega?'¡Encargo listo! Vuelve a tu misión o pulsa Plaza para seguir con el regalo.':r.modulos.length===5?'¡Ya puedes estrenar el proyector!':'¡Tienes esta pieza! Consigue otra o sigue en la misma sala.';
+ el('sig').className=terminado&&hechos<5?'oro resaltar':'';
  el('reset').textContent=terminado?'Repetir':'Reiniciar';
  el('luego').hidden=terminado;
  el('pista').hidden=terminado||practica;
@@ -76,7 +84,7 @@ function editor(){
  const b=guion.juegos[actual.id.slice(0,3)];
  zona.innerHTML=`<div class="barra"><button onclick="banco('${b.id}')">← ${b.nombre}</button><h3>${actual.id} · ${esc(actual.nombre)}</h3><button id="sig" onclick="siguiente()">Siguiente →</button></div>
  <div class="zona tallerCielo"><article class="panel">
- <div id="guia">${emblema(puerta)}<div><strong id="fase"></strong><div id="gesto"></div></div><button id="miniAlternar" aria-controls="miniCielo" onclick="alternarMini()">Dibujo</button></div>
+ <div id="guia">${emblema(puerta)}<div><strong id="fase"></strong><div id="gesto"></div></div><div id="rumboPieza"></div><button id="miniAlternar" aria-controls="miniCielo" onclick="alternarMini()">Dibujo</button></div>
  <div id="miniCielo">
  <div id="miniDibujo"></div>
  <div class="miniMandos"><small id="miniTexto"></small><div id="miniIdea" aria-live="polite"></div>
@@ -85,7 +93,7 @@ function editor(){
  <button id="miniIr" onclick="irAlControl()">A mi reto ↓</button></div></div>
  </div>
  <div id="lecturaPremio" hidden></div><div id="montaje" data-juego="${b.id}"></div></article>
- <aside><small>${practica?'EJEMPLO · SIN PUNTOS':'TU META'}</small><p id="consigna">${esc(actual.consigna.replace('y pulsa FIN.', 'y termina con la última palabra de algún verso del archivo.'))}</p>
+ <aside><small id="metaPieza"></small><p id="consigna">${esc(actual.consigna.replace('y pulsa FIN.', 'y termina con la última palabra de algún verso del archivo.'))}</p>
  <div id="nota" role="status" class="aviso"></div><div class="fila">
  <button id="pista" onclick="pista()">Pista ${ensayo.pista?'2':'1'}</button>
  <button id="demo" onclick="demo()">${practica?'Volver a mi diseño':'Ver solución'}</button>

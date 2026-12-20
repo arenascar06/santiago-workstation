@@ -105,6 +105,39 @@ function muralCartel(modo=partida.decisiones.CI12,indice=-1){
     return `<figure>${lamina}<figcaption>${i+1} · ${t}</figcaption></figure>`;
   }).join('')+'</div>';
 }
+function muralRegreso(modo){
+  const bandera=partida.decisiones.CI02==='CI02-B';
+  const senal=bandera?'la bandera de rombos':'el farol con luna';
+  const emblema=bandera?
+    '<path fill="#5783bd" d="M197 12h69l-10 14 10 14h-69Z"/><path fill="#fff4d4" d="M205 26l9-9 9 9-9 9Z M229 26l9-9 9 9-9 9Z"/>':
+    '<path d="M197 14h35v8" fill="none"/><circle cx="232" cy="38" r="17" fill="#ffc453"/><path fill="#fff4d4" d="M231 23Q217 43 246 44Q240 55 228 51Q211 37 231 23Z"/>';
+  const cierre=partida.obra.marcas.length?
+    (modo==='CI12-B'?'Gabriela sigue con el dedo su calle de infancia hasta llegar a tu dibujo.':'Gabriela abre el álbum. En una página está su dibujo de niña. En la otra, el tuyo.')+
+    ' Te abraza con los ojos brillantes. ¡Tú eres el vecino que tanto esperó!':
+    'Gabriela te abraza con los ojos brillantes. Por fin tiene un vecino que dibuja con ella. Y tú reservaste la esquina para que llegue otro.';
+  return `<aside class="muralRegreso" aria-label="El regreso a casa">
+    <svg viewBox="0 0 400 136" aria-hidden="true" stroke="#153f4e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-300 108V71h170V41h54v19h33V31h24v45H469V49h42v13h51V39h84v26h54v43Z" fill="#d79079" stroke="#bf7862"/>
+      <path d="M-116 53v14m22-14v14m35 4v14m546-25v14m18-14v14m29-1v14m50-33v14" stroke="#ffefc1" stroke-width="9" stroke-linecap="butt"/>
+      <path d="M-31 108v-42m467 42v-39" stroke-width="7"/>
+      <path d="M-31 80c-40 0-29-34-21-34q-2-29 23-28 22 0 19 25C16 64-13 83-31 80ZM437 80q-36-1-20-32-9-26 20-26 21 0 19 26Q480 81 437 80Z" fill="#73b893"/>
+      <circle cx="94" cy="42" r="31" fill="#fff5bd" stroke="none"/>
+      <path fill="#eda780" d="M-3 100V47l37-19 32 22v11h45V45l31-17 35 19v53Z"/>
+      <path fill="#ffedba" d="M5 56h14v24H5Z M34 56h14v24H34Z M78 71h21v12H78Z M128 56h14v24h-14Z"/>
+      <path fill="#fff2c9" d="M260 107V47h144v60Z"/><path d="M248 47l83-42 84 42Z" fill="#d55847"/>
+      <path d="M270 103V81a17 17 0 0 1 34 0v22Z" fill="#64436d"/>
+      <path d="M197 102V9" stroke-width="5"/>${emblema}
+      <path d="M-300 102H700v37H-300Z" fill="#f5c881"/><path d="M-300 132H0Q231 135 289 101M-300 115H0Q221 120 277 101" fill="none"/>
+      <path d="M-300 124H0Q202 131 276 105" fill="none" stroke="#94553f" stroke-width="21" stroke-linecap="butt" stroke-dasharray="3 14"/>
+      <g class="muralCarrera">${perro(36,68,true)}${perro(153,65)}</g>
+      <svg data-personaje="Gabriela" x="273" y="2" width="129" height="134" viewBox="0 0 180 200" stroke="none">${parent.retratoInvitado('Gabriela')}</svg>
+      <path fill="#eb604a" d="M296 49q-27-17-15-24 9-5 14 6 3-12 12-8 13 6-11 26Z"/>
+    </svg>
+    <div><h3>El vecino que faltaba</h3>
+    <p>La vía del tranvía terminaba en el aire. <strong>Tú la completaste, Santiago.</strong> Los perros reconocen ${senal} y siguen los rieles hasta casa.</p>
+    <p>${cierre}</p></div>
+  </aside>`;
+}
 function tallerMural(){
   const obra=partida.obra;
   if(!Array.isArray(obra.marcas))obra.marcas=[];
@@ -112,7 +145,8 @@ function tallerMural(){
   const tintas=['#153f4e','#4967ab','#974c89','#ce5147','#ee952d','#f4c84e','#208572','#fbefcd'];
   const recortes=['sol','estrella','ventana','casa','flor','huella','cometa','nube'];
   let color=tintas[0],tipo='trazo',capa=1,ancho=5,escala=1,tecla=[.5,.5],aviso='';
-  let modo=partida.decisiones.CI12||'CI12-A',indice=-1;
+  const final=partida.decisiones.CI12,estreno=final==='CI12-A'||final==='CI12-B';
+  let modo=estreno?final:'CI12-A',indice=-1;
   const historial=[];
   const $=s=>document.querySelector('#muralMesa '+s);
   const boton=(label,act,v='',on=false,clase='')=>`<button type="button" class="${clase}" data-mural="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
@@ -136,11 +170,12 @@ function tallerMural(){
     capituloVista(11);
   }
   function mostrar(proyeccion,enfocar=''){
-    const pie=boton('Guardar','guardar')+boton(partida.decisiones.CI12?'Cambiar el estreno':'Preparar estreno','cerrar','',false,'primario');
+    const listo=!!partida.decisiones.CI11;
+    const pie=boton('Guardar','guardar')+boton(estreno?'Cambiar el estreno':listo?'Preparar estreno':'Seguir el cuento',listo?'cerrar':'continuar','',false,'primario');
     const modoCalle=modo==='CI12-B';
     const opciones=boton('Dos páginas juntas','modo','CI12-A',!modoCalle)+boton('Un mural continuo','modo','CI12-B',modoCalle);
-    const firma=`<div class="muralFila muralPie"><span role="status">${aviso||'Las tres láminas de Gabriela están protegidas.'}</span>${pie}</div>`;
-    const cabecera=`<div class="muralFila muralTitulo"><h2>${proyeccion?'La ciudad de tinta':'Tu esquina del mural'}</h2>${proyeccion?opciones+boton('Editar mi esquina','editar'):boton('Mostrar mural','mostrar','',false,'primario')}</div>`;
+    const firma=`<div class="muralFila muralPie"><span role="status">${aviso||(estreno&&proyeccion?'Puedes mirar cada escena por separado o volver a dibujar tu esquina.':estreno?'Puedes cambiar tu esquina. «Mostrar mural» te lleva a la obra completa.':listo?'Dibuja o elige «Preparar estreno» para dejar tu esquina en blanco.':'Ensayo. Vuelve al cuento para descubrir la última esquina del mural.')}</span>${pie}</div>`;
+    const cabecera=`<div class="muralFila muralTitulo"><h2>${proyeccion?(estreno?'¡Inauguraste la ciudad de tinta!':'La ciudad de tinta'):'Tu esquina del mural'}</h2>${proyeccion?opciones+boton('Editar mi esquina','editar'):boton('Mostrar mural','mostrar','',false,'primario')}</div>`;
     const herramientas=[['trazo','Lápiz'],['trama','Trama'],['mover','Mover'],['goma','Goma']];
     const lateral=`<div class="muralUtiles">
       <div class="muralFila">${herramientas.map(([k,t])=>boton(t,'tipo',k,tipo===k)).join('')}</div>
@@ -155,8 +190,8 @@ function tallerMural(){
       <div class="muralMarco">${muralLamina(3,obra,partida.decisiones,partida.creaciones,false,true)}</div>
       <div class="muralConsejo">${tipo==='goma'?'Toca una marca para borrarla.':tipo==='mover'?'Arrastra un recorte o un trazo para cambiarlo de sitio.':recortes.includes(tipo)?'Toca el papel para pegar el recorte.':'Dibuja con el dedo o el ratón.'} Con teclado, usa las flechas y pulsa Espacio.</div>
     </div>${lateral}</div>`;
-    const coleccion=`<div class="muralGaleria">${muralCartel(modo,indice)}</div>
-      <div class="muralFila muralPasos">${boton('← Anterior','paso',-1)}${boton('Las cuatro','todo','',indice===-1)}${[1,2,3,4].map(n=>boton(n,'ir',n-1,indice===n-1)).join('')}${boton('Siguiente →','paso',1)}</div>`;
+    const coleccion=proyeccion&&`<div class="muralGaleria${estreno?' conRegreso':''}">${muralCartel(modo,indice)}${estreno?muralRegreso(modo):''}</div>
+      <div class="muralFila muralPasos">${boton('← Anterior','paso',-1)}${boton('Las cuatro','todo','',indice===-1)}${[1,2,3,4].map(n=>boton(n,'ir',n-1,indice===n-1)).join('')}${boton('Siguiente →','paso',1)}${estreno?boton('Oír a Gabriela','escuchar'):''}</div>`;
     pagina(`<section id="muralMesa">${cabecera}${proyeccion?coleccion:edicion}${firma}</section>`);
     document.getElementById('muralMesa').onclick=ev=>{
       const b=ev.target.closest('[data-mural]');
@@ -178,6 +213,7 @@ function tallerMural(){
         case 'guardar':
           aviso=guardarHistoria()===false?'No queda espacio para guardar.':'Mural guardado en este dispositivo.';
           break;
+        case 'escuchar':return escucharDecision('CI12',final);
         case 'modo':modo=v;indice=-1;break;
         case 'paso':indice=indice===-1?(+v===1?0:3):(indice+4+(+v))%4;break;
         case 'ir':indice=+v;break;
@@ -185,6 +221,7 @@ function tallerMural(){
         case 'mostrar':indice=-1;return mostrar(true);
         case 'editar':return mostrar(false);
         case 'cerrar':return cerrar();
+        case 'continuar':guardarHistoria();return capituloVista();
       }
       mostrar(proyeccion,`[data-mural="${k}"][data-v="${v}"]`);
     };
@@ -263,5 +300,7 @@ function tallerMural(){
       mostrar(false,'#muralHoja');
     };
   }
-  mostrar(Boolean(partida.decisiones.CI12));
+  mostrar(estreno);
+  // pagina() detiene el diálogo al cambiar de vista. Reproducirlo aquí una sola vez.
+  if(estreno)escucharDecision('CI12',final);
 }

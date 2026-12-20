@@ -10,17 +10,17 @@ module.exports=async(browser,dir)=>{
   await p.click('#skip');await p.click('#mapa');
   assert.equal(await p.locator('#listaJuegos svg.simbolo').count(),13);
   assert.equal(await p.locator('#cards [data-juego="6"]').count(),1);
-  for(const j of [0,5])assert.equal(await p.locator(`[data-open="${j}"] b`).innerText(),'0 / 20');
+  for(const j of [0,5])assert.equal(await p.locator(`[data-open="${j}"] b`).innerText(),'0 / 50');
   await p.click('#regreso');
   await p.evaluate(()=>{
    window.sonaron=[];
    const anterior=efecto;
    efecto=tipo=>{if(efectosActivos)sonaron.push(tipo);return anterior(tipo)};
-   saveSession('misiones-garaje.v1',[6,6,7,0,21]);
+   saveSession('misiones-garaje.v1',[6,6,7,0,51]);
    saveSession('misiones-hangar.v1',[9,20]);
   });
   await p.click('#mapa');
-  assert.equal(await p.locator('#total').innerText(),'4 / 72');
+  assert.equal(await p.locator('#total').innerText(),'4 / 400');
   assert.deepEqual(await p.evaluate(()=>[avance('g0'),avance('g5')]),[2,2]);
   await p.click('#regreso');
   const volver=async()=>{
@@ -59,9 +59,9 @@ module.exports=async(browser,dir)=>{
    if(i===2)await p.waitForFunction(()=>game.contentDocument.querySelector('#mission')?.value==='-1');
    if(i<2){
     await f.locator('#missions').click();
-    const tabs=i?'[data-group="3"]':'[data-act="grupo3"]';
+    const tabs=i?'[data-group="9"]':'[data-act="grupo9"]';
     await f.locator(tabs).click();
-    await f.locator(i?'[data-flight="20"]':'[data-act="reto20"]').click();
+    await f.locator(i?'[data-flight="50"]':'[data-act="reto50"]').click();
    }
    await volver();
    assert.equal(await p.evaluate(()=>activa),k);
@@ -85,7 +85,7 @@ module.exports=async(browser,dir)=>{
   await p.click('#mapa');await p.click('#regreso');
   assert.equal(await p.evaluate(()=>sonaron.length),n);
   assert.deepEqual(errores,[]);
-  console.log('Modos · 4 estaciones libres, 4 actividades de historia, misión 20 en ambos vehículos, iconos, efectos y guardados separados.')
+  console.log('Modos · 4 estaciones libres, 4 actividades de historia, misión 50 en ambos vehículos, iconos, efectos y guardados separados.')
  }catch(e){await p.screenshot({path:join(dir,'fallo-modos.png')});throw e}
  finally{await p.context().close()}
 }

@@ -91,8 +91,8 @@ function vista(montaje=false){
  $('stats').innerHTML=[['Peso actual',num(s.kg)+' kg'],['Potencia',num(s.kw)+' kW'],['Límite',s.tope?num(s.tope)+' km/h':'—'],['Plazas',s.plazas],['Depósito',s.litros+' L']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
  $('undo').disabled=!historial.length;
  $('free').classList.toggle('active',id===0);$('missions').classList.toggle('active',id!==0);
- txt('count',totalMisiones()+' / 20');txt('angle',apart?'Juntar piezas':'Separar piezas');
- txt('mode',id?'Misión '+id+' de 20'+(superada(id)?'  ✓':''):'Taller libre');
+ txt('count',totalMisiones()+' / '+(misiones.length-1));txt('angle',apart?'Juntar piezas':'Separar piezas');
+ txt('mode',id?'Misión '+id+' de '+(misiones.length-1)+(superada(id)?'  ✓':''):'Taller libre');
  txt('switch',id?'Cambiar misión':'Ver misiones');
  txt('title',id?m.titulo:marcas[firma(auto)]?'Tu propio diseño':'Tu primer viaje');txt('mission',id?(m.meta?listaZonas[m.zonas[0]-1].nombre+' · ':'')+m.texto:'Toca una pieza en el auto o elige una de abajo. Prueba tu diseño en las seis zonas.');
  $('info').classList.toggle('libre',!id);
@@ -132,7 +132,7 @@ function cuadro(tit,p,body,botones='',width=1050){
 }
 const btn=(t,a,cl='minor')=>'<button class="'+cl+'" data-act="'+a+'">'+t+'</button>';
 const presets=metasGaraje.map(propuesta);
-const seriesGaraje=['Clásicas','Pasajeros','Auxilio','Récords'];
+const seriesGaraje=['Clásicas','Pasajeros','Auxilio','Récords','Equipos','Cargas','Retos finos','Ahorro','Doble meta','Maestros'];
 const claveMisionesGaraje='misiones-garaje.v1';
 const registroGaraje=parent.readSession?.(claveMisionesGaraje,[]);
 const misionesNuevas=new Set(Array.isArray(registroGaraje)?registroGaraje.filter(i=>Number.isInteger(i)&&i>=6&&i<misiones.length):[]);
@@ -160,11 +160,11 @@ function mostrarMisiones(grupo=Math.max(0,Math.floor((id-1)/5))){
    '<small>'+zona+(hecha?' · ✓ Cumplida':'')+(id===j?' · En uso':'')+'</small>'+
    '<h3>'+(j?j+'. ':'')+m.titulo+'</h3><p>'+m.texto+'</p></div></button>';
  }).join('');
- cuadro('Elige tu misión <span class="totalGaraje">'+totalMisiones()+' / 20</span>','Puedes empezar por cualquiera. Conservas tu auto y puedes cambiar las piezas en el taller.',
+ cuadro('Elige tu misión <span class="totalGaraje">'+totalMisiones()+' / '+(misiones.length-1)+'</span>','Puedes empezar por cualquiera. Conservas tu auto y puedes cambiar las piezas en el taller.',
   '<div class="seriesGaraje" role="group" aria-label="Grupos de misiones">'+menu+'</div><div class="mlist misionesGaraje">'+cards+'</div>','',1170);
  $('panel').querySelectorAll('.thumb').forEach((c,i)=>{
   const j=indices[i];
-  mini(c,j?{...presets[j],color:pinturas[[2,1,4,1,5,3,2,1,0,4,3,2,0,5,1,0,4,1,2,3][j-1]]}:auto);
+  mini(c,j?{...presets[j],color:pinturas[[2,1,4,1,5,3,2,1,0,4,3,2,0,5,1,0,4,1,2,3][j-1]??j%pinturas.length]}:auto);
  });
 }
 function cambiarMision(i){id=i;cerrar();grabar();vista();bip(820)}
@@ -175,7 +175,7 @@ $('sprint').onclick=()=>{grabar();if(activo())parent.openGame(4)};
 function ayuda(){
  cuadro('Cómo armar tu auto','Prueba el primer viaje en tres pasos. Puedes cambiar cualquier pieza antes de salir.',
  '<div class="escuela">'+
- ['Escoge tu reto','Cambia una pieza','Sal a la pista'].map((nombre,j)=>'<button class="leccion" data-act="leccion'+j+'"><small>Paso '+(j+1)+'</small><canvas width="480" height="161"></canvas><strong>'+nombre+'</strong><span>'+['Prueba las 20 misiones o sigue tu propio plan en el taller libre.','Pulsa una pieza o arrástrala al elevador. El borde amarillo marca una sugerencia.','Elige la zona de la bandera. En automático no tienes que acelerar.'][j]+'</span><b>'+['Ver misiones','Ir a la bandeja','Probar mi auto'][j]+'</b></button>').join('')+
+ ['Escoge tu reto','Cambia una pieza','Sal a la pista'].map((nombre,j)=>'<button class="leccion" data-act="leccion'+j+'"><small>Paso '+(j+1)+'</small><canvas width="480" height="161"></canvas><strong>'+nombre+'</strong><span>'+['Prueba las 50 misiones o sigue tu propio plan en el taller libre.','Pulsa una pieza o arrástrala al elevador. El borde amarillo marca una sugerencia.','Elige la zona de la bandera. En automático no tienes que acelerar.'][j]+'</span><b>'+['Ver misiones','Ir a la bandeja','Probar mi auto'][j]+'</b></button>').join('')+
  '</div>',btn('Más consejos','consejos')+btn('Volver al garaje','close','secondary'),1010);
  const [m,p,z]=$('panel').querySelectorAll('canvas');
  mini(m,{...presets[3],color:pinturas[1]});

@@ -20,8 +20,11 @@ async function pruebaHistorias(browser,dir){
   }
   await abrir('tren');
   for(const [i,nombre] of ['Vanessa','Germán','Carlos','Vanessa'].entries()){
-   if(i)
-    await click('#dialogoLibro button:has-text("Siguiente")');
+   if(i===1){
+    await f.locator('#dialogoLibro button:has-text("Oír a Germán")').waitFor();
+    await p.evaluate(()=>{grabacion.currentTime=grabacion.duration-.15});
+    await f.locator('#dialogoLibro [data-personaje="Germán"]').waitFor()
+   }else if(i)await click('#dialogoLibro button:has-text("Siguiente")');
    const frase=await f.locator('#dialogoLibro p').innerText();
    await p.waitForFunction(([actor,texto])=>identidadVoz===actor&&!grabacion.paused&&
     grabacion.currentTime>0&&grabacion.src.endsWith(vocesGuion.get(actor+'|'+texto)),[nombre,frase]);
@@ -69,6 +72,23 @@ async function pruebaHistorias(browser,dir){
   }
   await volver();await p.reload();await p.waitForSelector('#lab:visible');
   assert(await p.evaluate(()=>['tinta','tren'].every(k=>resumenHistoria(k).capitulos===12)));
+  for(const [historia,clave,actor] of [['tinta','gabriela-voz-ci12-b','Gabriela'],['tren','vanessa-voz-tr12-b','Vanessa']]){
+   await p.evaluate(h=>{configurarHistoria(h);refrescarLab()},historia);
+   assert.equal(await p.locator('#guia [data-personaje]').getAttribute('data-personaje'),actor);
+   await p.click('#guia');
+   await p.waitForFunction(k=>!grabacion.paused&&grabacion.src.endsWith(pistasHoward[k][1]),clave);
+   await p.click('#seguir');await f.locator('#nombreLibro').waitFor();await volver()
+  }
+  for(let piezas=0;piezas<=5;piezas++){
+   const clave=piezas<5?'cielo-piezas':'cielo-encender';
+   await p.evaluate(n=>{
+    const resueltos=[...'MFQPI'].slice(0,n).flatMap(k=>[1,2,3,4,5].map(i=>k+'01-0'+i));
+    saveSession('cielo.v1',{abierto:true,resueltos});configurarHistoria('cielo');refrescarLab()
+   },piezas);
+   await p.click('#guia');
+   await p.waitForFunction(k=>!grabacion.paused&&grabacion.src.endsWith(pistasHoward[k][1]),clave);
+   assert.equal((await p.locator('#parlamento').innerText()).includes('enciende'),piezas===5)
+  }
   assert.deepEqual(err,[]);
   console.log('Salto combinado, borradores, premios, repeticiones, 24 capítulos y ambos estrenos sin conexión.')
  }catch(e){await foto('fallo-historias');console.log(err.slice(0,3));throw e}

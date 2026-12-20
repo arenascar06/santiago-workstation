@@ -14,8 +14,20 @@ function cambiarVozLibro(){
  const continuar=alFinalizar;callar();if(!vozActiva)continuar?.('silencio');
  return vozActiva
 }
+function rostroGuia(nombre='Howard'){
+ const b=$('guia');
+ b.querySelector('[data-personaje]')?.remove();
+ b.querySelector('img').hidden=nombre!=='Howard';
+ b.setAttribute('aria-label','Escuchar a '+nombre);
+ b.querySelector('small').textContent='▶ '+nombre.toUpperCase();
+ if(nombre!=='Howard'){
+  const cara=document.createElement('span');
+  cara.dataset.personaje=nombre;cara.innerHTML=retratoInvitado(nombre);b.prepend(cara)
+ }
+}
 function actorEnPantalla(){
- if(cur<0||!identidadVoz)return;
+ if(!identidadVoz)return;
+ if(cur<0)return $('guia').querySelector('[data-personaje="'+identidadVoz+'"]');
  return game.contentDocument?.querySelector('[data-personaje="'+identidadVoz+'"]')
 }
 // El mismo retrato y los mismos fotogramas acompañan las pistas dentro de cada taller.
@@ -107,11 +119,11 @@ function abrirLibro(k,vista='inicio'){
 }
 function seleccionarHistoria(k){
  configurarHistoria(k);cerrarPanel();cancelarMarcha();callar();
- if(k==='cielo'){seleccion=4;refrescarLab();mostrarPlan();return}
+ if(k==='cielo'){seleccion=4;refrescarLab();miRegalo();return}
  seleccion=k==='tren'?0:2;refrescarLab();abrirLibro(k)
 }
 function elegirMision(){
- dialogo(`<h2>¿Qué quieres construir?</h2><div class="elegirViaje">${Object.entries(titulosHistoria).map(([k,t],i)=>`<button class="paso" data-historia="${k}" onclick="seleccionarHistoria('${k}')"><span>${['♫','✦','✎'][i]}　${t}<small>${['Arma una obra de radio con música y palabras.','Crea un cielo de estrellas para Carmen.','Pinta un mural con Gabriela.'][i]}</small></span><b>Cap. ${capActual(k)} →</b></button>`).join('')}</div><p>Puedes cambiar de aventura cuando quieras. Tu trabajo se guarda en cada una.</p>`)
+ dialogo(`<h2>¿Qué historia quieres jugar?</h2><div class="elegirViaje">${Object.entries(titulosHistoria).map(([k,t],i)=>`<button class="paso" data-historia="${k}" onclick="seleccionarHistoria('${k}')"><span>${['♫','✦','✎'][i]}　${t}<small>${['Al cuento del tren le falta el final. Invéntalo para la radio de Vanessa.','Amanda quiere que su abuela vea las estrellas. Construye un proyector.','La lluvia borró el mural de Gabriela. Dibuja el camino de vuelta de los perros.'][i]}</small></span><b>Cap. ${capActual(k)} →</b></button>`).join('')}</div><p>Puedes cambiar de aventura cuando quieras. Tu trabajo se guarda en cada una.</p>`)
 }
 function entrarLibre(j){
  // El selector de Juegos conserva la última misión. Aquí pedimos el editor sin encargo.
@@ -145,12 +157,22 @@ const emblemas=[
  'M5 21h11M7 21l-3-9L13 3l7 3-1 4-5-2-5 5 3 8M19 10v3m-2 3 2-3 3 2M7 13h.1M14 6h.1',
  'M9 17h6v-2a7 7 0 1 0-6 0ZM10 20h4m-3 2h2M12 16v-5L9 8m3 3 3-3'
 ];
+function vozFinalLibro(){
+ if(activa==='cielo')return;
+ const cap=activa==='tren'?'TR12':'CI12';
+ const elegida=readSession(activa+'.v1',{})?.decisiones?.[cap];
+ if(elegida!==cap+'-A'&&elegida!==cap+'-B')return;
+ return (activa==='tren'?'vanessa':'gabriela')+'-voz-'+elegida.toLowerCase()
+}
+function vozProyector(){
+ return avance('modulos')===5?'cielo-encender':'cielo-piezas'
+}
 function describirVentana(){
  const n=capActual(activa);
  for(const b of document.querySelectorAll('[data-viaje]')){
   const enUso=historiaElegida()&&b.dataset.viaje===activa;
   b.classList.toggle('actual',enUso);b.setAttribute('aria-pressed',enUso);
-  b.querySelector('small').textContent=enUso?'Cap. '+n:''
+  b.querySelector('small').textContent=!enUso?'':activa==='cielo'?(avance('estreno')?'✓':avance('modulos')+'/5'):'Cap. '+n
  }
  $('marcaFeria').innerHTML=Array.from({length:12},(_,i)=>`<i class="${registro.casos.includes(i)?'luzFeria':''}"></i>`).join('');
  $('casos').title='Repara las luces de la feria';
@@ -171,7 +193,28 @@ function describirVentana(){
   $('parlamento').textContent='Elige una historia en Misiones o entra en un taller para jugar libremente. Toca mi retrato para conocer los botones.';
   return
  }
- if(activa==='cielo')return;
+ if(activa==='cielo'){
+  if(avance('estreno')){
+   $('capitulo').textContent='EL CIELO DE BOLSILLO　·　REGALO ENTREGADO';
+   $('parlamento').textContent=capitulos[12][1]
+  }else if(readSession('cielo.v1',{})?.abierto){
+   $('capitulo').textContent='EL REGALO PARA CARMEN　·　'+avance('modulos')+' DE 5 PIEZAS';
+   $('parlamento').textContent=pistasHoward[vozProyector()][0]+(avance('modulos')===5?'':' Toca Mi misión y termina una fila de cinco retos en cada sala.')
+  }else{
+   $('capitulo').textContent='EL CIELO DE BOLSILLO　·　UNA CARTA PARA TI';
+   $('parlamento').textContent=capitulos[0][1]
+  }
+  $('seguir').textContent=avance('estreno')?'Ver mi regalo →':avance('modulos')===5?'Mi invento →':'Mi misión →';
+  return
+ }
+ const final=vozFinalLibro();
+ if(final){
+  $('capitulo').textContent=vozDe(final).toUpperCase()+'　·　'+titulosHistoria[activa].toUpperCase();
+  $('parlamento').textContent=pistasHoward[final][0];
+  rostroGuia(vozDe(final));
+  $('seguir').textContent='Mi obra →';
+  return
+ }
  $('capitulo').textContent='HOWARD　/　CAPÍTULO '+n+' DE 12　·　'+titulosCap[activa][n-1].toUpperCase();
  $('parlamento').textContent=pistasHoward[activa+'-'+n][0];
  $('seguir').textContent='Mi misión →'
@@ -179,7 +222,9 @@ function describirVentana(){
 function narrarEncargo(){
  if(bienvenida==='bienvenida-inicio'||(!bienvenida&&!historiaElegida()))return recorrerTaller();
  if(bienvenida)return pistaHoward(bienvenida);
- if(activa==='cielo')hablar(capitulos[capitulo()][1]);else pistaHoward(activa+'-'+capActual(activa))
+ if(activa!=='cielo')return pistaHoward(vozFinalLibro()||activa+'-'+capActual(activa));
+ if(readSession('cielo.v1',{})?.abierto&&!avance('estreno'))return pistaHoward(vozProyector());
+ hablar($('parlamento').textContent)
 }
 function encenderFeria(){
  const luces=registro.casos.length;
