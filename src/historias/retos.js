@@ -1,11 +1,13 @@
 function retoActual(){return actualLibro}
 function juegoActual(){return partida.borradores[actualLibro.id]||{}}
 function evaluarLibro(a){return historia==='tren'?tableroTren(actualLibro,a):tableroTinta(actualLibro,a)}
-function jugarReto(id){
+function jugarReto(id,repaso=false){
  const e=catalogoReto.get(id);
  if(!e||!e.datos)return mapaLibro();
  actualLibro=e;historialEdicion=[];victoria=false;ejemploLibro=false;
- partida.ultimo=id;partida.vista='reto';guardarHistoria();
+ if(!repaso||!hayBorradorPendiente()){
+  partida.ultimo=id;partida.vista='reto';guardarHistoria()
+ }
  const b=bancoDe(id),cap=capitulosLibro[Math.min(11,resumenLibro().capitulos)];
  const puesto=libro.elecciones[cap.id].bancos.indexOf(b.id),tarea=puesto<0||id!==retoCapitulo(b.id)?'':rutaLibro[cap.id][2+puesto];
  pagina(`<div class="retoLibro"><section class="papel"><div class="renglon"><span class="etiqueta">${estacionDe(id).sitio}　·　${esc(b.nombre)}　·　${id}</span><button onclick="listaRetos('${b.id}')">Otros retos</button></div>
@@ -63,6 +65,7 @@ function dibujarEdicion(){
 function poner(a,guardarUndo=true){
  if(!actualLibro||victoria||ejemploLibro)return;
  if(guardarUndo){historialEdicion.push(structuredClone(juegoActual()));if(historialEdicion.length>80)historialEdicion.shift()}
+ partida.ultimo=actualLibro.id;
  partida.borradores[actualLibro.id]=structuredClone(a);
  const tablero=dibujarEdicion();
  if(tablero?.ok)celebrarReto();

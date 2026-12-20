@@ -2,7 +2,7 @@
 <title>Las historias del taller</title><style>@@CSS@@</style></head><body>
 <header class="barraLibro">
 <button onclick="volverTaller()">Volver al laboratorio</button><b id="nombreLibro"></b>
-<nav><button id="irGuion" onclick="capituloVista()">Mi misión</button><button id="irMapa" onclick="mapaLibro()">Mapa</button><button id="abrirCanciones" onclick="canciones()">♫ Canciones</button><button id="irObra" onclick="irObra()">Mi obra</button><button onclick="logrosVista()">Premios</button></nav>
+<nav><button id="irGuion" onclick="capituloVista()">Mi misión</button><button id="abrirRecorrido" aria-haspopup="dialog" data-sonido="enlace" onclick="recorridoHistoria()">Mi recorrido</button><button id="irMapa" onclick="mapaLibro()">Mapa</button><button id="abrirCanciones" onclick="canciones()">♫ Canciones</button><button id="irObra" onclick="irObra()">Mi obra</button><button onclick="logrosVista()">Premios</button></nav>
 <span id="saldo" aria-live="polite"></span><button id="vozLibro" onclick="alternarVoz()">Voz</button></header>
 <aside id="temporal" hidden>Tu progreso se conserva solo mientras mantengas abierto el taller.</aside>
 <main id="vista"></main>

@@ -13,13 +13,15 @@ const ensamblar=()=>{
 };
 const datos=f=>JSON.stringify(JSON.parse(read(f))).replaceAll('<','\\u003c');
 function cielo(){
- let js=['progreso','inicio','matematica','fisica','quimica','programacion','observatorio','plaza','guia','miniaturas','editor'].map(n=>read('cielo/'+n+'.js')).join('\n;\n');
- return read('cielo/index.html').replace('@@CSS@@',()=>read('cielo/estilo.css')).replace('@@GUION@@',()=>datos('cielo/Guion.json')).replace('@@LOGROS@@',()=>datos('cielo/logros.json')).replace('@@JS@@',()=>js)
+ let js=['progreso','inicio','matematica','fisica','quimica','programacion','observatorio','plaza','intro','guia','miniaturas','editor'].map(n=>read('cielo/'+n+'.js')).join('\n;\n');
+ js+='\n;\n'+read('historias/linea.js')+'\n;\n'+read('historias/intro.js');
+ const css=['cielo/estilo.css','historias/intro.css','historias/linea.css'].map(read).join('\n');
+ return read('cielo/index.html').replace('@@CSS@@',()=>css).replace('@@GUION@@',()=>datos('cielo/Guion.json')).replace('@@LOGROS@@',()=>datos('cielo/logros.json')).replace('@@JS@@',()=>js)
 }
 function historias(){
  const ruta='historias/';
- const css=['libro','tren','tinta','radio','mural','musica','presentacion'].map(f=>read(ruta+f+'.css')).join('\n');
- const js=['escenas','libro','retos','tren','tinta','radio','mural','musica','presentacion'].map(f=>read(ruta+f+'.js')).join('\n;\n');
+ const css=['libro','tren','tinta','radio','mural','musica','presentacion','linea','intro'].map(f=>read(ruta+f+'.css')).join('\n');
+ const js=['escenas','libro','retos','tren','tinta','radio','mural','musica','presentacion','linea','intro'].map(f=>read(ruta+f+'.js')).join('\n;\n');
  const audio=Object.fromEntries(['boleto','semilla','anden'].map(n=>[n,b64('audio/musica/'+n+'.mp3')]));
  return read(ruta+'index.html').replace('@@CANCIONES@@',()=>JSON.stringify(audio)).replace('@@CSS@@',()=>css).replace('@@DATOS@@',()=>datos(ruta+'catalogo.json')).replace('@@JS@@',()=>js)
 }
@@ -70,7 +72,8 @@ const dibujos=[read('garaje/vehiculos.js'),fragmento('aviacion/index.html','cons
  fragmento('maquinas/index.html','const pieces=','const tasks='),
  fragmento('maquinas/index.html','const icon={','function miniature(')].join('\n;\n');
 const recursos={
- VERSION:require('../package.json').version,
+ VERSION:require('../package.json').version,VIDEO_CIELO:b64('video/cielo.mp4'),
+ VIDEO_TREN:b64('video/tren.mp4'),VIDEO_TINTA:b64('video/tinta.mp4'),
 
  ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion','recorrido','actualizaciones'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'imagenes/laboratorio/gesto-'+i+'.png':'imagenes/laboratorio/howard.png'))),

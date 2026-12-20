@@ -213,6 +213,7 @@ function irObjetivo(n,i){
    const w=game.contentWindow;
    if(!w.document.body?.children.length)return;
    game.onload=null;
+   if(j===8&&w.document.getElementById('introCielo')?.open)return;
    if(acciones[k])w.document.querySelector(acciones[k])?.onclick();
    else if(k==='estreno')w.mesa();
    else if(k==='modulos')w.plaza();
@@ -286,6 +287,14 @@ function pasoLab(t){
  }
  if(destinoLab||aireLab)camino=requestAnimationFrame(pasoLab);
  else if(entradaLab){entradaLab=false;abrirEstacion(seleccion)}
+}
+// Guardar al salir conserva el punto de recuperación que creó Santiago con «Guardar».
+function guardarYSalir(){
+ if(cur!==9||window.actualizaciones?.ocupado)return false;
+ guardarViaje();
+ if(!reintentarGuardado())return false;
+ window.close();
+ return true
 }
 function guardarPartida(){
  const n=capitulo(),clave='tallerInventosRemake.manual';

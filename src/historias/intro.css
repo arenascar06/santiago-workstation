@@ -1,0 +1,6 @@
+.introHistoria{width:min(1080px,96vw,calc((94vh - 60px)*16/9));max-width:96vw;max-height:96vh;background:#102e44;border:2px solid #79afa9;border-radius:20px;color:#fff4d9;padding:0;overflow:hidden;box-shadow:0 14px 48px #030c20b0}
+.introHistoria>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px 8px 20px;border-bottom:2px solid #dfa74c}
+.introHistoria b{color:#ffda84;font-size:20px}
+.introHistoria button{padding:6px 12px;background:#234f60;color:#fff4d9}
+.introHistoria video{width:100%;aspect-ratio:16/9;background:#0c2234;display:block}
+.introHistoria .iniciarVideo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#123345;background:#ffd073;padding:11px 22px}

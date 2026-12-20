@@ -27,7 +27,11 @@ button.primario,.barraLibro button:hover{background:var(--oro);color:#122b3d;bor
 .corte{border-top:2px dashed #a07953;margin:18px 0 14px}
 .opcion{font-size:19px;background:#ffd17a}.renglon{flex-wrap:wrap}.franja{padding:10px 15px;margin:14px 0;background:#fff5c9;border-left:6px solid var(--acento);border-radius:9px}
 .capitulos{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap;color:#fff1ce}
-.capitulos button{padding:6px;width:46px;min-height:40px}.capitulos button.actual{background:#ffbe4e;outline:2px solid #ffce69}
+.capitulos button{position:relative;padding:6px;width:46px;min-height:40px}
+.capitulos button[aria-current]{background:#ffbe4e;outline:2px solid #ffce69}
+.capitulos button.hecho::after{content:"✓";position:absolute;right:-5px;top:-6px;color:#fff;background:#096559;border-radius:50%;width:18px;font-size:13px;line-height:18px}
+.capitulos button:disabled::before,.capitulos button:disabled::after{content:"";position:absolute;right:1px;top:0;width:10px;height:8px;border-radius:2px;background:#163648}
+.capitulos button:disabled::before{width:4px;height:6px;right:2px;top:-6px;background:none;border:2px solid #fff9e9;border-radius:6px 6px 0 0}
 .listaJuegos{display:grid;grid-template-columns:repeat(auto-fit,minmax(202px,1fr));gap:14px;margin-top:18px}
 .listaJuegos button{padding:14px 12px;min-height:112px;text-align:left;background:#fffbef}.listaJuegos strong{display:block;margin:7px 0 11px;font-size:18px}
 .listaJuegos small,.ronda small{display:block;color:#23605d}.listaJuegos progress{width:100%;accent-color:#168273}
@@ -45,6 +49,13 @@ button.primario,.barraLibro button:hover{background:var(--oro);color:#122b3d;bor
 @keyframes resorte{to{transform:translateY(-4px)}}.locomotora{animation:resorte .8s ease-in-out infinite alternate}
 @keyframes humo{to{transform:translate(-96px,-28px);opacity:0}}.vapor{animation:humo 3.1s ease-out infinite}
 @keyframes viaje{to{transform:translateX(-146px)}}.tranvia{animation:viaje 9s ease-in-out infinite alternate}
+@media(max-width:1460px){
+ .barraLibro{gap:7px;padding-inline:1vw}
+ .barraLibro nav{gap:6px}
+ .barraLibro #nombreLibro{font-size:19px}
+ .barraLibro #saldo{font-size:15px}
+}
+@media(max-width:1320px) and (min-height:746px),(max-width:1180px){.tren .barraLibro #nombreLibro{display:none}}
 @media(max-width:1080px){.barraLibro b{display:none}.barraLibro{gap:6px}.barraLibro button{font-size:15px}.retoLibro{grid-template-columns:minmax(0,1fr) 236px}.ronda{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:850px){.portadaLibro,.retoLibro{grid-template-columns:1fr}.conversacion{grid-template-columns:100px 1fr}.historiaVisual>.paisaje{height:172px}.ronda{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}

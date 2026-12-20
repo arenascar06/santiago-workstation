@@ -274,6 +274,7 @@ async function probar(){
     });
     await page.click('#mapa');await page.click('#cielo');
     const f=await page.locator('#game').elementHandle().then(h=>h.contentFrame());
+    await f.locator('#saltarIntroCielo').click();
     await f.locator('#carta').waitFor();
     await page.mouse.move(0,0);
     const {lista,tarjetas}=await f.evaluate(verificar);

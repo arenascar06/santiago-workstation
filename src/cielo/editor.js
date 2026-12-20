@@ -2,7 +2,9 @@ let historial=[],resultado=null,velocidad=430;
 function jugar(id,reiniciar=false){
  callarLectura();detener();practica=false;historial=[];resultado=null;
  actual=niveles.get(id);if(!actual){plaza();return}
- puerta=id[0];jugador.abierto=true;jugador.ultimo=id;jugador.aplazados=jugador.aplazados.filter(x=>x!==id);
+ puerta=id[0];jugador.abierto=true;jugador.aplazados=jugador.aplazados.filter(x=>x!==id);
+ // Revisar una solución no reemplaza el reto que Santiago dejó a medias.
+ if(reiniciar||!jugador.borradores[id]?.cerrado)jugador.ultimo=id;
  if(reiniciar||!jugador.borradores[id])jugador.borradores[id]={a:{},pista:0,demo:false,variantes:[],id:++jugador.intento};
  ensayo=jugador.borradores[id];guardar();editor();window.scrollTo(0,0)
 }

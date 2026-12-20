@@ -12,7 +12,7 @@ async function probarCielo(browser,dir){
  const click=async sel=>fr.locator(sel).first().click();
  const abrir=async()=>{await page.locator('#mapa').click();await page.locator('#cielo').click();await fr.locator('header').waitFor()};
  try{
- await abrir();await fr.locator('[data-personaje="Amanda"] svg').first().waitFor();
+ await abrir();await click('#saltarIntroCielo');await fr.locator('[data-personaje="Amanda"] svg').first().waitFor();
  await foto('carta');await click('#repetirCarta');await click('#carta');await click('#repetirCarta');
  await foto('cartaAbierta');await click('#carta');await click('#carta');
  await foto('plaza');

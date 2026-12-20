@@ -117,6 +117,16 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 #estadoDiario{color:#12685b}
 @media(max-width:940px){#hojaDiario{grid-template-columns:1fr}}
 @media(max-width:580px){#miDiario>h2{float:none}#pruebasDiario>summary{margin:9px 0}#fechaDiario{font-size:14px}}
+#salirJuego{flex:none;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid #f1b471;background:#703c30;color:#fff7e4;box-shadow:0 3px #092d39;font-size:16px}
+#salirJuego:hover{background:#934631}
+#salirJuego svg{width:32px;flex:none;color:#ffda85}
+#dialog:has(#tituloSalida){width:min(478px,92vw);border:3px solid #153445;border-radius:20px;background:#fffdf4;box-shadow:0 6px #092539}
+#dialog:has(#tituloSalida) .row{justify-content:flex-end}
+@media(max-height:660px) and (min-width:741px){
+ .rail nav{gap:4px}.rail nav button{padding:7px 10px}
+ #salirJuego{padding:6px 10px}
+}
+@media(max-width:740px){#salirJuego{padding:5px 11px}#salirJuego svg{width:26px}}
 </style>
 </head>
 <body>
@@ -127,6 +137,10 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
   <button id="actualizarJuego" type="button" aria-label="Actualizar juego" aria-haspopup="dialog" aria-controls="actualizacion" aria-describedby="versionSala">
    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 17a13 13 0 0 1 23-7l2 3m0-8v8h-8M31 19a13 13 0 0 1-23 7l-2-3m0 8v-8h8"/><path d="M18 23V12m-5 5 5-5 5 5"/></svg>
    <span>Actualizar juego<small id="versionSala"></small></span>
+  </button>
+  <button id="salirJuego" type="button" aria-haspopup="dialog" aria-controls="dialog">
+   <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 5H5v26h13M13 18h18m-7-7 7 7-7 7"/><path d="M5 5l9 4v4m0 10v4l-9 4" stroke-width="2"/></svg>
+   Guardar y salir
   </button>
   <footer><div id="state" role="status">En esta computadora</div><small>Usa nombres inventados. No escribas tus datos personales.</small></footer>
  </aside>
@@ -191,7 +205,9 @@ const jump=(j,label)=>`<button class="sun" onclick="parent.openGame(${j})">${lab
 const heading=(title,detail)=>`<h2>${title}</h2><p>${detail}</p>`;
 const field=(id,label,value='',max=360,short=false)=>`<label>${label}${short?`<input id="${id}" maxlength="${max}" value="${esc(value)}">`:`<textarea id="${id}" maxlength="${max}">${esc(value)}</textarea>`}</label>`;
 const list=k=>{const a=parent.readSession('sala.'+k+'.v1',[]);return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[]};
-let notes=list('notas'),patents=list('patentes'),active=0,timer=null,idea=[0,0,0],draft='',filter='',lab=0,tick=0;
+let notes=list('notas'),patents=list('patentes'),active=0,timer=null,idea=[0,0,0],filter='',lab=0,tick=0;
+let draft=parent.readSession('sala.borradorNota.v1',null)||'';
+let ficha=parent.readSession('sala.borradorFicha.v1',null)||{};
 const save=(k,x)=>{
  const ok=parent.saveSession('sala.'+k+'.v1',x);
  $('state').textContent=ok?'Guardado en este equipo':'Temporal · Mantén la ventana abierta';
@@ -326,7 +342,7 @@ function challenge(){return '¿Cómo podrías '+idea.map((k,i)=>prompts[i][k]).j
 function ideas(){
  return heading('Crear una idea','Elige una tarea, un lugar y una regla. Dibuja tu solución en la Mesa libre o guarda la pregunta en el diario.')+
  `<div class="grid">${['¿Qué hace?','¿Dónde funciona?','¿Qué límite tiene?'].map((s,i)=>`<section class="paper stack"><span class="tag">${i+1} · ${s}</span><h3>${prompts[i][idea[i]]}</h3><button onclick="changeIdea(${i})">Cambiar ↻</button></section>`).join('')}</div>
- <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button class="teal" id="useIdea" onclick="draft=challenge();show(2)">Llevar al diario</button><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
+ <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button class="teal" id="useIdea" onclick="borradorExperimento(challenge())">Llevar al diario</button><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
  <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}${go(8,'Probar una máquina')}</div></div>`;
 }
 function changeIdea(i){
@@ -370,26 +386,34 @@ function journal(){
  return `<div id="miDiario"><h2>Mi diario</h2>
  <details id="pruebasDiario" ${draft?'open':''}><summary>
  <span class="abrirPruebas">Notas de experimentos · ${notes.length}</span><span class="volverDiario">← Volver a mi día</span>${icon(2)}</summary>
- <div class="columns"><section class="paper stack" id="editor">${noteFields(-1)}</section><section class="stack">
+ <div class="columns"><section class="paper stack" id="editor" oninput="guardarBorradorNota()">${noteFields(-1,true)}</section><section class="stack">
  <h3>Mis notas · ${notes.length}</h3>${notes.length?notes.map((n,i)=>`<button class="frame strip" onclick="editNote(${i})"><span class="note">${esc(n.q)}</span><small>${n.result?'Prueba anotada':'Por probar'} · Abrir →</small></button>`).join(''):`<div class="pad stack"><p>Cuando lleves un experimento al Diario, podrás guardar tus ideas aquí.</p>${go(1)}</div>`}</section></div></details>
  <section class="stack" id="paginaDiaria"><div class="row"><label for="fechaDiario">Ver día</label>
  <select id="fechaDiario" onchange="cambiarDiaDiario(this.value)">${fechas.join('')}</select></div>
  <div class="columns" id="hojaDiario">${hojaDiario(hoy,registro)}</div></section></div>`
 }
-function borradorExperimento(q,guess,result){
- draft={q,guess,result};show(2)
+function borradorExperimento(q,guess='',result=''){
+ draft={q,guess,result};save('borradorNota',draft);show(2)
 }
-function noteFields(i){
- const n=notes[i]||(typeof draft==='string'?{q:draft}:draft);
+function guardarBorradorNota(){
+ const q=$('question').value,guess=$('guess').value,result=$('result').value;
+ draft=q||guess||result?{q,guess,result,i:Number($('saveNote').dataset.indice)}:'';
+ save('borradorNota',draft)
+}
+function noteFields(i,retomar=false){
+ const n=retomar&&draft?(typeof draft==='string'?{q:draft}:draft):notes[i]||{};
+ if(retomar&&Number.isInteger(n.i)&&notes[n.i])i=n.i;
  return `<h3>${i<0?'Nueva nota':'Editar nota'}</h3>${field('question','Pregunta o título',n.q,160,true)}${field('guess','¿Qué crees que ocurrirá?',n.guess)}${field('result','¿Qué pasó? ¿Qué cambiarías?',n.result)}
- <div class="row"><button id="saveNote" class="sun" onclick="saveNote(${i})">Guardar nota</button>${i>=0?`<button onclick="editNote(-1)">Nueva nota</button><button class="warn" onclick="confirmDelete('notas',${i})">Borrar</button>`:''}</div>`;
+ <div class="row"><button id="saveNote" data-indice="${i}" class="sun" onclick="saveNote(${i})">Guardar nota</button>${i>=0?`<button onclick="editNote(-1)">Nueva nota</button><button class="warn" onclick="confirmDelete('notas',${i})">Borrar</button>`:''}</div>`;
 }
 function editNote(i){$('pruebasDiario').open=true;$('editor').innerHTML=noteFields(i);$('question').focus()}
 function saveNote(i){
  const n={q:$('question').value.trim(),guess:$('guess').value.trim(),result:$('result').value.trim()};
  if(!n.q){$('question').focus();$('question').placeholder='Falta la pregunta';return}
  if(i>=0)notes[i]=n;else notes.unshift(n);
- draft='';const ok=save('notas',notes);show(2);$('pruebasDiario').open=true;
+ draft='';
+ const guardada=save('notas',notes),ok=save('borradorNota','')&&guardada;
+ show(2);$('pruebasDiario').open=true;
  $('live').textContent=ok?'Nota guardada.':'La nota es temporal. Mantén el juego abierto.';
 }
 function album(){
@@ -409,16 +433,24 @@ function confirmDelete(type,i){
 function removeItem(type,i){
  const all=type==='album'?parent.album():type==='notas'?notes:patents;
  all.splice(i,1);
+ if(type==='notas'&&draft.i>=i){
+  if(draft.i===i)draft='';else draft.i--;
+  save('borradorNota',draft)
+ }
  if(type==='album'){
   if(!parent.saveSession('album.v1',all))$('state').textContent='Cambios temporales';
  }else save(type,all);
  $('dialog').close();show(active);
 }
+function guardarBorradorFicha(){
+ ficha={name:$('name').value,problem:$('problem').value,how:$('how').value,novel:$('novel').value};
+ save('borradorFicha',ficha)
+}
 function patent(){
  return heading('Fichas de inventos','Explica tu mejor idea para que otra persona pueda construirla. Al terminar recibirás un sello del taller.')+
- `<div class="columns"><form class="paper stack" onsubmit="event.preventDefault();register()">
- <h3>Mi nuevo invento</h3>${field('name','Nombre del invento','',65,true)}${field('problem','¿Qué problema resuelve?','',145,true)}${field('how','¿Cómo funcionan sus piezas?') }
- ${field('novel','¿Qué tiene de diferente?','',180,true)}<button id="stamp" class="sun" type="submit">Guardar y sellar mi ficha</button></form>
+ `<div class="columns"><form class="paper stack" oninput="guardarBorradorFicha()" onsubmit="event.preventDefault();register()">
+ <h3>Mi nuevo invento</h3>${field('name','Nombre del invento',ficha.name,65,true)}${field('problem','¿Qué problema resuelve?',ficha.problem,145,true)}${field('how','¿Cómo funcionan sus piezas?',ficha.how)}
+ ${field('novel','¿Qué tiene de diferente?',ficha.novel,180,true)}<button id="stamp" class="sun" type="submit">Guardar y sellar mi ficha</button></form>
  <section class="stack"><div class="pad stack"><h3>¿Podría construirlo otra persona?</h3><p>Explica qué pieza inicia el movimiento y cuál produce el resultado. Compara tu invento con algo que ya existe.</p>${go(6,'Explorar inventos')}</div><h3>Mis fichas</h3>
  ${patents.length?patents.map((item,i)=>`<button class="frame strip" onclick="certificate(${i})"><span class="note">${esc(item.name)}</span><small>Ver certificado →</small></button>`).join(''):'<p>Tus certificados aparecerán aquí.</p>'}</section></div>`;
 }
@@ -428,7 +460,7 @@ function register(){
   record[id]=$(id).value.trim();
   if(!record[id]){$(id).focus();$(id).placeholder='Completa este espacio';return}
  }
- patents.unshift(record);save('patentes',patents);show(7);certificate(0);
+ patents.unshift(record);save('patentes',patents);ficha={};save('borradorFicha',ficha);show(7);certificate(0);
 }
 function certificate(i){
  const item=patents[i];
@@ -711,6 +743,26 @@ $('confirmarInstalacion').onclick=async()=>{
   await actualizador.instalar(paquete.version);
   estadoActualizacion('reinicio','Reiniciando el juego…','Espera a que se abra la nueva versión.')
  }catch(e){estadoActualizacion('errorInstalacion','No se pudo instalar la actualización',(e?.message||'Inténtalo de nuevo más tarde.')+' También puedes descargar el instalador desde la página oficial.')}
+};
+function avisoSalida(titulo,texto,accion){
+ $('content').innerHTML=`<h2 id="tituloSalida">${titulo}</h2><p role="status">${texto}</p>
+ <div class="row"><button onclick="$('dialog').close()">${accion?'Cancelar':'Volver a jugar'}</button>
+ ${accion?`<button class="sun" id="confirmarSalida" onclick="confirmarSalidaJuego()">${accion}</button>`:''}</div>`;
+ if(!$('dialog').open)$('dialog').showModal();
+ else $('content').querySelector('button').focus()
+}
+function confirmarSalidaJuego(){
+ if(instalando()||actualizador?.ocupado)return;
+ if(!parent.guardarYSalir()){
+  avisoSalida('No se pudo guardar','Dejé el juego abierto para que no pierdas tu avance. Pide ayuda para revisar si hay espacio en la computadora y vuelve a intentarlo.','Reintentar');
+  return
+ }
+ // Una pestaña abierta a mano puede rechazar el cierre automático.
+ avisoSalida('Partida guardada','¡Hasta pronto, Santiago! Si el juego sigue abierto, cierra esta pestaña con Ctrl + W.','')
+}
+$('salirJuego').onclick=()=>{
+ if(instalando()||actualizador?.ocupado)return;
+ avisoSalida('¿Quieres salir del juego?','Guardaremos tu avance en esta computadora antes de cerrar el taller.','Guardar y salir')
 };
 $('home').onclick=()=>{if(!instalando()){stop();parent.home()}};
 addEventListener('keydown',e=>{

@@ -203,6 +203,7 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
 .bancosCielo,.misionesCielo,.rondaCielo{display:grid;gap:10px;min-width:0}
 .bancosCielo{grid-template-columns:repeat(5,minmax(0,1fr))}
 .rondaCielo{grid-template-columns:repeat(6,minmax(0,1fr))}
+.rondaCielo:focus-within{outline:2px solid #ffce67;outline-offset:2px;border-radius:12px}
 .tarjetaCielo{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:stretch;align-items:center;padding:0 0 5px;min-width:0;gap:3px;border-color:#e3d4b7;border-radius:14px;background:#fff5d9;box-shadow:0 3px #071d33;isolation:isolate}
 .tarjetaCielo strong{font:750 16px/1.12 "Segoe UI",sans-serif;letter-spacing:-.15px;padding-inline:3px}
 .tarjetaCielo small{font:650 13px/1.12 "Segoe UI",sans-serif;color:#2e605d;letter-spacing:0}

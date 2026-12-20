@@ -2,7 +2,7 @@
 
 ## Actualizar sin perder la partida
 
-**Si tienes 1.3 o 1.4 en Windows.** Pulsa **Guardar** y cierra el taller. La versión 1.4 rechaza la redirección que GitHub usa tras el cambio de nombre del repositorio. En la misma cuenta de Windows, descarga el [instalador de 1.5.0](https://github.com/arenascar06/santiago-workstation/releases/download/v1.5.0/Instalar-Taller-Santiago.exe), ábrelo y elige **Actualizar**. El instalador añade el lanzador y conserva el perfil de Edge en `%LOCALAPPDATA%\TallerSantiago\Partida`. Abre **Taller de Santiago** desde Inicio o el escritorio.
+**Si tienes 1.3 o 1.4 en Windows.** Pulsa **Guardar** y cierra el taller. La versión 1.4 rechaza la redirección que GitHub usa tras el cambio de nombre del repositorio. En la misma cuenta de Windows, descarga el [instalador de la última versión estable](https://github.com/arenascar06/santiago-workstation/releases/latest/download/Instalar-Taller-Santiago.exe), ábrelo y elige **Actualizar**. El instalador añade el lanzador y conserva el perfil de Edge en `%LOCALAPPDATA%\TallerSantiago\Partida`. Abre **Taller de Santiago** desde Inicio o el escritorio.
 
 **Desde 1.5 con el juego instalado**
 

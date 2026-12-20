@@ -45,10 +45,10 @@ function iniciarHistoria(){
  document.body.className=historia;elem('nombreLibro').textContent=perfilLibro.titulo;
  elem('vozLibro').textContent=parent.estadoVozLibro()?'Voz · Sí':'Voz · No';
  const a=parent.destinoLibro();
- if(!partida.presentacionVista||partida.prologoVisto!==2&&a==='inicio'&&partida.vista!=='reto')return presentarLibro(()=>retomarHistoria(a));
+ if(!partida.presentacionVista||partida.prologoVisto!==2&&a==='inicio'&&partida.vista!=='reto')return presentarLibro(completo=>retomarHistoria(a,completo));
  retomarHistoria(a)
 }
-function retomarHistoria(a){
+function retomarHistoria(a,introCompleta=false){
  if(a==='obra')return irObra();
  if(a==='mapa')return mapaLibro();
  if(a==='logros')return logrosVista();
@@ -57,7 +57,7 @@ function retomarHistoria(a){
   if(partida.vista==='reto'&&catalogoReto.has(partida.ultimo))return jugarReto(partida.ultimo);
   if(partida.vista==='obra'&&a==='continuar')return irObra()
  }
- capituloVista()
+ capituloVista(undefined,introCompleta)
 }
 function confetiLibro(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -70,7 +70,7 @@ function dialogosLibro(i){
  const c=capitulosLibro[i];
  return c.planos.slice(0,-2).filter(([persona])=>nombresVoz[persona])
 }
-function dialogoLibro(i,n,op){
+function dialogoLibro(i,n,op,yaSeEscucho=false){
  const regreso=n===-1;
  const actor=op?[op.voz,op.replica]:regreso?capitulosLibro[i].regreso:dialogosLibro(i)[n];
  if(!actor)return;
@@ -80,6 +80,7 @@ function dialogoLibro(i,n,op){
  <p>${esc(texto)}</p><div class="linea"><button onclick="${reproducir}">▷ Escuchar</button>
  ${n>0?`<button onclick="dialogoLibro(${i},${n-1})">←</button>`:''}
  ${!op&&!regreso&&n+1<dialogosLibro(i).length?`<button onclick="dialogoLibro(${i},${n+1})">${abreTren?'Oír a Germán':'Siguiente voz'} →</button>`:regreso?'<small>¡Ahora te toca elegir!</small>':'<small>Fin de la escena</small>'}</div></div>`;
+ if(yaSeEscucho)return;
  if(op)return escucharDecision(cap,op.id);
  const retrato=elem('dialogoLibro').firstElementChild;
  parent.narrarDialogo(nombre,texto,abreTren?motivo=>{
@@ -106,6 +107,58 @@ function retoCapitulo(id){return id+'-'+String(encargosLibro[id]).padStart(2,'0'
 function creacionLibro(id){
  const reto=retoCapitulo(id);
  return partida.creaciones[reto]?reto:partida.ganados.find(k=>k.startsWith(id+'-')&&partida.creaciones[k])
+}
+function trabajoLibro(id){
+ return creacionLibro(id)||partida.ganados.find(k=>k.startsWith(id+'-'))||retoCapitulo(id)
+}
+function faltaEsquina(c){
+ return c.id==='CI12'&&typeof muralListo==='function'&&!muralListo()
+}
+function eleccionLibro(c){
+ return !faltaEsquina(c)&&libro.elecciones[c.id].opciones.find(o=>o.id===partida.decisiones[c.id])
+}
+// Practicar en el mapa completa trabajos. La decisión de Santiago abre el capítulo siguiente.
+function primerPendienteLibro(){
+ const i=capitulosLibro.findIndex(c=>!eleccionLibro(c));
+ return i<0?capitulosLibro.length:i
+}
+function hayBorradorPendiente(){
+ return partida.vista==='reto'&&partida.borradores[partida.ultimo]&&!partida.ganados.includes(partida.ultimo)
+}
+function recorridoHistoria(){
+ pararLibro();
+ const r=resumenLibro(),actual=primerPendienteLibro();
+ const pasos=capitulosLibro.map((c,i)=>{
+  const titulo=c.titulo;
+  if(i>actual)return {titulo,estado:'bloqueado',detalle:'Termina el capítulo '+i+' para abrirlo.'};
+  const elegida=eleccionLibro(c),ruta=rutaLibro[c.id];
+  const tareas=libro.elecciones[c.id].bancos.map((id,j)=>{
+   const hecha=r.conteo[id]>0,reto=trabajoLibro(id);
+   const texto=hecha?catalogoReto.get(reto).nombre:ruta[j+2];
+   return {titulo:estacionDe(id).sitio+' · '+texto,hecha,abrir:()=>jugarReto(reto,hecha)}
+  });
+  const faltan=tareas.filter(t=>!t.hecha).length;
+  let detalle=ruta[1];
+  if(elegida)detalle='Elegiste «'+elegida.boton+'». '+elegida.efecto;
+  else if(faltaEsquina(c))detalle='Dibuja en tu esquina del mural o déjala libre para otro vecino.';
+  else if(faltan)detalle+=faltan===1?' Te falta un trabajo para poder elegir.':' Haz los dos trabajos para poder elegir.';
+  const abrir=()=>capituloVista(i);
+  if(i===11&&elegida){
+   tareas.push({titulo:'Mi elección final',hecha:true,abrir});
+   return {titulo,detalle,estado:'hecho',tareas,accion:'Ver mi obra',abrir:irObra}
+  }
+  if(c.id==='CI12')tareas.push({titulo:'Mi esquina del mural',hecha:!faltaEsquina(c),abrir:irObra});
+  return {titulo,detalle,estado:elegida?'hecho':'actual',tareas,abrir}
+ });
+ mostrarRecorrido({titulo:perfilLibro.titulo,tema:historia,pasos,intro:()=>presentarLibro(),
+  ilustrar:i=>escenaCapitulo(historia,i,partida.decisiones)})
+}
+function accesosLibro(i,actual=primerPendienteLibro()){
+ elem('pasosLibro').innerHTML='Capítulos '+capitulosLibro.map((c,j)=>{
+  const estado=j<actual?'Listo':j===actual?'En curso':'Bloqueado';
+  const nombre=(j+1)+' · '+c.titulo+' · '+estado;
+  return `<button title="${esc(nombre)}" aria-label="${esc(nombre)}" class="${j<actual?'hecho':''}" ${i===j?'aria-current="step"':''} onclick="capituloVista(${j})" ${j>actual?'disabled':''}>${j+1}</button>`
+ }).join('')
 }
 function logroDelTaller(cap,j){
  const banco=libro.elecciones[cap].bancos[j],k=creacionLibro(banco);
@@ -177,17 +230,18 @@ function cambiarEleccion(i){
  dialogoLibro(i,capitulosLibro[i].regreso?-1:0);
  elem('rumboLibro').querySelector('.opcion')?.focus()
 }
-function capituloVista(i=Math.min(11,resumenLibro().capitulos)){
- const r=resumenLibro(),c=capitulosLibro[i];if(!c||i>r.capitulos)return;
+function capituloVista(i,introCompleta=false){
+ const actual=primerPendienteLibro();
+ if(i===undefined)i=Math.min(11,actual);
+ const r=resumenLibro(),c=capitulosLibro[i];if(!c||i>actual)return;
  const q=libro.elecciones[c.id],ruta=rutaLibro[c.id],pendiente=q.bancos.find(k=>!r.conteo[k]);
- const requiereDibujo=i===11&&historia==='tinta'&&typeof muralListo==='function'&&!muralListo();
- const elegida=!requiereDibujo&&q.opciones.find(o=>o.id===partida.decisiones[c.id]);
- partida.vista='capitulo';guardarHistoria();
+ const requiereDibujo=faltaEsquina(c),elegida=eleccionLibro(c);
+ if(i>=actual||!hayBorradorPendiente()){partida.vista='capitulo';guardarHistoria()}
  const listos=!!c.regreso&&!pendiente;
  const opciones=q.opciones.map(o=>`<button class="opcion" data-eleccion="${o.id}" ${listos?`onpointerenter="if(event.pointerType==='mouse')verOpcion(${i},'${o.id}')" onfocus="if(this.matches(':focus-visible'))verOpcion(${i},'${o.id}')"`:''} onclick="decidir(${i},'${o.id}')">${esc(o.boton)}</button>`).join('');
  const pasos=q.bancos.map((id,j)=>{
   const hecho=r.conteo[id]>0,primero=id===pendiente;
-  const reto=hecho?creacionLibro(id)||retoCapitulo(id):retoCapitulo(id);
+  const reto=trabajoLibro(id);
   return `<button class="${hecho?'hecho':primero?'primario':''}" data-banco="${id}" data-sonido="enlace" onclick="jugarReto('${reto}')">${tarjetaLibro(catalogoReto.get(reto),'juego')}<span>${j+1}. ${primero?irATaller(id):estacionDe(id).sitio} · ${esc(bancoDe(id).nombre)}<small>${esc(hecho?logroDelTaller(c.id,j):ruta[j+2])}</small></span><b>${hecho?'✓':'→'}</b></button>`
  }).join('');
  const rumbo=requiereDibujo?`<p>Abre tu esquina y dibuja o pega un recorte. También puedes dejarla libre al elegir «Preparar estreno».</p><button class="primario" onclick="irObra()">Abrir mi esquina →</button>`:
@@ -201,8 +255,9 @@ function capituloVista(i=Math.min(11,resumenLibro().capitulos)){
  <button onclick="parent.pistaHoward('${historia}-${i+1}')">▷ Pista de Howard</button></div>
  ${rumbo}</div>
  <div id="respuestaLibro" aria-live="polite">${elegida?resultadoDecision(i,elegida):''}</div></section></div>
- <div class="capitulos">Capítulos ${capitulosLibro.map((c,j)=>`<button title="${esc(c.titulo)}" class="${i===j?'actual':''} ${partida.decisiones[c.id]?'hecho':''}" onclick="capituloVista(${j})" ${j>r.capitulos?'disabled':''}>${j+1}</button>`).join('')}</div>`);
- dialogoLibro(i,listos&&!elegida?-1:0,elegida)
+ <nav class="capitulos" id="pasosLibro" aria-label="Capítulos"></nav>`);
+ accesosLibro(i,actual);
+ dialogoLibro(i,listos&&!elegida?-1:0,elegida,i===0&&introCompleta)
 }
 function escucharDecision(cap,id){
  pararTren();
@@ -220,14 +275,15 @@ function escucharPostal(id){
 }
 function decidir(i,id){
  const c=capitulosLibro[i],q=libro.elecciones[c.id],op=q.opciones.find(o=>o.id===id),r=resumenLibro();
- if(!op||i>r.capitulos||!q.bancos.every(k=>r.conteo[k]))return;
- if(i===11&&historia==='tinta'&&typeof muralListo==='function'&&!muralListo())return irObra();
+ if(!op||i>primerPendienteLibro()||!q.bancos.every(k=>r.conteo[k]))return;
+ if(faltaEsquina(c))return irObra();
  const cambio=partida.decisiones[c.id]!==id;
  partida.decisiones[c.id]=id;
  document.querySelector('.escenaCapitulo').outerHTML=escenaCapitulo(historia,i,partida.decisiones);
  parent.anotarActividad?.(perfilLibro.titulo,'capítulo',c.id,'Elegiste «'+op.boton+'».');
  if(cambio)partida.version=(partida.version||0)+1;
  guardarHistoria();parent.callar();
+ accesosLibro(i);
  for(const b of document.querySelectorAll('[data-eleccion]'))b.classList.toggle('hecho',b.dataset.eleccion===id);
  elem('rumboLibro').hidden=true;
  document.querySelector('.textoEscena').innerHTML=textoDelCapitulo(i,true);

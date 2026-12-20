@@ -67,6 +67,28 @@ assert(abrirDia('2025-03-09').includes('Hangar'));
 ctx.editNote(0);
 assert(dom('editor').innerHTML.includes(notaAnterior.result));
 assert.deepEqual(memory['sala.notas.v1'],[notaAnterior]);
+// Una salida conserva el texto parcial sin crear certificados ni sobrescribir la nota original.
+{
+ const prueba=create();
+ prueba.ctx.show(2);prueba.ctx.editNote(0);
+ prueba.dom('saveNote').dataset={indice:'0'};
+ prueba.dom('question').value=notaAnterior.q;
+ prueba.dom('guess').value='Con una <rueda>';
+ prueba.ctx.guardarBorradorNota();
+ prueba.ctx.show(7);
+ prueba.dom('name').value='Mi primer avión';
+ prueba.dom('how').value='Un resorte </textarea>';
+ prueba.ctx.guardarBorradorFicha();
+ const regreso=create();
+ regreso.ctx.show(2);
+ assert.match(regreso.dom('page').innerHTML,/Con una &lt;rueda&gt;/);
+ assert.match(regreso.dom('page').innerHTML,/data-indice="0"/);
+ regreso.ctx.show(7);
+ assert.match(regreso.dom('page').innerHTML,/Mi primer avión/);
+ assert.match(regreso.dom('page').innerHTML,/Un resorte &lt;\/textarea&gt;/);
+ assert.deepEqual(memory['sala.notas.v1'],[notaAnterior]);
+ assert.equal(memory['sala.patentes.v1'],undefined);
+}
 ctx.show(1);const start=ctx.challenge();ctx.changeIdea(0);assert.notEqual(start,ctx.challenge());
 run('draft=challenge();show(2)');assert(page().includes(ctx.challenge()));
 dom('question').value='<img onerror=foo>';dom('guess').value='Avanza';ctx.saveNote(-1);assert(page().includes('&lt;img onerror=foo&gt;'));

@@ -189,6 +189,7 @@ async function recorrido(browser,height,ruta){
   await page.locator('[data-viaje="cielo"]').click();
   await page.locator('[data-objetivo="0"]').click();
   const f=page.frameLocator('#game');
+  await f.locator('#saltarIntroCielo').click();
   const inicio=await f.locator('.cuentoCielo').innerText();
   assert.doesNotMatch(inicio,/\bplanta\b/i);
   for(const nombre of ['Amanda','Carmen','Santiago'])assert(inicio.includes(nombre),'Falta '+nombre+' en el inicio');

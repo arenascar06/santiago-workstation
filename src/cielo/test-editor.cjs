@@ -135,6 +135,52 @@ for(const grupo of ['M01','P01','F03','Q01','I01']){
 }
 assert.equal(vueltas,5);
 delete ctx.parent.encargoFeria;delete ctx.parent.volverAMisionFeria;
+// La primera visita puede terminar el video o saltarlo. El sobre siempre se puede volver a escuchar.
+let recorrido,finVideo;
+ctx.mostrarRecorrido=datos=>recorrido=datos;
+ctx.verIntroCielo=alCerrar=>finVideo=alCerrar;
+delete memoria['cielo.v1'];
+ctx.arrancar();finVideo(true);
+assert.equal(activa,null);
+assert.match(el('escena').innerHTML,/carta\(1,true\)/);
+ctx.repetirDialogo();oir('Amanda');
+ctx.carta(1,true);oir('Howard',guion.apertura[1].tomas[2].texto);
+ctx.repetirDialogo();oir('Amanda');oir('Howard');
+ctx.arrancar();finVideo(false);oir('Amanda');
+function estados(){
+ ctx.recorridoHistoria();
+ assert.equal(recorrido.pasos.length,7);
+ for(const paso of recorrido.pasos)assert.equal(!!paso.abrir,paso.estado!=='bloqueado');
+ return recorrido.pasos.map(p=>p.estado[0]).join('')
+}
+assert.equal(estados(),'abbbbbb');
+ctx.carta(2);oir('Amanda');assert.equal(estados(),'habbbbb');
+// Una fila que no es la primera del mapa también puede ser la primera pieza.
+for(const i of [15,12,14,13,11]){
+ ctx.jugar('F08-'+i);ctx.editar(run('actual.solucion'))
+}
+ctx.jugar('M01-01');ctx.editar(run('actual.solucion'));
+ctx.jugar('P01-02');ctx.editar({cinta:'↓'});
+assert.equal(estados(),'hhabbbb');
+assert.equal(recorrido.pasos[1].titulo,guion.salas.F.modulo);
+assert.equal(recorrido.pasos[1].tareas[0].titulo,guion.juegos.F08.misiones[2].retos[0].nombre);
+assert.equal(recorrido.pasos[2].titulo,guion.salas.P.modulo);
+const original=JSON.stringify(memoria['cielo.v1']);
+recorrido.pasos[1].tareas[0].abrir();assert.equal(run('actual.id'),'F08-11');
+recorrido.pasos[0].abrir();oir('Amanda');
+assert.equal(JSON.stringify(memoria['cielo.v1']),original);
+ctx.parent.entradaCielo='continuar';ctx.arrancar();
+assert.equal(run('actual.id'),'P01-02');assert.equal(run('ensayo.a.cinta'),'↓');
+assert.equal(estados(),'hhabbbb');
+recorrido.pasos[2].abrir();assert.equal(run('ensayo.a.cinta'),'↓');
+recorrido.intro();assert.equal(finVideo,undefined);
+run('jugador.resueltos.push(...["M","Q","I","P"].flatMap(s=>guion.juegos[s+"02"].misiones[1].escenarios))');
+assert.equal(estados(),'hhhhhha');
+recorrido.pasos[6].abrir();ctx.proyectar();
+assert.equal(estados(),'hhhhhha');assert.equal(run('enMarcha'),false);
+for(let i=1;i<12;i++)ctx.avanzarLuz();
+assert.equal(estados(),'hhhhhhh');assert.equal(memoria['cielo.v1'].estreno,true);
+console.log('Recorrido de Cielo · intro y voces, 7 pasos, piezas en otro orden, borrador y estreno OK.');
 run('jugador=perfil();jugador.resueltos=["M","F","Q"].flatMap(s=>guion.juegos[s+"01"].misiones[0].escenarios)');
 ctx.mesa();assert.match(el('historia').innerHTML,/esquinaCarmen/);assert.doesNotMatch(el('historia').innerHTML,/ritmoCarmen/);
 ctx.ajustarCarmen('rincon');assert.equal(run('perfil(jugador).opciones.rincon'),1);

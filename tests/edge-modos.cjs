@@ -32,15 +32,20 @@ module.exports=async(browser,dir)=>{
    await p.click(`[data-viaje="${k}"]`);
    await f.locator('#nombreLibro').waitFor();
    if(i%2===0){
-    const prologo=f.locator('#prologo');
-    await f.locator('#pausaPrologo').click();
-    for(let toma=0;toma<4;toma++){
-     assert.equal(await prologo.getAttribute('data-toma'),String(toma));
-     assert(await prologo.evaluate(d=>d.scrollHeight<=d.clientHeight+1&&d.querySelector('#textoPrologo').textContent.length>40));
-     await f.locator('#pasarPrologo').click()
-    }
-    await f.locator('.verResumen').click();
+    const video=f.locator('#prologo[open] video');
+    await video.waitFor();
+    const marco=p.frames()[1];
+    await marco.waitForFunction(()=>document.querySelector('#prologo video').currentTime>.1);
+    const pausa=await video.evaluate(v=>{v.pause();return v.currentTime});
+    assert(await video.evaluate(v=>v.controls&&v.paused));
+    await video.evaluate(v=>v.play());
+    await marco.waitForFunction(t=>document.querySelector('#prologo video').currentTime>t+.1,pausa);
     await f.locator('#saltarPresentacion').click();
+    await f.locator('#vozLibro').click();
+    await f.locator('.verResumen').click();
+    assert(await video.evaluate(v=>v.muted));
+    await p.keyboard.press('Escape');
+    await f.locator('#vozLibro').click();
    }
    await f.locator('.verResumen').waitFor();
    assert.equal(await f.locator('#prologo').count(),0);
