@@ -1,5 +1,6 @@
 function zonaRecomendada(){
- const posibles=misiones[id].zonas.length?misiones[id].zonas:[1,2,3,4,5,6];
+ const objetivo=objetivoGaraje(id);
+ const posibles=objetivo.zonas.length?objetivo.zonas:[1,2,3,4,5,6];
  const marcasAuto=(id===2?huellas:marcas)[firma(auto)]||0;
  return posibles.find(n=>!(marcasAuto&(1<<(n-1))))||posibles[0];
 }
@@ -23,10 +24,11 @@ function propuestaLibre(){
  return p;
 }
 function sugerencia(s,checks,ruta){
- const encargo=ruta?.meta||metasGaraje[id];
+ const encargo=ruta?.meta||(id?.adicional?id:metasGaraje[id]);
  if(ruta?.restaurar)return {recuperar:true,razon:'Este tramo se corre con las mismas piezas. Toca aquí para recuperarlas.'};
  let falta=checks.find(c=>!c[0])?.[2];
- const p=ruta?.modelo||(id?propuesta(encargo):propuestaLibre());
+ const p=ruta?.modelo||(id?.adicional&&!encargo.ejemplo?
+  {...baseAuto,...encargo.condiciones,traseras:encargo.condiciones.ruedas}:id?propuesta(encargo):propuestaLibre());
  const orden=['chasis','cabina','carga','ruedas','traseras','motor','extra','cambio','tanque'];
  const revisar=()=>orden.find(k=>auto[k]!==p[k]);
  if(s.problema&&(!falta||p[s.foco]!==auto[s.foco]))falta=s.foco;
@@ -86,13 +88,13 @@ function orientarGaraje(ruta){
  return clave;
 }
 function vista(montaje=false){
- const s=comprobar(auto),m=misiones[id],checks=requisitos(auto,id);
+ const s=comprobar(auto),m=objetivoGaraje(id),checks=requisitos(auto,id);
  dibujar(montaje);ponerLista();
  $('stats').innerHTML=[['Peso actual',num(s.kg)+' kg'],['Potencia',num(s.kw)+' kW'],['Límite',s.tope?num(s.tope)+' km/h':'—'],['Plazas',s.plazas],['Depósito',s.litros+' L']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
  $('undo').disabled=!historial.length;
  $('free').classList.toggle('active',id===0);$('missions').classList.toggle('active',id!==0);
  txt('count',totalMisiones()+' / '+(misiones.length-1));txt('angle',apart?'Juntar piezas':'Separar piezas');
- txt('mode',id?'Misión '+id+' de '+(misiones.length-1)+(superada(id)?'  ✓':''):'Taller libre');
+ txt('mode',id?.adicional?'Misión adicional':id?'Misión '+id+' de '+(misiones.length-1)+(superada(id)?'  ✓':''):'Taller libre');
  txt('switch',id?'Cambiar misión':'Ver misiones');
  txt('title',id?m.titulo:marcas[firma(auto)]?'Tu propio diseño':'Tu primer viaje');txt('mission',id?(m.meta?listaZonas[m.zonas[0]-1].nombre+' · ':'')+m.texto:'Toca una pieza en el auto o elige una de abajo. Prueba tu diseño en las seis zonas.');
  $('info').classList.toggle('libre',!id);
@@ -134,11 +136,12 @@ const btn=(t,a,cl='minor')=>'<button class="'+cl+'" data-act="'+a+'">'+t+'</butt
 const presets=metasGaraje.map(propuesta);
 const seriesGaraje=['Clásicas','Pasajeros','Auxilio','Récords','Equipos','Cargas','Retos finos','Ahorro','Doble meta','Maestros'];
 const claveMisionesGaraje='misiones-garaje.v1';
-const registroGaraje=parent.readSession?.(claveMisionesGaraje,[]);
+const registroGaraje=id?.adicional?[]:parent.readSession?.(claveMisionesGaraje,[]);
 const misionesNuevas=new Set(Array.isArray(registroGaraje)?registroGaraje.filter(i=>Number.isInteger(i)&&i>=6&&i<misiones.length):[]);
 const superada=i=>i<=5?!!victorias[i-1]:misionesNuevas.has(i);
 const totalMisiones=()=>victorias.filter(Boolean).length+misionesNuevas.size;
 function ganarMision(i){
+ if(id?.adicional||i?.adicional)return;
  if(i<=5){
   victorias[i-1]=true;
   if(activo())parent.award(0,i-1);
@@ -168,12 +171,20 @@ function mostrarMisiones(grupo=Math.max(0,Math.floor((id-1)/5))){
   mini(c,j?{...presets[j],color:pinturas[[2,1,4,1,5,3,2,1,0,4,3,2,0,5,1,0,4,1,2,3][j-1]??j%pinturas.length]}:auto);
  });
 }
-function cambiarMision(i){id=i;cerrar();grabar();vista();bip(820)}
+function cambiarMision(i){if(id?.adicional)return;id=i;cerrar();grabar();vista();bip(820)}
 $('switch').onclick=$('missions').onclick=()=>mostrarMisiones();
 $('free').onclick=()=>cambiarMision(0);
 $('inicio').onclick=alInicio;
 $('sprint').onclick=()=>{grabar();if(activo())parent.openGame(4)};
 function ayuda(){
+ if(id?.adicional){
+  cuadro('Cómo superar la misión adicional',esc(id.titulo)+' · '+id.texto,
+   '<ol class="tutorial"><li>En la lista de piezas pulsa una condición para abrir su bandeja. Elige el modelo marcado. Las ruedas deben coincidir en los dos ejes.</li>'+
+   '<li>Prueba el auto en la zona de la bandera. Comprueba el tiempo y el consumo. Si haces otro intento, compara ambos resultados.</li>'+
+   '<li>El auto de este reto solo se usa aquí. Tus diseños del garaje y las 400 misiones se conservan por separado.</li></ol>',
+   btn('Volver al garaje','close','primary'),790);
+  return;
+ }
  cuadro('Cómo armar tu auto','Prueba el primer viaje en tres pasos. Puedes cambiar cualquier pieza antes de salir.',
  '<div class="escuela">'+
  ['Escoge tu reto','Cambia una pieza','Sal a la pista'].map((nombre,j)=>'<button class="leccion" data-act="leccion'+j+'"><small>Paso '+(j+1)+'</small><canvas width="480" height="161"></canvas><strong>'+nombre+'</strong><span>'+['Prueba las 50 misiones o sigue tu propio plan en el taller libre.','Pulsa una pieza o arrástrala al elevador. El borde amarillo marca una sugerencia.','Elige la zona de la bandera. En automático no tienes que acelerar.'][j]+'</span><b>'+['Ver misiones','Ir a la bandeja','Probar mi auto'][j]+'</b></button>').join('')+
@@ -214,7 +225,7 @@ function zonas(){
   return '<button class="zone '+(rec?'target':'')+'" data-act="ir'+a.n+'"><canvas width="480" height="161"></canvas>'+
    (ya||rec?'<b>'+(rec?'⚑ '+(id?'Objetivo':'Prueba aquí'):'✓ Superada')+'</b>':'')+'<strong>'+a.n+' · '+a.nombre+'</strong><p>'+a.suelo+' · '+num(a.m)+' m</p></button>'
  }).join('');
- cuadro('Seis zonas de prueba',id?'Misión '+id+' · '+misiones[id].texto:'Elige un paisaje. Compara qué le cuesta más a tu auto, subir pendientes o alcanzar velocidad.','<div class="zlist">'+z+'</div>',
+ cuadro('Seis zonas de prueba',id?.adicional?esc(id.titulo)+' · '+id.texto:id?'Misión '+id+' · '+misiones[id].texto:'Elige un paisaje. Compara qué le cuesta más a tu auto, subir pendientes o alcanzar velocidad.','<div class="zlist">'+z+'</div>',
  '<span style="margin-right:auto">'+(manual?'Mantén ↑ para acelerar y ↓ para frenar.':'El auto acelera solo. Puedes frenar o cambiar el ritmo.')+'</span>'+btn('Automático','auto',manual?'minor':'secondary')+btn('Manual','manual',manual?'secondary':'minor'));
  $('panel').querySelectorAll('canvas').forEach((c,i)=>{
   let ctx=c.getContext('2d');
@@ -226,6 +237,7 @@ function volver(){detener();shown('race',false);cerrar();apart=false;vista();$('
 const acciones={leccion0:mostrarMisiones,leccion1:()=>{cerrar();(document.querySelector('.tab[data-paso],.item[data-paso]')||document.querySelector('.tab.active')).focus()},leccion2:()=>{cerrar();$('test').click()},consejos,book:libreta,close:cerrar,auto:()=>{manual=false;grabar();zonas()},manual:()=>{manual=true;grabar();zonas()},volver,zonas:()=>{volver();zonas()},otra:()=>{volver();mostrarMisiones()},repeat:()=>salida(run.n),pista:()=>{const k=partePendiente;volver();select(k)}};
 $('panel').onclick=e=>{
  let b=e.target.closest('[data-act]');if(!b)return;
+ if(b.dataset.act==='inicioExtra'&&id?.adicional)return alInicio();
  const a=b.dataset.act;if(acciones[a])return acciones[a]();
  const j=+a.match(/\d+$/)?.[0];
  if(a.startsWith('reto'))cambiarMision(j);

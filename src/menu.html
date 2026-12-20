@@ -173,6 +173,7 @@ function bitacoraDiaria(){
 }
 function progress(j){return ids[j]?.map(id=>logros.has(id))||[]}
 function award(j,i){
+ if(window.misionesExtra?.activa())return;
  if(j!==cur||!Number.isInteger(j)||!Number.isInteger(i)||!ids[j]?.[i])return;
  recuperar();
  if(j>0&&j<5&&typeof efecto==='function')efecto('logro');
@@ -240,15 +241,17 @@ function draw(){
 function openGame(j){
  if(window.actualizaciones?.ocupado)return;
  if(!Number.isInteger(j)||!modules[j])return;
+ if(cur===0||j!==0)window.misionesExtra?.salir();
  if(typeof callar==='function')callar();if($('lab'))$('lab').hidden=true;cur=j;taller.hidden=true;game.hidden=false;
  const html=decodeURIComponent(escape(atob(modules[j])));
  game.title=modulosDiario[j];
- if(j!==9)anotarActividad(j===11&&typeof activaLibro==='function'?titulosHistoria[activaLibro()]:game.title);
+ if(j!==9&&!window.misionesExtra?.activa())anotarActividad(j===11&&typeof activaLibro==='function'?titulosHistoria[activaLibro()]:game.title);
  game.srcdoc=html;game.focus()
 }
 function home(){
  if(window.actualizaciones?.ocupado)return;
  if(cur===4){openGame(0);return}
+ window.misionesExtra?.salir();
  if(typeof callar==='function')callar();game.onload=null;
  const prev=cur;
  cur=-1;game.hidden=true;game.removeAttribute('srcdoc');taller.hidden=false;draw();

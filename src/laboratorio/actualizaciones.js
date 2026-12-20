@@ -7,7 +7,7 @@ window.actualizaciones=(()=>{
  const local=sesion&&Number(sesion[1])<=65535?'http://127.0.0.1:'+sesion[1]+'/'+sesion[2]+'/':'';
  const patron=/^(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})$/;
  const mayor=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return (x[0]-y[0]||x[1]-y[1]||x[2]-y[2])>0};
- let oferta=null,ocupado=false,busqueda=0;
+ let oferta=null,ocupado=false,busqueda=0,inicio;
  async function pedir(url,opciones,tiempo){
   const control=new AbortController(),reloj=setTimeout(()=>control.abort(),tiempo);
   try{
@@ -53,28 +53,45 @@ window.actualizaciones=(()=>{
  }
  function manual(v){
   verificar(v);
-  const link=document.createElement('a');
-  link.href=pagina+'tag/v'+v;link.target='_blank';link.rel='noopener noreferrer';link.click()
+  // No sacar al jugador del perfil del taller ni abrir otra ventana de Edge.
+  return pagina+'tag/v'+v
  }
  async function instalar(v){
   verificar(v);
-  if(ocupado||!local||!oferta.compatible)throw Error('Pide ayuda a un adulto para usar el instalador.');
+  if(ocupado||window.respaldo?.ocupado||!local||!oferta.compatible)throw Error('Pide ayuda a un adulto para usar el instalador.');
   if(!guardarViaje()||!reintentarGuardado())throw Error('Primero guarda tu partida. No se reemplazó el juego.');
   ocupado=true;
+  let id;
   try{
+   if(!await listo())throw Error('No se verificó la partida al abrir el juego. Cierra el taller y vuelve a abrirlo.');
+   id=await window.respaldo.preparar(version,v);
    const r=await pedir(local+'instalar/'+v,{method:'POST'},360000);
-   if(!r.ok)throw Error('No se pudo validar el paquete.');
+   if(!r.ok){
+    await window.respaldo.cerrar(id);
+    throw Error('No se pudo validar el paquete.')
+   }
    location.reload()
-  }catch{
+  }catch(e){
    ocupado=false;
+   if(!id)throw e;
    throw Error('No pudimos completar la actualización. Abre el juego desde su acceso directo e intenta otra vez. Tu partida sigue guardada.')
   }
  }
- function listo(){
-  if(!local)return;
-  pedir(local+'listo/'+version,{method:'POST'},6000).then(r=>{
+ async function confirmarInicio(){
+  if(!local)return false;
+  try{
+   if(!reintentarGuardado()||!canSave)throw Error();
+   const id=await window.respaldo.comprobar(version);
+   const r=await pedir(local+'listo/'+version,{method:'POST'},6000);
+   if(!r.ok)return false;
+   await window.respaldo.cerrar(id);
    if(r.ok&&r.actualizado&&cur<0)dialogo('<h2>¡Juego actualizado!</h2><p>Ya estás jugando la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="cerrarPanel()">Volver al laboratorio</button>')
-  }).catch(()=>{})
+   return true
+  }catch{
+   if(cur<0)dialogo('<h2>Revisa tu partida</h2><p>No pudimos confirmar el inicio. Si acabas de actualizar, cierra el taller y vuelve a abrirlo. Puedes revisar tu copia en la Sala de control.</p><button class="encender" onclick="cerrarPanel()">Volver al laboratorio</button>');
+   return false
+  }
  }
- return Object.freeze({version,instalado:!!local,buscar,manual,instalar,listo,get ocupado(){return ocupado}})
+ function listo(){return inicio??=confirmarInicio()}
+ return Object.freeze({version,instalado:!!local,buscar,manual,instalar,listo,get ocupado(){return ocupado||!!window.respaldo?.ocupado}})
 })();

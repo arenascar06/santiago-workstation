@@ -1,5 +1,7 @@
 # El taller de los inventos de Santiago · v1.6.0
 
+**En desarrollo para la próxima versión** · [Misiones de Garaje firmadas, importación sin conexión y protección de la partida al actualizar](docs/misiones-firmadas.md). Las descargas de v1.6.0 todavía no incluyen estas funciones.
+
 ![Santiago y Howard en el laboratorio](assets/imagenes/laboratorio/portada.png)
 
 ## Resumen / Contexto

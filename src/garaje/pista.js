@@ -40,9 +40,9 @@ function dibujarRuta(r){
  }
  const marca=$('marcaPista');
  if(marca){
-  const lectura=marcaGaraje(r,misiones[id].meta);
+  const meta=objetivoGaraje(id).meta,lectura=marcaGaraje(r,meta);
   marca.textContent=lectura.dato;
-  marca.classList.toggle('fuera',!lectura.cumple&&!misiones[id].meta.kmh);
+  marca.classList.toggle('fuera',!lectura.cumple&&!meta.kmh);
  }
  txt('speed',Math.floor(r.vel*3.6+.0001)+' km/h');txt('distance',Math.floor(r.x)+' / '+r.meta+' m');txt('time',f(r.t)+' s');
  txt('fuel',f(r.litros,2)+' L');txt('ground',r.suelo);$('ground').classList.toggle('patina',r.resbala);
@@ -54,9 +54,10 @@ function salida(n){
  detener();cerrar();const r=iniciar(auto,n);
  if(r.fin){volver();mensaje(r.fallo);return}
  run=r;if(!voz)parent.efecto?.('motor');
- txt('metaPista',id?misiones[id].texto:listaZonas[n-1].consejo);
- if(misiones[id].meta)$('metaPista').insertAdjacentHTML('beforeend','<strong id="marcaPista"></strong>');
- txt('zname','Zona '+n+' · '+listaZonas[n-1].nombre+' · '+(manual?'Manual':'Automático'));txt('ztop',misiones[id].titulo);
+ const objetivo=objetivoGaraje(id);
+ txt('metaPista',id?objetivo.texto:listaZonas[n-1].consejo);
+ if(objetivo.meta)$('metaPista').insertAdjacentHTML('beforeend','<strong id="marcaPista"></strong>');
+ txt('zname','Zona '+n+' · '+listaZonas[n-1].nombre+' · '+(manual?'Manual':'Automático'));txt('ztop',objetivo.titulo);
  txt('pause','Ⅱ Pausa');txt('pace','Ritmo ×'+ritmo);$('gas').disabled=!manual;txt('gas',manual?'↑ Acelerar':'Automático');shown('race',true);document.querySelector('#app>header').inert=true;$('work').inert=true;$('back').focus({preventScroll:true});
  prev=carry=0;dibujarRuta(r);bip(700);
  raf=requestAnimationFrame(ciclo)
@@ -80,16 +81,37 @@ function pausar(){
  txt('pause',paused?'▷ Continuar':'Ⅱ Pausa')
 }
 function resumenAut(a){return [pieza(a,'chasis')[0],pieza(a,'motor')[0],pieza(a,'ruedas')[0],pieza(a,'traseras')[0]].join(' · ')}
+// Cada iframe contiene una sola misión adicional. Repetir la pista no duplica el premio.
+let guardadoAdicional=null;
+async function guardarAdicional(estado){
+ estado.dataset.estado='pendiente';
+ estado.textContent='Guardando el logro adicional…';
+ if(!guardadoAdicional){
+  guardadoAdicional=Promise.resolve().then(()=>parent.misionesExtra.completar(id.adicional))
+   .then(ok=>ok===true,()=>false);
+ }
+ const solicitud=guardadoAdicional,ok=await solicitud;
+ if(!ok&&guardadoAdicional===solicitud)guardadoAdicional=null;
+ if(!estado.isConnected)return;
+ estado.dataset.estado=ok?'guardado':'error';
+ estado.textContent=ok?'Misión adicional guardada.':'Ganaste, pero no se pudo guardar el logro. ';
+ if(!ok){
+  const b=document.createElement('button');
+  b.className='minor';b.id='reintentarExtra';b.textContent='Reintentar guardado';
+  b.onclick=()=>guardarAdicional(estado);estado.append(b);
+ }
+}
 function resultados(r){
  const v=evaluar(r,id,huellas),z=r.n,sig=firma(r.a);
  if(!r.fallo){marcas[sig]=(marcas[sig]||0)|(1<<(z-1))}
- if(id&&(v.ok||id===2&&v.parte==='zona'&&!r.fallo)){
+ if(id&&!id.adicional&&(v.ok||id===2&&v.parte==='zona'&&!r.fallo)){
   parent.saveSession?.('invento.garaje.v1',{...r.a});
   parent.efecto?.('logro');
  }
- if(id&&v.ok)ganarMision(id);
+ if(id&&v.ok&&!id.adicional)ganarMision(id);
  let btns=btn('Volver al garaje','volver','secondary')+btn('Repetir','repeat');
  if(v.parte&&v.parte!=='zona'){partePendiente=v.parte;btns+=btn('Revisar '+nombres[v.parte].toLowerCase(),'pista','primary')}
+ else if(v.ok&&id?.adicional)btns+=btn('Volver al laboratorio','inicioExtra','primary');
  else if(v.ok&&id)btns+=btn('Más misiones','otra','primary');
  else btns+=btn(id===2?'Siguiente zona':'Otra zona','zonas','primary');
  const actual={s:r.t,pico:r.pico,uso:r.v.litros-r.litros,kg:r.v.kg,a:r.a,manual};
@@ -111,8 +133,10 @@ function resultados(r){
  '<div class="informe"><canvas id="resultadoAuto" width="432" height="174"></canvas><div><small class="u">Zona '+z+' · '+listaZonas[z-1].nombre+' · '+Math.floor(r.x)+' m de '+r.meta+' m</small><strong>'+resumenAut(r.a)+'</strong></div></div>'+
  '<table><tr><th>Pasada</th><th>Peso</th><th>Tiempo</th><th>Máxima</th><th>Consumo</th></tr>'+
  fila(r.fallo?'Incompleta':'Actual',actual)+(old&&old.a?fila('Anterior',old):'')+'</table>'+
- (com||'<div class="compare">Vuelve a esta zona con otra combinación para comparar resultados.</div>'),btns,840);
+ (com||'<div class="compare">Vuelve a esta zona con otra combinación para comparar resultados.</div>')+
+ (v.ok&&id?.adicional?'<p role="status" id="guardadoExtra"></p>':''),btns,840);
  mini($('resultadoAuto'),r.a);
+ if(v.ok&&id?.adicional)guardarAdicional($('guardadoExtra'));
  bip(v.ok?830:330,.24);if(v.ok)setTimeout(()=>bip(1100,.28),160)
 }
 $('back').onclick=volver;
