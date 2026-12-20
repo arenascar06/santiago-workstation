@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Mesa de aparatos · Remake</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#082f38;color:#113b42;font:18px 'Trebuchet MS','Segoe UI',sans-serif}
+#desk{width:1366px;height:768px;position:absolute;top:50%;left:50%;transform-origin:center;background:radial-gradient(ellipse at 60% 10%,#fff5dd,#eddbb5)}
+h1,h2,p{margin:0}
+button{font:inherit;font-weight:bold;border:0;cursor:pointer;color:inherit;border-radius:10px;transition:background-color .1s,transform .1s}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:4px solid #e95a23;outline-offset:1px;z-index:2}
+button:disabled{opacity:.6;cursor:default}
+header,.row,footer,nav button,.boxhead,#controls,.slots,#sequence{display:flex;align-items:center}
+header{padding:0 24px;gap:14px;height:68px;color:#fff6dc;background:linear-gradient(#1a5462,#0b3544);border-bottom:5px solid #d88d39}
+header button{padding:10px 16px;background:#154858;border:2px solid #638a91}
+header button[aria-pressed=true]{background:#26705f}
+header>svg{margin-left:6px}
+h1{font-size:30px;letter-spacing:-.8px}
+#score{margin-left:auto;color:#ffcf76;font-size:22px;font-weight:bold}
+main{display:grid;grid-template-columns:248px 1fr;gap:18px;margin:12px 20px}
+nav{display:flex;flex-direction:column;gap:6px;height:676px;padding:12px 10px;background:linear-gradient(#184858,#0b3342);border-radius:19px;box-shadow:0 4px #8c7148}
+.label{font-size:14px;text-transform:uppercase;letter-spacing:1.6px;font-weight:900}
+nav .label{color:#ffd28a;margin:5px 10px 6px}
+nav button{padding:0 9px 0 0;text-align:left;gap:4px;line-height:1.06;flex:1;color:#fff7e5;background:#215363;box-shadow:0 2px #082836}
+nav button[aria-current=true]{background:linear-gradient(#ffe198,#f7bb53);color:#173848;box-shadow:0 3px #b67a33}
+nav button svg{width:70px;flex:none}
+nav button span{font-size:16px}
+nav button b{margin-left:auto;font-size:15px;color:#b6d1d2}
+nav button[aria-current=true] b{color:inherit}
+nav button b.won{border-radius:100%;background:#93ead1;color:#0c5645;padding:2px 5px}
+section{display:grid;grid-template-rows:59px 244px 275px 68px;gap:10px;min-width:0}
+h2{font-size:29px;letter-spacing:-.6px}
+#task{font-size:18px;margin-top:3px}
+#bench{display:grid;grid-template-columns:40% 60%;background:linear-gradient(125deg,#1e5462,#0d3546);border:3px solid #123b46;border-radius:18px;overflow:hidden;color:#fff7e1;box-shadow:0 4px #a68d66}
+#machine{display:grid;grid-template-rows:184px 54px;background:radial-gradient(#57aaa54d 1px,transparent 1.5px) 0 0 / 18px 18px,linear-gradient(155deg,#c4ece7,#97d5cf);overflow:hidden}
+#scene{position:relative;overflow:hidden}
+#scene>svg,#wire>svg{display:block;width:100%;height:100%}
+#wire{background:#123c4b;border-top:2px solid #357780}
+#panel{padding:11px 17px 12px;display:grid;grid-template-rows:30px 41px 21px 54px 44px;gap:6px}
+#guideTitle{font-size:15px;font-weight:bold;color:#b9ece2}
+#sequence{gap:6px}
+#sequence button{flex:1;min-width:0;padding:4px 1px;background:#0e2c38;border:2px solid #568593;color:#fff4da;font-size:16px;border-radius:10px;white-space:nowrap;height:54px}
+#sequence small{display:block;font-size:14px;color:#b4e8da;margin-top:3px}
+#sequence button.ok{background:#116453}
+#sequence button.bad{background:#903723}
+#sequence button.bad small,#sequence button.ok small{color:white}
+#sequence button[aria-current=true]{border-color:#ffd865;box-shadow:inset 0 0 0 1px #ffd865;color:#ffda7e}
+#result{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:900;color:#ffcf76;line-height:1.12}
+#result svg{flex:none;width:30px;height:30px}
+#description{font-size:17px;line-height:1.2;color:#eaf5eb}
+#controls{gap:10px}
+#controls button,footer button{padding:10px 15px;border:1px solid #79a5a6;background:#225669;box-shadow:0 3px #072933}
+#controls #run,#controls #next{background:linear-gradient(#ffd478,#f6b044);border:1px solid #ffe4a4;color:#163842;flex:1}
+#controls #next{background:#94e3bd;border-color:#aaeacb}
+#controls #next[hidden]{display:none}
+#assembly>.row{height:32px;justify-content:space-between}
+#assembly p{font-size:16px}
+#partCount{font-size:17px;font-weight:bold;color:#135461}
+.slots{gap:13px;height:241px}
+.slot{position:relative;flex:1;min-width:0;height:100%;padding:6px 7px 8px;background:#f7ecd3;box-shadow:0 3px #bb9b6e;border-radius:16px;border:2px solid #d6bd90;display:grid;grid-template-rows:30px repeat(3,1fr);gap:5px}
+.slot.on{border-color:#318c7c}
+.boxhead{justify-content:space-between;height:30px;padding:0 4px;gap:3px}
+.boxhead strong{font-size:18px;display:flex;align-items:center;gap:7px}
+.boxhead i{display:grid;place-items:center;font-style:normal;border-radius:50%;background:#194d60;width:25px;height:25px;color:white;font-size:16px}
+.boxhead span{border-radius:7px;background:#e9e1ce;padding:3px 7px;font-weight:bold;font-size:14px;color:#4c5149}
+.on .boxhead span{background:#c0e9d5;color:#115441}
+.slot button{display:flex;align-items:center;gap:9px;padding:3px 8px;text-align:left;background:#fffdf3;border-radius:10px;border:2px solid transparent;font-size:17px;line-height:1.1;min-width:0}
+.slot button svg{width:46px;height:46px;flex:none}
+.slot button small{display:block;font-size:14px;font-weight:normal;color:#426267;margin-top:3px}
+.slot button:hover:not(:disabled){border-color:#188479;filter:none}
+.slot button[aria-pressed=true]{background:#126461;border-color:#0c4d4b;color:white}
+.slot button[aria-pressed=true] small{color:#cef8ea}
+.slot button[aria-pressed=true]:after{content:'✓';margin-left:auto;color:#ffe98d;font-size:21px}
+.slots.four .boxhead strong{font-size:16px;gap:4px}
+.slots.four .boxhead span{padding:3px 4px;font-size:13px}
+.slots.four button{gap:6px;font-size:16px;padding:3px 5px}
+.slots.four button svg{width:35px;height:35px}
+.slots.four button small{font-size:13px}
+.slots.four button[aria-pressed=true]:after{font-size:16px}
+.slot.focus{background:#ffdf85;border-color:#ae6920;box-shadow:0 3px #975115}
+.slot.focus .boxhead span{background:#733e16;color:#fff8cc}
+.slot.focus .boxhead i{background:#9b4617}
+.slot.focus .boxhead span:before{content:'↓ ';display:inline-block;animation:senalar 1s ease-in-out infinite}
+.slot button.sugerida{border-color:#bc5d13;background:#fff2a4;color:#173f4a}
+.slot button.sugerida small{color:#354f50}
+footer{background:#fff0c8;border:2px solid #d1ab70;border-radius:14px;padding:7px 12px;gap:12px}
+footer button{color:white;flex:none;font-size:16px}
+footer #example{background:#ffcb62;color:#103d48}
+#voice{min-width:144px;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 12px;min-height:45px}
+#run.ready{outline:3px solid #fff4ce;outline-offset:2px}
+#tip{flex:1;font-size:16px;font-weight:bold;line-height:1.2}
+@keyframes senalar{50%{transform:translateY(3px)}}
+@keyframes corriente{to{stroke-dashoffset:-32}}
+@keyframes brillo{50%{opacity:.55}}
+@keyframes marcha{from{transform:translateX(var(--salida))}}
+@keyframes polvo{from{transform:translate(24px,12px)}to{transform:translate(0,-25px);opacity:0}}
+@keyframes repique{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes salto{from{transform:translateY(57px)}65%{transform:translateY(-9px)}}
+@keyframes disco{to{transform:rotate(360deg)}}
+.corriente{animation:corriente .75s linear infinite}
+.brillo{animation:brillo .8s ease-in-out infinite}
+.marcha{animation:marcha .74s ease-out both}
+.polvo{animation:polvo .6s ease-in infinite}
+.repique{animation:repique .27s ease-in-out 3;transform-box:fill-box;transform-origin:top center}
+.salto{animation:salto .52s ease-out both}
+.disco{animation:disco 1.2s linear infinite;transform-origin:220px 139px}
+#machine.quieto *{animation:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#toast{position:absolute;right:18px;top:83px;max-width:490px;padding:14px 20px;font-weight:bold;color:white;border-radius:12px;background:#155247;box-shadow:0 3px 12px #0005;z-index:4}
+</style>
+</head>
+<body>
+<div id="desk">
+<header>
+<button id="home">Taller</button>
+<svg width="37" height="42" viewBox="0 0 37 42" aria-hidden="true"><path fill="#ffcd66" d="M16 1h18L21 16h12L7 41l7-18H3z"/></svg>
+<h1>Mesa de aparatos</h1><div id="score"></div>
+<button id="sound" aria-pressed="false">Sonido apagado</button><button id="photo">Tomar foto</button>
+</header>
+<main>
+<nav id="levels" aria-label="Misiones de aparatos"></nav>
+<section>
+<div><h2 id="title"></h2><p id="task"></p></div>
+<div id="bench">
+<div id="machine"><div id="scene"></div><div id="wire"></div></div>
+<div id="panel">
+<div id="result" role="status"></div><p id="description"></p>
+<div id="guideTitle">Toca un paso para explorar la meta</div>
+<div id="sequence" role="group" aria-label="Pasos de prueba"></div>
+<div id="controls"><button id="run">Probar</button><button id="reset">Reiniciar</button><button id="next" hidden>Siguiente</button></div>
+</div>
+</div>
+<div id="assembly">
+<div class="row"><div id="partCount"></div><p>Toca una pieza por caja. Tócala otra vez para quitarla.</p></div>
+<div id="parts" class="slots"></div>
+</div>
+<footer><button id="voice" title="Escuchar a Howard">Howard</button><p id="tip" aria-live="polite"></p><button id="example">Ejemplo</button><button id="hint">Pista 1 de 3</button></footer>
+</section>
+</main>
+<div id="toast" hidden role="status"></div>
+</div>
+<script>
+'use strict';
+// Los pares BD7300–BD7319 describen los retos. Los umbrales y tiempos son propios de la simulación.
+const missions=[
+ {title:'Indicador de calor',task:'Haz que la luz se encienda desde los 40 °C y se apague al enfriarse.',
+  slots:[['Fuente','Pila vacía','Pila llena','Pulsos'],['Contacto','Solo en frío','Siempre cerrado','Termostato de calor'],['Aviso','Bombilla','Zumbador','Motor']],
+  tests:['20 °C','39 °C','40 °C','25 °C'],goals:[0,0,1,0],
+  hints:['Empieza por una fuente que entregue energía sin interrupciones.','Un termostato cambia el contacto con la temperatura. Necesitas corriente al llegar a 40 °C.','Conecta una pila llena, el termostato de calor y una bombilla.']},
+ {title:'Ventilador',task:'Consigue tres velocidades de giro y comprueba que las aspas puedan detenerse.',
+  slots:[['Control','Potencia fija','Regulador','Interruptor'],['Motor','Lento','Una velocidad','Variable'],['Eje','Freno','Aspas','Rueda']],
+  tests:['Parar','Baja','Media','Alta','Parar'],goals:[0,1,2,3,0],
+  hints:['Un interruptor solo sabe encender y apagar.','Busca un control que cambie la potencia y un motor que responda a cada cambio.','Combina regulador, motor variable y aspas.']},
+ {title:'Tren eléctrico',task:'Lleva energía al tren por los rieles. Avanza, acelera y detente en la estación.',
+  slots:[['Vía','Rieles de metal','Rieles de madera','Vía interrumpida'],['Control','Todo o nada','Regulador','Siempre al máximo'],['Tracción','Motor sin eje','Freno puesto','Motor y ruedas']],
+  tests:['Salida','Lento','Rápido','Lento','Parar'],goals:[0,1,3,1,0],
+  hints:['La vía guía las ruedas y también conduce electricidad.','Elige rieles continuos que conduzcan. Une el motor a las ruedas para que el tren avance.','Usa rieles de metal, regulador y motor con ruedas.']},
+ {title:'Aspiradora',task:'Aspira la pluma, la miga y el grano. Conserva los tres al apagar la aspiradora.',
+  slots:[['Motor','Mediano','Pequeño','Potente'],['Ventilador','Aspira','Sopla','Tubo cerrado'],['Depósito','Malla abierta','Bolsa con filtro','Bolsa sellada']],
+  tests:['Inicio','Pluma','Miga','Grano','Apagar'],goals:[0,1,2,3,3],
+  hints:['El ventilador debe atraer el polvo hacia el tubo.','La bolsa debe dejar pasar aire, pero retener hasta las motas pequeñas. Un motor débil deja el grano fuera.','Elige motor potente, ventilador que aspira y bolsa con filtro.']},
+ {title:'Brazo robótico',task:'Haz que el brazo baje y suba. Después debe repetir los dos movimientos sin ayuda.',
+  slots:[['Computadora','Solo última orden','Con memoria','Solo manual'],['Presión','Bomba hidráulica','Solo cable','Bomba atascada'],['Brazo','Pistón corto','Pistón fijo','Pistón completo']],
+  tests:['Listo','Bajar','Subir','Copia 1','Copia 2'],goals:[0,1,2,1,2],
+  hints:['En las copias ya nadie toca el teclado. ¿Qué pieza recuerda las dos órdenes?','Una bomba usa electricidad para empujar líquido por un tubo. La presión mueve el pistón.','Combina computadora con memoria, bomba hidráulica y pistón completo.']},
+ {title:'Campana',task:'Haz que la campana suene tres veces al mantener el botón presionado.',
+  slots:[['Atracción','Imán permanente','Electroimán','Hierro solo'],['Contacto','Palanca con resorte','Contacto fijo','Sin resorte'],['Golpe','Almohada','Altavoz','Martillo']],
+  tests:['Libre','Pulsa','Sigue','Sigue','Sigue','Sigue','Suelta'],goals:[0,1,0,1,0,1,0],
+  hints:['El imán debe dejar de atraer cuando se corta la corriente.','Al moverse, la palanca abre el circuito. Sin corriente, el resorte la devuelve y vuelve a cerrarlo.','Elige electroimán, palanca con resorte y martillo. Observa cómo alterna el contacto.']},
+ {title:'Secador',task:'Sopla aire tibio. Corta toda la corriente desde 70 °C y vuelve a soplar al enfriarse.',
+  slots:[['Protección','Sin corte','Corte a 70 °C','Corte a 40 °C'],['Calor','Resistencia','Motor extra','Cable frío'],['Aire','Aspirar','Soplar','Salida tapada']],
+  tests:['20 °C','40 °C','69 °C','70 °C','85 °C','30 °C'],goals:[2,2,2,0,0,2],
+  hints:['Calentar y mover el aire son dos trabajos distintos.','Usa un termostato que abra el circuito justo en el límite. La resistencia calienta y las aspas expulsan aire.','Elige corte a 70 °C, resistencia y soplar.']},
+ {title:'Tostadora',task:'Baja la palanca. Retén el pan mientras se calienta y haz que salte a los 80 °C.',
+  slots:[['Palanca','Con cierre','Sin cierre','Atascada'],['Termostato','Libera a 80 °C','Libera a 50 °C','Sin corte'],['Retorno','Sin resorte','Resorte débil','Resorte firme']],
+  tests:['Listo','Bajar','50 °C','79 °C','80 °C','Final'],goals:[0,1,1,1,2,2],
+  hints:['Al bajar el pan, el resorte se comprime. Un cierre lo retiene.','Al llegar al límite, el termostato corta la corriente del electroimán. El cierre queda libre y el resorte empuja.','Combina palanca con cierre, termostato de 80 °C y resorte firme.']},
+ {title:'Alarma',task:'Haz sonar la campana al abrir la ventana. Al cerrarla debe quedar en silencio.',
+  slots:[['Ventana','Hierro solo','Imán en el marco','Imán en la ventana'],['Contacto','Cierra al alejarse','Cierra al acercarse','Siempre cerrado'],['Alerta','Campana','Lámpara','Motor']],
+  tests:['Cerrada','Abierta','Cerrada','Abierta','Cerrada'],goals:[0,1,0,1,0],
+  hints:['El imán tiene que moverse junto a la ventana.','Con la ventana cerrada, el imán mantiene separado el contacto. Al alejarse, el resorte cierra el circuito.','Usa imán en la ventana, contacto que cierra al alejarse y campana.']},
+ {title:'Robot DJ',task:'Haz que el robot cambie de disco cada vez que termine una canción.',
+  slots:[['Computadora','Con micrófono','Sin micrófono','Sin memoria'],['Cambio','Brazo fijo','Brazo robótico','Brazo bloqueado'],['Lector','Micrófono','Fonógrafo','Solo motor'],['Sonido','Altavoz suelto','Equipo estéreo','Solo amplificador']],
+  tests:['Inicio','Sigue','Fin A','Sigue','Fin B'],goals:[1,1,2,2,1],
+  hints:['La computadora necesita detectar el silencio y recordar qué disco sigue.','Un brazo cambia el disco. La aguja lee las ranuras y un amplificador lleva la señal a los altavoces.','Elige computadora con micrófono, brazo robótico, fonógrafo y equipo estéreo.']}
+];
+
+// Reproduce el prefijo completo para poder explorar cualquier instante sin perder la memoria de la máquina.
+function sample(id,parts,step){
+ const [a,b,c,d]=parts;
+ let count=0, lastPull=false, blocked=false,latched=false,disc=0,distance=0;
+ let x,y,z,w,out,labels,caption,mode=0;
+ for(let i=0;i<=step;i++){
+  switch(id){
+   case 0:{
+    mode=[20,39,40,25][i];
+    x=+(a===1 || (a===2 && i%2===1));
+    y=x*+(b===1 || b===0 && mode<40 || b===2 && mode>=40);
+    z=out=c===0?y:0;
+    labels=[x?'Hay energía':'Sin energía',y?'Pasa':'No pasa',z?'Luz':y&&c===1?'Zumbido':y&&c===2?'Giro':'Sin luz'];
+    caption=z?'La corriente llega a la bombilla y la enciende.':y?'Hay corriente en la salida. Falta convertirla en luz.':'Sin corriente en el aviso, la bombilla queda apagada.';
+    break;
+   }
+   case 1:{
+    mode=[0,1,2,3,0][i];
+    x=a===0?2:a===1?mode:a===2&&mode?3:0;
+    y=!x?0:b===0?1:b===1?2:b===2?x:0;
+    z=out=c===1?y:0;
+    labels=['Potencia '+x,'Giro '+y,['Sin aire','Brisa','Viento','Ráfaga'][z]];
+    caption=y&&!z?'El motor gira, pero el eje no mueve aire.':z?'Las aspas giran a velocidad '+z+'. Más giro mueve más aire.':'El ventilador está detenido.';
+    break;
+   }
+   case 2:{
+    mode=[0,1,3,1,0][i];
+    x=+(a===0 || a===2 && i<2);
+    y=x*(b===0&&mode?3:b===1?mode:b===2?3:0);
+    z=out=c===2?y:0;
+    distance+=z;
+    labels=[x?'Conduce':'Sin paso','Potencia '+y,'Marcha '+z];
+    caption=!x?'Sin corriente en los rieles el motor se detiene.':y&&!z?'El motor recibe corriente. Revisa su unión con las ruedas.':z?'Las ruedas convierten el giro del motor en avance.':'La vía conduce. El tren espera una orden de marcha.';
+    break;
+   }
+   case 3:{
+    mode=i>0&&i<4?i:0;
+    x=mode?([2,1,3][a]||0):0;
+    y=c===2?0:b===0?x:b===1?-x:0;
+    if(mode && y>=mode && c===1)count++;
+    z=out=count;
+    labels=['Fuerza '+x,y<0?'Expulsa':y?'Aspira':'Sin aire',count+' de 3'];
+    caption=!mode?'En reposo, la bolsa conserva '+count+' de las tres motas.':y<0?'El aire sale hacia fuera y aleja la suciedad.':!y?'Sin paso de aire no hay succión.':y<mode?'Esta mota pesa demasiado para la succión disponible.':c!==1?'El polvo entra pero el depósito no lo retiene.':'El aire atraviesa el filtro. La suciedad queda dentro.';
+    break;
+   }
+   case 4:{
+    mode=i<3?i:0;
+    x=a<0?0:mode || (i<3?0:a===0?2:a===1?i-2:0);
+    y=b===0?x:0;
+    z=out=c===2?y:c===0&&y===1?1:0;
+    labels=[['Sin orden','Bajar','Subir'][x],y?'Presión':'Sin presión',['Centro','Abajo','Arriba'][z]];
+    caption=!x?'El brazo espera una orden.':!y?'Hay orden, pero el líquido no recibe presión.':!z?'El pistón no alcanza la altura pedida.':(i>2?'La memoria envía la orden. ':'')+'La presión mueve el pistón '+(z===1?'hacia abajo.':'hacia arriba.');
+    break;
+   }
+   case 5:{
+    mode=+(i>0&&i<6);
+    const contact=b===0?!lastPull:b===1 || b===2&&!blocked;
+    x=+(a===0 || a===1 && mode && contact);
+    y=+(b>=0&&x===1);
+    z=out=+(c===2 && y && !lastPull);
+    if(y)blocked=true;
+    lastPull=!!y;
+    labels=[x?'Atrae':'Sin imán',b<0?'Vacío':contact?'Cerrado':'Abierto',z?'¡Tin!':'Silencio'];
+    caption=z?'La palanca se acerca al imán. El martillo golpea la campana.':!mode?'El pulsador está suelto.':y?'El martillo debe volver para poder golpear otra vez.':!contact?'El contacto se abrió y el imán perdió su fuerza. ¿Volverá el resorte?':'El contacto está cerrado. Falta la atracción del electroimán.';
+    break;
+   }
+   case 6:{
+    mode=[20,40,69,70,85,30][i];
+    x=+(a>=0 && mode<[Infinity,70,40][a]);
+    y=+(x && b===0);
+    z=c===1?x:c===0?-x:0;
+    out=!x?0:z===1?1+y:3;
+    labels=[x?'Pasa':'Cortado',y?'Calienta':'Sin calor',z===1?'Sopla':z<0?'Aspira':'Sin aire'];
+    caption=!x?'La corriente se ha cortado. Ni el motor ni la resistencia reciben energía.':z!==1?'Hay corriente, pero no sale aire. Revisa el ventilador.':y?'La resistencia da calor y el ventilador empuja aire tibio.':'El aire sale frío.';
+    break;
+   }
+   case 7:{
+    mode=[20,20,50,79,80,80][i];
+    if(i===1)latched=a>=0;
+    y=+(i>0 && b>=0 && mode<[80,50,Infinity][b]);
+    if(i>1 && (a===1 || !y && a!==2))latched=false;
+    x=+latched;
+    z=out=!i?0:x||c<=0?1:c===1?3:2;
+    labels=[x?'Cierre':'Libre',y?'Activo':'Cortado',['Listo','Abajo','¡Salta!','A medias'][z]];
+    caption=!i?'La bandeja está lista para bajar.':x?(y?'El cierre retiene el resorte comprimido mientras se calienta el pan.':'Se ha cortado la corriente, pero la palanca sigue trabada.'):z===2?'El cierre se soltó y el resorte elevó la tostada.':'La palanca está libre. El resorte necesita fuerza para levantar el pan.';
+    break;
+   }
+   case 8:{
+    mode=i%2;
+    x=+(a===1 || a===2&&!mode);
+    y=+(b===0&&!x || b===1&&x || b===2);
+    z=out=+(c===0&&y);
+    labels=[x?'Imán cerca':'Sin imán',y?'Cerrado':'Abierto',z?'¡Ring!':y&&c===1?'Luz':y&&c===2?'Giro':'Silencio'];
+    caption=(x?'El imán está junto al contacto. ':'No hay imán junto al contacto. ')+(z?'Llega corriente a la campana.':y?'Hay corriente, pero no suena la campana.':'La corriente no pasa.');
+    break;
+   }
+   case 9:{
+    mode=+(i===2||i===4);
+    if(mode)disc=0;
+    x=a<0?0:i===0?1:mode&&a===0?(i===2?2:1):mode&&a===2?1:0;
+    if(x && (b===1 || b===0&&!i))disc=x;
+    y=disc;
+    z=c===1?y:0;
+    w=out=d===1?z:0;
+    const track=n=>['Silencio','Disco A','Disco B'][n];
+    labels=[x?'Pide '+(x===1?'A':'B'):'Escucha',track(y),z?'Señal':'Sin señal',track(w)];
+    caption=w?(mode?'La canción terminó. La computadora detectó silencio y pidió un disco. ':'La aguja lee el disco. ')+'El estéreo reproduce '+(w===1?'A.':'B.'):!x&&!y?'Se acabó la canción. La computadora debe escuchar y escoger el disco siguiente.':!y?'El brazo no colocó ningún disco.':!z?'Falta una aguja que lea las ranuras.':'La señal llega débil. Hace falta amplificarla y mover un altavoz.';
+   }
+  }
+ }
+ const signals=[x,y,z,w].slice(0,parts.length);
+ return {id,labels,signals,x,y,z,w,mode,distance,out,caption,pass:!parts.includes(-1)&&out===missions[id].goals[step]};
+}
+function report(id,parts){
+ return missions[id].tests.map((_,step)=>sample(id,parts,step));
+}
+
+// Dibujo vectorial de cada aparato. La foto conserva el instante actual sin depender del estilo de la página.
+function picture(s,mini=false,live=false){
+ const {id,x,y,z,w,mode,distance}=s;
+ const ink='#163d4b', red='#e86139',yellow='#ffc65a',dark='#205060',cream='#fff5d5',sea='#31ab9e';
+ const tag=(mini?'icon':'model')+id;
+ const grad=(n,c1,c2)=>'<linearGradient id="'+tag+n+'" x1="0" x2="0" y1="0" y2="1"><stop stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient>';
+ const color=n=>'url(#'+tag+n+')',metal=color('m'),brass=color('b'),paint=color('p');
+ const rect=(a,b,u,v,f,r=8)=>'<rect x="'+a+'" y="'+b+'" width="'+u+'" height="'+v+'" rx="'+r+'" fill="'+f+'"/>';
+ const dot=(a,b,r,f)=>'<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+f+'"/>';
+ const path=(p,f='none',width=4)=>'<path d="'+p+'" fill="'+f+'" stroke-width="'+width+'"/>';
+ const line=(p,c,width=5)=>'<path d="'+p+'" stroke="'+c+'" stroke-width="'+width+'" fill="none"/>';
+ const group=(a,b,inside)=>'<g transform="translate('+a+' '+b+')">'+inside+'</g>';
+ const label=(a,b,t,c=ink,size=18)=>'<text x="'+a+'" y="'+b+'" font-family="Trebuchet MS, sans-serif" text-anchor="middle" font-size="'+size+'" font-weight="bold" stroke="none" fill="'+c+'">'+t+'</text>';
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const rays=(a,b)=>group(a,b,repeat(3,k=>line('M'+(12*k)+' -'+(11+k*9)+' q'+(10+k*8)+' '+(11+k*9)+' 0 '+(22+k*18),red,5)));
+ const blades=(a,b,r,speed)=>group(a,b,'<g transform="scale('+r/70+')"><g data-spin="'+speed+'">'+repeat(4,i=>'<g transform="rotate('+(90*i)+')">'+path('M-5 0Q-37 -48 -5 -64Q47 -70 12 0Z',sea)+'</g>')+'</g>'+dot(0,0,16,brass)+dot(0,0,5,ink)+'</g>');
+ const animar=(clase,activo,contenido)=>live&&activo?'<g class="'+clase+'">'+contenido+'</g>':contenido;
+ const speaker=(a,b,active)=>group(a,b,rect(-34,-62,68,129,dark)+dot(0,-32,18,metal)+dot(0,-32,7,ink)+dot(0,24,28,active?brass:metal)+dot(0,24,12,ink));
+ const bell=(a,b,active)=>group(a,b,path('M-19 43Q-19 62 0 62Q19 62 19 43Z',ink)+rect(-9,-64,18,30,metal)+path('M-60 40C-29 23 -66 -45 0 -51C66 -45 29 23 60 40Z',brass)+rect(-62,36,124,13,yellow)+line('M-25 -16Q-26 -32 -9 -35',cream,7)+(active?rays(70,0):''));
+ let item='';
+ switch(id){
+  case 0:{
+   const top=197-mode*2.4;
+   item=rect(67,29,82,202,metal,20)+rect(86,46,22,155,cream,10)+line('M97 196V'+top,red,11)+dot(97,197,16,red)+
+    repeat(7,i=>path('M119 '+(197-i*22)+'h'+(i%2?9:15),'none',3))+rect(58,9,100,38,dark,10)+label(108,35,mode+' °C',cream,21)+
+    path('M149 198H176V224H243','none',8)+rect(208,191,171,36,paint)+rect(240,175,107,23,metal)+
+    (live&&x?'<path class="corriente" stroke-dasharray="8 8" stroke="#ffdf61" d="M149 198H176V224H207" fill="none"/>':'')+
+    (live&&z?'<circle class="brillo" cx="294" cy="90" r="87" stroke="none" fill="#fff587" opacity=".78"/>':'')+
+    (z?repeat(10,i=>'<g transform="rotate('+(i*36)+' 294 94)">'+line('M294 17V5','#d88326',8)+'</g>'):'')+
+    path('M267 152C267 134 234 123 234 83A60 60 0 1 1 354 83C354 123 321 134 321 152Z',z?'#fff581':'#e9f1e6')+
+    line('M251 79Q253 52 278 45','#fff',9)+line('M283 151L273 93L286 107L295 93L305 107L317 93L305 151',z?red:dark)+
+    rect(263,151,62,25,metal)+path('M264 164H324')+dot(229,209,6,x?yellow:ink)+dot(358,209,6,y?yellow:ink);
+   break;
+  }
+  case 1:
+   item=rect(208,135,34,85,metal)+rect(137,198,176,31,paint,12)+
+    repeat(4,i=>dot(173+34*i,214,8,i===mode?yellow:cream))+
+    dot(225,104,92,brass)+dot(225,104,81,'#e2f0df')+blades(225,104,74,z)+
+    animar('brillo',z,repeat(z,i=>line('M326 '+(80+27*i)+'q28 9 53 -1q22 -9 17 -22',dark,4)));
+   break;
+  case 2:{
+   const offset=Math.min(distance,6)*32;
+   item=repeat(13,i=>rect(i*34+2,209,23,23,'#98704e',3))+rect(0,197,445,13,x?brass:metal,2)+
+    group(14+offset,0,rect(3,91,109,85,paint)+rect(11,57,94,53,red)+rect(4,46,108,18,brass)+
+     rect(24,69,27,30,cream,4)+rect(65,69,27,30,cream,4)+rect(104,101,88,68,brass,18)+
+     rect(181,113,21,39,metal)+path('M139 101L134 66H164L159 101Z',dark)+rect(128,56,42,14,metal)+rect(0,150,207,22,dark)+
+     repeat(3,i=>dot(35+i*65,178,20,metal)+dot(35+i*65,178,9,red))+
+     path('M35 178H165','none',6)+dot(188,134,8,z?yellow:cream)+label(56,136,'R',cream,22));
+   if(live&&z){
+    const eje=item.indexOf('<g transform="translate(');
+    item=item.slice(0,eje)+'<g class="marcha" style="--salida:-'+(32*z)+'px">'+item.slice(eje)+'</g>'
+   }
+   break;
+  }
+  case 3:
+   item=path('M177 133C179 53 113 37 98 84L65 184','none',24)+line('M177 133C179 53 113 37 98 84L65 184','#97b4b1',13)+
+    path('M48 182H82L99 210H23Z',paint)+rect(157,100,212,104,paint,45)+rect(207,77,117,40,brass,15)+
+    rect(191,134,92,53,cream,11)+line('M293 126V187',ink)+blades(326,152,26,Math.abs(y))+
+    dot(204,205,22,metal)+dot(204,205,9,dark)+dot(327,205,22,metal)+dot(327,205,9,dark)+
+    (live&&y>0?animar('polvo',true,dot(56,218,6,'#be693e')):'')+
+    repeat(3,i=>dot(i<z?209+i*26:45+i*39+(y<0?40:0),i<z?163:224,5+2*i,'#ce8341'));
+   break;
+  case 4:{
+   const level=z===1?174:z===2?63:113, shoulder=level*.48+19;
+   item=rect(32,152,92,63,dark)+rect(41,161,74,35,'#9cedb2')+label(78,185,x?'0'+x:'—')+
+    path('M124 184H159V200','none',9)+rect(122,195,141,32,paint)+
+    path('M183 190L215 '+shoulder+'L328 '+level,'none',37)+line('M183 190L215 '+shoulder+'L328 '+level,'#ffb540',27)+
+    line('M168 202L194 '+shoulder+'L316 '+level,y?sea:dark,7)+dot(181,182,22,metal)+dot(215,shoulder,22,paint)+dot(215,shoulder,8,metal)+
+    (live&&y?'<path class="corriente" stroke="#fbeb75" stroke-dasharray="9 7" fill="none" d="M168 202L194 '+shoulder+'L316 '+level+'"/>':'')+
+    group(328,level,path('M-13 0L-27 29L-12 40M13 0L27 29L12 40','none',10)+dot(0,0,20,metal)+dot(0,0,7,dark))+
+    rect(316,202,24,25,brass,2)+path('M282 229H389');
+   break;
+  }
+  case 5:
+   item=rect(41,190,365,38,paint)+rect(66,139,125,54,metal)+
+    repeat(7,i=>rect(76+i*15,132,11,64,x?yellow:'#b26e49',4))+rect(303,62,25,128,metal)+
+    animar('repique',z,bell(315,102,z))+path('M74 190L65 89L214 '+(y?129:75),'none',9)+dot(218,y?129:75,20,brass)+
+    path('M93 190L80 179L93 168L80 157L93 146L80 135L93 124L80 113L93 95','none',3)+dot(247,208,9,mode?yellow:ink);
+   break;
+  case 6:
+   item=path('M159 107L222 119L195 222Q150 237 145 212Z',brass)+rect(166,151,20,36,metal)+
+    path('M128 34L267 56V120L128 148A58 58 0 0 1 128 34Z',paint)+path('M267 56L322 63V113L267 120Z',metal)+
+    dot(132,92,49,cream)+blades(132,92,41,x*2)+line('M194 81l10 18l10 -18l10 18l10 -18l10 18',y?'#fff9a5':ink,6)+
+    (z?animar('brillo',true,repeat(3,i=>line('M330 '+(73+16*i)+'q24 8 48 0l27 -7m'+(z<0?'-65 0l-10 7l10 7':'-11 -4l11 4l-5 10'),y?red:dark))):'')+
+    rect(278,167,110,46,dark)+label(333,198,mode+' °C',x?cream:yellow,24);
+   break;
+  case 7:{
+   const height=z===1?96:z===2?26:z===3?76:54;
+   item=rect(81,92,279,127,dark,30)+animar('salto',z===2,group(135,height,path('M10 99V40Q-16 2 28 0H111Q157 1 130 40V99Z',mode>=80?'#c88037':'#f4bc6b')+
+     rect(25,16,90,69,mode>=80?'#df9946':'#ffdf9d',20)))+
+    rect(74,115,292,104,paint,24)+rect(106,218,38,12,metal)+rect(291,218,38,12,metal)+
+    path('M339 136V194','none',10)+rect(323,z===1?185:132,60,14,brass)+
+    rect(105,139,115,52,cream)+label(161,173,mode+' °C',ink,22)+dot(268,164,25,metal)+dot(268,164,11,y?red:ink);
+   break;
+  }
+  case 8:
+   item=rect(25,24,222,192,brass)+rect(41,39,190,163,'#9fdfe7')+path('M41 178L95 99L145 164L174 126L231 192V202H41Z',sea)+
+    dot(100,76,20,'#ffdb88')+rect(39+mode*77,38,111,164,'#ecfffe77',1)+
+    rect(44+mode*77,105,22,39,x?red:metal,4)+rect(23,105,17,39,metal,4)+path('M16 217H257','none',11)+
+    group(0,5,animar('repique',z,bell(333,99,z))+dot(333,196,15,y?red:metal));
+   break;
+  case 9:
+   item=speaker(56,141,w)+speaker(389,141,w)+rect(105,100,234,116,paint)+
+    dot(220,139,76,metal)+dot(220,139,66,y?ink:dark)+
+    repeat(3,i=>'<circle cx="220" cy="139" r="'+(35+i*10)+'" stroke="#518085" stroke-width="2" fill="none"/>')+
+    (live&&w?animar('disco',true,line('M220 83V101','#ffefaa',6)):'')+
+    dot(220,139,29,y===2?sea:yellow)+label(220,147,y===2?'B':y?'A':'–',ink,23)+
+    path('M308 153L309 67L'+(y===2?247:273)+' 97','none',11)+dot(309,66,16,brass)+dot(309,66,6,dark)+
+    rect(108,16,111,44,dark)+repeat(7,i=>rect(120+i*13,47-(w?(i*w%4)*5:0),8,6+(w?(i*w%4)*5:0),sea,1));
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 445 250" role="img" aria-label="'+missions[id].title+'"><defs>'+
+  grad('m','#f2f0d9','#8daeb7')+grad('b','#ffe697','#ed9b32')+grad('p','#ff9951','#ca472b')+'</defs>'+
+  (mini||live?'':rect(0,0,445,250,'#bce5dd',12))+
+  '<ellipse cx="221" cy="227" rx="181" ry="13" fill="#153944" opacity=".18"/><g stroke="'+ink+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+item+'</g></svg>';
+}
+
+// Las mismas piezas aparecen en las tarjetas y en el cable bajo el aparato.
+const ilustraciones={
+ pila:'<rect x="6" y="12" width="30" height="20" rx="4" fill="#fff3d6"/><path d="M36 18h3v8h-3" fill="#ee834d"/><path d="M10 16h22v12H10z" fill="#48c795"/><path d="M15 22h5m5 0h5m-2.5-2.5v5"/>',
+ pulso:'<path d="M5 29h7V13h9v16h9V13h8" stroke="#98521a" stroke-width="4"/>',
+ frio:'<path d="M22 5v34M7 13l30 18M7 31l30-18M17 8l5 5 5-5M17 36l5-5 5 5M8 19l7-1-2-7M8 25l7 1-2 7M36 19l-7-1 2-7M36 25l-7 1 2 7" stroke="#147caa"/>',
+ calor:'<rect x="11" y="5" width="11" height="28" rx="5" fill="#fff4db"/><circle cx="16.5" cy="31" r="8" fill="#f87446"/><path d="M16.5 30V13" stroke="#e96031" stroke-width="4"/><path d="M26 11h5m-5 6h8m-8 6h5"/>',
+ contacto:'<path d="M4 26h36M10 26h24" stroke-width="4"/><circle cx="10" cy="26" r="5" fill="#ffd36d"/><circle cx="34" cy="26" r="5" fill="#ffd36d"/>',
+ luz:'<path d="M16 29Q15 25 12 22A12 12 0 1 1 32 22Q29 25 28 29Z" fill="#ffdc5c"/><path d="M19 29l-2-11 5 5 5-5-2 11M16 30h12v5H16zM19 38h6"/>',
+ sonar:'<path d="M6 17h8l10-8v26l-10-8H6Z" fill="#f69560"/><path d="M29 16q7 6 0 12m4-17q12 11 0 22"/>',
+ motor:'<rect x="6" y="11" width="27" height="22" rx="6" fill="#45b2a3"/><path d="M12 26v-8l6 6 6-6v8M33 22h7" stroke-width="3"/>',
+ dial:'<circle cx="22" cy="22" r="14" fill="#ffe6a4"/><circle cx="22" cy="22" r="8" fill="#ef8857"/><path d="M22 22l7-9M6 10l3 2m13-8v3m16 3-3 2" stroke-width="3"/>',
+ interruptor:'<rect x="6" y="13" width="32" height="18" rx="9" fill="#56baad"/><circle cx="28" cy="22" r="7" fill="#fff7de"/>',
+ rueda:'<circle cx="22" cy="22" r="15" fill="#3b6475"/><circle cx="22" cy="22" r="9" fill="#ffc96a"/><circle cx="22" cy="22" r="3" fill="#ffffdc"/>',
+ aspas:'<path d="M21 22C4 12 14 1 22 7Q27 12 22 22C32 5 43 15 37 23Q32 28 22 22C39 32 29 43 21 37Q16 32 22 22C12 39 1 29 7 21Q12 16 21 22Z" fill="#5ecdb8"/><circle cx="22" cy="22" r="5" fill="#ffac56"/>',
+ via:'<path d="M12 9h20M8 20h28M5 32h34" stroke="#ad6739" stroke-width="6"/><path d="M17 5 11 38M27 5l6 33" stroke-width="4"/>',
+ aire:'<path d="M5 16h22q7 0 6-5t-7-1M6 22h30l-5-4m5 4-5 4M5 28h17q9 0 6 6t-6 0" stroke="#167a92" stroke-width="3"/>',
+ bolsa:'<path d="M11 10h22l-2 6q16 22-9 22T13 16Z" fill="#ffd36a"/><path d="M11 16h22M16 26h12M18 31h8"/>',
+ memoria:'<path d="M13 5v34M22 5v34M31 5v34M5 13h34M5 22h34M5 31h34"/><rect x="9" y="9" width="26" height="26" rx="4" fill="#3b9e89"/><rect x="15" y="15" width="14" height="14" rx="2" fill="#ffe39b"/>',
+ bomba:'<path d="M22 5Q12 18 12 24a10 10 0 1 0 20 0Q32 18 22 5Z" fill="#53cce0"/><path d="M17 23q-1 5 4 6" stroke="white" stroke-width="3"/>',
+ cable:'<path d="M4 30h8q4 0 4-4V15q0-7 6-7t6 7v11q0 5 6 5h6" stroke-width="4"/>',
+ piston:'<path d="M21 6v30M13 6h16M10 37h24" stroke-width="4"/><rect x="12" y="18" width="18" height="15" rx="2" fill="#ee9356"/>',
+ iman:'<path d="M7 8h10v16a5 5 0 0 0 10 0V8h10v16a15 15 0 0 1-30 0Z" fill="#ed7852"/><path d="M7 16h10m10 0h10"/>',
+ resorte:'<path d="M22 5v4l10 3-20 5 20 5-20 5 20 5-10 3v4" stroke="#9d571d" stroke-width="3"/>',
+ martillo:'<path d="M12 37l12-19" stroke-width="6"/><path d="M14 13l7-9 17 12-7 10Z" fill="#ffb956"/>',
+ almohada:'<rect x="6" y="11" width="32" height="22" rx="9" fill="#e8d8ff"/><path d="M14 17q8-4 16 0" stroke="white" stroke-width="3"/>',
+ alarma:'<path d="M6 31q5-3 5-11 0-11 11-11t11 11q0 8 5 11Z" fill="#ffc35e"/><path d="M22 5v4M18 35q4 6 8 0"/>',
+ aguja:'<circle cx="20" cy="23" r="15" fill="#3b6373"/><circle cx="20" cy="23" r="6" fill="#ffbf57"/><path d="M36 10v11l-9 8" stroke="#e37730" stroke-width="4"/>',
+ micro:'<rect x="15" y="5" width="14" height="22" rx="7" fill="#ff9d67"/><path d="M10 21a12 12 0 0 0 24 0M22 33v5m-7 0h14M15 14h6m-6 5h6"/>',
+ brazo:'<path d="M9 35l6-22 16 6v7" stroke-width="7"/><path d="M9 35l6-22 16 6v7" stroke="#ec8a53" stroke-width="3"/><circle cx="15" cy="13" r="5" fill="#ffc464"/><path d="M4 36h12m10-4 5-6 5 6"/>'
+};
+const piezas=[
+ ['pila!|Sin energía','pila|Da energía todo el tiempo','pulso|Se enciende y se apaga',
+  'frio|Deja pasar corriente bajo 40 °C','contacto|Pasa corriente siempre','calor|Pasa corriente desde 40 °C',
+  'luz|Produce luz','sonar|Produce sonido','motor|Produce movimiento'],
+ ['dial|Mantiene la misma fuerza','dial|Permite graduar la fuerza','interruptor|Enciende o apaga',
+  'motor|Siempre gira despacio','motor|Solo gira a velocidad media','motor|Gira según la potencia',
+  'rueda!|Impide el giro','aspas|Empujan el aire','rueda|Gira sin dar viento'],
+ ['via|La corriente pasa','via|La madera no conduce','via!|Corta la corriente a mitad de viaje',
+  'interruptor|Se detiene o va al máximo','dial|Cambia la velocidad','dial|Corre incluso al parar',
+  'motor!|Gira sin mover las ruedas','rueda!|Bloquea las ruedas','rueda|Convierte el giro en avance'],
+ ['motor|Levanta hasta una miga','motor|Solo levanta la pluma','motor|Levanta hasta un grano',
+  'aire~|Lleva el aire hacia adentro','aire|Empuja el aire hacia afuera','aire!|El aire no pasa',
+  'bolsa|Deja escapar el polvo','bolsa|Retiene el polvo y deja pasar aire','bolsa!|Bloquea el paso del aire'],
+ ['memoria|Recuerda una sola orden','memoria|Recuerda las dos órdenes','memoria!|Solo obedece si pulsas',
+  'bomba|Empuja líquido a presión','cable|Lleva corriente sin mover líquido','bomba!|El líquido no se mueve',
+  'piston|Solo alcanza la posición baja','piston!|Se queda en el centro','piston|Puede bajar y subir'],
+ ['iman|Atrae todo el tiempo','iman|Atrae al recibir corriente','iman!|No atrae el martillo',
+  'resorte|Se abre y vuelve a cerrar','contacto|Siempre queda cerrado','resorte!|Se abre y no regresa',
+  'almohada|Amortigua el golpe','sonar|Emite sonido sin golpear','martillo|Golpea la campana'],
+ ['contacto|Deja pasar la corriente','calor|Corta el paso desde 70 °C','calor|Corta el paso desde 40 °C',
+  'resorte|Calienta el aire','motor|Da movimiento sin calor','cable|Lleva corriente sin calentar',
+  'aire~|El aire entra','aire|El aire sale','aire!|Bloquea el aire'],
+ ['interruptor|Sostiene la bandeja','interruptor!|La suelta de inmediato','contacto!|Se queda abajo',
+  'calor|Suelta el pan al llegar a 80 °C','calor|Suelta el pan al llegar a 50 °C','contacto|Mantiene el cierre activo',
+  'resorte!|No empuja la bandeja','resorte|Solo la sube a medias','resorte|Hace saltar el pan'],
+ ['iman!|No detecta la ventana','iman|El imán se queda quieto','iman|El imán se mueve al abrir',
+  'contacto|Pasa corriente si el imán se aleja','contacto|Pasa corriente si el imán se acerca','contacto|Siempre pasa corriente',
+  'alarma|Suena al recibir corriente','luz|Produce luz','motor|Produce movimiento'],
+ ['micro|Oye y recuerda','micro!|No detecta el silencio','memoria!|Olvida qué disco sigue',
+  'brazo|Solo coloca el primero','brazo|Cambia los dos discos','brazo!|No puede moverse',
+  'micro|Recibe sonidos','aguja|Lee los surcos del disco','motor|Gira sin leer el disco',
+  'sonar!|No recibe una señal útil','sonar|Amplifica y suena','dial|Le falta un altavoz']
+];
+function ficha(id,j,k){
+ const [modelo,uso]=piezas[id][3*j+k].split('|');
+ const dibujo=ilustraciones[modelo.replace(/[!~]/,'')];
+ const icono='<g stroke="#143846" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle cx="22" cy="22" r="21" fill="#e0f1e9" stroke="none"/>'+
+  (modelo.endsWith('~')?'<g transform="translate(44 0) scale(-1 1)">'+dibujo+'</g>':dibujo)+
+  (modelo.endsWith('!')?'<path d="M8 36 36 8" stroke="#b92e25" stroke-width="4"/>':'')+'</g>';
+ return {icono,uso}
+}
+
+const key='taller.remake.circuitos.v1';
+const empty=id=>missions[id].slots.map(()=>-1);
+function load(){
+ let stored;
+ try{stored=JSON.parse(localStorage.getItem(key));}catch{}
+ return missions.map((m,i)=>empty(i).map((_,j)=>{
+  const v=stored?.[i]?.[j];
+  return Number.isInteger(v)&&v>=0&&v<3?v:-1;
+ }));
+}
+const by=id=>document.getElementById(id);
+let designs=load(),level=0,step=0,hint=0,timer=null,mode='edit',toastTimer=null,sound=null,enabled=false;
+let earned=typeof parent!=='undefined' && typeof parent.progress==='function'?parent.progress(7):Array(10).fill(false);
+function toast(t){
+ const e=by('toast'); e.textContent=t;e.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.hidden=true,2600);
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(designs));}catch{toast('Los montajes solo durarán mientras esta mesa siga abierta.');}
+}
+function play(s){
+ if(!enabled || !sound)return;
+ const notes=s.id===9&&s.out?(s.out===1?[262,330,392]:[440,392,330]):s.out&&[5,8].includes(s.id)?[740,988]:[];
+ notes.forEach((f,i)=>{
+  const start=sound.currentTime+.12*i,o=sound.createOscillator(),g=sound.createGain();
+  o.frequency.value=f;g.gain.setValueAtTime(.065,start);g.gain.exponentialRampToValueAtTime(.001,start+.17);
+  o.connect(g);g.connect(sound.destination);o.start(start);o.stop(start+.18);
+ });
+}
+const jobs=[
+ ['Elige una pila que entregue energía todo el tiempo.','La corriente solo debe pasar desde los 40 °C.','Busca una pieza que transforme la corriente en luz.'],
+ ['Permite elegir entre varias potencias.','Convierte cada potencia en una velocidad de giro.','Empuja el aire cuando gira el eje.'],
+ ['Conduce la corriente hasta el tren.','Permite acelerar y frenar.','Transmite el giro a las ruedas.'],
+ ['Da fuerza para levantar incluso el grano pesado.','Dirige el aire hacia dentro del tubo.','Deja pasar el aire y retiene las motas.'],
+ ['Recuerda las dos órdenes.','Usa líquido a presión para mover el brazo.','Lleva el brazo a las dos alturas.'],
+ ['Necesitas un imán que atraiga solo al recibir corriente.','Abre el circuito y vuelve a su sitio para cerrarlo.','Golpea la campana al moverse la palanca.'],
+ ['Corta la corriente al alcanzar el límite.','Transforma la electricidad en calor.','Envía el aire tibio hacia fuera.'],
+ ['Mantiene el pan abajo mientras se calienta.','Libera el cierre al llegar a la temperatura pedida.','Empuja la bandeja hacia arriba.'],
+ ['Acerca o aleja el imán al mover la ventana.','Deja pasar corriente cuando se aleja el imán.','Convierte la corriente en sonido.'],
+ ['Escucha el silencio y decide qué disco sigue.','Pone el disco sobre el plato.','Transforma las vibraciones de la aguja en una señal.','Amplifica la señal y hace vibrar el altavoz.']
+];
+let practice=null;
+const current=()=>practice?practice.parts:designs[level];
+function example(){
+ stop();
+ if(practice){
+  const previous=practice.previous;practice=null;choose(previous);
+ }else{
+  practice={previous:level,parts:empty(0)};
+  level=step=hint=0;navigation();draw();
+ }
+}
+const resultados=[
+ ['Apagada','Encendida'],['Parado','Brisa','Viento','Ráfaga'],['Quieto','Lento','','Rápido'],
+ ['0 de 3','1 de 3','2 de 3','3 de 3'],['Centro','Abajo','Arriba'],['Silencio','¡Tin!'],
+ ['Apagado','Frío','Tibio','Sin soplo'],['Listo','Abajo','¡Salta!','A medias'],['Silencio','Suena'],
+ ['Silencio','Disco A','Disco B']
+];
+const focoInicial=[2,3,2,3,1,1,0,4,1,0];
+const ejemplo=[1,0,0];
+function objetivo(i){return practice?[1,1,0,1][i]:missions[level].goals[i]}
+function camino(p,s){
+ const ancho=420,n=p.length,cx=i=>Math.round((i+.5)*ancho/n);
+ let lineas='',nodos='';
+ for(let i=0;i<n;i++){
+  const x=cx(i),activo=p[i]>=0&&!!s.signals[i];
+  if(i<n-1){
+   const tramo='M'+(x+17)+' 26H'+(cx(i+1)-17);
+   lineas+='<path d="'+tramo+'" stroke="#739798" stroke-width="6"/>'+
+    (activo?'<path d="'+tramo+'" class="corriente" stroke="#ffdb6e" stroke-width="6" stroke-dasharray="8 8"/>':'')+
+    '<path d="M'+(cx(i+1)-37)+' 18l9 8-9 8" fill="none" stroke="'+(activo?'#fff4a3':'#bbd6d7')+'" stroke-width="4"/>';
+  }
+  nodos+='<g transform="translate('+(x-22)+' 4)"><circle cx="22" cy="22" r="22" fill="#224d5b" stroke="'+(activo?'#ffda59':'#8bb8bb')+'" stroke-width="3"/>'+
+   (p[i]===-1?'<text x="22" y="29" fill="#eff8ef" font-weight="bold" font-size="20" text-anchor="middle">'+(i+1)+'</text>':ficha(level,i,p[i]).icono)+'</g>';
+ }
+ return '<svg viewBox="0 0 420 52" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+lineas+nodos+'</svg>'
+}
+function cajaParaRevisar(p,fallo){
+ // Recomienda solo una caja en la que un cambio corrige el primer error sin estropear los pasos anteriores.
+ return p.findIndex((v,j)=>[0,1,2].some(k=>k!==v&&report(level,p.with(j,k)).slice(0,fallo+1).every(f=>f.pass)));
+}
+function coach(parts,missing,focus){
+ if(mode==='pause')return 'Pulsa Seguir para continuar. Si cambias una pieza, la prueba empezará de nuevo.';
+ if(mode==='run')return 'Sigue el borde amarillo. Una marca verde indica un acierto. Una cruz indica qué paso revisar.';
+ if(mode==='win')return practice?'¡Lo hiciste, Santiago! Esta luz se apaga al calentarse. Pulsa Volver para regresar a tu misión.':'¡Funcionó en todos los pasos! Pulsa Siguiente para armar otro aparato.';
+ if(hint)return missions[level].hints[hint-1];
+ if(practice){
+  if(parts[0]!==1)return 'Santiago, toca Pila llena en la primera caja. Así tendrás energía para la luz de noche.';
+  if(parts[1]!==0)return 'Toca Solo en frío en la segunda caja. La corriente pasará cuando haga frío.';
+  if(parts[2]!==0)return 'Toca Bombilla en la tercera caja. Esta pieza convierte la electricidad en luz.';
+ }
+ if(mode==='fail'&&focus>=0)return 'Cambia la pieza de la caja '+(focus+1)+'. '+jobs[level][focus]+' Después pulsa Probar.';
+ if(mode==='fail')return 'Toca la primera cruz para revisar el error. Cambia una pieza y pulsa Probar. Si lo necesitas, pide una pista.';
+ if(missing)return 'Santiago, toca una pieza de la caja amarilla. Cada dibujo te cuenta qué hace. Para practicar conmigo, pulsa Ejemplo.';
+ return 'Pulsa Probar para revisar todos los pasos. Toca un paso para verlo por separado.';
+}
+function trials(){
+ const frames=report(level,current());
+ if(practice)frames.forEach((s,i)=>s.pass=!current().includes(-1)&&s.out===objetivo(i));
+ return frames;
+}
+function navigation(){
+ by('score').textContent=earned.filter(Boolean).length+' / 10 misiones';
+ by('levels').innerHTML='<div class="label">Tus misiones</div>'+missions.map((m,i)=>
+  '<button data-level="'+i+'" aria-current="'+(level===i)+'">'+picture(sample(i,empty(i),0),true)+'<span>'+m.title+'</span>'+(earned[i]?'<b class="won" aria-label="Superada">✓</b>':'<b>'+String(i+1).padStart(2,'0')+'</b>')+'</button>').join('');
+}
+function draw(){
+ const m=missions[level],p=current(),all=trials(),s=all[step],missing=p.filter(v=>v<0).length;
+ const trial=mode==='run'||mode==='pause',finished=mode==='win'||mode==='fail';
+ const focus=practice?p.findIndex((v,j)=>v!==ejemplo[j]):mode==='fail'?cajaParaRevisar(p,all.findIndex(f=>!f.pass)):p.indexOf(-1);
+ const describir=v=>resultados[level][v];
+ by('title').textContent=practice?'Ejemplo de Howard · Luz de noche':m.title;
+ by('task').textContent=practice?'Enciende la luz solo con frío, por debajo de 40 °C. Tu misión queda guardada.':m.task;
+ by('partCount').textContent='Arma tu aparato · '+(p.length-missing)+' de '+p.length+' piezas';
+ by('guideTitle').textContent='Meta de cada paso · Toca uno para verlo';
+ by('run').disabled=!!missing;
+ by('run').className=!missing&&!trial&&!finished?'ready':'';
+ by('example').textContent=practice?'Volver':'Ejemplo';
+ by('hint').hidden=!!practice;
+ by('scene').innerHTML=picture(s,false,true);
+ by('machine').className=mode==='pause'?'quieto':'';
+ by('wire').innerHTML=camino(p,s);
+ const rotor=by('scene').querySelector('[data-spin]');
+ if(rotor && +rotor.dataset.spin && mode!=='pause'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  rotor.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:1500/rotor.dataset.spin,iterations:Infinity});
+ }
+ by('sequence').innerHTML=m.tests.map((t,i)=>{
+  const checked=finished||trial&&i<=step;
+  return '<button data-step="'+i+'" aria-current="'+(step===i)+'" class="'+(checked?(all[i].pass?'ok':'bad'):'')+'">'+t+(checked?(all[i].pass?' ✓':' ×'):'')+'<small>'+describir(objetivo(i))+'</small></button>';
+ }).join('');
+ by('parts').className=p.length===4?'slots four':'slots';
+ by('parts').innerHTML=m.slots.map(([name,...options],j)=>{
+  const activa=focus===j&&!trial&&mode!=='win';
+  return '<div class="slot '+(activa?'focus ':'')+(p[j]>=0&&s.signals[j]?'on':'')+'"><div class="boxhead"><strong><i>'+(j+1)+'</i>'+name+'</strong><span>'+(activa?(mode==='fail'?'Revisa aquí':'Elige aquí'):p[j]<0?'Pendiente':s.labels[j])+'</span></div>'+
+   options.map((t,k)=>{
+    const detalle=ficha(level,j,k),ayuda=practice&&activa&&k===ejemplo[j];
+    return '<button data-slot="'+j+'" data-choice="'+k+'" class="'+(ayuda?'sugerida':'')+'" aria-label="'+t+'" aria-pressed="'+(p[j]===k)+'" aria-describedby="uso'+j+k+'"><svg viewBox="0 0 44 44" aria-hidden="true">'+detalle.icono+'</svg><span>'+t+'<small id="uso'+j+k+'">'+detalle.uso+'</small></span></button>'
+   }).join('')+'</div>'
+ }).join('');
+ const r=by('result'),descripcion=by('description');
+ r.textContent=mode==='win'?(practice?'¡Práctica superada!':'¡Misión superada!'):mode==='fail'?(s.pass?'Paso correcto · ':'Revisa el paso '+(step+1)+' · ')+m.tests[step]:missing?'Elige una pieza de la caja '+(focus+1)+' · '+m.slots[focus][0]:mode==='pause'?'Prueba en pausa':trial?'Paso '+(step+1)+' de '+all.length+' · '+m.tests[step]:'¡Todo conectado! Pulsa Probar';
+ if(missing)descripcion.textContent=practice?'Toca '+m.slots[focus][ejemplo[focus]+1]+'. '+ficha(level,focus,ejemplo[focus]).uso+'.':jobs[level][focus];
+ else if(!s.pass)descripcion.textContent='Meta en este paso · '+describir(objetivo(step))+'. Tu aparato · '+describir(s.out)+'. '+(finished?'Cambia una pieza y vuelve a probar.':'');
+ else descripcion.textContent=s.caption;
+ by('run').textContent=mode==='run'?'Pausar':mode==='pause'?'Seguir':finished?'Repetir':'Probar';
+ by('next').hidden=mode!=='win'||!!practice;
+ by('hint').textContent=hint===3?'Ver menos':'Pista '+(hint+1)+' de 3';
+ by('tip').textContent=coach(p,missing,focus);
+}
+function stop(){
+ clearTimeout(timer);timer=null;mode='edit';
+}
+function choose(id){
+ stop();practice=null;level=id;step=focoInicial[id];hint=0;navigation();draw();
+}
+function tick(){
+ if(mode!=='run')return;
+ const all=trials();
+ if(step===all.length){
+  const fail=all.findIndex(s=>!s.pass);
+  timer=null;
+  if(fail<0){
+   step--;mode='win';
+   if(!practice&&!earned[level]){
+    if(parent.award)parent.award(7,level);
+    earned[level]=true;navigation();
+   }
+  }else{mode='fail';step=fail;}
+  draw();return;
+ }
+ draw();play(all[step]);
+ timer=setTimeout(()=>{step++;tick();},850);
+}
+function run(){
+ if(current().includes(-1)){
+  toast('Completa todas las cajas antes de probar.');
+  return;
+ }
+ if(mode==='run'){stop();mode='pause';draw();return;}
+ if(mode!=='pause')step=0;
+ mode='run';tick();
+}
+function exit(){
+ stop();if(sound)sound.close();if(typeof parent.home==='function')parent.home();
+}
+function pistaActual(){
+ if(mode==='run')return 'ap-mirar';
+ if(mode==='pause')return 'ap-seguir';
+ if(mode==='win')return 'ap-bien';
+ const p=current();
+ if(practice){
+  if(p[0]!==1)return 'ap-pila';
+  if(p[1]!==0)return 'ap-frio';
+  if(p[2]!==0)return 'ap-luz';
+ }
+ if(p.includes(-1))return 'ap-elegir';
+ return mode==='fail'?'ap-fallo':'ap-probar';
+}
+function mount(){
+ const resize=()=>by('desk').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')';
+ resize();window.addEventListener('resize',resize);
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')exit();});
+ by('home').onclick=exit;
+ by('levels').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  choose(+b.dataset.level);by('levels').querySelector('[aria-current=true]').focus();
+ };
+ by('parts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  stop();const p=current(),j=+b.dataset.slot,k=+b.dataset.choice;
+  p[j]=p[j]===k?-1:k;hint=0;if(!practice)save();draw();
+  by('parts').querySelector('[data-slot="'+j+'"][data-choice="'+k+'"]').focus();
+ };
+ by('sequence').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const anterior=mode;stop();
+  if(anterior==='win'||anterior==='fail')mode=anterior;
+  step=+b.dataset.step;draw();play(sample(level,current(),step));
+  by('sequence').querySelector('[aria-current=true]').focus();
+ };
+ by('run').onclick=run;
+ by('next').onclick=()=>choose((level+1)%missions.length);
+ by('reset').onclick=()=>{
+  if(practice){stop();practice.parts=empty(0);step=0;draw();return;}
+  designs[level]=empty(level);save();choose(level);
+ };
+ by('example').onclick=example;
+ by('voice').onclick=()=>{
+  const texto=parent.pistaHoward?.(pistaActual());
+  if(texto)by('tip').textContent=texto;
+ };
+ by('hint').onclick=()=>{hint=(hint+1)%4;draw();};
+ by('photo').onclick=()=>{
+  if(current().includes(-1)){toast('Completa el montaje antes de tomar la foto.');return;}
+  const svg=picture(sample(level,current(),step));
+  toast(parent.photo?.(by('title').textContent+' · '+missions[level].tests[step],svg)?'Foto guardada en el álbum.':'No se pudo guardar la foto.');
+ };
+ by('sound').onclick=()=>{
+  try{
+   if(!sound)sound=new AudioContext();
+   enabled=!enabled;if(enabled)sound.resume();else sound.suspend();
+   by('sound').textContent=enabled?'Sonido activo':'Sonido apagado';by('sound').setAttribute('aria-pressed',String(enabled));
+   if(enabled){play(sample(level,current(),step));toast('Escucha la campana, la alarma y los discos del robot DJ.');}
+  }catch{toast('Sonido no disponible. Puedes seguir las señales en pantalla.');}
+ };
+ choose(0);
+}
+if(typeof document!=='undefined')mount();
+</script>
+</body>
+</html>

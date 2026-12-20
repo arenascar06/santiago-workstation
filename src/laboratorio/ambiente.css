@@ -1,0 +1,29 @@
+#lab #ventana{position:absolute;inset:93px 0 auto;display:flex;justify-content:center;align-items:center;gap:16px;z-index:2}
+#lab #ventana button{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:32px;min-width:224px;justify-content:center;font-size:19px;background:#142d40f7;border-color:#aecaba}
+#lab #ventana .actual{background:#743612;border-color:#ffdc80;box-shadow:0 0 18px #ffad3680,0 4px #301c1e}
+#lab #ventana span{font-size:23px;color:#ffc066}
+#lab #ventana small:empty{display:none}
+#lab #ventana small{letter-spacing:0;font-size:14px;background:#3d1c13;border-radius:14px;padding:4px 8px}
+#lab #estaciones [data-puerta="4"]{width:94px;height:50px!important;top:151px!important}
+#estaciones [data-puerta="4"] span{font-size:0;padding:4px 8px;gap:0;background:#1f2639a0}
+#estaciones [data-puerta="4"] span:before{content:"↑";font-size:16px}
+#estaciones [data-puerta="4"].elegido:after{display:none}
+#estaciones button.tarea span{border-color:#ffd265;box-shadow:0 0 18px #ffda7199;background:#123d43}
+#lab.investigando :is(#ventana,#feria){display:none}
+#lab #guia.dice img{box-shadow:0 0 15px #fabb58}
+#lab #casos{padding:7px 18px 9px}
+#contadorCasos{font-size:16px;color:#fff3be}
+#marcaFeria{display:flex;justify-content:center;gap:5px;margin-top:5px}
+#marcaFeria i{border:1px solid #e2a168;background:#462218;height:9px;width:9px;border-radius:50%}
+#marcaFeria i.luzFeria{background:#fff9b7;border-color:#ffd049;box-shadow:0 0 7px #ff9b21}
+#feria{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(#07306a42,transparent 62%);overflow:hidden}
+#feria span,#feria .granFinal{position:absolute;left:var(--x,34%);top:var(--y,30%);font-size:40px;color:#fffac2;text-shadow:0 0 12px #ffbe3c,0 0 23px #ff7219;animation:luz 1.6s ease-in-out var(--d,0s) infinite alternate}
+#feria .granFinal{font-size:88px}
+#feria .cometa,#feria .dirigible{position:absolute;top:26%;left:-60px;animation:cruzar 6s ease-in-out forwards;color:#fffed0;font-size:60px;text-shadow:-40px 20px 15px #fff04c}
+#feria .dirigible{top:46%;animation-direction:reverse;color:#99faff}
+@keyframes luz{from{transform:scale(.6)}to{transform:scale(1.25) rotate(28deg)}}
+@keyframes cruzar{50%{transform:translate(720px,-136px) rotate(-14deg)}to{transform:translate(1500px,36px)}}
+#lab .elegirViaje small{display:block;margin-top:8px;font-weight:400;color:white;letter-spacing:0}
+@media(prefers-reduced-motion:reduce){#feria *{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}

@@ -1,0 +1,50 @@
+[hidden]{display:none!important}
+:root{--tinta:#182e40;--papel:#fff3d2;--oro:#ffbf50;--acento:#a43832;--noche:#0d2433;--agua:#71d0be;font:17px "Trebuchet MS",system-ui,sans-serif;color:var(--tinta)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 25% 50%,#36636b,transparent 56%),linear-gradient(145deg,#102d40,#081924);background-attachment:fixed}
+body.tinta{--acento:#60417d;--agua:#9fedd5;background:radial-gradient(ellipse at 72% 40%,#4e4066,transparent 56%),linear-gradient(135deg,#133d4c,#161b38)}
+*{box-sizing:border-box}button,select,input{font:inherit}button,select{border:2px solid var(--tinta);border-radius:12px;background:#fff9e9;color:var(--tinta);font-weight:bold;min-height:42px;padding:8px 14px;cursor:pointer;box-shadow:0 3px 0 #152736;transition:transform .15s,filter .15s}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}button:active:not(:disabled){transform:translateY(2px);box-shadow:none}button:disabled{opacity:.54;cursor:default}button:focus-visible,select:focus-visible{outline:4px solid #f6a137;outline-offset:2px}
+button.primario,.barraLibro button:hover{background:var(--oro);color:#122b3d;border-color:#4b2d22}h1,h2,h3,p{margin:0 0 .55em}p{line-height:1.38}h1{font-size:clamp(24px,3.25vw,47px);line-height:1.08;letter-spacing:-1px}h2{font-size:clamp(22px,2vw,30px)}small{font-size:14px}
+.barraLibro{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 2.4vw;background:#0c2030f9;color:var(--papel);border-bottom:2px solid #a38754;flex-wrap:wrap}
+.barraLibro b{font-size:22px;color:#ffda82}.barraLibro button,.noche{color:var(--papel);background:#123547;border:2px solid #79aaa6}
+.barraLibro nav,.linea{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.barraLibro #saldo{font-weight:bold;color:#9be7d0}
+#vista{width:min(96%,1300px);margin:0 auto;padding:20px 0 34px}
+#temporal{background:#f3a66c;padding:10px;text-align:center}
+.papel,.panelLibro,.notaLibro{background:var(--papel);border:3px solid #12263b;border-radius:23px;box-shadow:0 6px 0 #07172580;padding:22px}
+.panelLibro{background:#fffbec}.notaLibro{background:#f5e1b8}
+.etiqueta{display:block;text-transform:uppercase;letter-spacing:1.4px;color:var(--acento);font:bold 14px system-ui;margin-bottom:10px}
+.portadaLibro{display:grid;grid-template-columns:minmax(360px,1.14fr) minmax(370px,1fr);gap:20px}
+.historiaVisual{border:3px solid var(--tinta);border-radius:22px;background:#123043;overflow:hidden;box-shadow:0 6px #061c2a;position:relative}
+.paisaje{display:block;width:100%}.historiaVisual>.paisaje{height:clamp(220px,36vh,360px);border-bottom:3px solid var(--tinta)}
+.conversacion{display:grid;grid-template-columns:138px 1fr;align-items:center;position:relative;background:#fff6dd;min-height:155px;padding:18px 16px 15px 10px;gap:14px}
+.conversacion .invitado{position:relative;align-self:end;margin:-61px 0 -17px;filter:drop-shadow(1px 3px 0 #30263455);transform-origin:bottom center;animation:entrada .48s ease-out}
+.conversacion b{color:var(--acento);font-size:20px}.conversacion p{font-size:18px;margin:7px 0;min-height:54px}
+.diciendo{transform:rotate(-1deg)}.ojoInv{transform-box:fill-box;transform-origin:center;animation:parpadeo 5s infinite}
+.historiaVisual .textoEscena{color:#c6eddf;padding:13px 20px;font-size:16px;margin:0}
+.tareas{display:grid;gap:13px;margin:16px 0}
+.tareas button,.renglon{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:11px}
+.tareas button{padding:14px 16px}.tareas small{display:block;font-weight:normal;font-size:16px;margin-top:4px}.hecho{background:#c2efd4!important}
+.corte{border-top:2px dashed #a07953;margin:18px 0 14px}
+.opcion{font-size:19px;background:#ffd17a}.renglon{flex-wrap:wrap}.franja{padding:10px 15px;margin:14px 0;background:#fff5c9;border-left:6px solid var(--acento);border-radius:9px}
+.capitulos{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap;color:#fff1ce}
+.capitulos button{padding:6px;width:46px;min-height:40px}.capitulos button.actual{background:#ffbe4e;outline:2px solid #ffce69}
+.listaJuegos{display:grid;grid-template-columns:repeat(auto-fit,minmax(202px,1fr));gap:14px;margin-top:18px}
+.listaJuegos button{padding:14px 12px;min-height:112px;text-align:left;background:#fffbef}.listaJuegos strong{display:block;margin:7px 0 11px;font-size:18px}
+.listaJuegos small,.ronda small{display:block;color:#23605d}.listaJuegos progress{width:100%;accent-color:#168273}
+.ronda{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:10px 0 20px}.ronda button{font-size:16px;min-height:74px}
+.retoLibro{display:grid;grid-template-columns:minmax(0,1fr) 289px;gap:14px;align-items:start}
+.retoLibro>.papel{padding:16px 18px}.retoLibro .panelLibro{padding:17px}
+.retoLibro .panelLibro button{width:100%;margin:5px 0}.retoLibro h2{margin-bottom:5px}
+.retoLibro .consigna{font-size:20px;font-weight:bold}.retoLibro .accion{color:#17505b;font-size:16px}
+#mesaHistoria{min-height:225px;margin:12px 0}.ganaste{background:#c7efd5;border:2px solid #073a39;border-radius:15px;padding:15px;animation:entrada .35s ease-out}.ganaste p{margin-bottom:10px}
+.lluvia{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:12}.lluvia i{position:absolute;top:-30px;width:11px;height:16px;animation:caer 1.65s ease-in both}
+@keyframes caer{to{transform:translate(60px,110vh) rotate(730deg)}}
+@keyframes entrada{from{transform:translateY(30px) scale(.91);opacity:.1}}
+@keyframes parpadeo{0%,48%,53%,100%{transform:scaleY(1)}50%{transform:scaleY(.08)}}
+@keyframes girar{to{transform:rotate(360deg)}}.rueda{animation:girar 3s linear infinite}
+@keyframes resorte{to{transform:translateY(-4px)}}.locomotora{animation:resorte .8s ease-in-out infinite alternate}
+@keyframes humo{to{transform:translate(-96px,-28px);opacity:0}}.vapor{animation:humo 3.1s ease-out infinite}
+@keyframes viaje{to{transform:translateX(-146px)}}.tranvia{animation:viaje 9s ease-in-out infinite alternate}
+@media(max-width:1080px){.barraLibro b{display:none}.barraLibro{gap:6px}.barraLibro button{font-size:15px}.retoLibro{grid-template-columns:minmax(0,1fr) 236px}.ronda{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:850px){.portadaLibro,.retoLibro{grid-template-columns:1fr}.conversacion{grid-template-columns:100px 1fr}.historiaVisual>.paisaje{height:172px}.ronda{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}

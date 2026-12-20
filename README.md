@@ -1,37 +1,39 @@
-# El taller de los inventos de Santiago
+# El taller de los inventos de Santiago · v1.1.0
 
-![Santiago y Howard en el laboratorio](laboratorio/fondo.png)
+![Santiago y Howard en el laboratorio](assets/imagenes/laboratorio/portada.png)
 
 ## Resumen / Contexto
 
-Una aventura en español para construir inventos y aprender a probarlos. Santiago recorre el laboratorio con Howard para llevar el cielo de la feria a casa de Carmen. El juego y las pistas de voz funcionan sin conexión.
+Construye inventos, resuelve misterios y dirige un radioteatro con Santiago y Howard. El juego, las voces y la música funcionan sin conexión.
+
+**[Descargar instalador para Windows](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.1.0/Instalar-Taller-Santiago.exe)** · **[Descargar HTML portátil](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.1.0/Taller-Santiago-v1.1.html)**
+
+- **Para instalar o actualizar** en Windows necesitas Microsoft Edge y .NET Framework 4.8. Abre `Instalar-Taller-Santiago.exe` y elige **Instalar** o **Actualizar**. El instalador crea accesos en tu escritorio y en Inicio solo para tu usuario.
+- **Para jugar sin instalar**, abre `Taller-Santiago-v1.1.html` en Microsoft Edge. Conserva el archivo en la misma ubicación y usa el mismo perfil del navegador.
+- **El guardado automático** conserva tu avance. Pulsa **Guardar** para conservar una copia manual. La versión instalada y la portátil llevan partidas independientes.
 
 ## Cambios
 
-| Archivo | Qué incluye |
+| Ruta | Novedades de la versión 1.1.0 |
 |---|---|
-| [laboratorio/lab.js](laboratorio/lab.js) | Doce capítulos y un epílogo. Camina con ← y →, elige el telescopio con ↑ y entra con Intro. También puedes tocar cada estación. |
-| [laboratorio/catalogo-pistas.cjs](laboratorio/catalogo-pistas.cjs) | Voces grabadas para el paso actual. Las pistas de Howard se seleccionan en el equipo de Santiago. |
-| [menu.html](menu.html) | Garaje, Hangar, Rutas, Aparatos, Máquinas, Mesa libre, Sala de control y El cielo de bolsillo. |
-| [integrar.cjs](integrar.cjs) | Genera un solo archivo con ilustraciones, video, audio y el movimiento de plataformas en WebAssembly. |
+| [src/menu.html](src/menu.html) y [src/laboratorio](src/laboratorio) | Elige entre tres aventuras. Camina con ← y →, salta con Espacio y entra en las estaciones con Intro. |
+| [src/historias](src/historias) y [src/cielo](src/cielo) | **El tren de papel** y **La ciudad de tinta** añaden 400 retos cada una y se unen a **El cielo de bolsillo**. |
+| [src/maquinas](src/maquinas), [src/circuitos](src/circuitos) y [src/aparatos](src/aparatos) | Indicaciones paso a paso y pistas visuales para armar y probar inventos. |
+| [assets/audio](assets/audio), [assets/imagenes](assets/imagenes) y [assets/video](assets/video) | 111 audios de voz, incluidos 9 de invitados, y 3 temas instrumentales locales para el tocadiscos. |
 
 ## Condiciones para la validación
 
-1. Descarga el código con **Code → Download ZIP** y extrae la carpeta. Si prefieres Git, clona el repositorio.
-2. Abre una terminal dentro de la carpeta que contiene `integrar.cjs`. Usa Node.js 24 o posterior.
-3. Ejecuta `node integrar.cjs`. El juego se genera con los recursos incluidos. No necesitas instalar paquetes, Unreal Engine ni configurar credenciales.
-4. Abre **El taller de los inventos de Santiago.html** en Edge o Chrome. Para llevar el juego a otro equipo, copia únicamente ese HTML.
+Desde la raíz del repositorio, usa **Node.js 24**. La compilación y las pruebas básicas funcionan sin instalar dependencias de npm.
 
-- [ ] Pulsa el retrato de Howard y escucha el saludo con la conexión desactivada.
-- [ ] Abre **Mi misión**, selecciona el primer objetivo y sigue las instrucciones de la prensa.
-- [ ] En **Misterios**, salta con Espacio, reúne tres sobres y abre el panel para resolver el caso.
-- [ ] Pulsa **Guardar**. Abre de nuevo el mismo archivo con el mismo perfil del navegador para comprobar que conserva el avance.
-
-Para probar desde la terminal, ejecuta `node laboratorio/test-historia.cjs` y `node laboratorio/test-saltos.cjs`. La suite de navegador requiere Microsoft Edge y Playwright. Ejecuta `node integracion-edge.cjs` y después `node pruebas/edge.cjs` en un entorno con Playwright disponible. El archivo `verificar.html` escribe datos de prueba y debe abrirse únicamente en un perfil desechable.
+- [ ] Ejecuta `npm run build`. [scripts/integrar.cjs](scripts/integrar.cjs) genera `dist/El taller de los inventos de Santiago.html`.
+- [ ] Ejecuta `npm test` para comprobar las reglas del juego.
+- [ ] En Windows, ejecuta `npm run installer` para generar el instalador desde [instalador/](instalador/).
+- [ ] Abre el juego sin conexión, escucha a Howard y comprueba que puedes recuperar la partida después de cerrar y volver a abrir.
+- [ ] Para las [pruebas opcionales](tests/) con Edge, configura `PW_PATH` con la ruta al módulo Playwright y ejecuta `npm run test:edge` y `npm run test:installer`.
 
 ## Rollback
 
-Conserva el HTML anterior fuera de la carpeta de compilación. Para volver a esa versión, restaura ese archivo en su ubicación original. Los avances dependen del navegador, la ruta y el perfil. La copia manual sustituye el progreso posterior solo después de confirmar la recuperación.
+Para desinstalar, vuelve a abrir `Instalar-Taller-Santiago.exe` y elige **Desinstalar**. Se quitan el juego y los accesos directos, pero se conserva tu partida. Para volver a una versión anterior, conserva su instalador o restaura su HTML en la ubicación original.
 
 ## Pendientes
 

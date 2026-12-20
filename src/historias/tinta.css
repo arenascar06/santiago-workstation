@@ -1,0 +1,29 @@
+.tintaTab{--ti-ink:#17414a;--ti-dark:#563c85;--ti-sea:#086f6b;--ti-gold:#f8bd5d;--ti-paper:#fffae9;color:var(--ti-ink);font:600 15px/1.32 "Segoe UI",sans-serif}
+.tintaTab *{box-sizing:border-box}
+.tintaTab .tiMesa{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(275px,1fr);gap:13px;align-items:start}
+.tintaTab .tiPapel{border:1.5px solid #d0bd96;border-radius:15px;background:radial-gradient(circle at 1px 1px,#e9dcbf .85px,transparent .95px) 0 0/16px 16px,var(--ti-paper);box-shadow:0 3px #dfd0ad;padding:10px;overflow:auto}
+.tintaTab .tiPapel>svg{display:block;width:100%;height:auto;max-height:245px}
+.tintaTab .tiCaja{display:grid;gap:8px;min-width:0}
+.tintaTab .tiFila{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tintaTab .tiFila>b{color:var(--ti-dark);font-size:15px}
+.tintaTab .tiPapel .tiFila{justify-content:center}
+.tintaTab .tiPartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px}
+.tintaTab .tiParte{display:grid;gap:6px;padding:9px;border:1px dashed #937ab8;border-radius:11px;background:#f8f1ff}
+.tintaTab .tiParte svg{display:block;width:100%;height:85px}
+.tintaTab button,.tintaTab select{font:700 14px/1.2 "Segoe UI",sans-serif;color:#183e47;cursor:pointer;border-radius:8px;border:1px solid #8eb2a9;box-shadow:0 2px #a5beb1;padding:6px 8px;background:#fffdf2;min-height:32px;max-width:100%}
+.tintaTab button[aria-pressed="true"]{background:#e2d9f5;border-color:#785998;color:#412365;box-shadow:0 2px #9578bb}
+.tintaTab button:hover:enabled,.tintaTab select:hover:enabled{background:#ffdd8b;color:#173c45}
+.tintaTab button:disabled{opacity:.7;cursor:default}
+.tintaTab :focus-visible{outline:3px solid #c1512b;outline-offset:2px}
+.tintaTab [role=button]{cursor:pointer}
+.tintaTab [role=button]:hover{opacity:.72}
+.tintaTab .tiNota{font:600 14px/1.32 "Segoe UI",sans-serif;background:#d9eee4;border-radius:10px;padding:8px 11px;color:#0b5857}
+.tintaTab .tiNota strong{font-size:15px}
+.tintaTab .tiSello{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:8px;border:1px solid #b5b8aa;background:#fff9de}
+.tintaTab .tiRed{display:grid;gap:3px;max-width:100%;margin:auto}
+.tintaTab .tiRed button{padding:0 2px;box-shadow:none;min-width:0;font-size:14px}
+.tintaTab .tiRed button:disabled{opacity:1}
+.tintaTab .tiPig{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #233949;vertical-align:middle;margin-right:4px}
+.tintaTab label{display:inline-flex;align-items:center;gap:6px;font-size:14px;max-width:100%}
+.tintaTab .tiCapa{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;border:1px solid #a8c7bf;background:#f8f7eb;border-radius:8px}
+@media(max-width:950px){.tintaTab .tiMesa{grid-template-columns:1fr}.tintaTab .tiPapel>svg{max-height:210px}}

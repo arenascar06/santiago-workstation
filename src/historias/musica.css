@@ -1,0 +1,20 @@
+.tinta #abrirCanciones{display:none}
+#tocadiscos{width:min(860px,96vw);max-height:94vh;padding:22px;border-radius:26px;color:#fff2d2;border:4px solid #fddd94;background:linear-gradient(150deg,#234855,#0e2131);box-shadow:0 0 0 4px #08141f,0 18px 60px #0009}
+#tocadiscos::backdrop{background:#040f1dd9}
+#tocadiscos header,#listaDiscos,.panelDisco,#cuentaDisco{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tocadiscos header{justify-content:space-between}
+#tocadiscos h2{margin:0;color:var(--sello)}
+#listaDiscos{margin:18px 0}
+#listaDiscos button{flex:auto}
+#listaDiscos button.completo::after{content:" ★";color:#7a3709}
+#listaDiscos [aria-pressed=true],#tocarDisco,#cuentaDisco .destello{background:var(--sello);color:#162e3d}
+.panelDisco{padding:20px;background:#091d29;border:2px solid #568383;border-radius:20px;gap:28px;justify-content:center}
+.panelDisco article{flex:1 1 290px}
+#vinilo{width:clamp(140px,22vw,246px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0d2030 3%,#fff8da 3.3% 5%,transparent 5.3% 20%,#1e2939 20.3% 22%,transparent 22.3%),radial-gradient(ellipse at 51% 53%,transparent 5%,var(--sello) 6% 26%,transparent 27%),repeating-radial-gradient(#171725aa 0 2px,#39404d77 3px 4px),conic-gradient(#191a22,#7391aa 12%,#101322 22% 50%,#6c8398 60%,#101322 70%);border:6px solid #111423;box-shadow:0 0 0 2px #465264}
+#vinilo:after{display:block;content:'★';text-align:center;margin-top:29%;color:#192838;font-size:1.2em}
+#avanceDisco{width:100%;accent-color:var(--sello)}
+#cuentaDisco{margin:14px 0}
+#cuentaDisco span{display:grid;place-items:center;background:#305160;border-radius:50%;width:38px;height:38px;font-weight:bold}
+#pulsosBien{display:block;min-height:2.6em;margin-top:13px;color:#a6f1df}
+@media(prefers-reduced-motion:reduce){#vinilo{transform:none!important}}
+@media(max-width:680px){#vinilo{display:none}#tocadiscos{padding:12px}.panelDisco{padding:12px}}

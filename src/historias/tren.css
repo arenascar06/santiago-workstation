@@ -1,0 +1,58 @@
+.trenTab{
+  --tinta:#163d46;--pulso:#a93430;--papel:#fff9df;--via:#18626b;
+  color:var(--tinta);font:600 15px/1.24 "Trebuchet MS",Arial,sans-serif;
+  background:repeating-linear-gradient(0deg,#34647010 0 1px,transparent 1px 25px),#f9efd3;
+  padding:8px 12px;border:1px solid #b89669;border-radius:12px;
+  text-align:center;box-shadow:inset 0 0 12px #75592b1c;overflow-wrap:anywhere;
+}
+.trenTab *{box-sizing:border-box}
+.trenTab .trGuia,.trenTab .trFila,.trenTab .trAudio,.trenTab .trPoema{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:7px auto;
+}
+.trenTab .trGuia{
+  flex-wrap:nowrap;gap:12px;margin:0 auto 8px;padding-bottom:5px;border-bottom:2px dashed #7a5e3e70;
+  font-size:16px;text-align:left;
+}
+.trenTab .trGuia svg{width:73px;max-height:38px;flex:none}
+.trenTab .trPapel,.trenTab .trCol,.trenTab .trEl{
+  display:inline-flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;max-width:100%;
+}
+.trenTab .trPapel,.trenTab .trCinta,.trenTab .trFicha,.trenTab .trSentido{
+  background:var(--papel);padding:7px 10px;border:1px solid #bda476;border-radius:3px;
+  box-shadow:1px 2px #a97e4d47;
+}
+.trenTab .trCinta{margin:6px 0;letter-spacing:.2px;white-space:pre-wrap}
+.trenTab .trPapel:nth-child(odd){transform:rotate(-1.5deg)}
+.trenTab .trPapel b{color:var(--pulso)}
+.trenTab .trSentido{text-align:left;flex:1;min-width:160px;max-width:480px}
+.trenTab small{font:bold 13px/1.2 "Trebuchet MS",Arial,sans-serif;color:var(--via)}
+.trenTab .trFicha{min-width:44px}
+.trenTab .trDuo{overflow-x:auto;padding-bottom:2px}
+.trenTab .trDuo .trFila{width:max-content;flex-wrap:nowrap}
+.trenTab .trDuo strong{width:75px;text-align:right}
+.trenTab .trDuo .trFicha,.trenTab .trDuo button{width:58px}
+.trenTab .trPoema{flex-direction:column}
+.trenTab .trPoema .trEl{flex-direction:row;align-items:center}
+.trenTab button,.trenTab select,.trenTab .trEl strong{
+  width:auto;height:auto;min-width:34px;max-width:100%;min-height:33px;padding:5px 10px;margin:0;
+  font:inherit;line-height:1.15;text-shadow:none;color:var(--tinta);background:var(--papel);
+  border:2px solid var(--via);box-shadow:0 2px var(--via);border-radius:7px;
+  cursor:pointer;transition:background-color .1s;
+}
+.trenTab select{padding:5px 4px;max-width:min(100%,380px)}
+.trenTab .trEl strong{border-style:dotted;box-shadow:none;cursor:default}
+.trenTab button:enabled:hover,.trenTab select:hover{background:#f9d18a;color:#183e45}
+.trenTab button[aria-pressed=true],.trenTab button:enabled:active{
+  color:white;background:var(--pulso);border-color:#7b2222;box-shadow:0 2px #7b2222;
+}
+.trenTab button:focus-visible,.trenTab select:focus-visible{outline:3px solid #8033b2;outline-offset:2px}
+.trenTab button:disabled{cursor:default;opacity:.59;box-shadow:none}
+.trenTab .trAudio{border-radius:10px;background:var(--tinta);padding:7px 9px;color:white;gap:5px}
+.trenTab .trAudio button{min-height:32px;font-size:14px;box-shadow:none;border-width:1px}
+.trenTab .trAudio output{font-size:13px;min-width:46px;font-variant-numeric:tabular-nums;color:white}
+.trenTab .trAudio>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}
+.trenTab .trNota{
+  background:#325962;display:inline-block;padding:4px;min-width:22px;font:600 14px/1.15 "Trebuchet MS",Arial,sans-serif;
+  border-radius:4px;border-bottom:2px solid #8ebabb;
+}
+.trenTab .trNota.sonando{background:#ffca62;color:#112e35;border-bottom-color:#dc4737;transform:translateY(-2px)}

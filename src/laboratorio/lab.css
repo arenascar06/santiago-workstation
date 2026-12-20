@@ -1,0 +1,37 @@
+#lab{position:absolute;top:50%;left:50%;height:768px;width:1366px;overflow:hidden;background:#1b3040 url(data:image/png;base64,@@FONDO@@) center/cover no-repeat;color:#fff3ce;font-family:'Trebuchet MS',sans-serif}
+#lab *{box-sizing:border-box}#lab button,#regreso{font-weight:bold;background:#122f3df5;border:2px solid #89b9b6;padding:11px 16px;color:#fff5db;border-radius:13px;box-shadow:0 4px 0 #04172380}#lab button:hover,#lab button:focus-visible{filter:brightness(1.18);border-color:#ffd077}
+#lab .cabecera{position:absolute;inset:0 0 auto;display:flex;align-items:flex-start;gap:12px;padding:17px 28px 38px;background:linear-gradient(#081928ef,#11233494,transparent);pointer-events:none}
+.cabecera>div{margin-right:auto;text-shadow:0 2px 3px #0d1e33}.cabecera strong{display:block;font-size:29px;line-height:1.18}
+#lab small{font:bold 15px 'Segoe UI',sans-serif;letter-spacing:1.25px;color:#ffcb74}#lab button{pointer-events:auto}
+#estaciones button{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transform:translateX(-50%);width:275px;height:286px;border:0;background:none;box-shadow:none;text-shadow:0 1px 2px #000;padding:0}
+#estaciones button span{background:#0b273be8;border:2px solid #9dd1c4;color:#fff5d6;border-radius:22px;display:flex;align-items:center;gap:10px;padding:8px 17px;box-shadow:0 4px 9px #14243594;font-size:20px}
+#estaciones button span svg{color:#79e3c6;pointer-events:none}
+#estaciones button:hover span,#estaciones button.elegido span{background:#71380bee;border-color:#ffe69e;transform:translateY(-4px)}#estaciones button.elegido span svg{color:#ffca6a}
+#estaciones button.elegido:after{content:'▼';margin-top:3px;font-size:22px;color:#ffda71}
+#santiago{position:absolute;pointer-events:none;width:142px;height:176px;bottom:158px;filter:drop-shadow(0 3px 4px #36150855)}
+.instruccion{position:absolute;bottom:139px;left:50%;transform:translateX(-50%);border-radius:22px;background:#132739df;padding:5px 16px;font-size:16px;color:white;white-space:nowrap}
+#pie{position:absolute;inset:auto 21px 14px;display:flex;align-items:center;gap:18px;min-height:111px;background:linear-gradient(145deg,#102e3ffa,#112638fa);border:3px solid #c79458;border-radius:21px;padding:10px 17px;box-shadow:0 6px 18px #06132380}
+#pie #guia{padding:0;background:none;border:0;box-shadow:none;position:relative;align-self:stretch;width:104px;flex:none}
+#guia img{width:99px;height:99px;border-radius:50%;border:3px solid #efbd75;position:absolute;left:0;bottom:5px;background:#122b36}
+#guia small{position:absolute;bottom:-5px;left:0;background:#123a49;border:1px solid #dfaf64;padding:3px 7px;border-radius:12px;font-size:13px}
+#lab #parlamento{font:18px/1.22 'Segoe UI',sans-serif;color:#fff8e3;margin:4px 0 0}
+#lab .encender,#regreso{background:#ffc35c;border-color:#ffe6a7;color:#153042;flex:none;padding:13px 19px}#regreso{margin-left:auto}#ver{margin-left:6px}
+#diario{color:#163c46;background:#fff2d2;border:5px solid #ad743a;border-radius:20px;width:790px;max-height:680px;padding:25px 30px;box-shadow:0 24px 70px #071b2ba1}
+#diario::backdrop{background:#071d2ec7}#diario .salir{float:right}#diario h2{color:#153b49;font-size:30px;margin-bottom:17px}#diario p{line-height:1.36}
+#diario .paso{display:flex;gap:12px;align-items:center;width:100%;justify-content:space-between;margin:8px 0;text-align:left}
+#diario .paso b{white-space:nowrap;color:#95e6ce}#diario details{margin:10px 0;padding:11px;background:#ffe4ad;border-radius:9px}#diario summary{font-weight:bold;cursor:pointer}
+#diario .ilustracion{float:right;margin:5px 0 14px 15px;width:212px;border:4px solid #ae793d;border-radius:10px}
+#lab #libre,#lab #casos{position:absolute;bottom:195px;border-color:#fff1bc;background:#124d67;padding:11px 20px;font-size:19px}
+#lab #libre{left:28px}#lab #casos{right:28px;background:#743c1c}
+#zona2{position:absolute;inset:0;background:#071c30 url(data:image/png;base64,@@CENTRAL@@) center/cover no-repeat}
+#lab.investigando>:is(.cabecera,#estaciones,.instruccion,#pie,#libre,#casos){display:none}
+#lab.investigando #santiago{width:78px;height:97px}
+#pasarela i{position:absolute;border:3px solid #101a2d;box-shadow:inset 0 4px #fff1ae,inset 0 -6px #532f2a,0 6px 4px #051328a8;background:repeating-linear-gradient(-55deg,#ffbb4c 0 16px,#8a5128 16px 30px);border-radius:4px;height:24px}
+#pasarela b{position:absolute;font-size:34px;line-height:1;background:#ffe3a0;padding:4px 6px;border:2px solid #8c441b;color:#67270d;border-radius:6px;box-shadow:0 0 21px #ffc35c}
+.casoBar,.saltos{position:absolute;left:0;right:0;padding:14px 25px;background:#081b30ec;display:flex;align-items:center;gap:17px}
+.casoBar b{font-size:24px;margin-right:auto}.saltos{bottom:0;justify-content:center}.saltos span{padding:0 30px}.saltos button{min-width:74px;touch-action:none;user-select:none}
+#relato{position:absolute;top:84px;left:50%;transform:translateX(-50%);border-left:4px solid #ffcb70;background:#0b2037e8;max-width:960px;width:max-content;padding:12px 20px;margin:0;border-radius:5px;font-size:20px}
+.botonera{display:flex;flex-wrap:wrap;gap:9px}.anotadas{border-radius:12px;padding:5px 18px;margin-bottom:12px;background:#ffdda0}
+#lab #diario .paso{display:flex}
+#lab #diario button{margin-bottom:4px}
+#lab .cabecera small{font-size:16px}

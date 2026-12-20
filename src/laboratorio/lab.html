@@ -1,0 +1,23 @@
+<section id="lab" aria-label="El taller de los inventos de Santiago">
+ <div class="cabecera"><div><small>El taller de los inventos</small><strong>Laboratorio de Santiago</strong></div>
+ <button id="plan">Misiones</button><button id="mapa">Mapa de juegos</button><button id="consola">Sala de control</button><button id="disco">Guardar</button><button id="charla">Voz · Sí</button></div>
+ <div id="feria" hidden aria-hidden="true"></div>
+ <div id="ventana">
+  <button data-viaje="tren" onclick="seleccionarHistoria('tren')"><span>♫</span> El tren de papel <small></small></button>
+  <button data-viaje="cielo" onclick="seleccionarHistoria('cielo')"><span>✦</span> El cielo de bolsillo <small></small></button>
+  <button data-viaje="tinta" onclick="seleccionarHistoria('tinta')"><span>✎</span> La ciudad de tinta <small></small></button>
+ </div>
+ <div id="estaciones"></div>
+ <button id="libre" onclick="abrirDesdeLab(10)">▦　Mesa libre</button><button id="casos" onclick="casos()">✦　Misterios <b id="contadorCasos"></b><span id="marcaFeria"></span></button>
+ <section id="zona2" hidden>
+  <div id="pasarela"></div><div class="casoBar"><button id="volverCaso" onclick="salirCaso()">← Laboratorio</button><b id="casoTitulo"></b><button onclick="casos()">Ver casos</button><button id="libretaCaso" onclick="notaCaso()">Pistas</button></div>
+  <p id="relato" role="status"></p>
+  <div class="saltos"><button data-mando="ArrowLeft">←</button><button data-mando="ArrowRight">→</button><span>Camina con ← → y salta con Espacio. Busca los sobres y abre el panel.</span><button data-mando="salto">↑ Saltar</button><button onclick="entrarCaso(caso)">Reiniciar</button></div>
+ </section>
+ <canvas id="santiago" width="164" height="204" aria-label="Santiago, inventor del laboratorio"></canvas>
+ <div class="instruccion">← → Caminar　·　Espacio Saltar　·　↑ Telescopio　·　Intro Entrar</div>
+ <div id="pie"><button id="guia" aria-label="Escuchar a Howard"><img alt="Howard" src="data:image/png;base64,@@HOWARD@@"><small>▶ HOWARD</small></button>
+ <div class="encargo"><small id="capitulo"></small><p id="parlamento" role="status"></p></div>
+ <button id="seguir" class="encender">Mi misión →</button></div>
+ <dialog id="diario"><button class="salir" onclick="cerrarPanel()">Volver ×</button><div id="contenido"></div></dialog>
+</section>

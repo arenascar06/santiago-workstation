@@ -7,10 +7,10 @@ node_modules/
 .claude/
 .claude-flow/
 **/resultados-*.json
-/El taller de los inventos de Santiago.html
-/verificar.html
-/prueba.html
-/mod*.html
+/dist/
+*.tmp
+*.zip
+*.exe
 /work/
 Thumbs.db
 .DS_Store

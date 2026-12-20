@@ -1,0 +1,31 @@
+#muralMesa{background:var(--papel);color:var(--tinta);padding:14px 18px;border-radius:22px;border:3px solid var(--tinta);box-shadow:0 6px #07172580;font-weight:600}
+#muralMesa .muralFila{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#muralMesa button{font-size:15px;min-height:35px;padding:6px 11px;border-radius:10px;box-shadow:0 2px #193142}
+#muralMesa button[aria-pressed=true]{background:#c3e7de;outline:2px solid #147574;outline-offset:1px}
+#muralMesa h2{margin:0 auto 0 0;color:var(--acento)}
+#muralMesa .muralTitulo{padding-bottom:11px}
+#muralMesa .muralPie{border-top:1px dashed #ad9361;padding-top:10px;margin-top:10px}
+#muralMesa .muralPie span{margin-right:auto;color:#275859;font-size:15px}
+#muralMesa .muralPie button.primario,#muralMesa .muralTitulo button.primario{font-size:17px}
+#muralMesa .muralEdicion{display:grid;grid-template-columns:minmax(0,1fr) 382px;gap:20px;align-items:start}
+#muralMesa .muralUtiles{display:grid;gap:11px;padding:12px;background:#ecdfc2;border-radius:15px}
+#muralMesa .muralMuestrario{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#muralMesa .muralMuestrario button{font-size:14px;padding:2px}
+#muralMesa .muralMuestrario svg{display:block;width:45px;height:45px;margin:auto}
+#muralMesa button.muralTinta{border-radius:50%;width:35px;height:35px;padding:0}
+#muralMesa button.muralTinta[aria-pressed=true]{outline:3px solid var(--acento);outline-offset:2px}
+#muralMesa .muralMarco{border:3px solid var(--tinta);background:#fffbe9;overflow:hidden;border-radius:12px}
+#muralMesa .muralLamina{display:block;width:100%;height:auto;overflow:hidden}
+#muralHoja{touch-action:none;cursor:crosshair;user-select:none}
+#muralHoja:focus-visible{outline:4px solid var(--oro);outline-offset:-4px}
+#muralMesa .muralConsejo{font-size:15px;padding-top:9px;line-height:1.3}
+#muralMesa .muralGaleria{display:grid;align-items:center;justify-items:center;min-height:385px;border-radius:18px;padding:8px;background:#1b3c49}
+#muralMesa .muralCuadros{display:grid;width:100%;overflow:hidden;background:#fff7e4;border-radius:9px}
+#muralMesa .muralCuadros figure{margin:0}
+#muralMesa .muralCuadros figcaption{text-align:center;padding:3px;font-size:14px}
+#muralMesa .muralCalle{grid-template-columns:repeat(4,1fr);box-shadow:5px 6px 0 #c6b496,10px 12px 0 #ece4d4;max-width:98%}
+#muralMesa .muralLibro{max-width:707px;padding:10px;grid-template-columns:1fr 1fr;gap:6px 24px;background:linear-gradient(90deg,#fffaef 45%,#d0bd9f 50%,#fffaef 55%);box-shadow:0 4px #ad8d65}
+#muralMesa .muralLibro svg{border:2px solid var(--tinta);border-radius:5px}
+#muralMesa .muralUno{max-width:660px}
+#muralMesa .muralPasos{justify-content:center;margin-top:10px}
+@media(max-width:990px){#muralMesa .muralEdicion{grid-template-columns:1fr}#muralMesa .muralGaleria{min-height:120px}#muralMesa .muralCalle{overflow-x:auto;grid-template-columns:repeat(4,minmax(235px,1fr))}}
