@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
 internal static class Paquete {
-    const string Repositorio = "arenascar06/santiago-s-workstation";
+    const string Repositorio = "arenascar06/santiago-workstation";
     const string Almacen = "release-assets.githubusercontent.com";
     const int Maximo = 200 * 1024 * 1024;
     const int MaximoFicha = 2 * 1024 * 1024;

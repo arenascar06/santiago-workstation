@@ -24,7 +24,7 @@ module.exports=async function simular(chromium,pagina,perfil){
  };
  const crea=v=>({tag_name:'v'+v,draft:false,prerelease:false,body:'Santiago, explora una nueva pista.',assets:[{
   name:'Taller-Santiago-v'+v+'.html',size:nuevoJuego.length,digest:'sha256:'+'a'.repeat(64),state:'uploaded',
-  browser_download_url:'https://github.com/arenascar06/santiago-s-workstation/releases/download/v'+v+'/Taller-Santiago-v'+v+'.html'}]});
+  browser_download_url:'https://github.com/arenascar06/santiago-workstation/releases/download/v'+v+'/Taller-Santiago-v'+v+'.html'}]});
  for(const height of [600,768]){
   const s=await servicio();
   const ctx=await chromium.launchPersistentContext(perfil,{channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,viewport:{width:1366,height}});
@@ -39,7 +39,7 @@ module.exports=async function simular(chromium,pagina,perfil){
      if(url.pathname.includes('/instalar/'))instalaciones++;else arranques++;
      return r.continue()
     }
-    if(url.origin+url.pathname!=='https://api.github.com/repos/arenascar06/santiago-s-workstation/releases'){
+    if(url.origin+url.pathname!=='https://api.github.com/repos/arenascar06/santiago-workstation/releases'){
      errores.push(url.hostname);return r.abort()
     }
     consultas++;

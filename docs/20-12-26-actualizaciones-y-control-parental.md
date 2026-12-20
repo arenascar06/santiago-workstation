@@ -2,15 +2,15 @@
 
 ## Actualizar sin perder la partida
 
-**Si tienes 1.3 en Windows.** Cierra el taller. En la misma cuenta de Windows, descarga el [instalador de 1.5.0](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.5.0/Instalar-Taller-Santiago.exe), ábrelo y elige **Actualizar**. El instalador añade el lanzador y conserva el perfil de Edge en `%LOCALAPPDATA%\TallerSantiago\Partida`. Abre **Taller de Santiago** desde Inicio o el escritorio.
+**Si tienes 1.3 o 1.4 en Windows.** Pulsa **Guardar** y cierra el taller. La versión 1.4 rechaza la redirección que GitHub usa tras el cambio de nombre del repositorio. En la misma cuenta de Windows, descarga el [instalador de 1.5.0](https://github.com/arenascar06/santiago-workstation/releases/download/v1.5.0/Instalar-Taller-Santiago.exe), ábrelo y elige **Actualizar**. El instalador añade el lanzador y conserva el perfil de Edge en `%LOCALAPPDATA%\TallerSantiago\Partida`. Abre **Taller de Santiago** desde Inicio o el escritorio.
 
-**Desde 1.4 con el juego instalado**
+**Desde 1.5 con el juego instalado**
 
 1. Guarda las notas y fichas pendientes. Pulsa **Guardar** en el laboratorio.
 2. Abre **Sala de control → Actualizar juego → Buscar novedades**. Compara las versiones. Puedes cerrar y seguir jugando.
 3. En la edición instalada, elige **Instalar actualización → Sí, instalar**. Mantén el juego abierto mientras verifica y reemplaza el HTML. Tras la recarga automática, comprueba la versión en la Sala y revisa tu avance.
 
-**Portátil.** Pulsa **Abrir página oficial** y descarga el HTML. Cierra el juego, respalda el HTML anterior y coloca el nuevo con el mismo nombre en la misma carpeta. Usa el mismo perfil de Edge. Las partidas portátil e instalada son independientes.
+**Portátil.** Descarga el HTML desde la [página de versiones](https://github.com/arenascar06/santiago-workstation/releases). Cierra el juego, respalda el HTML anterior y coloca el nuevo con el mismo nombre en la misma carpeta. Usa el mismo perfil de Edge. Las partidas portátil e instalada son independientes.
 
 ## Permisos para la familia
 
@@ -18,8 +18,8 @@ Jugar funciona sin internet. El taller consulta GitHub a petición. **Sí, insta
 
 | Proceso | Destinos mínimos por HTTPS, puerto 443 |
 |---|---|
-| `msedge.exe` | Consulta `api.github.com/repos/arenascar06/santiago-s-workstation/releases`. Para la descarga manual abre `github.com/arenascar06/santiago-s-workstation/releases/tag/` |
-| `TallerSantiago.exe` | Consulta `api.github.com/repos/arenascar06/santiago-s-workstation/releases/tags/vX.Y.Z`. Descarga desde `github.com/arenascar06/santiago-s-workstation/releases/download/` y admite una redirección a `release-assets.githubusercontent.com` |
+| `msedge.exe` | Consulta `api.github.com/repos/arenascar06/santiago-workstation/releases`. Para la descarga manual abre `github.com/arenascar06/santiago-workstation/releases/tag/` |
+| `TallerSantiago.exe` | Consulta `api.github.com/repos/arenascar06/santiago-workstation/releases/tags/vX.Y.Z`. Descarga desde `github.com/arenascar06/santiago-workstation/releases/download/` y admite una redirección a `release-assets.githubusercontent.com` |
 
 El lanzador y `Santiago.html` están en `%LOCALAPPDATA%\TallerSantiago\Juego`. Edge comunica el inicio y la solicitud de instalación al lanzador mediante `127.0.0.1` en un puerto temporal. No hace falta abrir puertos al exterior.
 

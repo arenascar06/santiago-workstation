@@ -1,7 +1,7 @@
 // Las consultas a GitHub solo empiezan con el botón de la Sala de control.
 window.actualizaciones=(()=>{
  const version=document.querySelector('meta[name="taller-version"]').content;
- const repo='arenascar06/santiago-s-workstation';
+ const repo='arenascar06/santiago-workstation';
  const pagina='https://github.com/'+repo+'/releases/';
  const sesion=location.protocol==='file:'&&location.hash.match(/^#taller=([1-9]\d{0,4})\.([a-f0-9]{64})$/);
  const local=sesion&&Number(sesion[1])<=65535?'http://127.0.0.1:'+sesion[1]+'/'+sesion[2]+'/':'';

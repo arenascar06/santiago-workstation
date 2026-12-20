@@ -8,7 +8,7 @@ Construye un proyector para Carmen, elige los sonidos de un cuento de radio y ay
 
 **Descargas de la versión 1.5.0**
 
-**[Descargar el instalador para Windows](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.5.0/Instalar-Taller-Santiago.exe)** · **[Descargar la versión portátil](https://github.com/arenascar06/santiago-s-workstation/releases/download/v1.5.0/Taller-Santiago-v1.5.0.html)** · [Notas de la versión](https://github.com/arenascar06/santiago-s-workstation/releases/tag/v1.5.0)
+**[Descargar el instalador para Windows](https://github.com/arenascar06/santiago-workstation/releases/download/v1.5.0/Instalar-Taller-Santiago.exe)** · **[Descargar la versión portátil](https://github.com/arenascar06/santiago-workstation/releases/download/v1.5.0/Taller-Santiago-v1.5.0.html)** · [Notas de la versión](https://github.com/arenascar06/santiago-workstation/releases/tag/v1.5.0)
 
 - **Instalar o actualizar en Windows.** Necesitas Microsoft Edge y .NET Framework 4.8. Abre `Instalar-Taller-Santiago.exe` desde la cuenta de Santiago. Elige **Instalar** o **Actualizar**. Después, abre **Taller de Santiago** desde el escritorio o el menú Inicio.
 - **Jugar sin instalar.** Descarga `Taller-Santiago-v1.5.0.html` y ábrelo en Microsoft Edge. Si actualizas una partida portátil, guarda una copia del HTML anterior y deja el nuevo con el mismo nombre y en la misma carpeta. Usa el mismo perfil de Edge.
@@ -16,7 +16,7 @@ Construye un proyector para Carmen, elige los sonidos de un cuento de radio y ay
 
 En la primera visita, Howard ilumina cada control mientras lo explica. Puedes repetir el recorrido en **Juegos → Guía de Howard**. En **Misiones**, elige una historia. **Mi misión** te indica el siguiente paso. Si entras por un taller, elige **Juego libre** para experimentar sin cambiar de historia.
 
-**Si tienes la versión 1.4.0 instalada**, pulsa **Guardar** y entra en **Sala de control → Actualizar juego → Buscar novedades**. Elige **Instalar actualización** y deja que el juego se reinicie. Desde 1.3.0, cierra el juego y usa el instalador de 1.5.0 en la misma cuenta de Windows. La edición portátil requiere una descarga manual. Revisa la [guía de actualizaciones y control parental](docs/20-12-26-actualizaciones-y-control-parental.md).
+**Si tienes 1.3.0 o 1.4.0 instalada**, pulsa **Guardar** y cierra el juego. Abre el instalador de 1.5.0 desde la misma cuenta de Windows y elige **Actualizar**. El repositorio cambió de nombre y 1.4.0 no acepta la redirección. Para las próximas versiones usa **Sala de control → Actualizar juego → Buscar novedades**. La edición portátil requiere una descarga manual. Revisa la [guía de actualizaciones y control parental](docs/20-12-26-actualizaciones-y-control-parental.md).
 
 ## Cambios
 
@@ -26,6 +26,7 @@ En la primera visita, Howard ilumina cada control mientras lo explica. Puedes re
 | [Decisiones](src/historias/libro.js#L180), [ilustraciones](src/historias/escenas.js#L71), [radio](src/historias/radio.js#L59) y [mural](src/historias/mural.js#L29) | Los 24 capítulos de El tren de papel y La ciudad de tinta conectan 40 encargos con el cuento y el mural. Al volver, los personajes comentan lo que hiciste. Puedes escuchar tu ritmo, leer tu frase o ver tu dibujo. Pasa el cursor por cada opción para ver el resultado antes de elegir. |
 | [Misterios](src/laboratorio/acertijos.js#L64) | Las 36 pruebas conectan cada invento con la pista que aporta. En el invernadero, compara los dos filtros de cada lámpara y busca el color que dejan pasar los dos. |
 | [Mesa de aparatos](src/circuitos/index.html#L535) | Las 50 misiones se arman paso a paso. Al activar **Oír aparato** escuchas una muestra. Las piezas y las pruebas tienen sonidos propios. En la campana se distingue el golpe seco del sonido del metal. |
+| [Actualizaciones](src/laboratorio/actualizaciones.js#L4) y [lanzador](instalador/Paquete.cs#L12) | El juego y el instalador ahora consultan el repositorio personal con su nombre actual. |
 | [Diario](src/sala/index.html#L363) y [actividad](src/menu.html#L129) | Cada día se guarda un resumen de lo que jugaste. Puedes escribir tu propia nota, volver a leerla y consultar los experimentos que guardaste. |
 | [Biblioteca](src/sala/index.html#L578) e [inventos reales](src/sala/inventos.json) | Imágenes reúne tus capturas. El glosario y 46 fichas de tecnología de 2000 a 2026 se pueden leer sin internet. **Experimentos → Mis fichas** conserva tus ideas guardadas. |
 
@@ -45,7 +46,7 @@ Para regenerar el [tráiler de inicio](scripts/intro), configura Playwright y Ed
 
 ## Rollback
 
-Antes de volver a una versión anterior, cierra el juego y respalda la carpeta de la partida. Para desinstalar, vuelve a abrir `Instalar-Taller-Santiago.exe` y elige **Desinstalar**. Se quitan el juego y los accesos directos. La partida permanece en `%LOCALAPPDATA%\TallerSantiago\Partida`. Para volver a la [versión anterior](https://github.com/arenascar06/santiago-s-workstation/releases/tag/v1.4.0), usa su instalador o restaura el HTML anterior en su ubicación original.
+Antes de volver a una versión anterior, cierra el juego y respalda la carpeta de la partida. Para desinstalar, vuelve a abrir `Instalar-Taller-Santiago.exe` y elige **Desinstalar**. Se quitan el juego y los accesos directos. La partida permanece en `%LOCALAPPDATA%\TallerSantiago\Partida`. Para volver a la [versión anterior](https://github.com/arenascar06/santiago-workstation/releases/tag/v1.4.0), usa su instalador o restaura el HTML anterior en su ubicación original.
 
 ## Pendientes
 

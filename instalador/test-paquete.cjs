@@ -49,7 +49,7 @@ class HttpWebRequest {
     }
 }
 static class WebRequest {
-    const string repo = "arenascar06/santiago-s-workstation/releases/";
+    const string repo = "arenascar06/santiago-workstation/releases/";
     const string nombre = "Taller-Santiago-v1.4.1.html";
     const string ficha = "https://api.github.com/repos/"+repo+"tags/v1.4.1";
     const string archivo = "https://github.com/"+repo+"download/v1.4.1/"+nombre;
