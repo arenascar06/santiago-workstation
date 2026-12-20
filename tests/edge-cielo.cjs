@@ -1,6 +1,7 @@
 async function probarCielo(browser,dir){
  const {join}=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
  const c=await browser.newContext({viewport:{width:1366,height:768},offline:true,reducedMotion:'reduce'});
+ await c.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
  const page=await c.newPage(),errors=[];
  page.setDefaultTimeout(5000);
  page.on('pageerror',e=>errors.push(e.message));
@@ -73,7 +74,7 @@ async function probarCielo(browser,dir){
   const k=s+String(i).padStart(2,'0');
   await w.evaluate(k=>jugar(k+'-20'),k);await foto('juego'+k)
  }
- await click('#volver');await page.locator('#sala').click();await fr.locator('body').waitFor();await foto('control');
+ await click('#volver');await page.locator('#mapa').click();await page.locator('#sala').click();await fr.locator('body').waitFor();await foto('control');
  console.log('errores de página',errors.slice(0,5));assert.equal(errors.length,0);
  }catch(e){console.error('Edge',errors.slice(0,5));await foto('error');throw e}finally{await c.close()}
 }

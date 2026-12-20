@@ -3,11 +3,16 @@ const vm=require('node:vm'),assert=require('node:assert/strict');
 const page=require('node:fs').readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
 const js=page.split('<script>')[1].split('</script>')[0];
 const nodes={};
-const node=id=>nodes[id]??={style:{},dataset:{},setAttribute(){},classList:{toggle(){},add(){},remove(){}},click(){if(!this.disabled)this.onclick()}};
+const node=id=>nodes[id]??={style:{},dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=String(v)},classList:{toggle(){},add(){},remove(){}},click(){if(!this.disabled)this.onclick()}};
 const awards=[];
+const opcion=node('insertarMuelle'),directo=node('cintaRapida');
+opcion.dataset.insert='muelle';directo.dataset.part='cinta';
+const dialogo=node('insertMenu');
+dialogo.showModal=()=>{dialogo.open=true};dialogo.close=()=>{dialogo.open=false};
+node('board').setPointerCapture=()=>{};
 let raf,disposed=false;
 const ctx={
- document:{body:node("body"),getElementById:node,querySelectorAll:()=>[],querySelector:node,addEventListener(){}},
+ document:{body:node("body"),getElementById:node,querySelectorAll:s=>s==='[data-insert]'?[opcion]:s==='[data-part]'?[directo]:[],querySelector:node,addEventListener(){}},
  parent:{progress:()=>Array(10).fill(false),award:(m,i)=>awards.push([m,i]),home(){disposed=true}},
  window:{get localStorage(){throw Error('Sin permiso')},addEventListener(){}},
  innerHeight:768,innerWidth:1366,
@@ -176,6 +181,142 @@ api.edit(()=>{api.get().d.path=['cinta','ducha','cinta','cinta','cinta']});
 escuchar('mq-orden');
 assert.equal(new Set(voz).size,9);
 console.log('Santiago · 12 etapas, copias y espejo, 9 pistas de Howard por solicitud, avance sin duplicados, guardado y alternativas');
+// Probar usa el reloj real. El ratón solo viaja por el panorama, el editor marca la pieza activa.
+function comprobarViaje(){
+ const recorrido=[...keys,...repeat('enlace',6)],plan={path:recorrido,m:3,b:4,n:2};
+ assert.equal(recorrido.length,24);
+ assert.ok(cost(plan)<=plan.b*30);
+ const svg=drawing(plan);
+ for(const id of ['viaCircuito','traveller','effect','active'])
+  assert.equal(svg.split('id="'+id+'"').length,2,'Falta o se duplica el grupo SVG '+id);
+ const inicio=svg.lastIndexOf('<g',svg.indexOf('id="viaCircuito"'));
+ assert.ok(inicio>=0);
+ // Encontrar el cierre del grupo, aunque las piezas tengan subgrupos propios.
+ let profundidad=0,fin=0;
+ for(const t of svg.slice(inicio).matchAll(/<\/?g\b[^>]*>/g)){
+  if(t[0].endsWith('/>'))continue;
+  profundidad+=t[0].startsWith('</')?-1:1;
+  if(!profundidad){fin=inicio+t.index;break}
+ }
+ assert.ok(fin>inicio&&fin<svg.indexOf('data-slot='),'La vía debe estar antes del editor');
+ const via=svg.slice(inicio,fin);
+ assert.deepEqual([...via.matchAll(/data-estacion="(\d+)"/g)].map(t=>Number(t[1])),recorrido.map((_,i)=>i));
+ assert.ok(via.indexOf('id="traveller"')>via.lastIndexOf('data-estacion='),'El ratón debe ir encima de las piezas');
+ assert.match(via,/id="effect"/);
+ assert.ok(svg.indexOf('id="active"')>fin);
+ assert.doesNotMatch(svg.slice(fin),/id="(?:larry|avanceRaton|huella)"/);
+ // Usa el sintetizador local con un destino simulado. Un aviso sin sonido asociado debe fallar.
+ const pistasSonoras=[],inicios=[],boton={setAttribute(){}},doc={addEventListener(){}};
+ const AudioContext=class{
+  sampleRate=22050;
+  createBuffer(_,largo){const datos=new Float32Array(largo);return {getChannelData:()=>datos}}
+  createBufferSource(){return {connect(){},start(){inicios.push(this.buffer);this.onended()},stop(){}}}
+ };
+ const sonidos=require('node:fs').readFileSync(require('node:path').join(__dirname,'../laboratorio/sonidos.js'),'utf8');
+ const reproducir=vm.runInNewContext(sonidos+'\n;efecto',{document:doc,game:doc,window:{AudioContext},AudioContext,$:()=>boton,readSession:()=>true,saveSession(){}});
+ const clips=new Map();
+ ctx.parent.efecto=k=>{
+  const n=inicios.length;
+  reproducir(k);
+  assert.equal(inicios.length,n+1,'No arrancó el efecto de '+k);
+  const datos=inicios[n].getChannelData(0);
+  if(!clips.has(k)){
+   assert.ok(datos.length>0&&datos.every(Number.isFinite)&&datos.some(v=>Math.abs(v)>.001),'Clip vacío o inválido de '+k);
+   clips.set(k,datos);
+  }
+  pistasSonoras.push(k);
+ };
+ const pos=id=>{
+  const tr=node(id).attrs.transform;
+  const m=tr?.match(/^translate\(([^ ,]+)[ ,]+([^)]+)\)/);
+  assert.ok(m&&Number.isFinite(+m[1])&&Number.isFinite(+m[2]),'Posición no válida de '+id+': '+tr);
+  return [+m[1],+m[2]];
+ };
+ const casilla=i=>[74+124*(Math.floor(i/6)%2?5-i%6:i%6),212+82*Math.floor(i/6)];
+ const cerca=(a,b)=>assert.ok(Math.abs(a-b)<.01,a+' no coincide con '+b);
+ api.choose(-1);api.edit(()=>Object.assign(api.get().d,plan));
+ api.play(false);
+ let reloj=0,viajes=0;
+ for(let paso=0;paso<48;paso++){
+  const i=paso%24,k=recorrido[i],x=94+i*132;
+  let anterior=x,viaja=false,brilla=false,cuadros=0;
+  while(api.get().attempt.steps===paso){
+   assert.ok(raf&&cuadros++<20,'El ratón quedó detenido en '+(i+1));
+   raf(reloj);reloj+=50;
+   const [px,py]=pos('traveller'),[dx,dy]=pos('viaCircuito');
+   assert.notEqual(node('traveller').attrs.visibility,'hidden');
+   assert.equal(node('active').attrs.visibility,'visible');
+   assert.deepEqual(pos('active'),casilla(i));
+   assert.equal(node('sceneName').textContent,pieces[k][0]);
+   assert.equal(pistasSonoras[paso],k,'Efecto fuera de orden');
+   brilla||=Number(node('effect').attrs.opacity)>.85&&node('effect').innerHTML.length>0;
+   assert.ok(px>=anterior-.01&&px<=x+132.01,'Retroceso o salto en la estación '+(i+1));
+   anterior=px;
+   if(px>x+8&&px<x+124)viaja=true;
+   cerca(dy,0);
+   assert.ok(dx<=0&&px+dx>=93.99&&px+dx<=674.01,'El ratón sale del panorama en '+(i+1));
+   if(paso===6&&cuadros===4){
+    api.play(false);
+    assert.equal(raf,null);
+    api.play(false);
+    assert.deepEqual(pos('traveller'),[px,py]);
+    assert.deepEqual(pos('viaCircuito'),[dx,dy]);
+   }
+  }
+  assert.ok(viaja,'Saltó directamente a la estación '+(i+1));
+  assert.ok(brilla,'No se vio el efecto de '+k);
+  const [px,py]=pos('traveller');cerca(px,x+132);cerca(py,104);
+  if(i===23){
+   assert.ok(pos('viaCircuito')[0]<-2500,'La cámara no recorrió el circuito largo');
+   viajes++;
+  }
+ }
+ assert.equal(viajes,2);
+ assert.deepEqual(pistasSonoras,[...recorrido,...recorrido,'logro']);
+ assert.equal(new Set(clips.values()).size,keys.length+1);
+ assert.equal(api.get().attempt.error,'');
+ // Al reiniciar un viaje, el primer efecto se reproduce otra vez. Silenciar no impide viajar.
+ api.reset();api.play(true);assert.equal(pistasSonoras.at(-1),'cinta');
+ const antes=inicios.length;
+ ctx.parent.efecto=reproducir;
+ boton.onclick();api.play(true);
+ assert.equal(inicios.length,antes);
+ assert.equal(api.get().attempt.steps,2);
+ delete ctx.parent.efecto;
+ console.log('Ratón · 2 viajes de 24 estaciones, cámara y recorrido continuo, 18 sonidos con señal, pausa, reinicio y silencio.');
+}
+comprobarViaje();
+// La caja rápida y el menú insertan detrás de la casilla marcada y conservan su orden.
+api.choose(-1);
+node('clear').click();
+assert.ok(node('remove').disabled&&!node('add').disabled);
+assert.equal((node('insertOptions').innerHTML.match(/data-insert=/g)||[]).length,keys.length);
+node('add').click();assert.equal(dialogo.open,true);
+assert.match(node('insertTitle').textContent,/casilla 1$/);
+node('cancelAdd').click();assert.equal(dialogo.open,false);assert.equal(api.get().d.path.length,0);
+directo.click();directo.click();
+const marcar=i=>node('board').onpointerdown({button:0,pointerId:1,target:{closest:()=>({dataset:{slot:i}})}});
+marcar(0);node('add').click();
+assert.match(node('insertTitle').textContent,/casilla 2$/);
+assert.match(node('insertAfter').textContent,/Cinta \(1\)/);
+opcion.click();
+assert.equal(dialogo.open,false);assert.equal(api.get().d.path.join(),'cinta,muelle,cinta');
+assert.match(node('board').innerHTML,/data-slot="1" data-marked/);
+assert.match(node('remove').title,/Muelle/);
+node('remove').click();assert.equal(api.get().d.path.join(),'cinta,cinta');
+assert.match(node('log').textContent,/Quitaste Muelle de la casilla 2/);
+node('undo').click();assert.equal(api.get().d.path.join(),'cinta,muelle,cinta');
+assert.match(node('remove').title,/Muelle/);
+node('undo').click();assert.equal(api.get().d.path.join(),'cinta,cinta');
+assert.match(node('board').innerHTML,/data-slot="0" data-marked/);
+api.play(false);assert.ok(node('add').disabled&&node('remove').disabled&&directo.disabled);
+api.play(false);assert.ok(node('add').disabled&&node('remove').disabled);
+api.reset();assert.ok(!node('add').disabled&&!node('remove').disabled);
+api.edit(()=>{api.get().d.path=repeat('enlace',24)});
+assert.ok(node('add').disabled&&directo.disabled);assert.equal(node('remove').disabled,false);
+node('remove').click();assert.equal(node('add').disabled,false);
+node('undo').click();assert.equal(node('add').disabled,true);
+console.log('Circuito · menú, selección, quitar, deshacer, inserción rápida y límite de 24 piezas.');
 node('home').click();assert.ok(disposed);
 console.log('Máquinas OK · 10 misiones · '+permutations+' permutaciones del lote · '+cases+' tríos · 3000 diseños con semilla 6000 · almacenamiento y controles simulados');
 function recorreGuia(id){

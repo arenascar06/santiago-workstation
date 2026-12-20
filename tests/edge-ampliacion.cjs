@@ -7,6 +7,7 @@ async function probar(browser,dir){
  fs.mkdirSync(dir,{recursive:true});
  const viewport={width:1366,height:768};
  const context=await browser.newContext({viewport,deviceScaleFactor:1,offline:true});
+ await context.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
  const page=await context.newPage();
  const pruebas=[],errores=[],muestras=[];
  const evidencia={viewport,navegador:browser.version(),pruebas,errores,muestras,
@@ -192,7 +193,7 @@ async function probar(browser,dir){
     await sala.locator('#dialog[open]').waitFor();
     assert.equal(await sala.locator('#dialog h2').textContent(),certificado.name);
     await foto('sala-certificado');
-    await sala.locator('#dialog').getByRole('button',{name:'Volver'}).click();
+    await sala.locator('#dialog').getByRole('button',{name:'Cerrar'}).click();
    }
    await foto('sala-'+i);
   }
@@ -206,7 +207,7 @@ async function probar(browser,dir){
   await sala.locator('button.frame').first().click();
   const leido=await sala.locator('#dialog').textContent();
   for(const v of Object.values(certificado))assert.ok(leido.includes(v));
-  await sala.locator('#dialog').getByRole('button',{name:'Volver'}).click();
+  await sala.locator('#dialog').getByRole('button',{name:'Cerrar'}).click();
   const recarga=await abrir(6);
   assert.match(await recarga.locator('#journey').textContent(),/1\/12/);
   const sellado=await abrir(5);

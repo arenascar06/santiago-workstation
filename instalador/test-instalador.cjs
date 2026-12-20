@@ -14,6 +14,7 @@ async function probar(){
  const {chromium}=require(process.env.PW_PATH||'playwright');
  const abrir=async ()=>{
   const ctx=await chromium.launchPersistentContext(perfil,{channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,offline:true,viewport:{width:1366,height:768}});
+  await ctx.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
   const p=ctx.pages()[0]||await ctx.newPage();
   p.setDefaultTimeout(8000);
   await p.goto(require('node:url').pathToFileURL(pagina).href);

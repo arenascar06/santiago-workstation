@@ -94,3 +94,79 @@ assert.equal(partida.obra.radio.marcas[1].musica,'libre');
 assert.equal(partida.obra.radio.marcas[1].motivo[0],'mi');
 assert.deepEqual(Object.keys(partida).sort(),['creaciones','decisiones','obra']);
 console.log('Radio · 400 tomas, 12 marcas y sus dos variantes, memoria de mezcla, pasos, pausa y dos destinos. Web Audio simulado.');
+
+// Todos los diálogos y sus dos ramas. Una voz larga no se corta al terminar la música.
+const grabadas=[],claves=new Set(),clave=(nombre,texto)=>nombre+'|'+texto;
+let finVoz=null,leerPropia=0;
+ctx.parent.narrarDialogo=(nombre,texto,fin)=>{
+  assert.equal(finVoz,null,'Dos voces a la vez');
+  assert.ok(texto&&typeof fin==='function');
+  grabadas.push(clave(nombre,texto));finVoz=fin;return true;
+};
+ctx.parent.callar=()=>{finVoz=null};
+function pulso(){
+  const fn=siguiente;siguiente=null;fn();
+  if(nodos.radioEstado.textContent==='Tu turno de leer'){
+    assert.match(nodos.radioVoz.textContent,/Santiago/);
+    leerPropia++;
+  }
+}
+function acabarVoz(motivo){
+  const fin=finVoz;finVoz=null;fin(motivo);
+}
+function emitir(rama,breve=false){
+  for(const c of libro.capitulos.tren)partida.decisiones[c.id]=c.id+'-'+rama;
+  ctx.tallerRadio();ctx.radioElegir(0);ctx.radioEmitir();
+  const inicio=grabadas.length;
+  let pasos=0;
+  while(siguiente||finVoz){
+    if(finVoz&&(breve||!siguiente))acabarVoz();
+    else pulso();
+    assert.ok(++pasos<512);
+  }
+  assert.equal(nodos.radioEstado.textContent,'Fin de la función');
+  const emitidas=grabadas.slice(inicio);
+  const esperadas=libro.capitulos.tren.map(c=>libro.elecciones[c.id].opciones.find(o=>o.id.endsWith('-'+rama)));
+  const fijas=[clave('Vanessa',libro.capitulos.tren[11].planos.find(p=>p[0]==='Vanessa')[1])];
+  for(const [i,op] of esperadas.entries()){
+    if(i===1)fijas.push(rama==='A'?clave('Germán','Suban al tren.'):clave('Vanessa','Ya viene el tren.'));
+    if(i===6)fijas.push(clave('Vanessa',rama==='A'?'No, esperen.':'No esperen.'));
+    if(op.id==='TR11-A'){
+      fijas.push(clave('Vanessa','Ahí. Escuché cómo se abría el'),clave('Vanessa','papel.'));
+    }else fijas.push(clave(op.voz,op.replica));
+  }
+  assert.deepEqual(emitidas,fijas,'El orden de las voces debe respetar el montaje '+rama);
+  for(const k of emitidas)claves.add(k);
+}
+emitir('A');emitir('B');emitir('B',true);
+assert.equal(claves.size,30);assert.ok(leerPropia>0);
+ctx.radioElegir(10);ctx.radioEmitir('marca');
+while(!finVoz)pulso();
+assert.ok(siguiente,'La música debe seguir bajo la réplica de Carlos');
+const cortada=finVoz;pulso();
+ctx.pararRadio();assert.equal(siguiente,null);assert.equal(finVoz,null);
+cortada();assert.equal(siguiente,null,'Una voz anterior no debe reanudar el montaje');
+ctx.radioEmitir();
+assert.ok(finVoz,'Continuar debe recuperar la frase pausada');
+acabarVoz('silencio');
+while(siguiente&&!finVoz)pulso();
+assert.ok(finVoz);acabarVoz();
+assert.equal(nodos.radioEstado.textContent,'Fin de la función');
+ctx.radioElegir(0);ctx.radioEmitir('marca');while(siguiente)pulso();
+assert.ok(finVoz);acabarVoz('silencio');assert.ok(finVoz);acabarVoz();
+assert.equal(nodos.radioEstado.textContent,'Fin de la toma');
+// Aunque coincida con una línea grabada, la frase del jugador no pertenece al reparto.
+const propia=partida.obra.radio.marcas[9],anterior=propia.texto;
+propia.texto=['No esperen.'];
+const desde=grabadas.length;
+ctx.radioElegir(9);ctx.radioEmitir('marca');
+while(siguiente||finVoz){if(finVoz)acabarVoz();else pulso()}
+assert.equal(grabadas.length,desde+1);
+assert.notEqual(grabadas.at(-1),clave('Vanessa','No esperen.'));
+propia.texto=anterior;
+ctx.parent.narrarDialogo=()=>false;
+ctx.radioElegir(0);ctx.radioEmitir('marca');
+while(siguiente)pulso();
+assert.equal(nodos.radioEstado.textContent,'Fin de la toma','El texto debe avanzar si no hay clip');
+assert.equal(JSON.stringify(partida.creaciones),historial);
+console.log('Radioteatro · 24 intervenciones, 6 fragmentos, lectura del jugador, música simultánea, pausa y voz silenciada.');

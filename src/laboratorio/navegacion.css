@@ -1,0 +1,35 @@
+/* La misma barra y los mismos estados en todos los talleres. Los controles de
+   las piezas conservan el tamaño y el color que indican su función. */
+:root{--barra-taller:#103345;--boton-taller:#214c60;--borde-taller:#76a7aa;--papel-taller:#fff7db;--oro-taller:#ffcd68;--tinta-taller:#113748}
+header.barraTaller,.casoBar{background:var(--barra-taller)!important;color:var(--papel-taller)!important;box-shadow:inset 0 -3px #3a6877!important;border-bottom-color:#3a6877!important}
+header.barraTaller :is(button,a),#lab :is(.cabecera,.casoBar) button,#taller #regreso,#intro .skip{
+ box-sizing:border-box!important;border-radius:11px!important;border:1.5px solid var(--borde-taller)!important;
+ color:var(--papel-taller)!important;background:var(--boton-taller)!important;
+ font-family:"Segoe UI",sans-serif!important;font-size:16px!important;font-weight:700!important;line-height:1.15!important;
+ text-decoration:none!important;text-shadow:none!important;box-shadow:0 3px 0 #071f30!important;
+ padding:8px 12px!important;min-height:42px;letter-spacing:normal;cursor:pointer
+}
+header.barraTaller :is(button,a).regresoTaller,#lab .casoBar #volverCaso,#taller #regreso{
+ display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:0!important;flex-shrink:0
+}
+.regresoTaller svg[data-icono]{width:1em;height:1em;vertical-align:-.16em;flex:none;margin-right:.29em}
+header.barraTaller :is(button,a):is(.active,.selected,.on,[aria-current=true],#play),
+header.barraTaller nav button[aria-pressed=true],#lab .casoBar .encender,
+button:is(#run,#play,#test):enabled:not(.objetivo),#lab button.encender{
+ background:var(--oro-taller)!important;color:var(--tinta-taller)!important;border-color:#ffe7a7!important;
+ border-radius:11px!important;box-shadow:0 3px 0 #b97227!important;font-weight:700
+}
+header.barraTaller :is(a:hover,button:enabled:hover),#lab :is(.casoBar,.cabecera) button:hover,#taller #regreso:hover,#intro .skip:hover{background:#2c6475!important;border-color:#ffe8a1!important;color:white!important}
+header.barraTaller button:disabled{opacity:.55;cursor:default}
+:where(button,a):focus-visible{outline:3px solid #eb9524;outline-offset:2px}
+header.barraTaller :is(a,button):active:not(:disabled),#lab :is(.casoBar,.cabecera) button:active{translate:0 2px;box-shadow:none!important}
+header.barraTaller h1,#nombreLibro{color:var(--papel-taller);font-weight:750}
+header.barraTaller select{border-radius:10px}
+.rail header.barraTaller{background:transparent!important;box-shadow:none!important}
+.rail header.barraTaller .regresoTaller{font-size:15px!important;padding-inline:8px!important}
+@media(max-height:745px),(max-width:1240px){
+ header.barraTaller :is(button,a){font-size:14px!important;min-height:35px;padding:6px 8px!important}
+}
+@media(max-width:1110px),(max-height:565px){
+ header.barraTaller :is(button,a),.rail header.barraTaller .regresoTaller{font-size:13px!important;min-height:31px;padding:5px 6px!important}
+}

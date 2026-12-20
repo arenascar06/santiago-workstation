@@ -40,10 +40,6 @@
 #secuencia .lleno{border-style:solid;background:#bce6d1;border-color:#1f7663;color:#143c41}
 #secuencia .incorrecta{background:#ffd0b8;border-color:#a8331d;color:#841d13}
 #lab #contadorCasos{display:block;margin-top:4px;color:#ffda85}
-#lab #relato{display:flex;gap:12px;align-items:center;padding:10px 17px;max-width:1130px}
-#relato b{white-space:nowrap;color:#ffda75}
-#pasarela b:after{content:attr(data-n);font:700 15px 'Segoe UI';position:absolute;right:-9px;top:-10px;background:#11344c;border:2px solid #ffc550;color:white;border-radius:50%;width:22px;text-align:center}
-@media(prefers-reduced-motion:no-preference){#pasarela b{animation:flotarSobre 1.4s ease-in-out infinite alternate}@keyframes flotarSobre{to{transform:translateY(-7px)}}}
 #lucesTaller{position:absolute;top:145px;left:0;right:0;pointer-events:none}
 #lucesTaller svg{width:100%;height:55px;display:block}
 #lab.investigando #lucesTaller{display:none}

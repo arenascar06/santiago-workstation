@@ -10,7 +10,9 @@ function activaLibro(){return activa}
 function destinoLibro(){return entradaHistoria}
 function estadoVozLibro(){return vozActiva}
 function cambiarVozLibro(){
- vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();return vozActiva
+ vozActiva=!vozActiva;saveSession('voz',vozActiva);
+ const continuar=alFinalizar;callar();if(!vozActiva)continuar?.('silencio');
+ return vozActiva
 }
 function actorEnPantalla(){
  if(cur<0||!identidadVoz)return;
@@ -113,7 +115,7 @@ function abrirEstacion(i){
  if(activa==='cielo'){abrirDesdeLab(estaciones[i][3]);return}
  const k=i<2?'tren':'tinta',area='RLDA'[i];
  if(k!==activa){
-  dialogo(`<h2>${estaciones[i][0]}</h2><p>Esta máquina forma parte de «${titulosHistoria[k]}». ¿Quieres cambiar de aventura?</p><button onclick="cerrarPanel()">Volver</button> <button class="encender" onclick="abrirLibro('${k}','${area}')">Cambiar de aventura</button> <button onclick="abrirDesdeLab(${estaciones[i][3]})">Juego clásico</button>`);return
+  dialogo(`<h2>${estaciones[i][0]}</h2><p>Esta máquina forma parte de «${titulosHistoria[k]}». ¿Quieres cambiar de aventura?</p><button onclick="cerrarPanel()">Cerrar</button> <button class="encender" onclick="abrirLibro('${k}','${area}')">Cambiar de aventura</button> <button onclick="abrirDesdeLab(${estaciones[i][3]})">Juego clásico</button>`);return
  }
  abrirLibro(k,area)
 }
@@ -132,7 +134,7 @@ function describirVentana(){
  }
  $('marcaFeria').innerHTML=Array.from({length:12},(_,i)=>`<i class="${registro.casos.includes(i)?'luzFeria':''}"></i>`).join('');
  $('casos').title='Repara las luces de la feria';
- $('contadorCasos').textContent=registro.casos.length+' de 12 luces';
+ $('contadorCasos').textContent=registro.casos.length+' de 12 luces';accesoPendiente();
  $('lucesTaller').innerHTML=registro.casos.length?'<svg viewBox="0 0 1366 55"><path d="M0 6Q342 65 683 6Q1024 65 1366 6" stroke="#402437" fill="none" stroke-width="3"/>'+Array.from({length:12},(_,i)=>{
   const u=(i%6+.5)/6,y=6+118*u*(1-u);
   return '<g transform="translate('+((i+.5)*1366/12)+' '+y+')"><rect x="-4" y="-2" width="8" height="8" fill="#57331b"/><circle cy="11" r="7" stroke="#875637" fill="'+(registro.casos.includes(i)?'#fff2a4" style="filter:drop-shadow(0 0 6px #ffc746)':'#444454')+'"/></g>'
@@ -150,6 +152,7 @@ function describirVentana(){
  $('seguir').textContent='Mi misión →'
 }
 function narrarEncargo(){
+ if(bienvenida)return pistaHoward(bienvenida);
  if(activa==='cielo')hablar(capitulos[capitulo()][1]);else pistaHoward(activa+'-'+capActual(activa))
 }
 function encenderFeria(){

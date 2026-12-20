@@ -89,15 +89,15 @@ function radioMontaje(datos,partida,ajuste={}){
 function radioSecuencia(mezcla,k,solo=false){
   const m=mezcla.marcas[k],op=libro.elecciones[m.id].opciones.find(x=>x.id===m.eleccion),b=m.eleccion.endsWith('-B');
   const ms=60000/mezcla.tempo,cola=[];
-  function nota(z,pulsos=1,vol=1,voz='',linea=''){
-    cola.push({z,ms:Math.round(pulsos*ms),vol,voz,linea});
+  function nota(z,pulsos=1,vol=1,voz='',linea='',propia=false){
+    cola.push({z,ms:Math.round(pulsos*ms),vol,voz,linea,propia});
   }
-  function lectura(voz,linea,eco=false){
+  function lectura(voz,linea,propia=false,eco=false){
     const duracion=Math.max(1750,800+linea.split(/\s+/).length*265);
-    cola.push({z:'o',ms:duracion,vol:0,voz,linea,eco});
+    cola.push({z:'o',ms:duracion,vol:0,voz,linea,eco,propia,lectura:true});
   }
-  function tocar(patron,vol=1,voz='',linea=''){
-    patron.notas.forEach(x=>nota(x.z,x.pulsos/patron.partes,vol,voz,linea));
+  function tocar(patron,vol=1,voz='',linea='',propia=false){
+    patron.notas.forEach(x=>nota(x.z,x.pulsos/patron.partes,vol,voz,linea,propia));
   }
   if(solo&&m.patron){tocar(m.patron);return cola}
   if(k===0){
@@ -142,11 +142,11 @@ function radioSecuencia(mezcla,k,solo=false){
   if(k===1&&b)lectura('Vanessa','Ya viene el tren.');
   m.texto.forEach((s,j)=>{
     if(j===0&&unir){
-      tocar(m.patron,0.27,locutor,s);
-      if(tiempo<1800)cola.push({z:'o',ms:Math.round(1800-tiempo),vol:0,voz:locutor,linea:s});
-    }else lectura(locutor,s);
+      tocar(m.patron,0.27,locutor,s,true);
+      if(tiempo<1800)cola.push({z:'o',ms:Math.round(1800-tiempo),vol:0,voz:locutor,linea:s,propia:true});
+    }else lectura(locutor,s,true);
   });
-  if(k===3)lectura(b?'Todo el vagón':'Eco',m.texto.at(-1),!b);
+  if(k===3)lectura(b?'Todo el vagón':'Eco',m.texto.at(-1),true,!b);
   if(k===10){
     if(b)tocar(radioTema(radioMotivo),0.23,op.voz,op.replica);
     else{
@@ -157,10 +157,12 @@ function radioSecuencia(mezcla,k,solo=false){
   return cola;
 }
 let radioIndice=0,radioPaso=0,radioCursor=-1,radioReloj,radioVersion=0,radioContexto,radioPrueba=false;
+let radioInicioVoz=-1;
 const radioSonando=new Set();
 const radioElemento=id=>document.getElementById(id);
 function pararRadio(){
   radioVersion++;
+  if(radioInicioVoz>=0){radioPaso=radioInicioVoz;radioInicioVoz=-1}
   clearTimeout(radioReloj);radioReloj=null;
   for(const o of radioSonando){o.onended=null;o.stop();o.disconnect()}
   radioSonando.clear();
@@ -202,7 +204,7 @@ function radioTextoNota(t){
 function radioMostrar(t,p){
   radioCursor=p;
   const titulo=radioElemento('radioVoz'),frase=radioElemento('radioLinea');
-  titulo.textContent=t.voz||'Banda del tren';
+  titulo.textContent=t.propia?'Santiago · Lee en voz alta'+(t.voz==='Santiago'?'':' ('+t.voz+')'):t.voz||'Banda del tren';
   frase.textContent=t.linea||radioTextoNota(t)+' · '+t.ms+' ms';
   frase.classList.toggle('radioEco',!!t.eco);
   const cursor=radioElemento('radioPartitura');
@@ -223,6 +225,21 @@ function radioEmitir(modo='todo',desde){
   let cola=radioSecuencia(mezcla,radioIndice,radioPrueba);
   if(radioPaso>=cola.length)radioPaso=0;
   radioPartitura(cola);
+  let turno=null;
+  const misma=(a,b)=>b&&a.voz===b.voz&&a.linea===b.linea&&!b.propia;
+  function hablar(t){
+    // Solo se piden tomas del guion. La letra elegida en el editor la lee el jugador.
+    const voz={pendiente:true,continuar:null};
+    const fin=()=>{
+      if(token!==radioVersion||!voz.pendiente)return;
+      voz.pendiente=false;
+      radioInicioVoz=-1;
+      voz.continuar?.();
+    };
+    if(!parent.narrarDialogo?.(t.voz,t.linea,fin))voz.pendiente=false;
+    if(voz.pendiente)radioInicioVoz=radioPaso;
+    return voz;
+  }
   function siguiente(){
     if(token!==radioVersion||!radioElemento('radioMesa'))return;
     if(radioPaso>=cola.length){
@@ -236,13 +253,25 @@ function radioEmitir(modo='todo',desde){
       cola=radioSecuencia(mezcla,radioIndice);
       radioPintar();
     }
-    const t=cola[radioPaso];
+    const t=cola[radioPaso],guion=t.voz&&!t.propia;
     radioMostrar(t,radioPaso);
-    radioElemento('radioEstado').textContent=radioOnda(t)?(modo==='paso'?'Paso':radioPrueba?'Preescucha':'Al aire'):'Sin audio · Sigue la cinta';
-    if(modo!=='paso'){
+    const suena=radioOnda(t);
+    if(guion&&!misma(t,cola[radioPaso-1]))turno=hablar(t);
+    radioElemento('radioEstado').textContent=t.propia?'Tu turno de leer':suena||turno?.pendiente?
+      (modo==='paso'?'Paso':radioPrueba?'Preescucha':'Al aire'):'Sin audio · Sigue la cinta';
+    if(modo==='paso')return;
+    // La música sigue a su tempo. Al acabar su última nota se espera a la voz si aún está hablando.
+    const avanzar=()=>{
+      if(token!==radioVersion)return;
       radioPaso++;
-      radioReloj=setTimeout(siguiente,t.ms);
-    }
+      siguiente();
+    };
+    if(t.lectura&&turno?.pendiente)turno.continuar=avanzar;
+    else radioReloj=setTimeout(()=>{
+      if(token!==radioVersion)return;
+      if(guion&&!misma(t,cola[radioPaso+1])&&turno?.pendiente)turno.continuar=avanzar;
+      else avanzar();
+    },t.ms);
   }
   siguiente();
 }
@@ -312,12 +341,12 @@ function radioOpciones(m,clave,titulo,id){
 function radioMesaMontaje(m,bancos){
   if(!bancos.length){
     if(radioIndice===11)return `<b>La semilla encontró su estación</b><p>${m.ensayo?'Este destino es una muestra. Para estrenar, completa las once decisiones anteriores.':'Puedes elegir el otro destino y escuchar una nueva despedida.'}</p>`;
-    return `<b>Presentación de los invitados</b><p>Escucha el saludo de cada uno. La función combina música con diálogos escritos. Para componer elige una marca del 2 al 11.</p>
+    return `<b>Presentación de los invitados</b><p>Escucha a los invitados. Santiago, tú lees tus frases cuando aparezca «Tu turno de leer». Elige una marca del 2 al 11 para componer.</p>
       <div class="radioBtns">${[['Vanessa','vanessa'],['Germán','german'],['Carlos','carlos']].map(([nombre,clave])=>`<button onclick="radioSaludo('${clave}','${nombre}')">▶ ${nombre}</button>`).join('')}</div>`;
   }
   const opciones=m.motivo.map((x,k)=>`<select aria-label="Pulso ${k+1}" onchange="radioCambiar(${k},this.value)">${radioFichas.map(z=>`<option${x===z?' selected':''}${z==='='&&(!k||m.motivo[k-1]==='o')?' disabled':''}>${z}</option>`).join('')}</select>`).join('');
   return `<div class="radioElegir">${radioOpciones(m,'musica','Música',bancos[0])}${radioOpciones(m,'letra','Palabras',bancos[1])}</div>
-    <div class="radioLetra">${m.texto.map(s=>esc(s)).join('<br>')}</div>
+    <div class="radioLetra"><b>Tu lectura</b><br>${m.texto.map(s=>esc(s)).join('<br>')}</div>
     <div class="radioBtns"><button onclick="radioEmitir('toma')">▶ Preescucha musical</button>
       <button onclick="radioEditar({musica:'libre'})" aria-pressed="${m.musica==='libre'}">Mi motivo</button></div>
     ${m.musica==='libre'?`<div class="radioMotivo">${opciones}</div><small>X golpe · o silencio · = sostener</small>

@@ -70,6 +70,7 @@ function alternarEjemplo(){
 }
 function celebrarReto(){
  if(victoria||ejemploLibro)return;
+ if(typeof parent!=='undefined')parent.efecto?.('logro');
  victoria=true;
  const id=actualLibro.id,b=bancoDe(id),previo=resumenLibro();
  const repetido=partida.ganados.includes(id);
@@ -78,7 +79,8 @@ function celebrarReto(){
  if(partida.ayudas[id])partida.conPista=true;
  partida.creaciones[id]=structuredClone(juegoActual());
  const cambios=resumenLibro(),premios=[];
- for(const s of cambios.series.filter(k=>!previo.series.includes(k))){
+ const nuevas=cambios.series.filter(k=>!previo.series.includes(k));
+ for(const s of nuevas){
   const postal=libro.series.find(f=>f.id===s);
   premios.push('Postal · '+postal.voz+' dice «'+postal.parlamento+'»')
  }
@@ -90,10 +92,11 @@ function celebrarReto(){
  partida.vista='capitulo';const guardada=guardarHistoria();
  elem('guiaReto').hidden=true;
  elem('controlesReto').hidden=true;elem('mesaHistoria').inert=true;
- elem('veredicto').innerHTML=`<div class="ganaste"><h2>¡Lo lograste!</h2><p>${repetido?(guardada?'Ya habías ganado este reto. Tu nueva versión quedó guardada.':'Tu nueva versión solo durará esta sesión.'):'+'+(cambios.puntos-previo.puntos)+' puntos'}</p>${premios.map(p=>`<p>${esc(p)}</p>`).join('')}
+ elem('veredicto').innerHTML=`<div class="ganaste"><h2>¡Lo lograste!</h2><p>${repetido?(guardada?'Ya habías ganado este reto. Tu nueva versión quedó guardada.':'Tu nueva versión solo durará esta sesión.'):'+'+(cambios.puntos-previo.puntos)+' puntos'}</p>${premios.map(p=>`<p>${esc(p)}</p>`).join('')}${nuevas.map(s=>`<button onclick="escucharPostal('${s}')">▷ Oír postal</button>`).join('')}
  <button class="primario" id="avanzarReto" onclick="${pendiente?`jugarReto('${siguienteJuego(pendiente)}')`:'capituloVista()'}">${pendiente?'Ir a '+estacionDe(pendiente).sitio:'Seguir la historia'} →</button>
  ${proximo?`<button onclick="jugarReto('${proximo.id}')">Otro reto de este juego</button>`:''}
  <button onclick="jugarReto('${id}')">Probar otra idea</button></div>`;
+ if(nuevas.length)escucharPostal(nuevas[0]);
  if(!repetido)confetiLibro();
  elem('veredicto').scrollIntoView({block:'nearest'})
 }

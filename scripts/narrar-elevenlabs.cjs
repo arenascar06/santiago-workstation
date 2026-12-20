@@ -25,7 +25,7 @@ function ejecutar(programa,args){
 }
 function validar(archivo){
  const segundos=Number(ejecutar('ffprobe',['-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',archivo]));
- if(!(segundos>0.9&&segundos<30))throw Error(`Duración inesperada en ${path.basename(archivo)}`);
+ if(!(segundos>0.25&&segundos<30))throw Error(`Duración inesperada en ${path.basename(archivo)}`);
  return segundos.toFixed(2)
 }
 function mezclar(origen,destino,semitonos){
@@ -45,7 +45,9 @@ async function main(){
  const trabajos=guiones.map(([i,texto,tono,destino])=>{
   const [voz,altura,gesto]=reparto[String(i).split('-')[0]]||[voiceId,2,tono];
   const marca=/^(tren|tinta)-/.test(i)?'[Latin American accent] ':'[neutral Latin American accent] ['+gesto+'] ';
-  const opciones={modelId,languageCode:'es',outputFormat:'mp3_44100_128',
+  const breve=String(i).includes('-voz-')&&!String(i).startsWith('howard-');
+  const opciones=breve?{modelId:'eleven_flash_v2_5',languageCode:'es',outputFormat:'mp3_44100_128',
+   text:texto,voiceSettings:{stability:0.53,similarityBoost:0.75}}:{modelId,languageCode:'es',outputFormat:'mp3_44100_128',
    text:marca+texto,voiceSettings:{stability:0.5,similarityBoost:0.75}};
   const id=createHash('sha256').update(JSON.stringify([voz,opciones])).digest('hex');
   return {i,voz,altura,opciones,origen:path.join(originales,id+'.mp3'),destino};
@@ -58,24 +60,31 @@ async function main(){
   if(!process.env.ELEVENLABS_API_KEY)throw Error('Falta autorizar ElevenLabs.');
   const {ElevenLabsClient}=require(require.resolve('@elevenlabs/elevenlabs-js',{paths:[directorio,__dirname]}));
   client=new ElevenLabsClient({maxRetries:0});
-  const caracteres=pendientes.reduce((n,v)=>n+v.opciones.text.length,0);
+  const caracteres=pendientes.reduce((n,v)=>n+Math.ceil(v.opciones.text.length*(v.opciones.modelId==='eleven_flash_v2_5'?.5:1)),0);
   const saldo=await client.user.subscription.get();
   if(!(saldo.characterLimit-saldo.characterCount>=caracteres))throw Error('Créditos insuficientes para la grabación.');
-  console.log(`${pendientes.length} grabaciones nuevas, ${caracteres} caracteres.`);
+  console.log(`${pendientes.length} grabaciones nuevas, ${caracteres} créditos estimados.`);
  }
- for(const {i,voz,altura,opciones,origen,destino} of trabajos){
-  if(!fs.existsSync(origen)){
-   const audio=await client.textToSpeech.convert(voz,opciones,{maxRetries:0});
-   const temporal=origen+'.part';
-   fs.writeFileSync(temporal,Buffer.from(await new Response(audio).arrayBuffer()));
-   validar(temporal);fs.renameSync(temporal,origen);
+ let siguiente=0;
+ async function grabar(){
+  while(siguiente<trabajos.length){
+   const {i,voz,altura,opciones,origen,destino}=trabajos[siguiente++];
+   if(!fs.existsSync(origen)){
+    const {data:audio,rawResponse}=await client.textToSpeech.convert(voz,opciones,{maxRetries:0}).withRawResponse();
+    const gasto=Number(rawResponse.headers.get('character-cost'));
+    if(gasto)console.log(i,gasto,'créditos');
+    const temporal=origen+'.part';
+    fs.writeFileSync(temporal,Buffer.from(await new Response(audio).arrayBuffer()));
+    validar(temporal);fs.renameSync(temporal,origen);
+   }
+   fs.mkdirSync(path.dirname(destino),{recursive:true});
+   const temporal=destino+'.tmp.mp3';
+   const segundos=mezclar(origen,temporal,altura);
+   fs.renameSync(temporal,destino);
+   console.log(`Voz ${i} · ${segundos} s`);
   }
-  fs.mkdirSync(path.dirname(destino),{recursive:true});
-  const temporal=destino+'.tmp.mp3';
-  const segundos=mezclar(origen,temporal,altura);
-  fs.renameSync(temporal,destino);
-  console.log(`Voz ${i} · ${segundos} s`);
  }
+ await Promise.all(Array.from({length:3},grabar));
  if(aplicar){
   const carpeta=path.join(__dirname,'../assets/audio/voces');
   for(const {i,destino} of trabajos)fs.copyFileSync(destino,path.join(carpeta,i+'.mp3'));

@@ -7,7 +7,7 @@
 [hidden]{display:none!important}
 #game,#intro{position:fixed;inset:0;width:100%;height:100%;background:#041822;border:0;z-index:3}
 #intro{z-index:4}video{width:100%;height:100%;display:block}
-.skip{position:absolute;top:20px;right:22px;background:#082633d6;padding:12px 20px;border-radius:22px;color:#fff1ca;font-size:16px;border:2px solid #a3e1ce}
+#oirIntro{left:22px;right:auto}.skip{position:absolute;top:20px;right:22px;background:#082633d6;padding:12px 20px;border-radius:22px;color:#fff1ca;font-size:16px;border:2px solid #a3e1ce}
 #taller{position:absolute;left:50%;top:50%;width:1366px;height:768px;background:#02152599;display:grid;place-items:center;z-index:2}
 #listaJuegos{width:1028px;padding:24px 32px 19px;border:3px solid #e1ac65;border-radius:28px;color:#fff4d1;
  background:linear-gradient(135deg,#1a404bea,#102938fa 52%,#0e2333fa),#0e2539;box-shadow:0 0 0 5px #142331,0 28px 55px #06111fc9,inset 0 0 0 6px #0e293a}
@@ -42,7 +42,7 @@
 <section id="listaJuegos">
  <header><h1 id="nombreJuegos">Elige un juego</h1>
   <div class="progresoMapa">Retos superados <span class="rail"><i id="bar"></i></span><b id="total">0 / 42</b></div>
-  <button id="regreso">Volver al taller</button>
+  <button id="regreso">Volver al laboratorio</button>
  </header>
  <main id="cards"></main>
  <h2>Historias y creaciones</h2>
@@ -56,14 +56,14 @@
  <footer><span id="save"></span><button id="ver">▷ Ver introducción</button></footer>
 </section></div>
 <iframe id="game" hidden title="Zona de juego"></iframe>
-<div id="intro" hidden><video id="pelicula" controls playsinline preload="none"></video><button class="skip" id="skip">Ir al taller →</button></div>
+<div id="intro" hidden><video id="pelicula" controls playsinline preload="none"></video><button class="skip" id="skip">Saltar intro</button><button class="skip" id="oirIntro" hidden>Activar sonido</button></div>
 <script id="mp4" type="application/octet-stream">__VIDEO__</script>
 <script>
 const modules=__MODULES__,pics=__PICS__;
 const info=[
  ['Garaje','Construye un auto para cada terreno.',0,4,'Carreras','Prueba tu motor en la pista.','M8 38V6m1 3Q16 3 24 8T40 8v18q-8 5-16 0T9 26M18 9v13M29 10v16M9 17q8-5 15 0t16 0'],
  ['Hangar','Diseña un avión para llevar tu carga.',5,1,'Pruebas de vuelo','Despega y aterriza en el lugar indicado.','M3 21l10 3 8-3-8-12 4-2 13 10 8-4q6-2 6 3l-2 2-23 12q-5 2-8 0ZM5 38h34'],
- ['Máquinas','Arma una pista para los ratones.',6,2,'Rutas de reparto','Guía al robot hasta las cajas.','M8 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM8 14v4q0 5 6 5h16q8 0 8 7v3m-5 1h10v10H33ZM22 11l7-6 7 6m-7-4v10'],
+ ['Circuito de ratones','Conecta piezas y prueba tu recorrido.',6,2,'Rutas de reparto','Guía al robot hasta las cajas.','M8 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM8 14v4q0 5 6 5h16q8 0 8 7v3m-5 1h10v10H33ZM22 11l7-6 7 6m-7-4v10'],
  ['Aparatos','Enciende luces, alarmas y motores.',7,3,'Circuitos','Conecta las piezas y sigue la señal.','M5 9h12v12H5ZM17 15h9v19h5M31 28h12v12H31ZM5 35h7m-3-4v8m25-25h8']
 ];
 function juegoMapa(id,nombre,descripcion,figura){
@@ -119,6 +119,7 @@ function progress(j){return ids[j]?.map(id=>logros.has(id))||[]}
 function award(j,i){
  if(j!==cur||!Number.isInteger(j)||!Number.isInteger(i)||!ids[j]?.[i])return;
  recuperar();
+ if(j>0&&j<5&&typeof efecto==='function')efecto('logro');
  logros.add(ids[j][i]);
  if(j<5)saveLocal(key,anteriores.map(id=>logros.has(id)));
  else saveLocal(newKey,nuevos.filter(id=>logros.has(id)));
@@ -170,7 +171,7 @@ function openGame(j){
  if(!Number.isInteger(j)||!modules[j])return;
  if($('lab'))$('lab').hidden=true;cur=j;taller.hidden=true;game.hidden=false;
  const html=decodeURIComponent(escape(atob(modules[j])));
- game.title=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Máquinas','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'][j];
+ game.title=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'][j];
  game.srcdoc=html;game.focus()
 }
 function home(){
@@ -182,19 +183,45 @@ function home(){
  if(typeof volverAlLab==='function')volverAlLab();
 }
 
-$('ver').onclick=async()=>{if(!media.getAttribute('src')){
- let binary=atob($('mp4').textContent.trim()),arr=new Uint8Array(binary.length);
- for(let k=0;k<binary.length;k++)arr[k]=binary.charCodeAt(k);
- media.src=URL.createObjectURL(new Blob([arr],{type:'video/mp4'}))
+const claveIntro='tallerInventosRemake.intro.v2';
+let estreno=false;
+async function reproducirIntro(inicial){
+ estreno=inicial;
+ callar();
+ if(!media.getAttribute('src')){
+  const binario=atob($('mp4').textContent.trim()),bytes=new Uint8Array(binario.length);
+  for(let k=0;k<binario.length;k++)bytes[k]=binario.charCodeAt(k);
+  media.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
  }
- $('intro').hidden=false;taller.hidden=true;media.currentTime=0;media.volume=.7;
- try{await media.play()}catch(e){media.controls=true}
-};
-function salir(){media.pause();$('intro').hidden=true;taller.hidden=false;$('ver').focus()}
-media.onended=salir;$('skip').onclick=salir;
+ $('intro').hidden=false;taller.hidden=true;$('lab').inert=true;
+ media.currentTime=0;media.volume=.7;media.muted=false;
+ $('skip').focus();
+ try{await media.play()}catch{
+  if($('intro').hidden)return;
+  media.muted=true;
+  try{await media.play()}catch{if(media.error)salir()}
+ }
+}
+function introDeSesion(){
+ try{
+  if(sessionStorage.getItem(claveIntro)==='1')return;
+  sessionStorage.setItem(claveIntro,'1')
+ }catch{}
+ reproducirIntro(true)
+}
+$('ver').onclick=()=>reproducirIntro(false);
+$('oirIntro').onclick=()=>{media.muted=false;media.volume=.7;media.play().catch(()=>{})};
+media.onvolumechange=()=>{$('oirIntro').hidden=!media.muted&&media.volume>0};
+function salir(){
+ if($('intro').hidden)return;
+ media.pause();$('intro').hidden=true;
+ $('lab').inert=!estreno;taller.hidden=estreno;
+ if(estreno)bienvenidaHoward();else $('ver').focus();
+}
+media.onended=salir;media.onerror=salir;$('skip').onclick=salir;
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('intro').hidden){e.stopImmediatePropagation();salir()}else if(cur>=0)home()}});
 draw()
 </script><script>
 @@LAB@@
-iniciarLab()
+iniciarLab();introDeSesion()
 </script></body></html>

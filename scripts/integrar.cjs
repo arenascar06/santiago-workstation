@@ -13,7 +13,7 @@ const ensamblar=()=>{
 };
 const datos=f=>JSON.stringify(JSON.parse(read(f))).replaceAll('<','\\u003c');
 function cielo(){
- let js=['progreso','inicio','matematica','fisica','quimica','programacion','observatorio','plaza','editor'].map(n=>read('cielo/'+n+'.js')).join('\n;\n');
+ let js=['progreso','inicio','matematica','fisica','quimica','programacion','observatorio','plaza','guia','editor'].map(n=>read('cielo/'+n+'.js')).join('\n;\n');
  return read('cielo/index.html').replace('@@CSS@@',()=>read('cielo/estilo.css')).replace('@@GUION@@',()=>datos('cielo/Guion.json')).replace('@@LOGROS@@',()=>datos('cielo/logros.json')).replace('@@JS@@',()=>js)
 }
 function historias(){
@@ -25,7 +25,8 @@ function historias(){
 }
 const extras=['','hangar/Hangar.html','rutas/Rutas.html','aparatos/Aparatos.html','banco/Banco de motores.html','aviacion/index.html','maquinas/index.html','circuitos/index.html','cielo/index.html','sala/index.html','planos/index.html','historias/index.html'];
 const pictogramas=read('laboratorio/iconos.js');
-const conIconos=s=>s.replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictogramas+'</script></body></html>');
+const navegacion=read('laboratorio/navegacion.css');
+const conIconos=s=>s.replace('</head>',()=>'<style>'+navegacion+'</style></head>').replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictogramas+'</script></body></html>');
 const modules=extras.map((f,j)=>{
  let s=j===11?historias():j===8?cielo():j===9?read(f).replace('@@VIDEOS@@',()=>datos('sala/videos.json')):j?read(f):ensamblar();
  assert(!s.includes('@@'),f+' tiene marcadores pendientes');
@@ -55,9 +56,19 @@ const pistas=Object.entries(require('../src/laboratorio/catalogo-pistas.cjs')).m
  assert(fs.existsSync(archivo),'Falta grabar '+id+' con narrar-elevenlabs.cjs --pistas');
  return [id,[texto,b64(archivo)]]
 });
+// Reutiliza los trazos de cada taller para mostrar el invento que sí se probó.
+function fragmento(f,desde,hasta){
+ const texto=read(f),inicio=texto.indexOf(desde),fin=texto.indexOf(hasta,inicio+1);
+ assert(inicio>=0&&fin>inicio,'No se encontró '+desde+' en '+f);
+ return texto.slice(inicio,fin)
+}
+const dibujos=[read('garaje/vehiculos.js'),fragmento('aviacion/index.html','const colors=',';')+';',
+ fragmento('aviacion/index.html','function plane(','function photoSVG('),
+ fragmento('maquinas/index.html','const pieces=','const tasks='),
+ fragmento('maquinas/index.html','const icon={','function miniature(')].join('\n;\n');
 const recursos={
 
- ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','acertijos','luces','plataformas','personajes','direccion'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),CENTRAL:b64('imagenes/laboratorio/central.png'),
+ ESCENA:read('laboratorio/lab.html'),ESTILOS:read('laboratorio/lab.css')+'\n'+read('laboratorio/ambiente.css')+'\n'+read('laboratorio/feria.css'),LAB:read('historias/avance.js')+'\n;\n'+['lab','sonidos','acertijos','luces','inventos','pruebas-feria','plataformas','personajes','direccion'].map(f=>read('laboratorio/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratorio/movimiento.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:dibujos,
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'imagenes/laboratorio/gesto-'+i+'.png':'imagenes/laboratorio/howard.png'))),
  PORTADAS:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(read('historias/catalogo.json')).capitulos).map(([k,c])=>[k,c.map(t=>t.titulo)]))),
  PISTAS:JSON.stringify(Object.fromEntries(pistas)),HISTORIA:JSON.stringify(capitulos),VOZ:JSON.stringify(capitulos.map((_,i)=>b64('audio/voces/'+i+'.mp3'))),
@@ -86,7 +97,7 @@ if(test){
  console.log('Vídeo incrustado idéntico',page.length)
 }
 let v={},store={'tallerInventosRemake.logros.v1':JSON.stringify(Array.from({length:17},(_,i)=>i===14))};
-for(let k of ['taller','game','pelicula','cards','ver','skip','save','bar','total','intro','cielo','sala']){
+for(let k of ['taller','game','pelicula','cards','ver','skip','oirIntro','save','bar','total','intro','cielo','sala']){
  v[k]={style:{},focus(){},querySelectorAll(){return []},querySelector(){return null},removeAttribute(z){delete this[z]}};
 }
 const ctx={window:{addEventListener(){}},innerWidth:1366,innerHeight:768,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},document:{getElementById:k=>v[k]},atob:s=>Buffer.from(s,'base64').toString('latin1')};

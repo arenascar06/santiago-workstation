@@ -84,7 +84,7 @@ function expedicionGaraje(){
 }
 
 if(typeof document!=='undefined')(()=>{
- const {rutas,codigo,condiciones,restaurar,registrar}=expedicionGaraje();
+ const {rutas,codigo,condiciones,restaurar,registrar,revisar}=expedicionGaraje();
  const llaveRuta='expedicion.v1';
  const datos=restaurar(parent.readSession?.(llaveRuta,{}));
  const boton=document.createElement('button');
@@ -102,7 +102,7 @@ if(typeof document!=='undefined')(()=>{
  function meta(){
   const r=vigente(),t=tramo();
   const modo=r.tramos.length===1?'':r.distintos?' Usa un diseño distinto en cada tramo.':' Usa el mismo auto en todos los tramos.';
-  return zona(t)+'. '+condiciones(t)+'.'+modo;
+  return zona(t)+' · '+condiciones(t)+'.'+modo;
  }
  function guardarRuta(){
   if(parent.saveSession?.(llaveRuta,datos)===false)mensaje('El avance solo durará en esta sesión.');
@@ -125,32 +125,64 @@ if(typeof document!=='undefined')(()=>{
   }).join('');
   cuadro('Expedición · '+datos.completadas.length+' de 18 rutas',instrucciones,
    '<div class="mlist" style="grid-template-columns:repeat(3,1fr);gap:9px">'+mapa+'</div>',
-   '<span id="ecoMapa" role="status" style="margin-right:auto"></span><button id="narrarMapa" class="secondary">▶ Howard</button>'+(vigente()?'<button id="dejarMapa" class="minor">Salir de Expedición</button>':''),1180);
+   '<span id="ecoMapa" role="status" style="margin-right:auto"></span><button id="narrarMapa" class="secondary">Oír a Howard</button>'+(vigente()?'<button id="dejarMapa" class="minor">Salir de Expedición</button>':''),1180);
   $('narrarMapa').onclick=()=>indicar('ap-ruta','ecoMapa');
   if(vigente())$('dejarMapa').onclick=salir;
   $('panel').querySelectorAll('[data-ruta]').forEach(b=>b.onclick=()=>entrar(Number(b.dataset.ruta)-1));
  }
  window.abrirExpedicion=boton.onclick=abrir;
+ let sugerida;
+ function planRuta(restaurar,duplicado){
+  const r=vigente(),t=tramo(),key=elegida+'|'+vistos().join(',')+'|'+firma(auto);
+  if(restaurar){
+   return {meta:t,restaurar:()=>actualizar(Object.fromEntries(claves.map((k,j)=>[k,Number(vistos()[0].split('.')[j])])))};
+  }
+  if(sugerida?.key===key)return sugerida;
+  // Si debe conservarse el diseño, verifica también las metas de los tramos restantes.
+  const valida=a=>{
+   const pasos=vistos().slice();
+   for(const etapa of r.distintos?[t]:r.tramos.slice(pasos.length)){
+    if(revisar(elegida,pasos,simular(a,etapa.zona)))return false;
+    pasos.push(firma(a));
+   }
+   return true;
+  };
+  const ajustar=!valida(auto),modelo=propuesta({...t,nieve:t.zona===4||(!r.distintos&&r.tramos.some(e=>e.zona===4))});
+  const opciones=[modelo];
+  if(r.distintos){
+   for(const k of ['tanque','cabina','extra','cambio']){
+    for(let i=0;i<catalogo[k].length;i++)opciones.push({...modelo,[k]:i});
+   }
+  }
+  sugerida={key,meta:t,ajustar,duplicado,modelo:ajustar?opciones.find(valida)||modelo:auto};
+  return sugerida;
+ }
  const anterior={vista,cambiarMision,zonas,salida,resultados,boton:$('switch').onclick};
  $('switch').onclick=()=>vigente()?abrir():anterior.boton();
  cambiarMision=i=>{elegida=-1;anterior.cambiarMision(i);};
- vista=()=>{
-  anterior.vista();
+ vista=(montaje=false)=>{
+  anterior.vista(montaje);
   const r=vigente();if(!r)return;
   $('free').classList.remove('active');$('missions').classList.remove('active');
+  $('info').classList.toggle('viaje',true);$('info').classList.remove('libre');
   txt('mode','Ruta '+(elegida+1)+' · Tramo '+(vistos().length+1)+'/'+r.tramos.length);
   txt('switch','Ver rutas');txt('title',r.nombre);txt('mission',meta());
   const recobrar=!r.distintos&&vistos().length&&firma(auto)!==vistos()[0];
   const duplicado=r.distintos&&vistos().includes(firma(auto));
-  const pista=recobrar?'ap-mismo':duplicado?'ap-distinto':comprobar(auto).problema?'ap-ajuste':'ap-zona';
+  let pista=recobrar?'ap-mismo':duplicado?'ap-distinto':comprobar(auto).problema?'ap-ajuste':'ap-zona';
   let consejo=recobrar?'Pulsa aquí para recuperar el diseño del primer tramo. Puedes usar Deshacer.':duplicado?'Ya usaste ese auto. Cambia alguna pieza. La pintura no cuenta.':r.pista;
   if(recobrar||!comprobar(auto).problema){
    txt('tip','Howard · '+consejo);
    $('tip').onclick=()=>recobrar?actualizar(Object.fromEntries(claves.map((k,j)=>[k,Number(vistos()[0].split('.')[j])]))):indicar(pista,'ecoRuta');
   }
-  $('requirements').innerHTML='<div class="row" style="gap:6px"><button id="oirRuta" class="minor">▶ Howard</button>'+
+  $('requirements').innerHTML='<div class="row" style="gap:6px"><button id="oirRuta" class="minor">Oír a Howard</button>'+
    (vistos().length?'<button id="reiniciarRuta" class="minor">Reiniciar</button>':'')+
-   '<button id="dejarExpedicion" class="minor">Salir</button></div><span id="ecoRuta" role="status" style="font-size:16px"></span>';
+   '<button id="dejarExpedicion" class="minor">Volver al garaje</button></div><span id="ecoRuta" role="status" style="font-size:16px"></span>';
+  if(typeof orientarGaraje==='function'){
+   pista=orientarGaraje(planRuta(recobrar,duplicado));
+   if(!comprobar(auto).problema)txt('observacion',r.pista);
+   $('tip').title=r.pista;
+  }
   $('oirRuta').onclick=()=>indicar(pista,'ecoRuta');
   $('dejarExpedicion').onclick=salir;
   if(vistos().length)$('reiniciarRuta').onclick=()=>{
@@ -158,7 +190,7 @@ if(typeof document!=='undefined')(()=>{
     btn('Conservar','close')+'<button id="confirmarRuta" class="primary">Reiniciar ruta</button>',600);
    $('confirmarRuta').onclick=()=>{datos.registros[elegida]=[];guardarRuta();cerrar();vista();};
   };
-  if(!comprobar(auto).problema)txt('test','Elegir zona '+tramo().zona+' →');
+  if(!comprobar(auto).problema)txt('test','Elegir zona '+tramo().zona);
  };
  zonas=()=>{
   anterior.zonas();if(!vigente())return;
@@ -171,7 +203,7 @@ if(typeof document!=='undefined')(()=>{
  };
  salida=n=>{
   anterior.salida(n);
-  if(vigente())txt('ztop',vigente().nombre);
+  if(vigente()){txt('ztop',vigente().nombre);txt('metaPista',meta())}
  };
  resultados=r=>{
   if(!vigente())return anterior.resultados(r);
@@ -179,14 +211,18 @@ if(typeof document!=='undefined')(()=>{
   const previa=id;
   try{id=0;anterior.resultados(r);}finally{id=previa;grabar();}
   const resultado=registrar(datos,elegida,r);
-  if(!resultado.error)guardarRuta();
+  if(!resultado.error){
+   guardarRuta();
+   parent.saveSession?.('invento.garaje.v1',{...r.a});
+   parent.efecto?.('logro');
+  }
   if(resultado.premio)parent.avanceExtra?.('garaje',resultado.premio);
   const final=resultado.completa;
   txt('dt',resultado.error?'Revisa tu expedición':final?'¡Ruta completada!':'¡Tramo superado!');
   const detalle=resultado.error|| (final?vigente().nombre+' · '+datos.completadas.length+' de 18 rutas.':'Siguiente tramo. '+meta());
   $('panel').querySelector('p').textContent=detalle;
   const pie=$('panel').querySelector('.ft');
-  pie.innerHTML=btn('Al garaje','volver','secondary')+'<button class="minor" id="oirResultado">▶ Howard</button>'+
+  pie.innerHTML=btn('Volver al garaje','volver','secondary')+'<button class="minor" id="oirResultado">Oír a Howard</button>'+
    (resultado.error?btn('Repetir','repeat'):'')+'<button class="primary" id="continuarRuta">'+(final?'Ver rutas':'Preparar auto')+'</button>';
   $('oirResultado').onclick=()=>{
    const texto=parent.pistaHoward?.(resultado.error?'ap-ajuste':final?'ap-bien':'ap-zona');

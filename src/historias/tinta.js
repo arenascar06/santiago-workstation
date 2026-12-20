@@ -47,28 +47,57 @@ function tableroTinta(e,a={}){
   };
   let dibujo='', mandos='', mensaje='', ok=false;
   function comprueba(bien,error){ok=!!bien;mensaje=ok?'¡Listo! Tu dibujo cumple todas las pistas.':error}
+  // Los trazos se capturan solo en los puntos. Las líneas terminadas son tinta seca.
+  function pluma(cuerpo){
+    return `<g class="tiTrazar" onpointerdown="tiTrazar(event,this)">${cuerpo}<path class="tiPluma" fill="none" stroke="${coral}" stroke-width="5" pointer-events="none"/></g>`;
+  }
+  const accionPluma=p=>`onclick='tiPaso(${arg(tiMover(e,a,String(p)))})'`;
+  const puesto=(p,x,y,dibujo,t,activo=false,pista=false)=>`<g role="button" tabindex="0" aria-pressed="${activo}" aria-label="${esc(t)}" data-ti="${p}" data-pos="${x},${y}" class="${pista?'tiClave':''}" ${accionPluma(p)} onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><title>${esc(t)}</title>${dibujo}</g>`;
+  const elegirPunto=(p,t=p,activo=false)=>`<button type="button" aria-pressed="${activo}" ${accionPluma(p)}>${esc(t)}</button>`;
+  const pistaMapa=(uno,dos)=>`<button type="button" onclick="tiPista(this)" data-uno="${esc(uno)}" data-dos="${esc(dos)}">Pista del mapa</button>`;
+  const avisoMapa=s=>`<div id="tiAviso" class="tiNota" role="status">${esc(s)}</div>`;
   switch(id){
     case 'D01':{
-      const tramos=d.paradas.slice(1).map((b,i)=>[d.paradas[i],b]), n=tramos.length, paso=420/n;
-      const v=arr('vías',tramos.map(([x,y])=>[x,y,d.candados[x+y]||d.tinta[x+y]||null]));
-      const falta=tramos.findIndex(([x,y],i)=>{
-        const h=v[i]?.[2], t=x+y;
-        return !igual(v[i],[x,y,h])||!d.perfiles.includes(h)||d.manchas[t]?.includes(h)||(d.candados[t]&&d.candados[t]!==h);
+      const {v,tramos,cuotas,falta,minimo,i,x,y,t,marca,tarifa,saldo,recto}=tiRuta(e,a);
+      const n=tramos.length,paso=448/n,px=j=>31+j*paso,dy={arriba:-69,recta:0,abajo:69};
+      const manchas=d.manchas[t]||[],bloqueo=manchas.map(h=>marca(h)).join('  ');
+      const pide=recto&&!a.billete,sale=a.punta===x,llega=sale&&(recto||a.carril);
+      const titulo=pide?'Elige la suma que completa el boleto.':!sale?'Empieza en '+x+'.':llega?'Termina en '+y+'.':'Pasa por una figura libre del tramo '+t+'.';
+      comprueba(lista('vías',n)&&falta<0&&!minimo,falta<0&&minimo?'Cambia '+t+'. Aún faltan curvas hacia '+minimo[0]+'.':titulo);
+      const carriles=recto?[]:['arriba','recta','abajo'];
+      const pista=carriles.find(h=>!manchas.includes(h)&&h===minimo?.[0])||carriles.find(h=>!manchas.includes(h));
+      let via='',sellos='';
+      for(const [j,[u,w]] of tramos.entries()){
+        const perfil=v[j]?.[2],fijo=d.candados[u+w],rota=d.manchas[u+w]?.includes(perfil);
+        if(d.perfiles.includes(perfil)){
+          const p=`M${px(j)} 113 q${paso/2} ${dy[perfil]*2} ${paso} 0`;
+          via+=trazo(p,fijo?vio:rota?coral:mar,8)+trazo(p,'#fff7d6',2,'none','stroke-dasharray="5 6"');
+          if(fijo||rota)via+=texto(px(j+.5),95+dy[perfil],fijo?'◆':'×',19,fijo?vio:coral);
+        }
+        if(j!==i||ok)continue;
+        via=rect(px(j)-17,14,paso+34,198,'#fff0b6','#c8a966',18)+via;
+        if(sale&&a.carril&&d.perfiles.includes(a.carril))via+=trazo(`M${px(j)} 113 q${paso/4} ${dy[a.carril]} ${paso/2} ${dy[a.carril]}`,mar,6);
+        for(const h of carriles){
+          const cx=px(j+.5),cy=113+dy[h],elegido=a.carril===h;
+          sellos+=puesto(h,cx,cy,punto(cx,cy,14,elegido?'#69d9b6':papel)+texto(cx,cy+5,marca(h),15),marca(h)+' '+h,elegido,h===pista);
+        }
+      }
+      const estaciones=junta(d.paradas,(z,j)=>{
+        const cx=px(j),activa=!ok&&z===x;
+        return puesto(z,cx,113,punto(cx,113,16,activa?oro:papel)+texto(cx,119,z,18),'Parada '+z,activa&&sale,!ok&&z===(llega?y:x));
       });
-      const minimo=Object.entries(d.minimos).find(([h,k])=>v.filter(p=>p[2]===h).length<k);
-      comprueba(lista('vías',n)&&falta<0&&!minimo,falta>=0?`Revisa ${tramos[falta].join('–')}. Elige un trazo sin manchas.`:`Falta una curva hacia ${minimo?.[0]||'el lado pedido'}.`);
-      let via='';
-      mandos=junta(tramos,([x,y],i)=>{
-        const t=x+y, ini=30+i*paso, fijo=d.candados[t];
-        return fila(t,junta(d.perfiles,h=>{
-          const dy={arriba:-55,recta:0,abajo:55}[h], actual=v[i]?.[2]===h, mancha=d.manchas[t]?.includes(h);
-          const s={vías:cambia(v,i,[x,y,h])},ruta=`M${ini} 96 q${paso/2} ${dy*2} ${paso} 0`;
-          const path=trazo(ruta,actual?fijo?vio:mar:'#a3b3ab',actual?8:2,'none',actual?'':'stroke-dasharray="4 5"');
-          via+=mancha?path+punto(ini+paso/2,96+dy,11,coral,coral)+texto(ini+paso/2,101+dy,'×',17,papel):fijo?path:toca(trazo(ruta,'transparent',20)+path,t+' '+h,s,actual);
-          return boton((mancha?'× ':fijo===h?'◆ ':'')+h,s,actual,fijo||mancha,`${t} ${h}`);
-        }));
-      })+nota('× Mancha · ◆ Tramo fijo. Toca una línea o su botón para dibujarla.'+junta(Object.entries(d.minimos),([h,k])=>` Necesitas ${k} hacia ${h}.`));
-      dibujo=svg(480,192,via+junta(d.paradas,(p,i)=>punto(30+i*paso,96,17,papel)+texto(30+i*paso,102,p,18)),'Vías del tranvía');
+      if(recto&&!ok)via+=texto(px(i+.5),64,saldo+' + ?',16)+texto(px(i+.5),164,'= '+(saldo+tarifa),17);
+      dibujo=svg(510,227,pluma(via+sellos+estaciones),'Tranvía de '+d.paradas.join(' a '));
+      const calculos=[tarifa,tarifa+2,tarifa-1],s=(saldo+i)%3;
+      const opciones=pide?junta([0,1,2],j=>elegirPunto('+'+calculos[(j+s)%3])):!sale?elegirPunto(x,'Partir de '+x):
+        (llega?elegirPunto(y,'Llegar a '+y):'')+junta(carriles,h=>elegirPunto(h,marca(h)+' '+h,a.carril===h));
+      const requisitos=junta(cuotas,([h,k,lleva])=>`<span class="tiSello">${h==='arriba'?'↗':'↘'} ${h} · ${lleva}/${k}${lleva>=k?' ✓':''}</span>`);
+      if(ok)mandos=nota('Ruta completa · '+d.paradas.join(' → '))+fila('',requisitos);
+      else mandos=`<div class="tiBoleto"><b>Boleto ${x} → ${y}</b> ${pide?saldo+' + ¿? = '+(saldo+tarifa):recto?'✓ Listo':bloqueo?'Evita '+bloqueo:'Paso libre'}</div>`+
+        (requisitos?fila('Mínimos',requisitos):'')+avisoMapa(mensaje)+`<div class="tiGuia tiFila">${opciones}</div>`+
+        `<div>${recto?'Con el boleto listo, une las paradas.':'Toca salida, figura y llegada, o arrastra pasando por la figura.'} ${m===2?'◆ Fijo · × Vía dañada':''}</div>`+
+        fila('',pistaMapa(pide?'Cuenta desde '+saldo+' hasta '+(saldo+tarifa)+'.':minimo?'Reserva huecos para las curvas que faltan.':'Compara el boleto con las figuras del recuadro.',
+          pide?'Resta '+saldo+' de '+(saldo+tarifa)+' para saber qué sello usar.':recto?'Conecta '+x+' con '+y+'.':`Prueba la figura ${marca(pista)} en el tramo ${t}.`));
       break;
     }
     case 'D02':{
@@ -95,28 +124,34 @@ function tableroTinta(e,a={}){
       break;
     }
     case 'D03':{
-      const puntos=d.puntos_desde_1,n=puntos.length,v=arr('líneas',d.tinta);
-      const par=([x,y])=>x<y?[x,y]:[y,x],está=(t,p)=>hay(t.map(par),par(p));
-      const borde=nros(n).map(x=>[x,x%n+1]), correcto=v.length===n&&borde.every(p=>está(v,p));
+      const puntos=d.puntos_desde_1,n=puntos.length,vs=arr('líneas',d.tinta);
+      const v=vs.filter(t=>coord(t,n)&&t[0]!==t[1]),par=([x,y])=>x<y?[x,y]:[y,x],está=(t,p)=>hay(t.map(par),par(p));
+      const borde=nros(n).map(x=>[x,x%n+1]),correcto=v.length===n&&borde.every(p=>está(v,p));
       const continuo=!d.continuo||juntaPar(v.concat(v.slice(0,1)),(u,w)=>u[1]===w[0]);
-      const cabeza=d.continuo&&v.length?v.at(-1)[1]:a.punta, une=i=>{
-        const p=[cabeza,i], libre=!d.piezas.length||está(d.piezas,p);
-        if(!cabeza||cabeza===i)return {líneas:v,punta:cabeza===i?null:i};
-        if(!libre||está(d.anclas,p))return {líneas:v,punta:i};
-        return {líneas:!d.continuo&&está(v,p)?v.filter(t=>!igual(par(t),par(p))):v.concat([p])};
-      };
-      const max=j=>Math.max(...puntos.map(p=>p[j])), factor=Math.min(370/max(0),195/max(1));
-      const pos=i=>puntos[i-1].map((t,j)=>Math.round((j?124:225)+(t-max(j)/2)*factor));
+      const cabeza=d.continuo&&v.length?v.at(-1)[1]:a.punta,extra=v.find(t=>!está(borde,t));
+      const max=j=>Math.max(...puntos.map(p=>p[j])),factor=Math.min(388/max(0),190/max(1));
+      const pos=i=>puntos[i-1].map((t,j)=>Math.round((j?125:225)+(t-max(j)/2)*factor));
       const linea=([x,y])=>`M${pos(x)} L${pos(y)}`;
-      comprueba(lista('líneas',n)&&correcto&&continuo&&d.anclas.every(p=>está(v,p))&&v.every(p=>!d.piezas.length||está(d.anclas,p)||está(d.piezas,p)),!continuo?'Sigue desde donde termina el último trazo.':v.some(p=>!está(borde,p))?'Hay una línea que cruza el interior.':'Une a todos los vecinos y vuelve al primer punto.');
-      dibujo=svg(450,248,trazo('M'+nros(n).map(pos).join(' L')+' Z','#ab9382',2,ok?'#b2e0ce':'none','stroke-dasharray="5 6"')+
-        junta(v,p=>trazo(linea(p),está(d.anclas,p)?vio:mar,6))+
-        junta(nros(n),i=>toca(punto(...pos(i),18,cabeza===i?oro:papel)+texto(pos(i)[0],pos(i)[1]+6,i,18),'Punto '+i,une(i),cabeza===i)),'Aro de puntos');
-      mandos=nota(d.continuo?'Toca el primer punto y sigue sin levantar la pluma. Cierra la vuelta.':'Toca dos puntos para unirlos o borrar su línea. Los trazos violetas quedan fijos.')+
-        fila(cabeza?`Desde ${cabeza}`:'Puntos',junta(nros(n),i=>boton(i,une(i),cabeza===i)));
-      if(d.piezas.length)mandos+=fila('Piezas',junta(d.piezas,p=>boton(p.join('–'),{líneas:está(v,p)?v.filter(t=>!igual(par(t),par(p))):v.concat([p])},está(v,p),está(d.anclas,p))));
-      if(d.continuo)mandos+=fila('',boton('Borrar último',{líneas:v.slice(0,-1)},false,!v.length));
-      else mandos+=fila('Borrar',junta(v,p=>boton(p.join('–'),{líneas:v.filter(t=>!igual(t,p))},false,está(d.anclas,p))));
+      const libres=borde.filter(p=>!está(v,p)),sugerido=extra||(cabeza&&libres.find(t=>t.includes(cabeza)))||libres[0];
+      const indica=extra?(d.continuo?'Hay un atajo. Deshaz hasta volver al borde.':'Hay un atajo. Para borrarlo une sus puntas otra vez.'):
+        cabeza?'Desde '+cabeza+' busca un vecino del borde.':d.continuo?'Elige una salida. Recorre el borde sin saltos.':'Busca extremos con huecos. Une dos que sean vecinos.';
+      comprueba(lista('líneas',n)&&correcto&&continuo&&d.anclas.every(p=>está(v,p))&&v.every(p=>!d.piezas.length||está(d.anclas,p)||está(d.piezas,p)),indica);
+      const niveles=i=>v.filter(t=>t.includes(i)).length;
+      const estaciones=junta(nros(n),i=>{
+        const [x,y]=pos(i),k=niveles(i),inicio=d.continuo&&v[0]?.[0]===i;
+        const fig=(inicio?punto(x,y,22,'none',vio):'')+punto(x,y,16,cabeza===i?oro:k===2?'#acf0d2':papel)+texto(x,y+6,i,17)+
+          junta([0,1],j=>punto(x-6+j*12,y+17,4,k>j?mar:papel));
+        return puesto(i,x,y,fig,`Punto ${i}, ${k} de 2 enlaces${inicio?', salida':''}`,cabeza===i,sugerido?.includes(i));
+      });
+      dibujo=svg(450,250,pluma((ok?trazo('M'+nros(n).map(pos).join(' L')+' Z',mar,2,'#b2e0ce'):'')+
+        junta(v,t=>trazo(linea(t),está(d.anclas,t)?vio:mar,6))+estaciones),'Une las esquinas · dos enlaces por punto');
+      const piezas=d.piezas.length?fila('Caja',junta(d.piezas,p=>`<span class="tiSello">${está(v,p)?'✓ ':''}${p.join('–')}</span>`)):'';
+      const gesto=d.continuo?'Vuelve al anillo violeta después de visitar todos los puntos.':d.anclas.length?'El violeta es fijo. Repite una pareja verde para borrarla.':'Repite una pareja para borrar su trazo.';
+      mandos=fila('Borde',`${v.length} de ${n} trazos · 2 enlaces por punto`)+avisoMapa(mensaje)+piezas+
+        `<div class="tiGuia tiFila">${junta(nros(n),i=>elegirPunto(i,i,cabeza===i))}</div>`+
+        `<div>Arrastra entre puntos o tócalos uno a uno. ${gesto}</div>`+
+        (ok?'':fila('',pistaMapa(extra?'Busca un trazo que salta una esquina.':'Cada bolita vacía indica que falta un enlace. Evita los atajos.',
+          sugerido?(extra?'Revisa':'Mira')+' los puntos '+sugerido.join(' y ')+'.':'Comprueba los extremos de cada trazo.')));
       break;
     }
     case 'D04':{
@@ -238,19 +273,96 @@ function tableroTinta(e,a={}){
       break;
     }
     case 'A01':{
-      const botes=Object.keys(d.botes),pig=['#ed6559','#f69546','#ffda52','#70b8f2','#75c599','#c3a4e7'];
-      const n=d.soportes.length,v=arr('tintas',d.antes||d.soportes.map(()=>null)),f=v.map(x=>d.botes[x]),familia=d.familia;
-      const completo=lista('tintas',n)&&v.every(x=>botes.includes(x)),excepcion=cuenta(f,familia)===n-1;
+      const botes=Object.keys(d.botes),pig=['#ee6559','#ff983c','#ffda52','#63b7f0','#6dc698','#bd96ed'];
+      const n=d.soportes.length,nivel=Number(e.id.slice(4)),familia=d.familia;
+      const v=lista('tintas',n)?a.tintas.map(x=>botes.includes(x)?x:null):d.antes||d.soportes.map(()=>null);
+      const f=v.map(x=>d.botes[x]),completo=lista('tintas',n)&&v.every(Boolean),excepcion=cuenta(f,familia)===n-1;
+      const cambios=v.filter((x,i)=>x!==d.antes?.[i]).length;
       const reglas=[cuenta(f,familia)===n&&distintos(v)===n,f[0]===familia&&juntaPar(f,(x,y)=>x!==y),
-        excepcion&&f[d.destacar-1]!==familia&&v.filter((x,i)=>x!==d.antes?.[i]).length===1,
+        excepcion&&f[d.destacar-1]!==familia&&cambios===1,
         excepcion&&distintos(v)===d.variedad&&juntaPar(v,(x,y)=>x!==y)];
-      const pista=[`Usa tintas distintas de la familia ${familia}.`,`Empieza con una tinta ${familia} y alterna las familias.`,`Cambia solo el soporte ${d.destacar}. Elige la familia opuesta a la ${familia}.`,`Todas de familia ${familia} menos una. Usa ${d.variedad} tintas distintas sin repetir vecinas.`][m];
-      comprueba(completo&&reglas[m],completo?pista:'Falta pintar algún soporte.');
-      dibujo=svg(n*106,153,junta(d.soportes,(t,i)=>{
-        const x=53+i*106, color=pig[botes.indexOf(v[i])]||papel;
-        return trazo(`M${x-38} 16 h76 v83 l-38 15 -38 -15Z`,ink,2,color)+texto(x,55,!v[i]?'?':f[i]==='cálida'?'☀':'❄',31)+texto(x,85,v[i]||'—',15)+texto(x,138,t,14);
-      }),'Muestras de color')+nota(pista);
-      mandos=fila('Botes',junta(botes,(x,i)=>`<span class="tiSello"><i class="tiPig" style="background:${pig[i]}"></i>${x} ${i<3?'☀':'❄'}</span>`))+fila('',junta(d.soportes,(t,i)=>elige(t,botes,v[i],x=>({tintas:cambia(v,i,x)}))))+nota('☀ cálida · ❄ fría');
+      // Las pistas añaden relaciones entre lugares. El jugador puede encontrar su propia paleta.
+      const punta=x=>v[0]===x||v[n-1]===x,antes=(x,y)=>v.includes(x)&&v.indexOf(x)<v.lastIndexOf(y);
+      const mezcla=(a,b)=>`Mezcla de ${a} y ${b}`;
+      const pistas=[
+        [['Al menos un pan lleva rojo.',v.includes('rojo')]],
+        [['Usa verde en uno de los chorros.',v.includes('verde')]],
+        [[mezcla('rojo','amarillo')+' en una punta.',punta('naranja')],['En la otra punta va el amarillo.',punta('amarillo')]],
+        [['El azul va a la izquierda del violeta.',antes('azul','violeta')],[mezcla('azul','amarillo')+' en el centro.',v[1]==='verde']],
+        [['El naranja va antes del amarillo.',antes('naranja','amarillo')],['El amarillo va antes del rojo.',antes('amarillo','rojo')]],
+        [['El rojo toca un toldo azul.',v[1]==='rojo'&&punta('azul')]],
+        [['La última taza lleva la mezcla de rojo y azul.',v[3]==='violeta'],['El naranja va antes del amarillo.',antes('naranja','amarillo')]],
+        [['El azul va en el centro.',v[2]==='azul'],['El violeta queda a la izquierda del verde.',antes('violeta','verde')]],
+        [['El rojo y el violeta van en las puntas.',punta('rojo')&&punta('violeta')],['El naranja va justo antes del verde.',v.some((x,i)=>x==='naranja'&&v[i+1]==='verde')]],
+        [['Repite la misma tinta en ambas puntas.',v[0]&&v[0]===v[6]],['Usa los seis botes.',v.every(Boolean)&&distintos(v)===6]],
+        [[mezcla('rojo','azul')+' para la bufanda que resalta.',v[1]==='violeta']],
+        [['El farol que cambies debe quedar como el último.',v[0]&&v[0]===v[4]]],
+        [['El detalle frío no lleva azul puro ni verde.',v[0]==='violeta']],
+        [['Al reparar, deja juntos dos gorros iguales.',v.some((x,i)=>x&&x===v[i+1])]],
+        [['La casa que resalta lleva rojo mezclado con azul.',v[2]==='violeta']],
+        [['El detalle cálido va en una punta.',f[0]==='cálida'||f[3]==='cálida'],['Usa verde en una maceta central.',v[1]==='verde'||v[2]==='verde']],
+        [['El primer libro y el cuarto llevan el mismo color.',v[0]&&v[0]===v[3]],[mezcla('azul','amarillo')+' para el único libro frío.',v.includes('verde')]],
+        [['El color del centro aparece en una punta.',v[2]&&punta(v[2])],['Usa amarillo en el lugar cálido.',v.includes('amarillo')]],
+        [['El globo 4 repite el color del 1.',v[0]&&v[0]===v[3]],['El único globo frío va después del amarillo.',v.indexOf('amarillo')>=0&&f.indexOf('fría')>v.indexOf('amarillo')]],
+        [['Los sellos impares llevan la misma tinta.',v[0]&&v[0]===v[2]&&v[2]===v[4]],[mezcla('amarillo','rojo')+' en una punta.',punta('naranja')]]
+      ][nivel-1];
+      const foco=en(a.foco,0,n-1)?a.foco:v.indexOf(null),pendiente=pistas.find(([_,hecho])=>!hecho);
+      const falta=[`Usa ${n} tintas distintas de la familia ${familia}.`,`Empieza con una tinta ${familia} y alterna las familias.`,
+        `Cambia solo un lugar. El ${d.destacar} debe ser el único de otra familia.`,
+        `Usa ${d.variedad} tintas distintas, sin repetir vecinas. Solo una sale de la familia ${familia}.`][m];
+      comprueba(completo&&reglas[m]&&!pendiente,!completo?'Toca una figura vacía y luego un bote de tinta.':!reglas[m]?falta:'Revisa esta pista. '+(pendiente?.[0]||''));
+      // Una silueta y sus detalles por escena, con contorno y nombres independientes del color.
+      const [forma,lineas]=[
+        ['M10 58Q-3 46 13 27Q40 2 67 27Q83 46 70 58Z','M25 20l8 13M41 16l7 13M57 21l6 11'],
+        ['M10 62Q6 4 42 11Q68 14 70 45Q44 8 35 62Z','M20 51Q22 22 36 21M51 47q-8 12 1 14t-1-14'],
+        ['M10 10H70V41Q70 67 40 67T10 41Z','M11 20H69M19 28v14q0 9 7 12M59 30v7'],
+        ['M9 17L40 6L71 17V53L40 66L9 53Z','M9 17L40 30L71 17M40 30V66'],
+        ['M14 14H66L60 63H20Z','M16 24H64M23 31l3 21M45 20l9-16h12'],
+        ['M18 9H62L75 46Q73 68 52 55Q40 69 28 55Q7 68 5 46Z','M5 46H75M34 10L28 50M46 10L52 50'],
+        ['M10 13H57V48Q57 61 44 61H24Q10 61 10 48ZM57 20Q84 15 68 40L57 43Z','M11 23H56M20 32V43'],
+        ['M4 43H76L61 62H19ZM37 5V39H10ZM43 9L68 39H43Z','M14 51H65'],
+        ['M11 64V31Q11 7 40 7T69 31V64Z','M40 8V63M11 36H69M6 64H74'],
+        ['M15 63V29Q15 5 40 5T65 29V63Z','M23 55V28Q23 14 40 14T57 28V55ZM48 37h3'],
+        ['M9 12H65V60H43V36H9Z','M43 36V12M16 13V34M23 13V34M44 52H65M49 59V66M57 59V66'],
+        ['M12 20L40 6L68 20L61 57H19Z','M12 20H68M20 57H60M28 20L31 57M52 20L49 57M33 63H47'],
+        ['M6 28L40 5L74 28L40 58Z','M6 28H74M40 5V58Q42 69 55 63'],
+        ['M11 51Q11 15 40 15T69 51Q78 54 70 64H10Q2 54 11 51Z','M11 51H69M41 15a6 6 0 1 1 1 0M24 42Q25 31 31 25'],
+        ['M7 35L40 6L73 35H65V64H15V35Z','M18 33H62M29 64V43H49V64M40 22v2'],
+        ['M8 22H72V34H65L59 64H21L15 34H8Z','M15 34H65M40 21Q19 22 19 6Q34 4 40 21Q47 3 61 6Q61 19 40 21'],
+        ['M18 7H62V64H18Q12 64 12 58V13Q12 7 18 7Z','M23 7V64M32 17H54M32 24H48M14 55H62'],
+        ['M11 7H69V65H11Z','M40 7L69 36L40 65L11 36ZM40 22L54 36L40 50L26 36Z'],
+        ['M40 56C9 52 3 5 40 5S71 52 40 56L46 62H34Z','M23 27Q24 14 35 14M40 62q0 5-7 5'],
+        ['M10 8h10l5 5 5-5h5l5 5 5-5h5l5 5 5-5h10v55H10Z','M16 20H64V55H16ZM25 44L35 31L43 39L50 33L57 44']
+      ][nivel-1];
+      const ancho=Math.max(n*93,315),inicio=(ancho-n*93)/2;
+      dibujo=svg(ancho,144,junta(d.soportes,(t,i)=>{
+        const x=inicio+93*i+6,seleccion=foco===i,color=pig[botes.indexOf(v[i])]||'#fffdf3';
+        const marca=rect(0,3,81,136,seleccion?'#fff0ad':'#fffdf200',seleccion?'#b0581e':'#d7cbae',12)+
+          punto(40,19,12,seleccion?oro:papel)+texto(40,24,i+1,14)+
+          '<g transform="translate(0 33)">'+trazo(forma,ink,2.2,color)+trazo(lineas,ink,2)+'</g>'+
+          texto(40,124,v[i]||'Pintar',15,v[i]?ink:vio);
+        return toca(`<g transform="translate(${x} 0)">${marca}</g>`,t+' · '+(v[i]||'sin pintar'),{tintas:v,foco:i},seleccion);
+      }),'Toca una figura para cambiar su pintura');
+      const metas=[
+        `${distintos(v.filter((_,i)=>f[i]===familia))}/${n} colores distintos de la familia ${familia}`,
+        `Empieza con ${familia} y alterna familias`,
+        `Lugar ${d.destacar} de otra familia · Cambios: ${cambios} de 1`,
+        `${distintos(v.filter(Boolean))}/${d.variedad} tintas · solo una de otra familia · sin repetir vecinas`
+      ];
+      if(d.antes)dibujo+=fila('Antes',junta(d.antes,(x,i)=>`<span style="color:${v[i]===x?ink:coral}">${i+1}·${x}</span>`));
+      dibujo+='<div style="display:grid;gap:4px;margin-top:7px">'+junta([[metas[m],completo&&reglas[m]],...pistas],([t,b])=>
+        `<div style="background:${b?'#d5f0df':'#f5ead1'};color:${b?'#095345':ink};border-radius:8px;padding:5px 10px">${b?'✓':'○'} ${esc(t)}</div>`)+'</div>';
+      const bote=(x,i)=>{
+        const pintura=cambia(v,foco,x),sig=pintura.indexOf(null);
+        const datos=sig<0?{tintas:pintura}:{tintas:pintura,foco:sig};
+        const frasco=rect(8,9,40,29,pig[i],ink,7)+rect(6,4,44,9,papel,ink,4)+trazo('M15 19v9M21 8h8',ink,2.2);
+        return `<button type="button" style="padding:4px 0" aria-label="${x}, tinta ${d.botes[x]}" aria-pressed="${v[foco]===x}" ${foco<0?'disabled':accion(datos)}><span style="display:block;width:60px;margin:auto">${svg(56,41,frasco,x)}</span>${x}</button>`;
+      };
+      const grupo=(titulo,i)=>`<b style="color:${vio}">${titulo}</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${junta(botes.slice(i,i+3),(x,j)=>bote(x,i+j))}</div>`;
+      mandos=nota(ok?'¡Completaste la paleta!':foco<0?'Toca la figura que quieres cambiar. Luego elige un bote.':`Pinta el lugar ${foco+1}. Toca un bote o elige otra figura.`)+
+        grupo('☀ Tintas cálidas',0)+grupo('❄ Tintas frías',3);
+      if(pistas.some(([t])=>/mezcl/i.test(t)))mandos+=nota('Para una mezcla, elige el bote del color que resulta.');
+      if(foco>=0&&v[foco])mandos+=fila('',boton(d.antes?'Restaurar color original':'Borrar este color',{tintas:cambia(v,foco,d.antes?.[foco]||null),foco}));
       break;
     }
     case 'A02':{
@@ -391,4 +503,112 @@ function tableroTinta(e,a={}){
     }
   }
   return {html:`<div class="tintaTab"><div class="tiMesa"><div class="tiPapel">${dibujo}</div><div class="tiCaja">${mandos}</div></div></div>`,ok,mensaje};
+}
+
+// Al tocar, arrastrar o usar el teclado se aplican las mismas reglas de la pluma.
+function tiRuta(e,a){
+  const d=e.datos,etapa=Number(e.id.slice(-2)),tramos=d.paradas.slice(1).map((y,i)=>[d.paradas[i],y]);
+  const v=Array.isArray(a.vías)&&a.vías.length===tramos.length?a.vías:tramos.map(([x,y])=>[x,y,d.candados[x+y]||d.tinta[x+y]||null]);
+  const vale=([x,y],i)=>{
+    const p=v[i],h=p?.[2],t=x+y;
+    return Array.isArray(p)&&p.length===3&&p[0]===x&&p[1]===y&&d.perfiles.includes(h)&&!d.manchas[t]?.includes(h)&&(!d.candados[t]||d.candados[t]===h);
+  };
+  const cuotas=Object.entries(d.minimos).map(([h,k])=>[h,k,v.filter(p=>p?.[2]===h).length]);
+  const falta=tramos.findIndex((p,i)=>!vale(p,i)),minimo=cuotas.find(([,k,n])=>n<k);
+  const reparar=v.findIndex(p=>p?.[2]==='recta'||cuotas.some(([h,k,n])=>h===p?.[2]&&n>k));
+  const i=falta>=0?falta:Math.max(0,reparar),[x,y]=tramos[i],t=x+y;
+  // Las tres tintas cambian de sitio en cada tramo. La mancha del boleto indica cuáles evitar.
+  const sellos=['▲','●','■'],marca=(h,j=i)=>sellos[(d.perfiles.indexOf(h)+etapa+j*2)%3];
+  const tarifa=2+(etapa*3+i*5)%7,saldo=1+etapa+i;
+  return {v,tramos,cuotas,falta,minimo,i,x,y,t,marca,tarifa,saldo,recto:etapa<6};
+}
+function tiMover(e,a,p){
+  const d=e.datos,error=alerta=>({...a,alerta});
+  if(e.id.startsWith('D01')){
+    const {v,i,x,y,t,recto,tarifa,saldo}=tiRuta(e,a);
+    if(recto&&!a.billete){
+      if(!p.startsWith('+'))return error('Primero elige el sello del boleto. ¿Cuánto falta para llegar al total?');
+      return Number(p)===tarifa?{vías:v,billete:true}:error(`Con ese sello tendrías ${saldo+Number(p)}. Busca el que te deja en ${saldo+tarifa}.`);
+    }
+    if(p===x)return {vías:v,punta:x,...(recto?{billete:true}:{})};
+    if(a.punta!==x)return error('Apoya la pluma en '+x+' para iniciar el tramo.');
+    if(d.perfiles.includes(p)){
+      if(d.manchas[t]?.includes(p))return error('Esa figura tiene una mancha en el boleto. Prueba con otra.');
+      return {...a,carril:p};
+    }
+    if(p!==y)return error('No saltes paradas. La siguiente es '+y+'.');
+    if(!recto&&!a.carril)return error('Antes de llegar, pasa por una figura libre entre las dos paradas.');
+    return {vías:v.map((q,j)=>i===j?[x,y,recto?'recta':a.carril]:q)};
+  }
+  const v=a.líneas||d.tinta,x=d.continuo&&v.length?v.at(-1)[1]:a.punta,y=Number(p);
+  if(!x)return {líneas:v,punta:y};
+  if(x===y)return d.continuo&&v.length?error('La pluma ya está ahí. Busca otro punto.'):{líneas:v};
+  const mismo=([u,w])=>u===x&&w===y||u===y&&w===x;
+  if(d.anclas.some(mismo))return error('El trazo violeta está fijo. Busca una abertura.');
+  if(v.some(mismo))return d.continuo?error('Evita pasar dos veces. Puedes deshacer el último trazo.'):{líneas:v.filter(t=>!mismo(t))};
+  if(d.piezas.length&&!d.piezas.some(mismo))return error('Esa pieza no está en la caja. Revisa las parejas disponibles.');
+  if(d.continuo){
+    if(v.length&&v[0][0]===y&&v.length<d.puntos_desde_1.length-1)return error('Faltan esquinas. Deja la salida para el final.');
+    if(v.some(t=>t[1]===y))return error('Ya pasaste por ese punto. No repitas esquinas.');
+  }
+  return {líneas:[...v,[x,y]]};
+}
+function tiPaso(nuevo){
+  if(nuevo.alerta){parent.efecto?.('error');document.getElementById('tiAviso').textContent=nuevo.alerta;return}
+  const anterior=juegoActual(),termina=nuevo.líneas?nuevo.líneas.length!==(anterior.líneas||retoActual().datos.tinta).length:!nuevo.punta&&!nuevo.billete;
+  if(termina&&JSON.stringify(anterior)!==JSON.stringify(nuevo))parent.efecto?.('pieza');
+  poner(nuevo);
+  document.querySelector('.tiGuia button:not(:disabled)')?.focus({preventScroll:true});
+}
+function tiPista(btn){
+  if(typeof pedirPista==='function')pedirPista();
+  const mesa=btn.closest('.tiMesa'),segunda=btn.dataset.paso==='1';
+  mesa.classList.toggle('tiAyuda',segunda);
+  btn.dataset.paso=segunda?'2':'1';
+  btn.textContent=segunda?'Primera pista del mapa':'Otra pista del mapa';
+  mesa.querySelector('#tiAviso').textContent=segunda?btn.dataset.dos:btn.dataset.uno;
+}
+function tiTrazar(ev,g){
+  const origen=ev.target.closest('[data-ti]');
+  if(!origen||!ev.isPrimary||ev.button!==0)return;
+  const svg=g.ownerSVGElement,pluma=g.querySelector('.tiPluma'),e=retoActual(),a=juegoActual();
+  let movido=false,carril=null;
+  const local=p=>new DOMPoint(p.clientX,p.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const inicio=local(ev),destino=p=>document.elementFromPoint(p.clientX,p.clientY)?.closest('[data-ti]');
+  function mover(p){
+    if(p.pointerId!==ev.pointerId)return;
+    const q=local(p);
+    if(!movido&&Math.hypot(q.x-inicio.x,q.y-inicio.y)<6)return;
+    movido=true;
+    const f=destino(p);
+    if(f&&g.contains(f)&&e.datos.perfiles?.includes(f.dataset.ti))carril=f;
+    pluma.setAttribute('d',`M${inicio.x} ${inicio.y}${carril?' L'+carril.dataset.pos:''} L${q.x} ${q.y}`);
+  }
+  function soltar(p){
+    if(p.pointerId!==ev.pointerId)return;
+    window.removeEventListener('pointermove',mover);
+    window.removeEventListener('pointerup',soltar);
+    window.removeEventListener('pointercancel',soltar);
+    pluma.removeAttribute('d');
+    if(!movido||!g.isConnected||p.type==='pointercancel')return;
+    const omitir=ev=>ev.stopImmediatePropagation();
+    g.addEventListener('click',omitir,{once:true,capture:true});
+    setTimeout(()=>g.removeEventListener('click',omitir,true),0);
+    const f=destino(p);
+    if(!f||!g.contains(f)){
+      tiPaso({alerta:'Suelta la pluma sobre el punto de llegada.'});
+      return;
+    }
+    let s=a;
+    const cabeza=e.datos.continuo&&a.líneas?.length?a.líneas.at(-1)[1]:a.punta;
+    if(String(cabeza)!==origen.dataset.ti){
+      if(cabeza&&e.datos.continuo)return tiPaso({alerta:'Continúa el dibujo desde '+cabeza+'.'});
+      s=tiMover(e,e.datos.continuo?a:{...a,punta:null},origen.dataset.ti);
+    }
+    if(!s.alerta&&carril&&carril!==f)s=tiMover(e,s,carril.dataset.ti);
+    tiPaso(s.alerta?s:tiMover(e,s,f.dataset.ti));
+  }
+  window.addEventListener('pointermove',mover);
+  window.addEventListener('pointerup',soltar);
+  window.addEventListener('pointercancel',soltar);
 }

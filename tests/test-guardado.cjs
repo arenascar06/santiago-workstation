@@ -52,7 +52,8 @@ function resolverCielo(parent){
   const guion=require('../src/cielo/Guion.json'),premios=require('../src/cielo/logros.json');
   const nada=()=>{},nodos={};
   const ctx=vm.createContext({parent,guion,premios,structuredClone,document:{getElementById:k=>nodos[k]??={scrollIntoView(){}}},
-    resultado:{pasos:[]},detener:nada,preparar:nada,mostrarPaso:nada,sonido:nada,pasosVisibles:nada,celebrar:nada,mensaje:nada,igual:()=>true,cartaGanada:()=>''});
+    resultado:{pasos:[]},detener:nada,preparar:nada,mostrarPaso:nada,sonido:nada,pasosVisibles:nada,celebrar:nada,mensaje:nada,igual:()=>true,cartaGanada:()=>guion.cartas_y_desenlace[0].tomas[2],
+    relatoCielo:tomas=>tomas.map(t=>t.texto).join(' '),narrar:tomas=>{nodos.frases=tomas.map(t=>t.texto)}});
   const plaza=fuente('cielo/plaza.js'),editor=fuente('cielo/editor.js');
   const js=fuente('cielo/progreso.js')+'\n'+plaza.slice(0,plaza.indexOf('function sonido('))+'\n'+editor.slice(editor.indexOf('function completar('));
   vm.runInContext(js+`
@@ -65,6 +66,8 @@ function resolverCielo(parent){
     }
   `,ctx);
   assert.equal(leer(parent,'cielo.v1').resueltos.length,5);
+  assert.equal(nodos.frases[0],guion.juegos.M01.misiones[0].escena_de_cierre.texto);
+  assert.equal(nodos.frases[1],guion.cartas_y_desenlace[0].tomas[2].texto);
 }
 // Cada apertura usa una VM nueva, sin pasar por home, pagehide ni el botón Guardar.
 let p=abrir();

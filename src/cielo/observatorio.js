@@ -3,7 +3,23 @@ function observatorio(e,a){
  let html='',pasos=[],ok=false;
  const lista=x=>Array.isArray(x)?x:[],unicos=v=>[...new Set(v)],misma=(x,y)=>igual([...lista(x)].sort(),[...y].sort())&&Array.isArray(x);
  const rotulo=x=>Array.isArray(x)?x.join(' · '):entries(x).map(([k,v])=>k+' '+v).join(' · ');
- const tabla=x=>'<div class="fila">'+entries(x).map(([k,v])=>'<span class="ficha"><b>'+esc(k)+'</b>　'+esc(typeof v==='object'?rotulo(v):v)+'</span>').join('')+'</div>';
+ const franja=(n,max)=>max?'<span class="barraI"><i style="width:'+Math.min(100,100*n/max)+'%"></i></span> '+n+' de '+max:'Sin pruebas';
+ const etiqueta=(x,cl='')=>'<span class="datoI '+cl+'">'+esc(x)+'</span>';
+ function tarjeta(v){
+  if(b==='I03'&&typeof v==='object')return entries(v).map(([x,n])=>etiqueta(x+' '+n,n===1?'existe':'')).join('');
+  if(b==='I04')return etiqueta(v[0],'existe')+' '+esc(v[1]+' · '+v[2]);
+  if(b==='I05'&&Array.isArray(v))return etiqueta(v[0]+' puntos')+etiqueta(v[1]?'★ Sí':'☆ No',v[1]?'existe':'');
+  if(b==='I06'){
+   if(d.modelos)return entries(v).map(([x,[n,total]])=>'<div class="infoCielo">'+esc(x)+' '+franja(n,total)+'</div>').join('');
+   return Array.isArray(v)?franja(...v):franja(v,d['meta por grupo']);
+  }
+  if(b==='I07')return v.split(' ').map(x=>etiqueta(x,x===d.palabra?'existe':'')).join(' → ');
+  if(b==='I08'&&Array.isArray(v))return v.map(x=>etiqueta(x)).join(' + ');
+  if(b==='I10'&&typeof v==='object')return '<b>'+esc(v.tipo)+'</b> '+(v.usos.length?v.usos.map(x=>etiqueta(x,x===d.uso?'existe':'')).join(''):etiqueta('Sin permiso','avisoI'))+
+   (v.revisada==null?'':etiqueta(v.revisada?'✓ Revisada':'Falta revisar',v.revisada?'existe':'avisoI'));
+  return esc(typeof v==='object'?rotulo(v):v);
+ }
+ const tabla=x=>'<div class="fila casosI">'+entries(x).map(([k,v])=>'<span class="ficha"><b>'+esc(k)+'</b> '+tarjeta(v)+'</span>').join('')+'</div>';
  function seleccion(k,op,titulo=k){
   const v=lista(a[k]);
   html+='<div class="fila"><b>'+esc(titulo)+'</b>'+op.map(x=>boton(x,{...a,[k]:v.includes(x)?v.filter(y=>x!==y):[...v,x]},v.includes(x)?'activo':'')).join('')+'</div>'
@@ -15,10 +31,20 @@ function observatorio(e,a){
   const ej={...d.ejemplos};
   html+='<b>Consulta ('+d.consulta+') · '+d.k+' vecinos</b>'+tabla(ej);
   if(d.reserva){
-   html+='Reserva'+tabla(d.reserva);control('alta',keys(d.reserva));
+   html+='Reserva'+tabla(d.reserva);control('alta',keys(d.reserva),null,'Añade');
    if(d.reserva[a.alta])ej[a.alta]=d.reserva[a.alta]
   }
-  seleccion('grupo',keys(ej),'Vecinos');control('voto',['ala','ola','consultar']);
+  const cx=d.consulta[0],cy=d.consulta[1],pts=[...vs(ej),d.consulta];
+  const minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0]));
+  const minY=Math.min(...pts.map(p=>p[1])),maxY=Math.max(...pts.map(p=>p[1]));
+  const x=u=>30+(u-minX)*30,y=v=>30+(maxY-v)*30;
+  const mapa=serie(maxX-minX+1).map(i=>'<path d="M'+x(i+minX)+' 20V'+(y(minY)+10)+'" stroke="#a4bfb9"/>').join('')+
+   serie(maxY-minY+1).map(i=>'<path d="M20 '+y(i+minY)+'H'+(x(maxX)+10)+'" stroke="#a4bfb9"/>').join('')+
+   entries(ej).map(([k,[u,v]])=>lista(a.grupo).includes(k)?'<path d="M'+x(cx)+' '+y(cy)+'H'+x(u)+'V'+y(v)+'" fill="none" stroke="#ca642a" stroke-width="4"/>':'').join('')+
+   [...entries(ej),['+',d.consulta]].map(([k,[u,v]])=>'<circle cx="'+x(u)+'" cy="'+y(v)+'" r="13" fill="'+(k==='+'?'#ffbc53':lista(a.grupo).includes(k)?'#71d4c1':'#f4ffed')+'" stroke="#176262"/><text x="'+x(u)+'" y="'+(y(v)+5)+'" text-anchor="middle" font-weight="bold" fill="#153949">'+esc(k)+'</text>').join('');
+  const mapaLado='<div class="mapaCielo"><svg role="img" aria-label="Vecinos alrededor de la cruz" width="'+(x(maxX)+30)+'" viewBox="0 0 '+(x(maxX)+30)+' '+(y(minY)+30)+'">'+mapa+'</svg><div>Desde la cruz, elige vecinos para dibujar tus pasos.</div></div>';
+  seleccion('grupo',keys(ej),'Vecinos');control('voto',['ala','ola','consultar'],null,'Voto');
+  html='<div class="panelVecinos">'+mapaLado+'<div>'+html+'</div></div>';
   const dist=k=>Math.abs(d.consulta[0]-ej[k][0])+Math.abs(d.consulta[1]-ej[k][1]),cercanos=keys(ej).sort((x,y)=>dist(x)-dist(y)),grupo=cercanos.filter(k=>dist(k)<=dist(cercanos[d.k-1]));
   const votos=grupo.filter(k=>ej[k][2]==='ala').length*2-grupo.length;
   pasos=cercanos.map(k=>k+' · distancia '+dist(k));ok=misma(a.grupo,grupo)&&a.voto===(votos===0?'consultar':votos>0?'ala':'ola')&&(!d.reserva||!!d.reserva[a.alta]&&a.voto===d.meta)
@@ -54,7 +80,7 @@ function observatorio(e,a){
  }
  if(b==='I05'){
   const u=d.umbral??a.umbral;
-  html+='<b>Puntuación · estrella real</b>'+tabla(d.pasadas);
+  html+='<b>Puntos de la señal · ¿Hay estrella de verdad?</b>'+tabla(d.pasadas);
   if(d.opciones){html+=tabla(d.coste);control('umbral',d.opciones);control('coste')}else html+='Umbral '+u+'　';
   const etiqueta=([s,r])=>Number(s>=u)===r?'acierto':r?'omisión':'falsa alarma',grupos=vs(d.pasadas).map(etiqueta);
   pasos=entries(d.pasadas).map(([k,p])=>k+' → '+etiqueta(p));

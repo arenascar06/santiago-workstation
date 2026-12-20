@@ -27,3 +27,13 @@
 .tintaTab label{display:inline-flex;align-items:center;gap:6px;font-size:14px;max-width:100%}
 .tintaTab .tiCapa{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;border:1px solid #a8c7bf;background:#f8f7eb;border-radius:8px}
 @media(max-width:950px){.tintaTab .tiMesa{grid-template-columns:1fr}.tintaTab .tiPapel>svg{max-height:210px}}
+.tintaTab .tiTrazar{touch-action:none;user-select:none}
+.tintaTab .tiTrazar [data-ti]{touch-action:none;cursor:crosshair}
+.tintaTab .tiTrazar [data-ti] text{pointer-events:none}
+.tintaTab .tiTrazar [data-ti][aria-pressed=true]>circle:first-of-type{stroke:var(--ti-dark);stroke-width:4px}
+.tintaTab .tiAyuda .tiClave>circle:first-of-type{stroke:#a23418;stroke-width:4px;stroke-dasharray:6 3}
+.tintaTab .tiBoleto{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#ffdfa0;border:1px dashed #9c7140;border-radius:8px;gap:8px;font-size:17px}
+.tintaTab .tiBoleto>b{border-right:2px dashed #a8753a;padding-right:12px}
+.tintaTab .tiGuia button{min-width:36px;min-height:36px;font-size:15px}
+.tintaTab .tiGuia button[aria-pressed=true]{background:#96dfce;color:#173c45}
+.tintaTab .tiPluma{stroke-dasharray:9 6}

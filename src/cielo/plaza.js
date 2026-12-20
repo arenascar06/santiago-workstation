@@ -38,12 +38,43 @@ function sonido(n=0){
 }
 function audio(){voz=!voz;el('sonido').textContent='Sonido · '+(voz?'Sí':'No');sonido()}
 function detener(){clearTimeout(temporizador);generacion++}
-let lecturaActiva='';
+let lecturaActiva=null,lineasDialogo=[];
+const hablante=t=>t.canal==='Abuela'?'Carmen':t.canal==='Bitácora'?'Howard':t.voz||t.canal;
 function callarLectura(){
- if(lecturaActiva){lecturaActiva='';parent.callar?.()}
+ const turno=lecturaActiva;
+ lecturaActiva=null;
+ if(turno)parent.callar?.();
+ const aviso=el('vozActual');
+ if(aviso)aviso.textContent=''
 }
-function escucharCarta(clave){callarLectura();lecturaActiva=clave;parent.pistaHoward?.(clave)}
-function salirCielo(){callarLectura();parent.home()}
+// Un turno pertenece a una sola pantalla. Una respuesta tardía no puede reanudar una lectura anterior.
+function narrar(tomas,origen=null){
+ callarLectura();
+ lineasDialogo=tomas;
+ const turno={origen};
+ lecturaActiva=turno;
+ if(!parent.narrarDialogo){
+  const antigua=tomas.find(t=>t.clave);
+  if(antigua)parent.pistaHoward?.(antigua.clave);
+  return
+ }
+ function siguiente(i){
+  if(turno!==lecturaActiva)return;
+  const aviso=el('vozActual'),t=tomas[i];
+  if(!t){
+   if(aviso)aviso.textContent='';
+   lecturaActiva=null;return
+  }
+  if(aviso)aviso.textContent=t.canal==='Bitácora'?'Bitácora · Howard':hablante(t);
+  if(!parent.narrarDialogo(hablante(t),t.texto,()=>siguiente(i+1)))siguiente(i+1)
+ }
+ siguiente(0)
+}
+function repetirDialogo(boton){narrar(lineasDialogo,boton?.closest('details'))}
+function controlesVoz(id){
+ return `<button id="${id}" onclick="repetirDialogo(this)">Escuchar otra vez</button><button onclick="callarLectura()">Detener voz</button><small id="vozActual"></small>`
+}
+function salirCielo(){callarLectura();detener();parent.home()}
 function retrato(nombre){return '<div class="invitada" data-personaje="'+nombre+'">'+(parent.retratoInvitado?.(nombre)||'')+'</div>'}
 function pantalla(html){
  callarLectura();
@@ -51,7 +82,11 @@ function pantalla(html){
 }
 function carta(paso=0){
  const textos=guion.apertura[0].tomas.filter(t=>t.canal==='Amanda');
- const narracion=['amanda-sobre','amanda-carta'][paso];
+ const tomas=[
+  [{...textos[0],clave:'amanda-sobre'}],
+  [{canal:'Amanda',texto:textos.slice(1,4).map(t=>t.texto).join(' '),clave:'amanda-carta'},guion.apertura[1].tomas[2]],
+  [{canal:'Amanda',texto:'¡Ahí está! Una lámpara, un agujero y una caja. ¿Me ayudas a hacer un proyector que pueda llevar en bicicleta?'}]
+ ][paso];
  pantalla(`<div class="carta sobre"><small>LA CARTA QUE NO CABÍA　/　AMANDA</small>
  <svg viewBox="0 0 700 208" width="100%" aria-label="La ventana de la abuela y el sobre de Amanda"><rect width="700" height="208" rx="18" fill="#153858"/>
  <path fill="#fbc46e" d="M58 37a35 35 0 1 0 49 43A40 40 0 0 1 58 37"/>
@@ -62,10 +97,11 @@ function carta(paso=0){
  <g class="sobreDibujo" transform="rotate(-7 300 100)"><rect x="171" y="32" rx="5" width="250" height="151" fill="#fff4d8"/><path d="m175 37 120 96L417 37M176 178l83-75m79 0 79 75" fill="none" stroke="#d4a05c" stroke-width="4"/><circle cx="296" cy="127" r="20" fill="#da6840"/><text x="287" y="134" fill="white">★</text></g>
  ${paso===2?'<text x="439" y="63" font-size="56" fill="#fffabb">✦</text>':''}</svg>
  <div class="relato">${retrato('Amanda')}<div><h2>${paso?'La primera estrella':'Un sobre bajo la puerta'}</h2>
- ${paso===0?`<p>${textos[0].texto}</p>`:paso===1?`<p>${textos.slice(1,4).map(x=>x.texto).join(' ')}</p><p><b>Bitácora</b>　Acerca el agujerito a la luz. Yo sostengo la caja.</p>`:`<p>¡Ahí está! Una lámpara, un agujero y una caja. Haz un proyector que Amanda pueda llevar en bicicleta.</p>`}
+ <p>${tomas[0].texto}</p>${paso===1?`<p><b>Bitácora</b>　${tomas[1].texto}</p>`:''}
  </div></div>
- <div class="fila"><button class="primario" id="carta" onclick="${paso===2?'plaza()':'carta('+(paso+1)+')'}">${['Abrir la carta','Colocar la tarjeta','Explorar la plaza'][paso]}</button>${paso<2?`<button id="repetirCarta" onclick="escucharCarta('${narracion}')">Escuchar otra vez</button><button onclick="plaza()">Omitir</button>`:'<button onclick="jugar(\'M01-01\')">Ir a la prensa</button>'}</div></div>`)
- if(narracion)escucharCarta(narracion);else sonido(3)
+ <div class="fila"><button class="primario" id="carta" onclick="${paso===2?'plaza()':'carta('+(paso+1)+')'}">${['Abrir la carta','Colocar la tarjeta','Explorar la plaza'][paso]}</button>${paso<2?'<button onclick="plaza()">Omitir</button>':`<button onclick="jugar('M01-01')">Ir a la prensa</button>`}</div>
+ <div class="fila mandosVoz">${controlesVoz('repetirCarta')}</div></div>`)
+ narrar(tomas)
 }
 function emblema(s){
  const dibujo={
@@ -77,6 +113,7 @@ function emblema(s){
  };
  return `<svg viewBox="0 0 190 154" aria-hidden="true"><g fill="none" stroke="#ffe2a1" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">${dibujo[s]}</g></svg>`
 }
+function escucharPortal(){narrar([{canal:'Howard',texto:guion.salas[puerta].entrada}])}
 function plaza(s=puerta){
  puerta=s;const r=resumen(jugador),v=guion.salas[s];
  if(!jugador.abierto){jugador.abierto=true;guardar()}
@@ -84,7 +121,7 @@ function plaza(s=puerta){
  <section class="portales">${salas.map((k,i)=>{
   const x=guion.salas[k];return `<button data-portal="${k}" class="puerta" style="--fondo:${x.color}" aria-pressed="${s===k}" onclick="sonido(${i});plaza('${k}');el('entrar').focus()">${emblema(k)}<strong>${x.nombre}</strong><span>${x.materia}</span>${r.modulos.includes(k)?'✓ ':''}${jugador.resueltos.filter(id=>id[0]===k).length} / 200</button>`
  }).join('')}</section>
- <div class="panel linea"><div><small>${v.modulo.toUpperCase()}</small><h3>${v.pregunta}</h3><p>${v.entrada}</p></div><button id="entrar" class="primario" onclick="sala('${s}')">Entrar →</button></div>
+ <div class="panel linea"><div><small>${v.modulo.toUpperCase()}</small><h3>${v.pregunta}</h3><p>${v.entrada}</p><div class="fila mandosVoz"><button id="oirPortal" onclick="escucharPortal()">Oír a Howard</button><button onclick="callarLectura()">Detener voz</button><small id="vozActual"></small></div></div><button id="entrar" class="primario" onclick="sala('${s}')">Entrar →</button></div>
  <div class="barra"><p>${r.modulos.length} de 5 módulos propios · Resuelve cinco retos de la misma fila en cada sala para estrenar el proyector.</p><button class="oscuro" onclick="cartas()">Cartas y recuerdos</button></div>`)
 }
 function sala(s){
@@ -111,25 +148,44 @@ function tablero(){
  <div class="rejilla">${premios.map(p=>`<div class="panel"><small>${p.id} · ${r.logros.includes(p.id)?'✓ CONSEGUIDO':r.m[p.metrica]+' / '+p.umbral}</small><h3>${p.nombre}</h3><p>${p.condicion}</p>${r.logros.includes(p.id)?p.premio:''}</div>`).join('')}</div>`)
 }
 function cartaGanada(n){
- const [c,i]=[[0,2],[0,8],[1,1],[1,5],[1,10]][n-1],t=guion.cartas_y_desenlace[c].tomas[i];
- return '<p><b>'+t.canal+'</b>　'+t.texto+'</p>'
+ const [c,i]=[[0,2],[0,8],[1,1],[1,5],[1,10]][n-1];
+ return guion.cartas_y_desenlace[c].tomas[i]
+}
+function relatoCielo(tomas,id,extra=''){
+ const caras=[...new Set(tomas.map(hablante))].filter(n=>n!=='Howard');
+ return `<div class="relato dialogoCielo"><div class="rostrosCielo">${caras.map(retrato).join('')}</div>
+ <div>${tomas.map(t=>`<p><b>${t.canal==='Bitácora'?'Bitácora':hablante(t)}</b>　${esc(t.texto)}</p>`).join('')}${extra}
+ <div class="fila mandosVoz">${controlesVoz(id)}</div></div></div>`
+}
+function desplegarRecuerdo(detalle){
+ if(detalle.isConnected===false)return;
+ const caja=detalle.querySelector('.textoRecuerdo');
+ if(!detalle.open){
+  if(lecturaActiva?.origen===detalle)callarLectura();
+  caja.innerHTML='';return
+ }
+ for(const previa of zona.querySelectorAll('.textoRecuerdo:not(:empty)'))if(previa!==caja)previa.innerHTML='';
+ const m=misiones.find(m=>m.id===detalle.dataset.recuerdo);
+ const toma=m?m.escena_de_cierre:cartaGanada(Number(detalle.dataset.carta));
+ caja.innerHTML=relatoCielo([toma],'repetirRecuerdo',m?`<p>${esc(m.pregunta)}</p>`:'');
+ narrar([toma],detalle)
 }
 function cartas(){
  const r=resumen(jugador);
- pantalla(`<div class="barra"><h2>Cartas y recuerdos</h2><button onclick="carta()">La primera carta</button></div><article class="panel">
- ${serie(r.modulos.length).map(i=>cartaGanada(i+1)).join('')||'Completa cinco retos de una misma misión para recibir otra carta.'}
- ${misiones.filter(m=>r.cerradas.includes(m.id)).map(m=>`<details><summary>${m.id} · ${m.recuerdo}</summary>${m.escena_de_cierre.texto}<p>${m.pregunta}</p></details>`).join('')}</article>`)
+ pantalla(`<div class="barra"><h2>Cartas y recuerdos</h2><button onclick="carta()">La primera carta</button></div><article class="panel archivoCielo">
+ ${serie(r.modulos.length).map(i=>`<details name="cartasCielo" data-carta="${i+1}" ontoggle="desplegarRecuerdo(this)" ${i===r.modulos.length-1?'open':''}><summary>Carta ${i+1} · ${hablante(cartaGanada(i+1))}</summary><div class="textoRecuerdo"></div></details>`).join('')||'Completa cinco retos de una misma misión para recibir otra carta.'}
+ ${misiones.filter(m=>r.cerradas.includes(m.id)).map(m=>`<details name="cartasCielo" data-recuerdo="${m.id}" ontoggle="desplegarRecuerdo(this)"><summary>${m.id} · ${m.recuerdo}</summary><div class="textoRecuerdo"></div></details>`).join('')}</article>`)
 }
 function mesa(){
  const r=resumen(jugador),listo=r.modulos.length===5;
  pantalla(`<div class="barra"><h2>${listo?'La noche del estreno':'Ensayo con piezas prestadas'}</h2><button class="oro" id="proyectar" onclick="proyectar()">${listo?'Estrenar':'Ensayar'}</button></div>
- <div class="zona"><article class="panel"><svg id="proyeccion" viewBox="0 0 640 255"></svg><div class="fila"><button onclick="avanzarLuz()">Siguiente luz</button><button onclick="detener()">Pausa</button><button onclick="cartas()">Mis cartas</button></div><div id="historia" aria-live="polite">Elige las piezas y enciende la luz. ${listo?'Carmen, la abuela de Amanda, está esperando.':'Necesitas una misión de cada sala para el estreno.'}</div></article>
- <aside>${salas.map(s=>`<p><b>${guion.salas[s].modulo} · ${r.modulos.includes(s)?'propio':'prestado'}</b></p><select aria-label="${guion.salas[s].modulo}" onchange="jugador.opciones.${s}=this.selectedIndex;guardar();detener();luz(0)">${guion.salas[s].opciones.map((x,i)=>`<option ${(jugador.opciones[s]||0)===i?'selected':''}>${x}</option>`).join('')}</select>`).join('')}</aside></div>`);
+ <div class="zona"><article class="panel"><svg id="proyeccion" viewBox="0 0 640 255"></svg><div class="fila"><button onclick="avanzarLuz()">Siguiente luz</button><button onclick="detener();callarLectura()">Pausa</button><button onclick="cartas()">Mis cartas</button></div><div id="historia" aria-live="polite">Elige las piezas y enciende la luz. ${listo?'Carmen, la abuela de Amanda, está esperando.':'Necesitas una misión de cada sala para el estreno.'}</div></article>
+ <aside>${salas.map(s=>`<p><b>${guion.salas[s].modulo} · ${r.modulos.includes(s)?'propio':'prestado'}</b></p><select aria-label="${guion.salas[s].modulo}" onchange="jugador.opciones.${s}=this.selectedIndex;guardar();detener();callarLectura();luz(0)">${guion.salas[s].opciones.map((x,i)=>`<option ${(jugador.opciones[s]||0)===i?'selected':''}>${x}</option>`).join('')}</select>`).join('')}</aside></div>`);
  luz(0)
 }
 let puntos=0;
 function luz(n){
- if(puntos===12&&n<12){
+ if(puntos>0&&n===0){
   callarLectura();el('historia').textContent='Pulsa Estrenar para volver a encender la luz.'
  }
  const op=jugador.opciones,svg=el('proyeccion');puntos=n;
@@ -142,10 +198,14 @@ function luz(n){
  if(n===12){
   if(resumen(jugador).modulos.length===5){
    confirmarEstreno(jugador);guardar();
-   const t=guion.cartas_y_desenlace[3].tomas;
-   el('historia').innerHTML=`<div class="relato">${retrato('Carmen')}<div><b>Amanda</b>　${t[6].texto}<p><b>Carmen</b>　${t[7].texto} ${t[13].texto}</p><b>Bitácora</b>　${guion.cartas_y_desenlace[4].tomas[9].texto}`+(jugador.resueltos.length===1000?'<p>★ Mil ventanas · Mira la última ventana. Alguien nos está contestando.</p>':'')+`<div class="fila"><button id="repetirCarmen" onclick="escucharCarta('carmen-final')">Escuchar a Carmen</button></div></div></div>`;
-   escucharCarta('carmen-final')
-  }else el('historia').textContent='¡El ensayo funcionó! Completa las cinco salas para llevar la caja a casa de la abuela.'
+   const t=guion.cartas_y_desenlace[3].tomas,cierre=guion.cartas_y_desenlace[4].tomas;
+   const tomas=[t[6],{...t[7],clave:'carmen-final'},t[13],cierre[9]];
+   if(jugador.resueltos.length===1000)tomas.push(cierre[12]);
+   el('historia').innerHTML=(jugador.resueltos.length===1000?'<strong>★ Mil ventanas</strong>':'')+relatoCielo(tomas,'repetirCarmen');
+   narrar(tomas)
+  }else{
+   callarLectura();el('historia').textContent='¡El ensayo funcionó! Completa las cinco salas para llevar la caja a casa de la abuela.'
+  }
  }
 }
 function avanzarLuz(){
@@ -154,9 +214,11 @@ function avanzarLuz(){
 }
 function proyectar(){
  detener();luz(0);
- el('historia').textContent=guion.cartas_y_desenlace[3].tomas[2].texto;
+ const llegada=guion.cartas_y_desenlace[3].tomas[2];
+ el('historia').innerHTML=relatoCielo([llegada],'repetirLlegada');
+ narrar([llegada]);
  function paso(){avanzarLuz();if(puntos<12&&!jugador.opciones.F)temporizador=setTimeout(paso,480)}
  paso()
 }
-window.addEventListener('pagehide',callarLectura);
+window.addEventListener('pagehide',()=>{callarLectura();detener()});
 window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(actual)banco(actual.id.slice(0,3));else salirCielo()}})

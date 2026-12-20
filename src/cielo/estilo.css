@@ -93,3 +93,59 @@ summary{cursor:pointer;font-weight:bold;margin:10px 0}
 @media(max-width:1060px){header h1{display:none}.zona{grid-template-columns:minmax(0,1fr) 290px}.puerta strong{font-size:19px}.puerta span{font-size:14px}.portales{gap:8px}}
 @media(max-width:800px){header{position:relative}.zona,.portales{grid-template-columns:1fr}.puerta{min-height:auto;border-radius:20px}.puerta svg{width:100px;height:80px;float:left}.linea{flex-wrap:wrap}.acciones{position:sticky;bottom:0;background:#102c42;padding:8px}.carta{padding:15px}#montaje,aside{height:auto;max-height:none}}
 @media(prefers-reduced-motion:reduce){.confeti{display:none}*{animation:none!important;transition:none!important}}
+
+/* La tarjeta de práctica no tapa el montaje ni modifica sus controles. */
+#miniCielo[hidden],#miniAlternar[hidden]{display:none}
+#miniAlternar{margin-left:auto;padding:5px 9px;font-size:14px;flex:none}
+#miniCielo{display:grid;grid-template-columns:minmax(240px,42%) 1fr;align-items:center;border:2px solid #91b7a8;background:#fffaf0;border-radius:14px;margin:6px 0;padding:5px;gap:11px}
+#miniDibujo{background:radial-gradient(#256e6822 1px,transparent 1.4px) 0 0/13px 13px,#e4f1e5;border-radius:10px}
+#miniDibujo svg{display:block;width:100%;height:103px;animation:miniCambio .23s ease-out}
+.miniMandos{line-height:1.18}
+.miniMandos small{color:#1a6963;text-transform:uppercase;font-size:13px}
+#miniIdea{margin:3px 0 6px;min-height:37px;font-size:16px}
+.miniMandos button{font-size:15px;min-height:34px;padding:4px 10px}
+#miniAtras{min-width:34px;font-size:17px}
+#miniIr{background:#ffdf95;border-color:#cb9646}
+.tallerCielo .rutaCielo svg{width:57px;height:52px}
+.tallerCielo .rutaCielo{padding-top:5px;padding-bottom:5px;line-height:1.2}
+.tallerCielo .rutaCielo strong{font-size:16px}
+.tallerCielo #montaje :is(select,input,button):focus{outline:3px solid #db762f;outline-offset:1px}
+@keyframes miniCambio{from{opacity:.78}}
+.panelVecinos{display:grid;grid-template-columns:minmax(180px,25%) 1fr;align-items:center;gap:16px}
+.mapaCielo{text-align:center;font-size:15px}
+.mapaCielo svg{max-height:205px}
+.panelVecinos .fila{margin:5px 0}
+@media(max-width:650px){.panelVecinos{grid-template-columns:1fr}}
+.infoCielo{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.barraI{display:inline-block;vertical-align:middle;width:75px;height:12px;border-radius:5px;background:#e7e1d3;border:1px solid #4a7478;overflow:hidden}
+.barraI i{display:block;height:100%;background:#177c72}
+.datoI{display:inline-block;padding:3px 6px;border-radius:6px;background:#f3e8c8;font-size:15px;margin:1px}
+.datoI.existe{background:#bfeada}
+.datoI.avisoI{background:#ffe1ba;color:#8a331c}
+.fila.casosI{gap:6px}
+.casosI .ficha{padding:6px 8px;font-size:15px}
+@media(min-width:801px){
+ .tallerCielo #miniCielo:not([hidden])+#montaje{height:clamp(245px,calc(59vh - 151px),386px)}
+ .tallerCielo .acciones{margin-top:10px}
+}
+@media(max-width:930px){#miniCielo{grid-template-columns:1fr}#miniDibujo svg{height:87px}#miniIdea{min-height:0}}
+@media(prefers-reduced-motion:reduce){#miniDibujo svg{animation:none}}
+.mandosVoz{margin:7px 0 0;gap:6px}
+.mandosVoz button{font-size:15px;padding:6px 10px}
+#vozActual{display:inline-flex;align-items:center;gap:6px;color:#106157}
+#vozActual:not(:empty):before{content:"";display:block;width:4px;height:10px;background:#137368;border-radius:3px;margin:0 6px;box-shadow:-5px 3px #137368,5px -3px #137368;animation:latidoVoz .45s alternate infinite}
+@keyframes latidoVoz{to{transform:scaleY(.5)}}
+.dialogoCielo{gap:12px;border-radius:13px;padding:9px 14px;background:#fffae9;border:2px solid #e8c47c}
+.dialogoCielo p{margin:3px 0;font-size:16px;line-height:1.3}
+.rostrosCielo{flex:0 0 95px}
+.rostrosCielo .invitada{width:100%}
+.rostrosCielo:has(.invitada+.invitada){flex-basis:68px}
+.archivoCielo details{padding:4px 12px;border-bottom:1px solid #bd9c68}
+.archivoCielo details[open] summary{color:#0b695d}
+#lecturaPremio:not([hidden]){margin:6px 0}
+@media(min-width:801px){
+ .tallerCielo .panel:has(#lecturaPremio:not([hidden])){display:flex;flex-direction:column;max-height:clamp(425px,calc(59vh + 64px),595px)}
+ #lecturaPremio:not([hidden])+#montaje{height:auto;min-height:0;flex:1}
+}
+@media(max-height:780px){#historia:not(:empty) .dialogoCielo{margin-bottom:5px}.zona:has(#repetirCarmen) #proyeccion{height:175px}.sobre>svg{max-height:155px}}
+@media(prefers-reduced-motion:reduce){#vozActual:before{animation:none!important}}

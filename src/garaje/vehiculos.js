@@ -1,6 +1,6 @@
 /* Taller de inventos · Remake. Dibujo vectorial original para el banco de montaje.
    Vista de 720 × 290. Un valor -1 deja libre el anclaje de cada pieza. */
-function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
+function pintarAuto(ctx, a, t=0, rot=0, exploded=0, montaje="", avance=1) {
  const c=ctx, E=Math.max(0,Math.min(1,exploded)), A=a.chasis, B=a.cabina, M=a.motor, W=a.ruedas, K=a.carga, X=a.extra;
  const ink='#142f39', deep='#09232d', cream='#fff2ce', yellow='#ffc65b', rust='#8c4626', dark='#284753', sea='#097878', snow='#f9ffff';
  const hue=a.color||'#db4a32';
@@ -26,6 +26,16 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
  function grille(x,y,n,h,dx=9){for(let i=0;i<n;i++){R(x+i*dx,y,5,h,2,deep,null);R(x+i*dx,y+1,1.8,h-3,1,'#fffbdd70',null)}}
  function fan(x,y,r,n,spin){O(x,y,r,steel(y-r,r*2),ink,2.5);O(x,y,r*.81,deep,ink,1);local(x,y,()=>{for(let i=0;i<n;i++){c.rotate(Math.PI*2/n);P('M0 0Q'+(-r*.43)+' '+(-r*.74)+' 0 '+(-r*.75)+'Q'+(r*.52)+' '+(-r*.55)+' 0 0Z','#a5c4bb',null)}},spin);O(x,y,r*.22,yellow,ink,1.6)}
  function seat(x,y,w){local(x,y,()=>{R(-w/2,0,w,27,7,copper(0,27),ink,2);R(-w*.34,-7,w*.68,13,4,'#b46134',ink,2);L('M-6 10v12M0 10v12M6 10v12','#77392a',1.6)},-.09)}
+ function piloto(x,y){
+  local(x,y,()=>{
+   R(-12,7,25,17,7,'#177d82',ink,2);
+   O(0,0,12,'#e3a265',ink,2);
+   P('M-13 1C-17-21 10-22 14-5L19-3H-5L-9 4Z',brass(-17,20),ink,2);
+   L('M-2-15Q4-10 3-4',cream,3);
+   O(-9,1,5,copper(-4,10),ink,1.6);O(6,0,1.8,ink,null);
+   L('M4 6q3 3 6-1',rust,1.5);
+  })
+ }
  const axles=[[151,576],[127,608],[91,207,606],[84,204,604]][A]||[130,604];
  function frame(){
   if(A<0)return;
@@ -40,6 +50,8 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
    P('M229 192L527 192 493 218 243 217Z',mid,shade,2);
    for(let j=0;j<6;j++)L('M'+(243+j*12)+' 199l-7 12',deep,6);
    R(318,204,163,11,5,brass(204,11),shade,2);
+   for(let i=0;i<5;i++)L('M'+(482+i*9)+' 197l-8 14',i%2?cream:yellow,5);
+   R(19,203,39,11,5,steel(203,11));O(21,208,5,deep,ink,1,7);
   }else if(A===1){
    R(21,163,666,63,22,paint(162,69),ink,4);
    R(24,179,643,12,5,cream,shade,1.6);
@@ -101,8 +113,8 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
    if(B===0){
     P('M326 177Q336 122 372 103Q404 61 449 81Q475 92 501 132L525 149 524 192 323 192Z',paint(75,120),ink,4);
     P('M372 134Q385 88 423 88Q453 84 487 134Z',glass,ink,3);
-    seat(418,112,28);L('M456 128l10-10M459 114l12 11',ink,4);
-    P('M411 94Q437 86 459 110L423 122Z','#cafff794',null);
+    seat(418,112,28);piloto(432,109);L('M456 128l10-10M459 114l12 11',ink,4);
+    P('M411 94Q437 86 459 110L423 122Z','#cafff732',null);
     L('M334 153Q419 127 511 146',cream,5);
     grille(341,160,6,18);O(435,165,23,cream,shade,2);text('1',435,166,30,ink);
     R(489,155,25,9,4,brass(155,9));
@@ -119,6 +131,7 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
      P(d,glass,ink,3);
      clip(d,()=>{
       seat(x+w*.39,103,B===2?23:29);
+      if(last)piloto(457,99);
       if(last)L('M472 122l4-11m-9-1l12 6',deep,4);
       P('M'+(x+18)+' '+y+'h10l-27 46h-10ZM'+(x+33)+' '+y+'h5l-30 47h-5Z','#d3fff880',null)
      });
@@ -239,7 +252,7 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
     P('M132 88q7-23 28-14q-12 17-28 14Z','#81b454',ink,1.5);
     text('JUGO',194,101,21);text('FRÍO',194,124,17,'#bdeeff');
     for(let j=0;j<6;j++)local(285,109,()=>L('M0 0v-17M0-9l4-5M0-9l-4-5',snow,2.8),j*Math.PI/3);
-    O(52,107,17,cream,ink,2.4);L('M41 105q11-16 22 0',sea,3);L('M52 111l-7-12',ink,2);stud(52,111)
+    O(52,107,17,cream,ink,2.4);L('M41 105q11-16 22 0',sea,3);local(52,111,()=>L('M0 0v-12',ink,2),Math.sin(t*2)*.72);stud(52,111)
    }else if(K===4){
     const rocks=[[48,99,24],[80,72,33],[108,87,32],[135,54,26],[170,70,36],[196,56,23],[217,76,26],[257,71,40],[282,80,21]];
     for(let [x,y,r] of rocks)local(x,y,()=>{c.scale(r/29,r/29);
@@ -261,7 +274,7 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
      L('M0 0v51',ink,7);L('M0 0v51',cream,4);
      O(0,0,r,col,ink,2.5);c.save();c.scale(r/24,r/24);
      L('M0 1c7 1 7-8 0-9-15-3-17 18-1 21 19 3 25-24 6-30-21-7-31 17-21 28',cream,4.8);c.restore()
-    },ang);
+    },ang+.045*Math.sin(t*4+x));
     candy(115,69,27,'#0f9e97',-.42);candy(163,54,30,'#ff9738',0);candy(213,70,28,'#b055a2',.5);
     candy(131,98,26,'#db4831',.16);candy(189,100,25,'#168cc4',-.3);
     P('M70 137V74C70 6 257 6 257 74V137Z','#e5ffff1d',ink,3.6);
@@ -305,9 +318,31 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0) {
  c.save();
  try{
   c.lineCap='round';c.lineJoin='round';
-  if(A>=0)local(0,-8*E,frame);
-  rear();engine();cabin();extra();
-  if(A>=0)local(0,-8*E,()=>axles.forEach(arch));
-  axles.forEach((x,j)=>{const model=j===axles.length-1?W:(a.traseras??W);if(model>=0)wheel(x,model)})
+
+  const impulso=(1-avance)**2;
+  function montar(k,fn){
+   if(montaje!==k||avance===1)return fn();
+   c.save();
+   const altura=54*impulso-7*Math.sin(avance*Math.PI*2)*(1-avance);
+   c.translate(0,-altura);c.globalAlpha*=1-impulso*.65;
+   fn();c.restore();
+  }
+  if(A>=0)montar('chasis',()=>local(0,-8*E,frame));
+  montar('carga',rear);montar('motor',engine);montar('cabina',cabin);montar('extra',extra);
+  if(A>=0)montar('chasis',()=>local(0,-8*E,()=>axles.forEach(arch)));
+  axles.forEach((x,j)=>{
+   const model=j===axles.length-1?W:(a.traseras??W);
+   if(model<0)return;
+   local((j===axles.length-1?1:-1)*(montaje==='ruedas'?impulso*65:0),0,()=>wheel(x,model));
+  });
+  if(montaje&&avance<1){
+   const punto={cabina:[445,127],motor:[602,152],carga:[177,118],extra:X===3?[438,46]:X===2?[672,147]:[66,87],ruedas:[axles.at(-1),235],chasis:[401,210]};
+   const [x,y]=punto[montaje]||[386,196];
+   const k=Math.sin(avance*Math.PI);
+   for(let j=0;j<7;j++){
+    const d=37+avance*59;
+    local(x,y,()=>{L('M0 '+d+'v'+(24*k),deep,6*k);L('M0 '+d+'v'+(24*k),yellow,3.3*k)},2*Math.PI*j/7);
+   }
+  }
  }finally{c.restore()}
 }

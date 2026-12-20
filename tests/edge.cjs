@@ -6,7 +6,7 @@ fs.mkdirSync(destino,{recursive:true});
  const browser=await chromium.launch({channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true});
  console.log('Edge',browser.version());
  try{
-  for(const nombre of ['base','cielo','ampliacion','aventura','historias','musica']){
+  for(const nombre of ['base','cielo','ampliacion','aventura','bienvenida','historias','musica']){
    if(process.argv[3]&&process.argv[3]!==nombre)continue;
    try{await require('./edge-'+nombre+'.cjs')(browser,destino)}
    catch(e){console.error(e.stack?.slice(0,1300)||e.message);process.exitCode=1}

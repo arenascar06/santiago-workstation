@@ -25,7 +25,7 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 <body>
 <div class="shell">
  <aside class="rail">
-  <header><button id="home">‹ Volver al taller</button><h1>Sala de control</h1></header>
+  <header><button id="home">Volver al laboratorio</button><h1>Sala de control</h1></header>
   <nav id="nav" aria-label="Herramientas del taller"></nav>
   <footer><div id="state" role="status">En esta computadora</div><small>Usa nombres inventados. No escribas tus datos personales.</small></footer>
  </aside>
@@ -66,7 +66,7 @@ const save=(k,x)=>{
  return ok;
 };
 function modal(html){
- $('content').innerHTML=html+'<button onclick="$(\'dialog\').close()">Volver</button>';
+ $('content').innerHTML=html+'<button onclick="$(\'dialog\').close()">Cerrar</button>';
  $('dialog').showModal();
 }
 function show(p){

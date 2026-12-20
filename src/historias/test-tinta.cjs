@@ -30,7 +30,7 @@ const alternativasLibres={
 };
 function acciones(html){
   html=html.replace(/<select disabled[^>]*>[\s\S]*?<\/select>/g,'');
-  return [...html.matchAll(/(?:onclick='poner\(([^']*)\)'|<option value='([^']*)')/g)].map(t=>JSON.parse((t[1]||t[2]).replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')));
+  return [...html.matchAll(/(?:onclick='(?:poner|tiPaso)\(([^']*)\)'|<option value='([^']*)')/g)].map(t=>JSON.parse((t[1]||t[2]).replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')));
 }
 // Ejecuta las mismas acciones que emiten los botones y selectores, sin inyectar la respuesta.
 function jugar(e,meta){
@@ -61,12 +61,20 @@ function jugar(e,meta){
         const u=t||d.inicio;
         n+=v.reduce((s,x,i)=>s+Math.abs(x-u[i])*(i>1?50:1),0);
       }else if(typeof v==='object'){
+        if(id==='A01'&&d.antes&&Number.isInteger(actual.foco)&&t?.[actual.foco]!==v[actual.foco])n-=.1;
         for(const [i,x] of Object.entries(v)){
           if(Array.isArray(x))n+=x.filter((y,j)=>y!==t?.[i]?.[j]).length;
           else n+=x!==t?.[i];
         }
       }else n+=v!==t;
     }
+    if(actual.alerta)return Infinity;
+    if(id==='D01'){
+      if(actual.billete)n-=.1;
+      if(actual.punta)n-=.1;
+      if(actual.carril===meta.vías.find(t=>t[0]===actual.punta)?.[2]&&actual.carril)n-=.1;
+    }
+    if(id==='D03'&&!d.continuo&&actual.punta&&(actual.líneas||d.tinta).some(t=>t.includes(actual.punta)&&!meta.líneas.map(segment).includes(segment(t))))n-=.2;
     return n;
   }
   let a={};
@@ -118,5 +126,23 @@ for(const j of coleccion){
 }
 assert.equal(casos,400);
 assert.equal(alternativas,20);
+// A01 obliga a leer las pistas de posición o mezcla además de acertar la familia.
+const paletas=coleccion.find(j=>j.id==='A01').escenarios;
+for(const e of paletas){
+  const inicio=tablero(e,{}).html;
+  assert.doesNotMatch(inicio,/<select/);
+  assert.equal((inicio.match(/<button type="button"/g)||[]).length,6);
+  assert.equal((inicio.match(/<g role="button"/g)||[]).length,e.datos.soportes.length);
+}
+const azotea=paletas[2];
+assert.match(tablero(azotea,{tintas:['rojo','azul','rojo']}).html,/1\/3 colores distintos de la familia cálida/);
+for(const tintas of [['amarillo','rojo','naranja'],['naranja','rojo','amarillo']])assert.ok(tablero(azotea,{tintas}).ok);
+const malOrden=tablero(azotea,{tintas:['rojo','naranja','amarillo']});
+assert.equal(malOrden.ok,false);
+assert.match(malOrden.mensaje,/mezcla/i);
+assert.equal(tablero(paletas[5],{tintas:['verde','rojo','verde']}).ok,false);
+assert.equal(tablero(paletas[11],{tintas:['verde','violeta','azul','rojo','violeta']}).ok,false);
+assert.equal(tablero(paletas[15],{tintas:['verde','rojo','verde','azul']}).ok,false);
+assert.equal(tablero(paletas[15],{tintas:['rojo','azul','verde','azul']}).ok,true);
 console.log(`Resueltos ${casos} escenarios mediante ${pasos} acciones de los tableros.`);
 console.log(`Tinta · ${casos} soluciones, ${casos} inicios y ${casos} borradores incompletos, ${alternativas} alternativas, ${controles} acciones iniciales.`);

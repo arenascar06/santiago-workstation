@@ -117,10 +117,10 @@ footer #example{background:#ffcb62;color:#103d48}
 <body>
 <div id="desk">
 <header>
-<button id="home">Taller</button>
+<button id="home">Volver al laboratorio</button>
 <svg width="37" height="42" viewBox="0 0 37 42" aria-hidden="true"><path fill="#ffcd66" d="M16 1h18L21 16h12L7 41l7-18H3z"/></svg>
 <h1>Mesa de aparatos</h1><div id="score"></div>
-<button id="sound" aria-pressed="false">Sonido apagado</button><button id="photo">Tomar foto</button>
+<button id="sound" aria-pressed="false">Oír aparato · No</button><button id="photo">Tomar foto</button>
 </header>
 <main>
 <nav id="levels" aria-label="Misiones de aparatos"></nav>
@@ -579,7 +579,7 @@ function cajaParaRevisar(p,fallo){
 function coach(parts,missing,focus){
  if(mode==='pause')return 'Pulsa Seguir para continuar. Si cambias una pieza, la prueba empezará de nuevo.';
  if(mode==='run')return 'Sigue el borde amarillo. Una marca verde indica un acierto. Una cruz indica qué paso revisar.';
- if(mode==='win')return practice?'¡Lo hiciste, Santiago! Esta luz se apaga al calentarse. Pulsa Volver para regresar a tu misión.':'¡Funcionó en todos los pasos! Pulsa Siguiente para armar otro aparato.';
+ if(mode==='win')return practice?'¡Lo hiciste, Santiago! Esta luz se apaga al calentarse. Pulsa «Volver a mi misión».':'¡Funcionó en todos los pasos! Pulsa Siguiente para armar otro aparato.';
  if(hint)return missions[level].hints[hint-1];
  if(practice){
   if(parts[0]!==1)return 'Santiago, toca Pila llena en la primera caja. Así tendrás energía para la luz de noche.';
@@ -612,7 +612,7 @@ function draw(){
  by('guideTitle').textContent='Meta de cada paso · Toca uno para verlo';
  by('run').disabled=!!missing;
  by('run').className=!missing&&!trial&&!finished?'ready':'';
- by('example').textContent=practice?'Volver':'Ejemplo';
+ by('example').textContent=practice?'Volver a mi misión':'Ejemplo';
  by('hint').hidden=!!practice;
  by('scene').innerHTML=picture(s,false,true);
  by('machine').className=mode==='pause'?'quieto':'';
@@ -658,6 +658,10 @@ function tick(){
   timer=null;
   if(fail<0){
    step--;mode='win';
+   if(!practice){
+    parent.saveSession?.('invento.aparatos.v1',{level,piezas:current().map((v,i)=>missions[level].slots[i][v+1])});
+    parent.efecto?.('logro');
+   }
    if(!practice&&!earned[level]){
     if(parent.award)parent.award(7,level);
     earned[level]=true;navigation();
@@ -736,7 +740,7 @@ function mount(){
   try{
    if(!sound)sound=new AudioContext();
    enabled=!enabled;if(enabled)sound.resume();else sound.suspend();
-   by('sound').textContent=enabled?'Sonido activo':'Sonido apagado';by('sound').setAttribute('aria-pressed',String(enabled));
+   by('sound').textContent=enabled?'Oír aparato · Sí':'Oír aparato · No';by('sound').setAttribute('aria-pressed',String(enabled));
    if(enabled){play(sample(level,current(),step));toast('Escucha la campana, la alarma y los discos del robot DJ.');}
   }catch{toast('Sonido no disponible. Puedes seguir las señales en pantalla.');}
  };

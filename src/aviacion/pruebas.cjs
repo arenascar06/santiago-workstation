@@ -9,7 +9,7 @@ const winners=[
  [2,2,2,3,0,2,2,1,3,1],
  [2,2,0,2,0,2,2,1,3,3]
 ];
-let storage={},deny=false,events=[],frame=null;
+let storage={},deny=false,events=[],frame=null,inventos=[];
 function mock(){
  const nodes={};
  function element(){
@@ -21,13 +21,22 @@ function mock(){
   performance:{now:()=>0},requestAnimationFrame:f=>{frame=f;return 1},cancelAnimationFrame:()=>frame=null,addEventListener(){},
   document:{getElementById:dom,querySelector:dom,querySelectorAll:()=>[]},
   localStorage:{setItem:(k,v)=>{if(deny)throw Error('quota');storage[k]=v},getItem:k=>{if(deny)throw Error('blocked');return storage[k]}},
-  parent:{progress:()=>[],award:(...x)=>events.push(x),photo:(label,svg)=>svg.startsWith('<svg xmlns=')}
+  parent:{saveSession:(k,v)=>{assert.equal(k,'invento.hangar.v1');inventos.push(structuredClone(v));return true},progress:()=>[],award:(...x)=>events.push(x),photo:(label,svg)=>svg.startsWith('<svg xmlns=')}
  };
  vm.createContext(context);
  vm.runInContext(script.join('\n')+'\nthis.api={valid,catalog,base,flight,requirement,model,plane,photoSVG,KEY}',context);
  return {dom,context,...context.api};
 }
 const {valid,catalog,base,flight,requirement,dom,context,KEY}=mock();
+// Misterios extrae únicamente la paleta y la función que dibuja el avión.
+const paleta=html.slice(html.indexOf('const colors='),html.indexOf(';',html.indexOf('const colors='))+1);
+const avion=html.slice(html.indexOf('function plane('),html.indexOf('function photoSVG('));
+const plane=vm.runInNewContext(paleta+'\n'+avion+'\nplane');
+for(const a of [base,...winners]){
+ assert.equal(plane(a),context.plane(a));
+ assert.doesNotMatch(plane(a),/NaN|undefined|<image|<script/);
+}
+assert.match(html,/<header>\s*<button id="home" class="navbtn">Volver al laboratorio/);
 const count=[0,0,0,0,0],fail=new Set();
 let complete=0;
 function enumerate(a){
@@ -63,6 +72,24 @@ for(const [i,field,value,step] of [[1,'total',82000,1],[2,'total',35999,1],[3,'a
  v[field]+=step;assert(requirement(winners[i],i,v));
 }
 const click=id=>dom(id).onclick();
+for(let i=0;i<catalog.length;i++){
+ context.seleccionar(i);assert.equal(dom('choices').children.length,catalog[i].length);
+ assert.doesNotMatch(dom('choices').html,/undefined|NaN/);
+ assert.equal((dom('choices').html.match(/<svg /g)||[]).length,catalog[i].length);
+ assert.equal((dom('choices').html.match(/aria-pressed="true"/g)||[]).length,1);
+ assert.equal(new Set(catalog[i].map((_,j)=>context.dibujo(i,j))).size,catalog[i].length);
+ assert.equal((context.puntos().match(/class="target"/g)||[]).length,catalog.length);
+ for(let j=0;j<catalog[i].length;j++){
+  assert.match(context.dibujo(i,j),/^<svg /);
+  context.cambiar(i,j);assert.doesNotMatch(dom('status').textContent,/undefined|NaN/);
+  assert.doesNotMatch(dom('checklist').html,/undefined|NaN/);
+  if(base[i]!==j)click('undo');
+ }
+}
+context.seleccionar(4);click('remove');assert.match(dom('status').textContent,/Falta/);
+assert.equal(dom('guideGo').textContent,'Ver Hélices');
+click('undo');assert.equal(vm.runInContext('model.join()',context),base.join());
+click('run');click('skip');assert.equal(inventos.length,0,'El vuelo libre no sustituye el avión premiado');
 context.selectMission(2);click('run');assert(frame);
 let seed=17,now=0;
 for(let i=0;i<10;i++){seed=(seed*16807)%2147483647;frame(now+=1+seed%80)}
@@ -76,8 +103,13 @@ for(const [i,a] of winners.entries()){
  if(i===2){let n=0;now=0;while(frame&&n<1000){seed=(seed*16807)%2147483647;n++;frame(now+=1+seed%90)}assert(!frame)}
  click('skip');click('skip');
  assert.deepEqual(events.at(-1),[5,i]);
+ const entrega=inventos.at(-1),v=flight(a,i,0);
+ assert.deepEqual(entrega.modelo,a);assert.equal(entrega.mision,i);
+ assert.equal(entrega.contrato,null);assert.equal(entrega.version,1);assert.match(entrega.svg,/^<svg xmlns=/);
+ assert.doesNotMatch(entrega.svg,/NaN|undefined|<script|<image/);
+ assert.deepEqual([entrega.velocidad,entrega.altura,entrega.alcance,entrega.masa],[v.speed,v.ceiling,v.range,v.total]);
 }
-assert.equal(events.length,5);
+assert.equal(events.length,5);assert.equal(inventos.length,5);
 click('photo');assert(dom('status').className==='win');
 click('models');dom('slots').onclick({target:{dataset:{save:'0'}}});
 context.setDesign(base);dom('slots').onclick({target:{dataset:{load:'0'}}});
@@ -111,7 +143,7 @@ hit('closeHint');
 for(const [a,key] of [[[...base.slice(0,3),2,...base.slice(4)],'av-helice'],[[-1,...base.slice(1)],'av-falta'],[manifests[0],'av-vuelo']]){
  win.setDesign(a);hit('hint');hit('voice');hit('closeHint');assert.equal(spoken.at(-1),key);
 }
-win.setDesign(base);hit('run');hit('skip');assert.equal(extra.length,0);
+win.setDesign(base);hit('run');hit('skip');assert.equal(extra.length,0);assert.equal(inventos.length,5);
 for(let i=0;i<18;i++){
  win.chooseLeg(i);assert.equal(get('stage'),i);
  if(i)assert(!get('verdict().won'),'Dos tramos consecutivos aceptan el mismo diseño');
@@ -121,6 +153,7 @@ for(let i=0;i<18;i++){
  hit('skip');hit('closeBoard');
  assert.deepEqual(extra.at(-1),['hangar','ala-'+('0'+(i+1)).slice(-2)]);
  assert.equal(vm.runInContext('stamps.size',mock().context),i+1);
+ assert.equal(inventos.at(-1).contrato,extra.at(-1)[1]);assert.equal(inventos.at(-1).mision,-1);assert.deepEqual(inventos.at(-1).modelo,manifests[i]);
 }
 win.chooseLeg(17);hit('run');hit('skip');assert.equal(extra.length,18);
 win.selectMission(2);assert.equal(get('stage'),-1);

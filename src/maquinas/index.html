@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Laboratorio de máquinas · Remake</title>
+<title>Circuito de ratones</title>
 <style>
 *{box-sizing:border-box}
 :root{font:16px "Segoe UI",sans-serif;color:#193446;background:#173648;--turquesa:#046659;--tinta:#173748;--menta:#c0f3df;--oro:#ffce59;--papel:#fff9e8}
@@ -75,13 +75,6 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 small{font-size:13px;line-height:1.25}
 #storage{font-size:13px;text-align:center;color:#d5efdf}
 #storage.temp{color:var(--oro)}
-@media(max-height:720px),(max-width:1240px){
-body{grid-template-rows:56px 1fr}main{gap:9px;padding:9px}.panel{padding:10px}
-#parts button{font-size:12px}.palette{gap:7px}#parts{gap:5px}#parts svg{width:86%}
-#title{font-size:19px}.task{gap:5px}.power{gap:6px}#brief{font-size:15px}#help{font-size:13px}
-header{gap:10px}#mission{width:268px}.toolbar{gap:5px}.toolbar button{padding:.45em .6em}
-.controls button{font-size:15px}#log{font-size:14px}.center{gap:7px}
-}
 header{background:#123346;box-shadow:inset 0 -2px #235065}
 h1{font-size:24px}
 #parts button{background:linear-gradient(#fffef8,#f6efdc);box-shadow:0 2px #91a8ad}
@@ -108,27 +101,145 @@ h1{font-size:24px}
 #parts button.objetivo svg{transform:translateY(2px)}
 .controls{padding:2px 2px 1px}
 @media (prefers-reduced-motion:no-preference){#parts button.objetivo::before{animation:aviso 1.2s ease-in-out infinite alternate}@keyframes aviso{to{transform:translateX(5px)}}}
-@media(max-height:720px),(max-width:1240px){#guide{font-size:13px;padding:5px}#guideTitle{font-size:15px}#title{font-size:18px}.power,.task{padding:10px;gap:5px}#brief{font-size:14px}header h1{font-size:20px}}
+
+/* La rejilla usa la altura disponible. El tamaño intrínseco del SVG no agranda el tablero. */
+body{margin-inline:auto;max-width:clamp(1060px,calc(100vh + 612px),1440px);grid-template-rows:64px minmax(0,1fr)}
+main{grid-template-rows:minmax(0,1fr);grid-template-columns:20% minmax(0,1fr) 23%}
+#board>svg{position:absolute;inset:0}
+.palette,.task,.power,aside,.toolbar,.controls,.adjust,#log{min-width:0}
+.palette{grid-template-rows:auto minmax(0,1fr) auto}
+aside{gap:8px}
+#stars,header button,header h1,.toolbar button,.controls button,footer button{white-space:nowrap}
+#selected{line-height:1.12;color:#ffe094;white-space:nowrap}
+.toolbar{container-type:inline-size}
+.toolbar svg{width:1em;height:1em;vertical-align:-.16em;margin-right:4px;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.toolbar #add,.toolbar #remove{padding-inline:8px}
+#add{background:#a8f4ce;color:#10493c;border-color:#70e9b2}
+#remove:not(.objetivo){background:#853e38;border-color:#f69782}
+#add:hover:enabled,#remove:hover:enabled{background:#ffdd85;color:#193446}
+.center:has(#remove:is(:hover,:focus-visible):enabled) [data-marked] .base{stroke:#ff8073;fill:#ffd5bd;stroke-width:6}
+.center:has(#add:is(:hover,:focus-visible):enabled) [data-marked] .base{stroke:#63edb3;stroke-width:6}
+@container (max-width:700px){
+ .toolbar button{padding-inline:6px}
+ .toolbar button.mover span,#undo span{display:none}
+ .toolbar button.mover svg{margin:0}
+}
+@container (min-width:700px){
+ .toolbar:has(#copy:not([hidden])) button.mover span{display:none}
+ .toolbar:has(#copy:not([hidden])) button.mover svg{margin:0}
+}
+@container (max-width:575px){
+ .toolbar #add,.toolbar #remove{padding-inline:5px}
+ .toolbar:has(#copy:not([hidden])) #clear span{display:none}
+ .toolbar:has(#copy:not([hidden])) #clear svg{margin:0}
+}
+#insertMenu{width:min(830px,94vw);max-height:95vh;border:3px solid #477380;padding:18px;border-radius:20px;color:#153847;background:var(--papel);box-shadow:0 12px 0 #071c2c77}
+#insertMenu::backdrop{background:#061c2bcc}
+#insertMenu h2{font-size:23px}
+#insertMenu p{font-size:15px;line-height:1.3;font-weight:600}
+#cancelAdd{float:right;margin-left:12px}
+#insertOptions{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:13px 0}
+#insertOptions button{position:relative;display:grid;justify-items:center;gap:3px;padding:6px 0;background:#edf5ed;font-size:15px}
+#insertOptions button:is(:hover,:focus-visible){background:#ffdf86;border-color:#087864;box-shadow:0 0 0 2px #087864}
+#insertOptions small{position:absolute;right:4px;top:4px;border-radius:5px;background:#153847;color:#ffdd8c;padding:1px 4px}
+#insertOptions svg{width:86%;height:clamp(42px,10vh,68px)}
+#insertHelp{background:#d3eee4;border-radius:9px;padding:9px}
+@media(max-height:610px){#insertMenu{padding:13px}#insertOptions{gap:7px;margin:10px 0}#insertOptions svg{height:49px}}
+@media(max-height:745px),(max-width:1240px){
+ body{grid-template-rows:50px minmax(0,1fr);font-size:15px}
+ header{padding-inline:10px;gap:9px}
+ header h1{font-size:20px}
+ #mission{width:268px}
+ main{padding:8px;gap:8px;grid-template-columns:20.5% minmax(0,1fr) 25%}
+ h2{font-size:17px}
+ .panel{padding:10px}
+ .palette{gap:7px}
+ .palette p,#help{font-size:13px;line-height:1.22}
+ #help{min-height:0;padding:7px}
+ #parts{gap:5px}
+ #parts svg{width:86%}
+ #parts button{font-size:12px}
+ .center{gap:7px}
+ .toolbar{font-size:13px;gap:5px}
+ .toolbar b{font-size:14px}
+ .toolbar button{padding:6px 8px}
+ .controls{gap:6px}
+ .controls button{font-size:14px;padding:6px 9px}
+ #play{min-width:94px}
+ #position{font-size:13px}
+ #log{font-size:14px;padding:5px 9px;min-height:44px}
+ aside{gap:6px}
+ .task,.power{gap:5px}
+ #title{font-size:18px}
+ #brief{font-size:14px}
+ #guide{font-size:13px;line-height:1.21;padding:6px}
+ #guideTitle{font-size:15px}
+ #howard{min-height:33px}
+ .task footer{gap:6px;font-size:13px}
+ .task footer button{padding:5px 8px}
+ .power{grid-template-columns:1fr minmax(40px,23%);align-items:center;column-gap:8px}
+ .power h2,#bank{grid-column:1/-1}
+ .power .metric{grid-column:1}
+ .power .bar{grid-column:2}
+ #bank{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .adjust{grid-template-columns:1fr 17px 1fr;gap:3px 2px;grid-template-rows:23px auto}
+ .adjust span{grid-row:1;grid-column:1/-1;padding-left:20px;font-size:13px;text-align:center}
+ .adjust svg{grid-column:1;grid-row:1;width:23px;height:21px}
+ .adjust button{font-size:18px;line-height:23px;min-height:26px}
+ .adjust strong{font-size:15px}
+ .power small{font-size:12px;grid-column:1/-1;text-align:center}
+ .metric{font-size:13px}
+ .bar{height:8px}
+ #storage{font-size:12px;line-height:15px}
+}
+@media(max-width:1140px){
+ header{font-size:13px;gap:7px}
+ header button{padding:7px}
+ header h1{font-size:17px}
+ #stars{font-size:14px}
+ #mission{width:245px}
+ main{gap:7px;padding:7px;grid-template-columns:20.5% minmax(0,1fr) 26%}
+ .panel{padding:8px}
+ #parts{gap:4px}
+ #parts button{font-size:11.5px}
+ .toolbar{font-size:12px;gap:4px}
+ .toolbar b{font-size:13px}
+ .toolbar button{padding:6px}
+ .controls{gap:5px}
+ .controls button{font-size:13px;padding:7px}
+ #play{min-width:82px}
+ #log{font-size:13px;min-height:42px}
+ #position{font-size:12.5px}
+ .adjust span{font-size:12px}
+ .adjust svg{width:20px}
+ .power small{font-size:11.5px}
+ #brief{font-size:13.5px}
+ #title{font-size:17px}
+ .eyebrow{font-size:11.5px}
+}
 </style></head>
 <body>
 <header>
-<button id="home">Taller</button>
-<h1>Laboratorio de máquinas</h1>
+<button id="home">Volver al laboratorio</button>
+<h1>Circuito de ratones</h1>
 <select id="mission" aria-label="Elige una misión"></select>
 <span id="stars"></span><button id="journey" title="La aventura de Santiago con Howard">Santiago · 0/12</button>
 <button id="photo">Foto al álbum</button>
 </header>
 <main>
 <section class="palette panel">
-<div><h2>Caja de piezas</h2><p>Toca una pieza para añadirla. Sigue la flecha verde.</p></div>
+<div><h2>Caja de piezas</h2><p>Toca una pieza para agregarla después de la amarilla.</p></div>
 <div id="parts"></div>
 <p id="help">El rayo indica cuánta energía cuesta la pieza por ratón.</p>
 </section>
 <section class="center">
-<div class="toolbar"><b id="selected"></b>
-<button id="earlier" aria-label="Mover un lugar antes">Antes</button>
-<button id="later" aria-label="Mover un lugar después">Después</button>
-<button id="remove">Quitar</button><button id="clear">Vaciar</button><button id="copy" hidden>Duplicar</button><button id="undo" aria-label="Deshacer edición">↶</button>
+<div class="toolbar"><b id="selected" aria-live="polite"></b>
+<button id="add" aria-haspopup="dialog" aria-controls="insertMenu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17M10 3V17"/></svg>Agregar pieza</button>
+<button id="remove"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17"/></svg>Quitar pieza</button>
+<button id="earlier" class="mover" title="Mover un lugar antes" aria-label="Mover un lugar antes"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4L3 10L9 16M3 10H17"/></svg><span>Antes</span></button>
+<button id="later" class="mover" title="Mover un lugar después" aria-label="Mover un lugar después"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4L17 10L11 16M3 10H17"/></svg><span>Después</span></button>
+<button id="clear" aria-label="Vaciar todo el circuito" title="Vaciar todo el circuito"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5H17M8 2H12M5 6L6 17H14L15 6M10 9V14"/></svg><span>Vaciar</span></button>
+<button id="copy" hidden>Duplicar</button><button id="undo" aria-label="Deshacer edición" title="Deshacer edición">↶<span> Deshacer</span></button>
 </div>
 <div id="board"></div>
 <div id="log" role="status"></div>
@@ -150,6 +261,11 @@ h1{font-size:24px}
 <div id="storage"></div>
 </aside>
 </main>
+<dialog id="insertMenu" aria-labelledby="insertTitle" aria-describedby="insertAfter">
+<button id="cancelAdd">Cancelar</button><h2 id="insertTitle"></h2><p id="insertAfter"></p>
+<div id="insertOptions"></div>
+<p id="insertHelp" role="status"></p>
+</dialog>
 <script>
 'use strict';
 // Reglas de las tarjetas 60/BD6000.STR a BD6009.STR. La energía es una escala propia del taller.
@@ -398,7 +514,7 @@ function tuerca(x,y,r){
  const dientes=Array.from({length:10},(_,i)=>`<rect x="-4" y="-25" width="8" height="11" rx="2" transform="rotate(${i*36})"/>`).join('');
  return `<g transform="translate(${x} ${y}) scale(${r/25})" fill="#f4b143" stroke="#123044" stroke-width="2">${dientes}<circle r="18"/><circle r="11" fill="#486f7f"/><circle r="4" fill="#ebedde"/>${[0,120,240].map(a=>`<path d="M0 -3V-10" stroke="#ffdd73" stroke-width="3" transform="rotate(${a})"/>`).join('')}</g>`;
 }
-function panorama(foto){
+function panorama(camino,foto){
  const casas=Array.from({length:13},(_,i)=>{
   const h=27+i*13%44;
   return `<g transform="translate(${i*63-12} ${143-h})" fill="${['#639ba6','#78b9b1','#6fb0bb'][i%3]}"><path d="M0 0H64V${h}H0ZM0 0l32 -16v16l32 -16V0"/><path d="M6 12H58M6 24H58" stroke="#aee0cf" stroke-width="7" stroke-dasharray="8 5"/></g>`;
@@ -422,25 +538,69 @@ function panorama(foto){
  <path d="M38 122H731" stroke="#dcfced" stroke-width="5"/>
  <g transform="translate(37 129)"><g id="rotor">${tuerca(0,0,34)}</g></g>
  <g transform="translate(731 129)"><g id="rotor2">${tuerca(0,0,34)}</g></g>
- <path d="M0 0H768V11H0Z" fill="#113646"/><path d="M0 11H768" stroke="#4f8894" stroke-width="3"/>
- <g stroke="#183a50" stroke-width="3"><path d="M326 0V111M443 0V111" stroke-width="11"/><path d="M319 11H451V24H319Z" fill="url(#caucho)"/>
- <rect x="302" y="105" width="166" height="15" fill="#e1914b" rx="6"/><path d="M309 110H462" stroke="#ffda80"/></g>
- <g id="unit">${foto?vistaPieza(foto[0]):''}</g><g id="effect"></g>
- <g transform="translate(70 21)"><rect width="166" height="64" rx="13" fill="#163748" stroke="#95d8cc" stroke-width="2"/>
- <circle cx="17" cy="17" r="6" fill="#69f4ae"/><text x="32" y="21" id="sceneNum" fill="#afe3d8" text-anchor="start" font-size="12">${foto?'MI INVENTO':''}</text>
- <text x="13" y="48" id="sceneName" fill="#fff2c8" font-size="22" text-anchor="start">${foto?foto.length+' piezas':''}</text></g>
- <g id="traveller" transform="translate(280 104) scale(1.18)">${mouse}</g>
+<path d="M0 0H768V26H0Z" fill="#102d42"/><path d="M0 26H768" stroke="#4f8894" stroke-width="3"/>
+ <circle cx="25" cy="13" r="6" fill="#69f4ae"/>
+ <text x="44" y="19" id="sceneNum" fill="#afe3d8" text-anchor="start" font-size="15">${foto?'MI INVENTO':''}</text>
+ <text x="384" y="20" id="sceneName" fill="#fff2c8" font-size="19">${foto?foto.length+' piezas':''}</text>
+ <text x="746" y="19" id="sceneMouse" text-anchor="end" fill="#ffce73" font-size="15"></text>
+ <clipPath id="marcoVia"><path d="M47 28H721V124H47Z"/></clipPath>
+ <g clip-path="url(#marcoVia)">
+ <g id="viaCircuito" transform="translate(0 0)">
+ ${pistaSuperior(camino)}
+ <g id="traveller" transform="translate(${tramoSuperior(camino.length).inicio} 104)">${mouse}</g>
+ <g id="effect"></g>
+ </g></g>
  <path d="M0 166H768" stroke="#457782" stroke-width="3"/>`;
 }
-function vistaPieza(k){
- return `<g transform="translate(384 68) scale(1.5)"><g id="movil"><g transform="translate(-36 -26)">${glyph(k)}</g></g></g>`;
+function tramoSuperior(n){
+ const paso=n>5?132:580/Math.max(3,n);
+ return {paso,inicio:94+Math.max(0,580-n*paso)/2,recorrido:Math.max(0,paso*n-580)}
+}
+function alturaVia(k,u){
+ const onda=Math.sin(Math.PI*u);
+ switch(k){
+  case 'subida':return 34*(u<.78?u/.78:(1-u)/.22);
+  case 'bajada':return 34*(u<.22?u/.22:(1-u)/.78);
+  case 'tobogan':return u<.2?215*u:43*(1+Math.cos(Math.PI*(u-.2)/.8))/2;
+  case 'feria':return onda*(32-15*Math.cos(4*Math.PI*u));
+  case 'curva':return 23*Math.sin(Math.PI*2*u)**2;
+  default:return 0
+ }
+}
+function pistaSuperior(camino){
+ if(!camino.length)return '<text x="384" y="77" font-size="21" fill="#14394a">Elige la primera pieza de la caja</text>';
+ const {inicio,paso}=tramoSuperior(camino.length);
+ return camino.map((k,i)=>{
+  const cx=inicio+(i+.5)*paso;
+  const rampa=alturaVia(k,.3)>0;
+  const pista=Array.from({length:33},(_,z)=>(z?'L':'M')+(paso*(z/32-.5)).toFixed(1)+' '+(118-alturaVia(k,z/32)).toFixed(1)).join('');
+  const apoyos=rampa?Array.from({length:7},(_,u)=>`<path d="M${paso*(u-3)/8} 119v-${alturaVia(k,(u+1)/8)}"/>`).join(''):'';
+  return `<g data-estacion="${i}" transform="translate(${cx} 0)">
+   <title>${i+1}. ${pieces[k][0]}</title>
+   <g stroke="#1c4651" stroke-width="4">${apoyos}</g>
+   <path d="${pista}" fill="none" stroke="#1c3d48" stroke-width="11"/>
+   <path d="${pista}" fill="none" stroke="${rampa?'#ff914c':'#ffd672'}" stroke-width="5"/>
+   <circle cy="42" cx="${13-paso/2}" r="12" fill="#14394a" stroke="#98cbc6" stroke-width="2"/>
+   <text y="47" x="${13-paso/2}" fill="#ffefc0" font-size="14">${i+1}</text>
+   <g transform="translate(0 ${rampa?49:64}) scale(${rampa?.76:1.18})">
+    <g id="piezaVia${i}"><g transform="translate(-36 -26)">${glyph(k)}</g></g>
+   </g>
+   <path id="luzVia${i}" d="M-26 119H26" stroke="#5dffb3" stroke-width="7" stroke-linecap="round" visibility="hidden"/>
+  </g>`;
+ }).join('')
 }
 function mostrarPieza(i){
  const k=d.path[i];
  $('sceneNum').textContent=k?'ESTACIÓN '+(i+1)+' DE '+d.path.length:'MESA DE PRUEBAS';
  $('sceneName').textContent=k?pieces[k][0]:'¡A construir!';
- $('unit').innerHTML=k?vistaPieza(k):`<g stroke="#154858" stroke-width="3" fill="#fbe5a5"><rect x="350" y="43" width="68" height="55" rx="12" stroke-dasharray="6 4"/><path d="M384 55L384 86M368 70L400 70" stroke="#154858" stroke-width="6" stroke-linecap="round" fill="none"/></g>`;
- $('traveller').setAttribute('transform','translate(280 104) scale(1.18)');
+ $('sceneMouse').textContent=attempt?'RATÓN '+Math.min(d.n,Math.floor(attempt.steps/d.path.length)+1)+' DE '+d.n:'';
+ if(!attempt&&d.path.length){
+  const {inicio,paso,recorrido}=tramoSuperior(d.path.length);
+  const posicion=Math.max(0,i-2);
+  const camara=Math.min(recorrido,posicion*paso);
+  $('viaCircuito').setAttribute('transform',`translate(${-camara} 0)`);
+  $('traveller').setAttribute('transform',`translate(${inicio+camara} 104)`);
+ }
 }
 function xy(i){
  const row=Math.floor(i/6);
@@ -450,7 +610,7 @@ function station(i,k,selected,next=false){
  const [x,y]=xy(i);
  if(!k)return `<g transform="translate(${x} ${y})"><rect class="slot" x="-51" y="-32" width="102" height="64" rx="13" stroke="${next?'#ffda6c':'#3d6376'}" stroke-width="${next?2.6:1.2}" stroke-dasharray="5 5" fill="${next?'#224d57':'#153449'}"/><text y="6" fill="${next?'#ffda6c':'#7699a9'}" font-size="17">${next?'+ '+(i+1):i+1}</text></g>`;
  const [label,price]=pieces[k],focus=i===selected;
- return `<g transform="translate(${x} ${y})" data-slot="${i}"><title>${i+1}. ${label} · ${price} de energía</title>
+ return `<g transform="translate(${x} ${y})" data-slot="${i}"${focus?' data-marked=""':''}><title>${i+1}. ${label} · ${price} de energía</title>
  <rect x="-53" y="-30" width="106" height="68" rx="12" fill="#061e30"/>
  <rect class="base" x="-53" y="-34" width="106" height="68" rx="12" fill="${focus?'#ffdf86':'#e2f2e8'}" stroke="${focus?'#ffae3e':'#83c4bf'}" stroke-width="3"/>
  <path d="M-41 -31H41" fill="none" stroke="#fff9da" stroke-width="3" stroke-linecap="round"/>
@@ -468,13 +628,13 @@ function drawing(d,selected=-1){
  const stations=Array.from({length:24},(_,i)=>station(i,d.path[i],selected,i===d.path.length&&selected===i-1)).join('');
  const rails=Array.from({length:23},(_,i)=>rail(i,i+1<d.path.length)).join('');
  const foto=selected<0&&d.path.length;
- const escena=panorama(foto?d.path:null);
+ const escena=panorama(d.path,foto);
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 504" font-family="Segoe UI,sans-serif" font-weight="700" text-anchor="middle">
  <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18V0H18" stroke="#274758" stroke-width="1" fill="none"/></pattern></defs>
  <path fill="#0e2c41" d="M0 0H768V504H0z"/><path fill="url(#grid)" d="M0 0H768V504H0z"/>
  ${escena}${rails}${stations}
  <g pointer-events="none"><rect id="active" width="114" height="74" rx="15" x="-57" y="-37" stroke="#6effbd" fill="none" stroke-width="5" visibility="hidden"/>
- <g id="larry" visibility="hidden">${mouse}</g></g></svg>`;
+ </g></svg>`;
 }
 // La guía propone una ruta. La victoria siempre depende de review, que acepta otras soluciones.
 const rutasCortas=[
@@ -515,7 +675,7 @@ function guiaAccion(id,d,sel,r,corriendo){
  const n=d.path.length,gasto=cost(d),tope=d.b*30;
  const indicar=(selector,titulo,texto)=>({selector,titulo,texto});
  const sumar=(k,delta,titulo,texto)=>indicar(`[data-adjust="${k}"][data-delta="${delta}"]`,titulo,texto);
- const quitar=i=>sel===i?indicar('#remove','Pulsa Quitar','Retira '+pieces[d.path[i]][0]+' de la casilla '+(i+1)+'. Puedes deshacerlo.'):indicar(`[data-slot="${i}"]`,'Toca la casilla '+(i+1),'Marca '+pieces[d.path[i]][0]+' para quitarla o moverla.');
+ const quitar=i=>sel===i?indicar('#remove','Pulsa Quitar pieza','Retira '+pieces[d.path[i]][0]+' de la casilla '+(i+1)+'. Puedes deshacerlo.'):indicar(`[data-slot="${i}"]`,'Toca la casilla '+(i+1),'Marca '+pieces[d.path[i]][0]+' para quitarla o moverla.');
  if(corriendo)return indicar('#play','El ratón avanza','Pulsa Pausar para ver una estación con calma.');
  if(r&&!r.finished)return indicar('#play','Pulsa Seguir','O pulsa Paso a paso para avanzar una estación.');
  if(r&&!r.error&&id!==-1)return indicar('#next','¡Lo lograste!','Pasa al siguiente reto o elige otra misión arriba.');
@@ -593,7 +753,7 @@ function metrics(){
   $(bar).style.width=(used?Math.min(100,100*used/Math.max(total,1)):0)+'%';
  }
  const done=attempt?.steps||0, size=d.path.length;
- $('position').textContent=done?`Ratón ${Math.ceil(done/size)} de ${d.n} · Paso ${(done-1)%size+1} de ${size}`:`${d.n} ${d.n===1?'ratón':'ratones'} · ${size} de 24 piezas`;
+ $('position').textContent=done?`Ratón ${Math.ceil(done/size)} de ${d.n} · ${(done-1)%size+1} de ${size} listos`:`${d.n} ${d.n===1?'ratón':'ratones'} · ${size} de 24 piezas`;
 }
 function controls(){
  const lock=!!attempt&&!attempt.finished;
@@ -605,6 +765,7 @@ function controls(){
  $('copy').disabled=lock||d.path.length===0||d.path.length>12;
  $('earlier').disabled=lock||selected<=0;
  $('later').disabled=lock||selected<0||selected>=d.path.length-1;
+ $('add').disabled=lock||d.path.length>=24;
  $('remove').disabled=$('clear').disabled=lock||!d.path.length;
  $('undo').disabled=lock||!undo.length;
  for(const b of document.querySelectorAll('[data-part]'))b.disabled=lock||d.path.length>=24;
@@ -618,7 +779,10 @@ function controls(){
 }
 function redraw(){
  $('board').innerHTML=drawing(d,selected);mostrarPieza(selected);
- $('selected').textContent=selected<0?'Sin piezas':(selected+1)+'. '+pieces[d.path[selected]][0];
+ const marca=selected<0?'Sin piezas':(selected+1)+' · '+pieces[d.path[selected]][0];
+ $('selected').textContent=marca;
+ $('add').title=d.path.length>=24?'El plano ya tiene 24 piezas':'Agregar en la casilla '+(selected+2);
+ $('remove').title=selected<0?'Selecciona una pieza':'Quitar '+marca;
  controls();
 }
 function stop(){
@@ -643,20 +807,21 @@ function choose(i){
  
  $('hint').textContent='Dame una pista';
  redraw();persist();
- log(d.path.length?'La pieza amarilla es la seleccionada. Las nuevas irán justo después. Puedes arrastrarlas para cambiar el orden.':'Empieza en la casilla 1. Cada pieza que elijas se coloca en la siguiente casilla.');
+ log(d.path.length?'Toca una pieza del plano. Puedes quitarla, moverla o agregar otra justo después.':'Empieza en la casilla 1. Cada pieza que elijas se coloca en la siguiente casilla.');
 }
 function edit(change){
  if(attempt&&!attempt.finished)return;
  stop();
  undo.push({d,selected});
  if(undo.length>40)undo.shift();
- const antes=d;
+ const antes=d,anterior=selected;
  d={...d,path:[...d.path]};
  change();if(selected<0||selected>=d.path.length)selected=d.path.length-1;
  redraw();persist();
  const cambio=d.path.length-antes.path.length;
+ if(cambio===1)parent.efecto?.(d.path[selected]);
  const aviso=problem(d)||(cost(d)>d.b*30?'Falta energía. La máquina necesita '+cost(d)+' y tienes '+d.b*30+'.':'');
- const efecto=cambio===1?'Añadiste '+pieces[d.path[selected]][0]+'. ':cambio>1?'Copiaste '+cambio+' piezas. ':cambio<0?'Quitaste '+(-cambio)+(cambio===-1?' pieza. ':' piezas. '):antes.b!==d.b?'Ahora tienes '+d.b*30+' de energía. ':antes.m!==d.m?'Los motores mueven hasta '+d.m*8+' piezas. ':antes.n!==d.n?'Ahora viajan '+d.n+' ratones. ':'Cambiaste el orden. ';
+ const efecto=cambio===1?'Agregaste '+pieces[d.path[selected]][0]+' en la casilla '+(selected+1)+'. ':cambio>1?'Copiaste '+cambio+' piezas. ':cambio===-1?'Quitaste '+pieces[antes.path[anterior]][0]+' de la casilla '+(anterior+1)+'. ':cambio<0?'Quitaste '+(-cambio)+' piezas. ':antes.b!==d.b?'Ahora tienes '+d.b*30+' de energía. ':antes.m!==d.m?'Los motores mueven hasta '+d.m*8+' piezas. ':antes.n!==d.n?'Ahora viajan '+d.n+' ratones. ':'Cambiaste el orden. ';
  log(efecto+(aviso||'Tu pista gasta '+cost(d)+' de '+d.b*30+' de energía.'),aviso?'bad':'');
 }
 
@@ -675,48 +840,61 @@ const efectos={
  tunel:'<path d="M0 -12Q-26 -43 -30 -17Q-32 0 0 21Q32 0 30 -17Q26 -43 0 -12Z" fill="#ff8892" stroke="#a94155" stroke-width="3"/>'
 };
 function animatePiece(i,t){
- const k=d.path[i],[x,y]=xy(i),[ax,ay]=i?xy(i-1):[x-25,y];
- const a=Math.min(t*2.5,1),arc=Math.sin(Math.PI*t),dir=Math.floor(i/6)%2?-1:1;
- const giro=Math.sin(t*Math.PI*2),salto=4*t*(1-t);
- let dx=13*giro,dy=-4*Math.abs(giro),s=1,angle=0,spin=0,shift=0,compress=1;
- switch(k){
- case 'muelle':dy=-56*salto;compress=1-.38*Math.sin(Math.PI*2*t);break;
- case 'canon':dy=-54*salto;angle=-33*giro;spin=-17*arc;break;
- case 'helio':dy=-40*arc;shift=-13*arc;break;
- case 'tubo':case 'ascensor':dy=-46*arc;shift=-15*arc;break;
- case 'subida':case 'bajada':case 'tobogan':dy=-24*arc;angle=(k==='subida'?-18:18)*giro;dx=24*giro;break;
- case 'portal':case 'tunel':s=1-.91*arc;spin=k==='portal'?360*t:0;break;
- case 'curva':case 'feria':angle=22*giro;dx=26*giro;dy=-38*arc;break;
- case 'cinta':case 'enlace':dx=21*giro;break;
- case 'corte':spin=16*Math.sin(t*4*Math.PI);break;
- case 'espera':dx=4*Math.sin(t*6*Math.PI);break;
+ const k=d.path[i],[x,y]=xy(i);
+ const {inicio,paso,recorrido}=tramoSuperior(d.path.length);
+ const arco=Math.sin(Math.PI*t),giro=Math.sin(2*Math.PI*t);
+ const reducir=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ let u=t,alto=0,angulo=0,tamano=1,spin=0,shift=0,compress=1;
+ if(!reducir)switch(k){
+  case 'muelle':alto=43*arco;compress=1-.4*giro;break;
+  case 'canon':alto=45*4*t*(1-t);angulo=-30*giro;spin=-12*arco;break;
+  case 'helio':alto=25*arco;shift=-7*arco;break;
+  case 'tubo':case 'ascensor':alto=38*arco;shift=-11*arco;break;
+  case 'portal':case 'tunel':tamano=1-(k==='portal'?.94:.54)*arco;spin=k==='portal'?360*t:0;break;
+  case 'corte':spin=16*Math.sin(t*4*Math.PI);break;
+  case 'espera':u=t+.145*giro;break;
+  default:alto=3*Math.abs(Math.sin(4*Math.PI*t));
+ }
+ const pendiente=alturaVia(k,u);
+ if(pendiente>0){
+  alto=pendiente;
+  if(!reducir)angulo=Math.atan2(alturaVia(k,Math.max(0,u-.01))-alturaVia(k,Math.min(1,u+.01)),paso*.02)*34*arco
  }
  const fx=$('effect');
- if(fx.dataset.index!==String(i)){
-  fx.dataset.index=String(i);
-  mostrarPieza(i);
+ if(fx.dataset.index!==String(attempt.steps)){
+  if(fx.dataset.index!=null){
+   const anterior=Number(fx.dataset.index)%d.path.length;
+   $('luzVia'+anterior).setAttribute('visibility','hidden');
+   $('piezaVia'+anterior).setAttribute('transform','');
+  }
+  fx.dataset.index=String(attempt.steps);parent.efecto?.(k);mostrarPieza(i);
   fx.innerHTML=efectos[k]||'<path d="M-48 -13H-76M-43 1H-66M-39 11H-56" stroke="#ffefb5" stroke-linecap="round" stroke-width="4"/>';
   $('active').setAttribute('transform',`translate(${x} ${y})`);
   $('active').setAttribute('visibility','visible');
-  $('larry').setAttribute('visibility','visible');
+  $('luzVia'+i).setAttribute('visibility','visible')
  }
- const mouseX=280+arc*95+dx*.52,mouseY=103+dy;
- $('traveller').setAttribute('transform',`translate(${mouseX} ${mouseY}) rotate(${angle}) scale(${1.25*s})`);
- $('movil').setAttribute('transform',`translate(0 ${shift}) rotate(${spin}) scale(1 ${compress})`);
+ // El ratón se mueve de izquierda a derecha. La cámara compensa la longitud
+ // que excede la ventana sin cortar el inicio ni la llegada de cada viaje.
+ const distancia=i+u,mouseX=inicio+paso*distancia,mouseY=104-alto;
+ const camara=recorrido*distancia/d.path.length;
+ $('viaCircuito').setAttribute('transform',`translate(${-camara} 0)`);
+ $('traveller').setAttribute('transform',`translate(${mouseX} ${mouseY}) rotate(${angulo}) scale(${tamano})`);
+ $('piezaVia'+i).setAttribute('transform',`translate(0 ${shift}) rotate(${spin}) scale(1 ${compress})`);
  $('rotor').setAttribute('transform',`rotate(${180*t})`);
  $('rotor2').setAttribute('transform',`rotate(${180*t})`);
  $('treads').setAttribute('stroke-dashoffset',-60*t);
- $('larry').setAttribute('transform',`translate(${ax+(x-ax)*a} ${ay+(y-ay)*a-32-5*Math.sin(Math.PI*a)}) scale(${dir*.47} .47)`);
- fx.setAttribute('transform',`translate(${k==='espera'?299:mouseX} ${k==='espera'?96:mouseY})`);
- fx.setAttribute('opacity',arc);
+ fx.setAttribute('transform',`translate(${mouseX} ${mouseY}) scale(.78)`);
+ fx.setAttribute('opacity',reducir?0:arco);
 }
 function finishStep(){
  advance(attempt);
  const r=attempt;
  if(r.finished){
   active=false;
-  if(r.error)log(r.error,'bad');
+  if(r.error){parent.efecto?.('error');log(r.error,'bad')}
   else{
+   parent.saveSession?.('invento.maquinas.v1',{...r.d,path:[...r.d.path],id});
+   parent.efecto?.('logro');
    if(stage(id)){
     const s=stage(id);
     if(!journey.done.includes(s.code)){
@@ -743,7 +921,7 @@ function tick(now){
  if(!active)return;
  if(stamp!==null&&now-stamp<15){frame=requestAnimationFrame(tick);return}
  elapsed+=stamp===null?0:Math.min(80,now-stamp);stamp=now;
- const t=Math.min(1,elapsed/535);
+ const t=Math.min(1,elapsed/650);
  const i=attempt.steps%d.path.length;
  if(attempt.spent+pieces[d.path[i]][1]>30*d.b){finishStep();return}
  animatePiece(i,t);
@@ -769,7 +947,7 @@ function play(single){
   if(attempt.spent+pieces[d.path[i]][1]<=30*d.b)animatePiece(i,1);
   finishStep();
  }else{
-  active=true;stamp=null;log('Sigue las flechas. La luz verde marca la estación activa.');
+  active=true;stamp=null;log('Sigue al ratón en la pista de arriba. El borde verde marca la pieza que está usando.');
   frame=requestAnimationFrame(tick);
  }
  controls();
@@ -788,11 +966,28 @@ function ayudaHoward(){
  if(aviso)return ['mq-orden',$('guideTitle').textContent+'. '+$('guideNote').textContent];
  return ['mq-pasos','La primera estación es '+pieces[d.path[0]][0]+'.'];
 }
+function insertar(k){
+ if(d.path.length<24)edit(()=>d.path.splice(++selected,0,k));
+}
 function bind(){
+ const menu=$('insertMenu');
+ $('add').onclick=()=>{
+  $('insertTitle').textContent='Elige una pieza para la casilla '+(selected+2);
+  $('insertAfter').textContent=selected<0?'Aquí comienza tu circuito.':'Va después de '+pieces[d.path[selected]][0]+' ('+(selected+1)+').'+(selected<d.path.length-1?' Las siguientes se mueven un lugar.':'');
+  $('insertHelp').textContent='El rayo indica la energía que usa cada pieza por ratón.';
+  menu.showModal();
+ };
+ $('cancelAdd').onclick=()=>menu.close();
+ $('insertOptions').innerHTML=Object.entries(pieces).map(([k,[name,price]])=>`<button data-insert="${k}" aria-label="${name}, energía ${price}">${miniature(k)}${name}<small>ϟ ${price}</small></button>`).join('');
+ for(const b of document.querySelectorAll('[data-insert]')){
+  const k=b.dataset.insert,[name,price,desc]=pieces[k];
+  b.onmouseenter=b.onfocus=()=>{$('insertHelp').textContent=name+' · '+desc+' Energía por ratón · '+price;};
+  b.onclick=()=>{menu.close();insertar(k)};
+ }
  $('parts').innerHTML=Object.entries(pieces).map(([k,[name,price,desc]])=>`<button data-part="${k}" title="${name}. ${desc}" aria-label="${name}, coste ${price}">${miniature(k)}${name}<small>${price}</small></button>`).join('');
  for(const b of document.querySelectorAll('[data-part]')){
   const k=b.dataset.part;
-  b.onclick=()=>edit(()=>d.path.splice(++selected,0,k));
+  b.onclick=()=>insertar(k);
   b.onmouseenter=b.onfocus=()=>{$('help').textContent=pieces[k][2]+' Gasta '+pieces[k][1]+'.'};
  }
  $('bank').innerHTML=Object.entries({b:'Baterías',m:'Motores',n:'Ratones'}).map(([k,name])=>`<div class="adjust">${miniature(k)}<span>${name}</span><button data-adjust="${k}" data-delta="-1" aria-label="Restar ${name}">−</button><strong id="num${k}"></strong><button data-adjust="${k}" data-delta="1" aria-label="Sumar ${name}">+</button></div>`).join('');
@@ -802,8 +997,9 @@ function bind(){
   if(attempt&&!attempt.finished||e.button!==0)return;
   const target=e.target.closest('[data-slot]');
   if(!target)return;
-  stop();selected=Number(target.dataset.slot);drag=e.pointerId;
+  stop();selected=Number(target.dataset.slot);parent.efecto?.(d.path[selected]);drag=e.pointerId;
   board.setPointerCapture(drag);redraw();
+  log('Casilla '+(selected+1)+' · '+pieces[d.path[selected]][0]+'. Quitar pieza borra esta. Agregar pieza coloca otra justo después.');
  };
  const under=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');
  board.onpointermove=e=>{
@@ -853,10 +1049,11 @@ function bind(){
  $('photo').onclick=()=>{
   if(!d.path.length){log('Añade piezas antes de guardar una foto.');return}
   if(active)pause();
-  const ok=typeof parent.photo==='function'&&parent.photo('Máquinas · '+missionText(id)[0],drawing(d));
+  const ok=typeof parent.photo==='function'&&parent.photo('Circuito de ratones · '+missionText(id)[0],drawing(d));
   log(ok?'Foto guardada en el álbum.':'No se pudo guardar la foto. Revisa el espacio del álbum.',ok?'good':'bad');
  };
  document.addEventListener('keydown',e=>{
+  if($('insertMenu').open)return;
   if(e.key==='Escape')$('home').click();
   if((attempt&&!attempt.finished)||e.target.tagName==='SELECT'||!d.path.length)return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
@@ -867,7 +1064,7 @@ function bind(){
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pause()});
  function resize(){
-  const z=Math.min(1,innerWidth/1140,innerHeight/650);
+  const z=Math.min(1,innerWidth/1024,innerHeight/560);
   document.body.style.zoom=z;
   document.body.style.height=innerHeight/z+'px';
  }

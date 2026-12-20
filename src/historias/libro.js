@@ -66,12 +66,11 @@ function dialogoLibro(i,n){
  const actor=dialogosLibro(i)[n];
  if(!actor)return;
  const [nombre,texto]=actor;
- const pista=i===0&&dialogosLibro(i).findIndex(t=>t[0]===nombre)===n?nombresVoz[nombre]:'';
  elem('dialogoLibro').innerHTML=`<div class="invitado" data-personaje="${nombre}">${parent.retratoInvitado(nombre)}</div><div><b>${nombre}${nombre==='Vanessa'?' · Mamá de Santiago':nombre==='Alí'?' · Papá de Santiago':''}</b>
- <p>${esc(texto)}</p><div class="linea">${pista?`<button onclick="parent.pistaHoward('${pista}')">▷ Escuchar</button>`:''}
+ <p>${esc(texto)}</p><div class="linea"><button onclick="parent.narrarDialogo(...dialogosLibro(${i})[${n}])">▷ Escuchar</button>
  ${n?`<button onclick="dialogoLibro(${i},${n-1})">←</button>`:''}
  ${n+1<dialogosLibro(i).length?`<button onclick="dialogoLibro(${i},${n+1})">Siguiente →</button>`:'<small>Fin de la escena</small>'}</div></div>`;
- parent.callar();if(pista)parent.pistaHoward(pista)
+ parent.narrarDialogo(nombre,texto)
 }
 function siguienteJuego(id){
  const g=bancoDe(id);
@@ -88,7 +87,7 @@ function capituloVista(i=Math.min(11,resumenLibro().capitulos)){
  pagina(`<div class="portadaLibro">
  <section class="historiaVisual">${paisaje(historia,i,partida.decisiones)}<div class="conversacion" id="dialogoLibro"></div><p class="textoEscena">${esc(c.planos[0][1])}</p></section>
  <section class="papel"><span class="etiqueta">Capítulo ${i+1} de 12　·　${esc(perfilLibro.titulo)}</span><h1>${esc(c.titulo)}</h1>
- <p>${esc(c.apertura)}</p><button onclick="parent.pistaHoward('${historia}-${i+1}')">▷ Pista de Howard</button>
+ <p>${esc(c.apertura)}</p><button onclick="parent.narrarDialogo('Howard',capitulosLibro[${i}].apertura)">▷ Oír a Howard</button> <button onclick="parent.pistaHoward('${historia}-${i+1}')">▷ Pista de Howard</button>
  <div class="corte"></div><p><b>Tu misión</b>　${esc(c.objetivo)}</p>
  ${pasos?`<div class="tareas">${pasos}</div>`:''}
  ${i===11?'<button class="noche" onclick="irObra()">Ensayar mi obra →</button>':''}
@@ -96,6 +95,14 @@ function capituloVista(i=Math.min(11,resumenLibro().capitulos)){
  <div id="respuestaLibro"></div></section></div>
  <div class="capitulos">Capítulos ${capitulosLibro.map((c,j)=>`<button title="${esc(c.titulo)}" class="${i===j?'actual':''} ${partida.decisiones[c.id]?'hecho':''}" onclick="capituloVista(${j})" ${j>r.capitulos?'disabled':''}>${j+1}</button>`).join('')}</div>`);
  dialogoLibro(i,0)
+}
+function escucharDecision(cap,id){
+ const op=libro.elecciones[cap].opciones.find(o=>o.id===id);
+ parent.narrarDialogo(op.voz,op.replica)
+}
+function escucharPostal(id){
+ const s=libro.series.find(x=>x.id===id);
+ parent.narrarDialogo(s.voz,s.parlamento)
 }
 function decidir(i,id){
  const c=capitulosLibro[i],q=libro.elecciones[c.id],op=q.opciones.find(o=>o.id===id),r=resumenLibro();
@@ -106,13 +113,14 @@ function decidir(i,id){
  if(cambio)partida.version=(partida.version||0)+1;
  guardarHistoria();parent.callar();
  for(const b of document.querySelectorAll('[data-eleccion]'))b.classList.toggle('hecho',b.dataset.eleccion===id);
- elem('respuestaLibro').innerHTML=`<div class="franja"><b>${esc(op.voz)}</b>　${esc(op.replica)}<p>${esc(op.efecto)}</p><button class="primario" id="avanzarHistoria" onclick="${i===11?'irObra()':'capituloVista('+(i+1)+')'}">${i===11?'Ver mi obra':'Capítulo '+(i+2)} →</button></div>`;
+ elem('respuestaLibro').innerHTML=`<div class="franja"><b>${esc(op.voz)}</b>　${esc(op.replica)} <button onclick="escucharDecision('${c.id}','${id}')">▷ Escuchar</button><p>${esc(op.efecto)}</p><button class="primario" id="avanzarHistoria" onclick="${i===11?'irObra()':'capituloVista('+(i+1)+')'}">${i===11?'Ver mi obra':'Capítulo '+(i+2)} →</button></div>`;
+ parent.narrarDialogo(op.voz,op.replica);
  elem('respuestaLibro').scrollIntoView({block:'nearest'});
  if(cambio)confetiLibro()
 }
 function mapaLibro(area=''){
  const r=resumenLibro();
- pagina(`<article class="papel"><div class="renglon"><h2>Elige un juego</h2><button class="noche" onclick="capituloVista()">Volver al relato →</button></div>
+ pagina(`<article class="papel"><div class="renglon"><h2>Elige un juego</h2><button class="noche" onclick="capituloVista()">Volver a mi misión</button></div>
  <p>Cada juego tiene 20 retos. Completa los cinco de una fila para recibir una postal. Los primeros cinco aciertos diferentes de un juego te dan una pieza.</p>
  <div class="linea"><button onclick="mapaLibro()">Todos</button>${perfilLibro.estaciones.map(e=>`<button class="${e.id===area?'primario':''}" onclick="mapaLibro('${e.id}')">${e.sitio} · ${e.disciplina}</button>`).join('')}</div>
  <div class="listaJuegos">${bancosLibro.filter(g=>!area||g.id[0]===area).map(g=>`<button data-juego="${g.id}" onclick="listaRetos('${g.id}')"><small>${estacionDe(g.id).disciplina}　·　${g.id}</small><strong>${esc(g.nombre)}</strong><progress max="20" value="${r.conteo[g.id]}"></progress> ${r.conteo[g.id]} de 20</button>`).join('')}</div></article>`)
@@ -126,7 +134,7 @@ function logrosVista(filtro='todos'){
  const r=resumenLibro();
  pagina(`<article class="papel"><h2>Mi colección · ${r.puntos} puntos</h2><p>${r.retos}/400 retos　·　${r.series.length}/80 postales　·　${r.piezas.length}/20 piezas　·　${r.logros.length}/30 insignias</p>
  <div class="linea">${['todos','ganados','pendientes'].map(f=>`<button class="${filtro===f?'primario':''}" onclick="logrosVista('${f}')">${f}</button>`).join('')}</div>
- <details><summary>Mis postales y piezas</summary>${r.piezas.map(id=>`<p>★ ${esc(bancoDe(id).pieza)}</p>`).join('')}${libro.series.filter(s=>r.series.includes(s.id)).map(s=>`<p><b>${s.id} · ${esc(s.voz)}</b> ${esc(s.parlamento)}</p>`).join('')}</details>
+ <details><summary>Mis postales y piezas</summary>${r.piezas.map(id=>`<p>★ ${esc(bancoDe(id).pieza)}</p>`).join('')}${libro.series.filter(s=>r.series.includes(s.id)).map(s=>`<p><b>${s.id} · ${esc(s.voz)}</b> ${esc(s.parlamento)} <button onclick="escucharPostal('${s.id}')">▷ Escuchar</button></p>`).join('')}</details>
  <div class="listaJuegos">${libro.logros.filter(x=>x.mision===historia&&(filtro==='todos'||r.logros.includes(x.id)===(filtro==='ganados'))).map(x=>`<div class="notaLibro ${r.logros.includes(x.id)?'hecho':''}"><h3>${r.logros.includes(x.id)?'✓ ':''}${esc(x.nombre)}</h3>${esc(x.requisito)}</div>`).join('')}</div></article>`)
 }
 window.addEventListener('pagehide',pararLibro);

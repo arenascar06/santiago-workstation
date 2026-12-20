@@ -1,6 +1,7 @@
 async function pruebaHistorias(browser,dir){
  const assert=require('node:assert/strict'),{join}=require('node:path'),{pathToFileURL}=require('node:url');
  const c=await browser.newContext({offline:true,viewport:{width:1366,height:768}}),p=await c.newPage(),err=[];
+ await c.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
  p.on('pageerror',e=>err.push(e.message));
  p.on('request',r=>{if(/^https?:/.test(r.url()))err.push('Conexión externa')});
  const foto=n=>p.screenshot({path:join(dir,n+'.png')});
@@ -17,7 +18,17 @@ async function pruebaHistorias(browser,dir){
    await foto('salto-'+orden[0]);await p.waitForFunction(()=>!camino);
    assert(await p.evaluate(()=>!aireLab&&motorSaltos.suelo()===0&&!$('santiago').style.bottom))
   }
-  await abrir('tren');await click('[data-eleccion="TR01-A"]');await click('#avanzarHistoria');
+  await abrir('tren');
+  for(const [i,nombre] of ['Vanessa','Germán','Carlos','Vanessa'].entries()){
+   if(i)
+    await click('#dialogoLibro button:has-text("Siguiente")');
+   const frase=await f.locator('#dialogoLibro p').innerText();
+   await p.waitForFunction(([actor,texto])=>identidadVoz===actor&&!grabacion.paused&&
+    grabacion.currentTime>0&&grabacion.src.endsWith(vocesGuion.get(actor+'|'+texto)),[nombre,frase]);
+  }
+  await click('[data-eleccion="TR01-A"]');
+  await p.waitForFunction(()=>identidadVoz==='Carlos'&&grabacion.currentTime>0&&grabacion.src.endsWith(pistasHoward['carlos-voz-tr01-a'][1]));
+  await click('#avanzarHistoria');
   await click('[data-banco=R01]');await click('#pistaReto');await click('#muestraReto');await click('#muestraReto');
   assert.equal(await w().evaluate(()=>resumenLibro().puntos),0);
   await w().evaluate(()=>{jugarReto('R01-04');poner({fila:'XXXXX'});pedirPista()});
@@ -30,7 +41,9 @@ async function pruebaHistorias(browser,dir){
   await w().evaluate(()=>{jugarReto('L01-12');poner({grupos:[]})});
   await volver();await abrir('tinta');await click('[data-eleccion="CI01-A"]');await click('#avanzarHistoria');
   await click('[data-banco=D01]');await foto('dibujo');
-  await w().evaluate(()=>{pedirPista();for(let i=1;i<=5;i++){jugarReto('D01-0'+i);poner(actualLibro.solucion)}jugarReto('A01-01');poner(actualLibro.solucion);capituloVista()});
+  await w().evaluate(()=>{pedirPista();for(let i=1;i<=5;i++){jugarReto('D01-0'+i);poner(actualLibro.solucion)}});
+  await p.waitForFunction(()=>grabacion.currentTime>0&&!grabacion.paused&&grabacion.src.endsWith(pistasHoward['ali-voz-postal-d01-s1'][1]));
+  await w().evaluate(()=>{jugarReto('A01-01');poner(actualLibro.solucion);capituloVista()});
   await click('[data-eleccion="CI02-B"]');
   assert.deepEqual(await cifras(),[2,6,85,4]);
   await volver();await abrir('tren');assert.deepEqual(await w().evaluate(()=>juegoActual()),{grupos:[]});

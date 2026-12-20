@@ -5,8 +5,11 @@ async function probar(browser,dir){
  const foto=k=>p.screenshot({path:join(dir,k+'.png')});
  try{
  await p.goto(pathToFileURL(join(__dirname,'../dist','El taller de los inventos de Santiago.html')).href);
+ await p.waitForFunction(()=>!$('intro').hidden&&media.currentTime>0);
+ await p.click('#skip');
+ assert(await p.evaluate(()=>$('intro').hidden&&!lab.inert&&taller.hidden));
  await p.waitForSelector('[data-puerta="4"]');await p.waitForSelector('#disco svg[data-icono="guardar"]');
- assert.equal(await p.locator('.cabecera button:has(svg[data-icono])').count(),5);
+ assert.equal(await p.locator('.cabecera button:has(svg[data-icono])').count(),6);
  await foto('laboratorio');
  assert.equal(await p.locator('.cabecera small').textContent(),'El taller de los inventos');
  assert.equal(await p.locator('.cabecera strong').textContent(),'Laboratorio de Santiago');
@@ -40,27 +43,34 @@ async function probar(browser,dir){
   return {claves,duraciones}
  });
  assert.deepEqual(voces.claves,Object.keys(catalogo));
- assert(voces.claves.length>=65&&voces.duraciones.every(d=>d>.8&&d<30));
+ assert(voces.claves.length>=65&&voces.duraciones.every((d,i)=>d>(voces.claves[i].includes('-voz-')?.25:.8)&&d<30));
  await p.evaluate(()=>pistaHoward('ap-pila'));
  await p.waitForFunction(()=>grabacion.currentTime>.1);
  assert(await p.evaluate(()=>grabacion.src.endsWith(pistasHoward['ap-pila'][1])));
- console.log('Pistas de Howard comprobadas sin conexión',voces.claves.length);
+ console.log('Voces y pistas comprobadas sin conexión',voces.claves.length);
  await p.click('#guia');await p.waitForFunction(()=>grabacion.currentTime>.1);
  await p.click('#charla');
  assert(await p.evaluate(()=>pistaHoward('mq-meta')===pistasHoward['mq-meta'][0]&&grabacion.paused));
  await p.keyboard.press('ArrowLeft');await p.waitForFunction(()=>!camino&&seleccion===1);
  await p.keyboard.press('Space');await p.waitForFunction(()=>motorSaltos.suelo()<0);await p.waitForFunction(()=>!camino);
- await p.click('#casos');await p.locator('.paso').first().click();await foto('misterio');
- await p.keyboard.down('ArrowRight');await p.keyboard.press('Space');await p.waitForFunction(()=>motorSaltos.pos_x()>235);await p.keyboard.up('ArrowRight');
- await p.waitForFunction(()=>registro.pistas[0].includes(0));
- await p.evaluate(()=>{
-  detenerSaltos();
-  for(let j=2;j<=5;j++){
-   const meta=(plataformas[j][0]+plataformas[j][1])/2;
-   for(let z=0;z<140;z++)motorSaltos.paso(Math.abs(motorSaltos.pos_x()-meta)<1.5?0:Math.sign(meta-motorSaltos.pos_x()),z===0?1:0);
-   ultimaVez=100;ciclo2(120);detenerSaltos()
-  }
- });
+ await p.click('#efectos');
+ assert(await p.evaluate(()=>!efectosActivos&&!readSession('efectos.v1',true)));
+ await p.click('#efectos');
+ await p.click('#casos');await p.locator('.listaCasos .paso').first().click();
+ assert.equal(await p.locator('[data-operar]').count(),0);
+ await p.click('#fabricar');
+ const maquina=p.frameLocator('#game');
+ for(let i=0;i<2;i++)await maquina.locator('[data-part="cinta"]').click();
+ for(let i=0;i<25;i++)await maquina.locator('#step').click();
+ assert(await p.evaluate(()=>readSession('invento.maquinas.v1',{}).path.length===5&&clipsJuego.has('cinta')&&clipsJuego.has('ducha')));
+ await maquina.locator('#home').click();
+ assert.match(await p.locator('#contadorCasos').textContent(),/Retomar caso 1/);
+ await p.click('#casos');await foto('misterio');
+ for(const [n,orden] of ['00','0001','001'].entries()){
+  for(const k of orden)await p.click('[data-operar="'+k+'"]');
+  assert(await p.evaluate(n=>registro.pistas[0].includes(n),n));
+  if(n<2)await p.click('#instrumento .encender');
+ }
  await p.waitForSelector('#diario[open] [data-tecla]');await foto('panel');
  for(const k of [0,1,2])await p.click('[data-tecla="'+k+'"]');
  assert.equal(await p.locator('#secuencia .incorrecta').count(),1);
@@ -77,6 +87,7 @@ async function probar(browser,dir){
  await p.click('#disco');await p.getByText('Recuperar copia',{exact:true}).click();
  await Promise.all([p.waitForEvent('load'),p.getByText('Sí, recuperar',{exact:true}).click()]);
  await p.waitForSelector('#casos');
+ assert(await p.locator('#intro').isHidden());
  assert.deepEqual(await p.evaluate(()=>[vozActiva,localStorage.getItem('estadoAjeno')]),[false,'se conserva']);
  assert(await p.evaluate(()=>registro.casos.includes(0)));
  await p.keyboard.press('ArrowLeft');await p.waitForFunction(()=>!camino&&seleccion===0);

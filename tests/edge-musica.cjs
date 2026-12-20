@@ -1,6 +1,7 @@
 async function pruebaMusica(browser,dir){
  const assert=require('node:assert/strict'),{join}=require('node:path'),{pathToFileURL}=require('node:url');
  const contexto=await browser.newContext({offline:true,viewport:{width:1366,height:768}});
+ await contexto.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
  const p=await contexto.newPage(),err=[],f=p.frameLocator('#game');
  p.on('pageerror',e=>err.push(e.message));
  p.on('request',r=>{if(/^https?:/.test(r.url()))err.push('Conexión externa')});

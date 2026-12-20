@@ -23,15 +23,12 @@
 #diario .ilustracion{float:right;margin:5px 0 14px 15px;width:212px;border:4px solid #ae793d;border-radius:10px}
 #lab #libre,#lab #casos{position:absolute;bottom:195px;border-color:#fff1bc;background:#124d67;padding:11px 20px;font-size:19px}
 #lab #libre{left:28px}#lab #casos{right:28px;background:#743c1c}
-#zona2{position:absolute;inset:0;background:#071c30 url(data:image/png;base64,@@CENTRAL@@) center/cover no-repeat}
+#zona2{position:absolute;inset:0;background:#071c30 }
 #lab.investigando>:is(.cabecera,#estaciones,.instruccion,#pie,#libre,#casos){display:none}
-#lab.investigando #santiago{width:78px;height:97px}
-#pasarela i{position:absolute;border:3px solid #101a2d;box-shadow:inset 0 4px #fff1ae,inset 0 -6px #532f2a,0 6px 4px #051328a8;background:repeating-linear-gradient(-55deg,#ffbb4c 0 16px,#8a5128 16px 30px);border-radius:4px;height:24px}
-#pasarela b{position:absolute;font-size:34px;line-height:1;background:#ffe3a0;padding:4px 6px;border:2px solid #8c441b;color:#67270d;border-radius:6px;box-shadow:0 0 21px #ffc35c}
-.casoBar,.saltos{position:absolute;left:0;right:0;padding:14px 25px;background:#081b30ec;display:flex;align-items:center;gap:17px}
-.casoBar b{font-size:24px;margin-right:auto}.saltos{bottom:0;justify-content:center}.saltos span{padding:0 30px}.saltos button{min-width:74px;touch-action:none;user-select:none}
-#relato{position:absolute;top:84px;left:50%;transform:translateX(-50%);border-left:4px solid #ffcb70;background:#0b2037e8;max-width:960px;width:max-content;padding:12px 20px;margin:0;border-radius:5px;font-size:20px}
+.casoBar{position:absolute;inset:0 0 auto;padding:14px 25px;background:#081b30;display:flex;align-items:center;gap:17px}
+.casoBar b{font-size:24px;margin-right:auto}
 .botonera{display:flex;flex-wrap:wrap;gap:9px}.anotadas{border-radius:12px;padding:5px 18px;margin-bottom:12px;background:#ffdda0}
 #lab #diario .paso{display:flex}
 #lab #diario button{margin-bottom:4px}
+#lab .cabecera button{padding:11px 12px}
 #lab .cabecera small{font-size:16px}

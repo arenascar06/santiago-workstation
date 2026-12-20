@@ -31,8 +31,35 @@ aside{flex:1;display:flex;flex-direction:column;padding:22px 24px 19px}
 
 #hud{gap:12px;font-size:16px}#hud span{min-width:90px}#hud b{font-size:19px}#rail{max-width:195px}#hud #dist{min-width:128px}
 #sound{padding:8px 11px;border:1px solid #78a2a0;border-radius:10px;justify-content:center;width:118px;font-size:15px}#sound[aria-pressed=true]{background:#216452}#sound:hover{background:#346373}#goal{min-height:72px}#hint p{font-size:16.8px}#hint h3{font-size:18px}#hint{padding:11px 13px}.options svg{width:74px}#hint p{line-height:1.23}nav button{font-size:17px}#surface{font-size:16px}
-</style></head><body><div id="cabina">
-<header><a href="../Inicio.html">← Inicio</a>
+header{height:84px;gap:14px;padding:0 23px}header a{padding:11px 13px;font-size:16px;background:#1e5363}
+h1{font-size:30px}.heading>svg{width:47px}
+.row,.panel{margin:16px 22px 0}.row{gap:15px}
+#escena{height:423px;width:891px}
+#fases{display:flex;align-items:center;gap:5px;position:absolute;right:14px;top:15px;padding:8px 11px;background:#113d4e;color:#d6f3ee;font-weight:bold;border-radius:13px}
+#fases span{display:flex;align-items:center;gap:6px;font-size:15px;padding:4px 6px}
+#fases b,.panel section h3 b{background:#356677;display:grid;place-items:center;width:24px;height:24px;font-size:15px;color:white;border-radius:50%}
+#fases .activa{color:#ffdf86}#fases .activa b{color:#17374e;background:#ffcd69}
+#trayecto{position:absolute;bottom:47px;left:0;right:0;height:7px;background:#0b344acc}
+#progresoAereo{position:relative;height:100%;background:#ffcf59}
+#progresoAereo:after{content:"";display:block;position:absolute;right:-5px;top:-5px;width:12px;height:12px;background:#fff4ce;border-radius:50%;border:2px solid #154250}
+#cabina[data-pieza="0"] #nearwing,#cabina[data-pieza="1"] #engine,#cabina[data-pieza="2"] #battery{filter:drop-shadow(0 0 4px #ffdf6c) drop-shadow(0 0 2px #fff);animation:pieza .42s ease-out}
+@keyframes pieza{from{transform:translateY(-9px);opacity:.4}}
+aside{padding:15px 17px;gap:3px}#level{font-size:13px}h2{font-size:28px}
+#goal{font-size:18px;min-height:58px}
+.stats{margin:7px 0 9px;padding:10px 0}
+#hint{display:flex;flex-direction:column;gap:4px;padding:12px 13px}
+#hint h3{margin:0;font-size:18px}#hint p{font-size:16px;line-height:1.22}
+#voice{margin-top:auto;align-self:flex-start;border-radius:11px;background:#195867;color:white;font-size:15px;padding:6px 12px;min-height:37px;gap:8px}
+.panel{height:211px;grid-template-columns:1fr 1fr 1fr 231px;padding:13px 0}
+.panel section{padding:0 14px}.panel section h3{font-size:20px;align-items:center;margin-bottom:6px}.panel section h3 b{background:#1a6270}
+.options button{padding:6px 2px 7px;height:140px;gap:3px;justify-content:center}
+.options button:hover:not(:disabled){border-color:#247975}.options button[aria-pressed=true]{background:#d0efe4}
+.options button em{font-weight:normal;font-style:normal;font-size:14px;color:#2d5858}
+.options svg{height:56px;width:72px}.options button[aria-pressed=true] svg{filter:drop-shadow(0 3px 2px #2452543b)}
+#actions{gap:9px;padding:8px 15px}#go{font-size:20px;height:71px;gap:6px}
+#actions p{font-size:15px;font-weight:bold;text-align:center;color:#396061}#again{height:40px;font-size:17px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></head><body><div id="cabina">
+<header><a href="../Inicio.html">Volver al laboratorio</a>
 <div class="heading"><svg viewBox="0 0 64 64" fill="#ffca70"><g transform="rotate(35 32 32)"><path d="M29 5q3-7 6 0l2 17 23 14v6l-24-7-1 16 8 6v4l-11-3-11 3v-4l8-6-1-16-24 7v-6l23-14Z"/></g></svg><div><small>Taller de Santiago</small><h1>Hangar de vuelo</h1></div></div>
 <nav aria-label="Pruebas"></nav><button id="sound" aria-pressed="false">Sonido · No</button></header>
 <main><div class="row"><div id="escena">
@@ -82,9 +109,9 @@ aside{flex:1;display:flex;flex-direction:column;padding:22px 24px 19px}
 <g id="nearwing"></g>
 <g id="rotor" transform="translate(159 -4)"><g id="spin"><use href="#blade"/><use href="#blade" transform="rotate(180)"/></g><circle r="17" fill="url(#gold)" stroke="#703819" stroke-width="2"/><path d="M-9-6Q-4-14 9-8" fill="none" stroke="#fff2ad" stroke-width="3"/></g>
 </g></svg>
-<div id="surface"></div><div id="hud"><span id="dist"></span><span id="speed"></span><span id="alt"></span><span id="time"></span><span id="energy"></span><div id="rail"><div></div></div></div></div>
-<aside><div id="level" class="caps"></div><h2></h2><p id="goal"></p><div class="stats"><div><strong id="mass"></strong>Masa total</div><div><strong id="take"></strong>Despegue</div><div><strong id="life"></strong>Autonomía</div></div><div id="hint" role="status"><h3></h3><p></p></div></aside></div>
-<div class="panel"><section><h3>Alas<span></span></h3><div class="options"></div></section><section><h3>Motor<span></span></h3><div class="options"></div></section><section><h3>Batería<span></span></h3><div class="options"></div></section><div id="actions"><button id="go">▶ Volar</button><button id="again">↺ Reiniciar</button></div></div>
+<div id="surface"></div><div id="fases"></div><div id="trayecto"><div id="progresoAereo"></div></div><div id="hud"><span id="dist"></span><span id="speed"></span><span id="alt"></span><span id="time"></span><span id="energy"></span><div id="rail"><div></div></div></div></div>
+<aside><div id="level" class="caps"></div><h2></h2><p id="goal"></p><div class="stats"><div><strong id="mass"></strong>Masa total</div><div><strong id="take"></strong>Despegue</div><div><strong id="life"></strong>Autonomía</div></div><div id="hint" role="status"><h3></h3><p></p><button id="voice">Howard</button></div></aside></div>
+<div class="panel"><section><h3><b>1</b>Alas<span></span></h3><div class="options"></div></section><section><h3><b>2</b>Motor<span></span></h3><div class="options"></div></section><section><h3><b>3</b>Batería<span></span></h3><div class="options"></div></section><div id="actions"><p>Elige una pieza de cada grupo.</p><button id="go">Probar vuelo</button><button id="again">Reiniciar</button></div></div>
 </main></div><script>
 "use strict";
 const stages=[
@@ -145,9 +172,27 @@ function tone(freq,dur,delay=0){
 function mute(){if(osc){vol.gain.setTargetAtTime(0,audio.currentTime,.024);osc.stop(audio.currentTime+.12);osc=null}}
 function motor(){if(sound&&!osc){osc=audio.createOscillator();vol=audio.createGain();vol.gain.value=.023;osc.frequency.value=65;osc.type='triangle';osc.connect(vol);vol.connect(audio.destination);osc.start()}}
 $('sound').onclick=()=>{if(!audio){try{audio=new AudioContext()}catch(e){return}}audio.resume();sound=!sound;$('sound').setAttribute('aria-pressed',sound);$('sound').textContent=sound?'Sonido · Sí':'Sonido · No';if(sound){tone(525,.2);if(flying)motor()}else mute()};
-function lock(v){flying=v;document.querySelectorAll('nav button,.options button').forEach(b=>b.disabled=v);if(!v)mute()}
+function lock(v){flying=v;$('voice').disabled=v;document.querySelectorAll('nav button,.options button').forEach(b=>b.disabled=v);if(!v)mute()}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fases(n,x){
+ if($('fases').className!=='fase'+n){
+  $('fases').className='fase'+n;
+  $('fases').innerHTML=['Arma','Despega','Llega'].map((s,i)=>'<span class="'+(i===n?'activa':'')+'"><b>'+(i<n?'✓':i+1)+'</b>'+s+'</span>').join('')
+ }
+ $('progresoAereo').style.width=Math.min(100,x*100/stages[stage].d)+'%'
+}
+function elegirPieza(i,j){
+ if(flying)return;
+ const previo=model(stages[stage],p);
+ p[i]=j;setUp();$('cabina').setAttribute('data-pieza',i);tone(330*2**(j/4),.14);
+ const b=model(stages[stage],p),variable=['velocidad para despegar','duración de la batería','duración de la batería'][i];
+ const cambio=i?(b.duration-previo.duration):(b.v0-previo.v0)*3.6;
+ const efecto=Math.abs(cambio)<.01?'La '+variable+' no cambió.':'La '+variable+' '+(cambio>0?'subió ':'bajó ')+num(Math.abs(cambio))+(i?' s.':' km/h.');
+ const causa=['Las alas largas levantan el avión antes, pero frenan más el aire.','Un motor más potente acelera antes y consume más batería.','Una batería más grande dura más y también pesa más.'][i];
+ feedback(['Alas','Motor','Batería'][i]+' · '+labels[i][j],causa+' '+efecto)
+}
 function paint(t,x,v,h,e){
+ fases(flying?(h>0?2:1):0,x);
 const a=stages[stage],progress=Math.min(x/a.d,1),scale=1.25-.5*Math.min(1,x/34),px=380+progress*130,py=338-scale*84-h*8;
 move('plane','translate('+px+' '+py+') rotate('+(h>0&&h<19.9?-8:0)+') scale('+scale+')');
 move('shadow','translate('+px+' 335) scale('+scale+' 1)');$('shadow').setAttribute('opacity',.41-h*.017);
@@ -169,43 +214,53 @@ document.querySelectorAll('#battery .cell').forEach((b,i)=>b.setAttribute('fill'
 if(osc)osc.frequency.setTargetAtTime(62+v*4+13*p[1],audio.currentTime,.045);
 }
 function setUp(){
-const a=stages[stage],b=model(a,p);next=false;nav();render();paint(0,0,0,0,100);
+const a=stages[stage],b=model(a,p);$('cabina').setAttribute('data-pieza','');next=false;nav();render();paint(0,0,0,0,100);
 $('surface').textContent='Pista de '+a.runway+' m  ·  Carga de '+Math.round(a.cargo*1000)+' g';
 $('level').textContent='Prueba 0'+(stage+1)+' / 03';q('h2').textContent=a.title;$('goal').textContent=a.goal;
 $('mass').textContent=num(b.m,2)+' kg';$('take').textContent=num(b.v0*3.6)+' km/h';$('life').textContent=num(b.duration)+' s';
 groups.forEach((el,i)=>{el.previousElementSibling.lastElementChild.textContent=[num(b.S,2)+' m²',powers[p[1]]+' W',num(cells[p[2]],2)+' Wh'][i];[...el.children].forEach((b,j)=>b.setAttribute('aria-pressed',p[i]===j))});
-$('go').textContent='▶ Volar';$('go').className='';feedback('Pista de vuelo',a.tip);
+$('go').textContent='Probar vuelo';$('go').className='';feedback('¿Por dónde empiezo?',[
+ 'Toca las alas de abajo. Mira la velocidad que necesitas para despegar. Con alas largas puedes elevarte antes.',
+ 'Toca un motor y mira cuántos segundos dura la batería. Debes tener energía para subir 12 metros.',
+ 'Toca una batería. Para volar 630 metros necesitas suficiente energía y un motor que gaste poco.'
+ ][stage]);
 }
 function change(i){cancelAnimationFrame(raf);lock(false);stage=i;p=[[0,1,0],[1,2,0],[1,1,1]][i];setUp()}
 function grade(b){
  const a=stages[stage],win=b.result==='ok';
  if(win){
  done[stage]=true;nav();next=done.includes(false);
- feedback(next?'¡Prueba superada!':'¡Tres pruebas superadas!',[
+ fases(3,a.d);feedback(next?'¡Prueba superada!':'¡Tres pruebas superadas!',[
  'Despegaste a los '+num(b.lift)+' m. Al alcanzar la velocidad de despegue, las alas ya pueden sostener el peso del avión.',
  'Cruzaste a '+num(b.h)+' m de altura en '+num(b.t)+' s. La batería alimentó el motor durante todo el ascenso.',
  '¡Recorriste 630 m! El motor de menor consumo dejó energía para otros '+num(b.duration-b.t)+' s de vuelo.'][stage],'ok');
- $('go').textContent=next?'Siguiente →':'▶ Repetir';$('go').className='next';[523,659,784,1047].forEach((n,i)=>tone(n,.4,i*.1));
+ $('go').textContent=next?'Siguiente':'Repetir';$('go').className='next';[523,659,784,1047].forEach((n,i)=>tone(n,.4,i*.1));
  }else{
  let msg=b.result==='pista'?'Se acabó la pista antes del despegue. '+(p[0]<2?'Prueba alas más largas para despegar a menor velocidad.':p[1]===0?'Aumenta la potencia para ganar velocidad antes.':'Reduce el peso con una batería más ligera.'):
  b.result==='bateria'?'La batería duró '+num(b.duration)+' s. '+(p[2]<2?'Prueba una batería con más capacidad.':stage===2?'Reduce la potencia para gastar menos energía por segundo.':'Acorta las alas para reducir la resistencia del aire.'):
  b.result==='altura'?'Faltó altura al cruzar la meta. Un ala más grande puede empezar a elevar el avión antes.':
  'Faltaron '+Math.ceil(a.d-b.x)+' m al terminar el tiempo. '+(p[1]===2?'Usa alas más cortas para reducir la resistencia del aire.':'Prueba un motor más potente para acelerar antes.');
- feedback('Ajusta tu avión',msg,'no');$('go').textContent='▶ Repetir';tone(330,.23);tone(294,.31,.14);
+ feedback('Ajusta tu avión',msg,'no');$('go').textContent='Repetir';tone(330,.23);tone(294,.31,.14);
  }}
 function run(){
  if(flying){cancelAnimationFrame(raf);lock(false);setUp();return}
  if(next){change(done.indexOf(false));return}
  const b=simulate(stages[stage],p),start=performance.now(),rate=stage===2?9:1.8;
- lock(true);motor();$('go').textContent='■ Detener';$('go').className='';
+ lock(true);$('cabina').setAttribute('data-pieza','');motor();$('go').textContent='Detener';$('go').className='';
  feedback('Prueba en marcha','Observa la velocidad de despegue y cuánta energía queda al subir. El reloj avanza a velocidad ×'+num(rate)+'.');
  function step(now){const i=Math.min(b.frames.length-1,Math.max(0,Math.floor((now-start)*rate/10)));paint(...b.frames[i]);if(i===b.frames.length-1){lock(false);grade(b)}else raf=requestAnimationFrame(step)}
  raf=requestAnimationFrame(step);
 }
 groups.forEach((g,i)=>labels[i].forEach((n,j)=>{const b=document.createElement('button');
 let art=i===0?'<g transform="translate(11 19) scale(.27)">'+wing(true,j)+wing(false,j)+'</g>':i===1?'<g transform="scale(.47)">'+engine(j)+'</g>':'<g transform="translate('+(-10-6*j)+' -9) scale(1.23)">'+battery(j)+'</g>';
-b.innerHTML='<svg aria-hidden="true" viewBox="-38 -26 76 52">'+art+'</svg>'+n;
-b.onclick=()=>{p[i]=j;setUp();tone(330*2**(j/4),.14)};g.append(b)}));
+const efecto=[['Poco peso','Equilibrio','Más fuerza'],['Gasta poco','Intermedio','Acelera más'],['Menos peso','Intermedia','Dura más']][i][j];
+b.innerHTML='<svg aria-hidden="true" viewBox="-38 -26 76 52">'+art+'</svg>'+n+'<em>'+efecto+'</em>';
+b.onclick=()=>elegirPieza(i,j);g.append(b)}));
 stages.forEach((a,i)=>{const b=document.createElement('button');b.onclick=()=>change(i);q('nav').append(b)});
+$('voice').onclick=()=>{
+ const key=stage===0&&p[0]===0?'av-alas':'av-vuelo';
+ const consejo=parent.pistaHoward?.(key);
+ if(consejo)feedback('Howard',consejo)
+};
 $('go').onclick=run;$('again').onclick=()=>change(stage);change(0);
 </script></body></html>

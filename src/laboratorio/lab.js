@@ -82,17 +82,35 @@ function avance(k){
 }
 function capitulo(){return capitulos.findIndex(([, ,objetivos])=>!objetivos.length||objetivos.some(([k,n])=>avance(k)<n))}
 function guardarViaje(){viaje.x=x;viaje.zona=seleccion;return saveSession(claveViaje,viaje)}
+let bienvenida='',alFinalizar=null;
 function callar(){
- grabacion.pause();grabacion.currentTime=0;reposar()
+ alFinalizar=null;grabacion.pause();grabacion.currentTime=0;reposar()
 }
-function reproducirHoward(mp3,actor=""){
+function finDialogo(){
+ const continuar=alFinalizar;alFinalizar=null;
+ continuar?.()
+}
+grabacion.addEventListener('ended',()=>{if(grabacion.ended)finDialogo()});
+function bienvenidaHoward(){
+ const veterano=readSession('bienvenida.v1',false)||logros.size||
+  ['aventura.v1','cielo.v1','tren.v1','tinta.v1','aventuraActiva.v1'].some(k=>readSession(k,null)!==null);
+ bienvenida=veterano?'bienvenida-regreso':'bienvenida-inicio';
+ if(!readSession('bienvenida.v1',false))saveSession('bienvenida.v1',true);
+ $('capitulo').textContent=veterano?'HOWARD　·　¡QUÉ BUENO VERTE!':'HOWARD　·　TU PRIMER INVENTO';
+ $('parlamento').textContent=pistaHoward(bienvenida);
+}
+function reproducirHoward(mp3,actor="",continuar){
  callar();
  identidadVoz=actor;
- if(!vozActiva||!mp3)return;
+ if(!vozActiva||!mp3)return false;
+ alFinalizar=continuar;
  grabacion.src='data:audio/mpeg;base64,'+mp3;
  grabacion.play().catch(error=>{
-  if(error.name!=='AbortError')console.warn('No se pudo reproducir la voz de Howard',error.name)
- })
+  if(error.name==='AbortError')return;
+  if(bienvenida&&cur===-1)$('guia').querySelector('small').textContent='▶ Escuchar';
+  finDialogo()
+ });
+ return true
 }
 function hablar(texto){
  const indice=capitulos.findIndex(c=>c[1]===texto);
@@ -103,6 +121,15 @@ function pistaHoward(clave){
  if(!pista)return '';
  reproducirHoward(pista[1],vozDe(clave));
  return pista[0]
+}
+const vocesGuion=new Map();
+for(const [clave,[texto,mp3]] of Object.entries(pistasHoward)){
+ const nombre=vozDe(clave)||'Howard';
+ vocesGuion.set(nombre+'|'+texto,mp3)
+}
+function narrarDialogo(nombre,texto,continuar){
+ const audio=vocesGuion.get(nombre+'|'+texto);
+ return reproducirHoward(audio,nombre==='Howard'?'':nombre,continuar)
 }
 function dialogo(html){
  $('contenido').innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0
@@ -137,6 +164,7 @@ function marcarEstacion(){
  [...$('estaciones').children].forEach((b,i)=>b.classList.toggle('elegido',i===seleccion));
 }
 function refrescarLab(){
+ bienvenida='';$('guia').querySelector('small').textContent='▶ HOWARD';
  $("santiago").style.bottom="";
  const n=capitulo(),[t,p,objetivos]=capitulos[n];
  $('capitulo').textContent='HOWARD　 /　'+(n<12?'CAPÍTULO '+(n+1)+' DE 12　·　':'')+t.toUpperCase();
@@ -170,7 +198,7 @@ function caminar(hacia,entrar=false){
 function saltoLab(){
  if(mapa||aireLab||lab.hidden||caso>=0||panel.open)return;
  motorSaltos.reiniciar(x,600);motorSaltos.plataforma(0,1366,600);motorSaltos.paso(0,1);
- aireLab=true;ultimoLab=performance.now();acumLab=0;
+ efecto("salto");aireLab=true;ultimoLab=performance.now();acumLab=0;
  if(!camino)camino=requestAnimationFrame(pasoLab)
 }
 function pasoLab(t){
@@ -266,9 +294,12 @@ function iniciarLab(){
  $('mapaLibre').onclick=()=>openGame(10);
  taller.onclick=e=>{if(e.target===taller)verMapa(false)};
  $('consola').onclick=()=>abrirDesdeLab(9);$('disco').onclick=recuperacion;
- $('plan').onclick=elegirMision;$('seguir').onclick=()=>activa==='cielo'?mostrarPlan():abrirLibro(activa);
+ $('plan').onclick=elegirMision;$('seguir').onclick=()=>{
+  if(bienvenida){callar();refrescarLab()}
+  if(activa==='cielo')mostrarPlan();else abrirLibro(activa)
+ };
  $('guia').onclick=()=>{if(!vozActiva)$('charla').click();else narrarEncargo()};
- $('charla').onclick=()=>{vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();refrescarLab();if(vozActiva)narrarEncargo()};
+ $('charla').onclick=()=>{vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();$('charla').textContent='Voz · '+(vozActiva?'Sí':'No');if(vozActiva)narrarEncargo()};
  window.addEventListener('keydown',e=>{
   if(caso>=0||cur!==-1||!$('intro').hidden||panel.open)return;
   if(mapa){if(e.key==='Escape')verMapa(false);return}
@@ -280,5 +311,5 @@ function iniciarLab(){
  taller.hidden=true;lab.hidden=false;refrescarLab()
 }
 function volverAlLab(){
- lab.hidden=false;lab.inert=mapa;taller.hidden=!mapa;refrescarLab()
+ mapa=false;lab.hidden=false;lab.inert=false;taller.hidden=true;refrescarLab()
 }

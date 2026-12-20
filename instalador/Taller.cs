@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Instalar El taller de los inventos de Santiago")]
-[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 static class Taller {
     const string Titulo = "El taller de los inventos de Santiago";
@@ -34,7 +34,7 @@ static class Taller {
     }
     static string Argumentos() {
         return "--app=\"" + new Uri(Pagina).AbsoluteUri + "\" --user-data-dir=\"" + perfil +
-            "\" --no-first-run --no-default-browser-check --start-maximized";
+            "\" --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required --start-maximized";
     }
     static void Acceso(string carpeta, string navegador, bool quitar) {
         string archivo = Enlace(carpeta);

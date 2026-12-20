@@ -1,19 +1,20 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garaje · El taller de los inventos de Santiago</title>
 <style>@@CSS@@</style></head>
 <body><div id="app">
-<header><button class="navbtn" id="inicio">← Inicio</button><div><small>Taller de Santiago</small><h1>Garaje</h1></div>
-<nav><button class="active" id="free">Armar libremente</button><button id="missions">Misiones <span id="count">0 / 5</span></button><button id="book">Mis autos</button><button id="sprint">Carreras ↗</button><button id="sound">Sonido · No</button><button id="help">Ayuda</button></nav></header>
+<header><button class="navbtn" id="inicio">Volver al laboratorio</button><div><small>Taller de Santiago</small><h1>Garaje</h1></div>
+<nav><button class="active" id="free">Armar libre</button><button id="missions">Misiones <span id="count">0 / 5</span></button><button id="book">Mis autos</button><button id="sprint">Carreras</button><button id="sound">Oír motor · No</button><button id="help">Ayuda</button></nav></header>
 <section id="work"><div class="garage"><div id="bench" class="card">
 <div id="bay"><canvas id="vehicle" width="1326" height="519" aria-label="Auto en el elevador. Selecciona una pieza para modificarla."></canvas>
-<div class="tools"><button id="foto">Foto</button><button id="undo">↶ Deshacer</button><button id="clear">Desmontar</button></div>
-<button id="angle" class="help">Separar piezas</button></div>
+<div class="tools"><button id="foto">Foto</button><button id="undo">Deshacer</button><button id="clear">Desmontar</button></div>
+<button id="angle" class="help">Separar piezas</button>
+<div class="anotacion"><button id="howard">Oír a Howard</button><span id="observacion" role="status"></span></div></div>
 <div class="stats" id="stats"></div></div>
 <aside id="info" class="card"><div class="mhead"><small id="mode"></small><button id="switch">Cambiar →</button></div><h2 id="title"></h2>
-<p id="mission"></p><div id="requirements"></div><button id="tip"></button>
+<p id="mission"></p><div id="requirements"></div><button id="tip" aria-live="polite"></button>
 <div class="actions"><button id="save" class="secondary">Guardar</button><button id="test" class="primary">Elegir zona →</button></div></aside></div>
 <section id="rack" class="card"><div class="racktop" id="tabs"></div><div id="items"></div></section></section>
-<section id="race" hidden><header><button id="back" class="navbtn">← Garaje</button><div><small id="zname"></small><h2 id="ztop"></h2></div><div class="bar"><button class="navbtn" id="audio">Sonido · No</button><button class="navbtn" id="pause">Ⅱ Pausa</button><button class="navbtn" id="rerun">↻ Repetir</button></div></header>
-<div class="card" id="vista"><canvas id="road" width="1280" height="430"></canvas><div id="track"><div id="travel"></div></div></div>
+<section id="race" hidden><header><button id="back" class="navbtn">Volver al garaje</button><div><small id="zname"></small><h2 id="ztop"></h2></div><div class="bar"><button class="navbtn" id="audio">Oír motor · No</button><button class="navbtn" id="pause">Ⅱ Pausa</button><button class="navbtn" id="rerun">↻ Repetir</button></div></header>
+<div class="card" id="vista"><canvas id="road" aria-label="Auto en la pista de pruebas" width="1280" height="430"></canvas><div id="metaPista"></div><div id="track"><div id="travel"></div></div></div>
 <div class="gauge"><div><small>Velocidad</small><b id="speed"></b></div><div><small>Recorrido</small><b id="distance"></b></div><div><small>Tiempo de pista</small><b id="time"></b></div><div><small>Combustible</small><b id="fuel"></b><div class="meter"><i id="litres"></i></div></div><div><small>Suelo</small><b id="ground"></b></div></div>
 <div class="feet"><div id="message"></div><button class="minor" id="pace">Ritmo ×4</button><button class="secondary hold" id="brake">↓ Frenar</button><button class="primary hold" id="gas">↑ Acelerar</button></div></section>
 <div id="shade" hidden><section class="card" role="dialog" aria-modal="true" aria-labelledby="dt" id="panel"></section></div><div role="status" id="toast" hidden></div></div>

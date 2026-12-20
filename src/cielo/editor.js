@@ -51,15 +51,18 @@ function leer(){
  }
 }
 function demo(){
- detener();resultado=null;practica=!practica;
+ callarLectura();detener();resultado=null;practica=!practica;
  if(practica){ensayo.demo=true;agregar(jugador,'demostrados',actual.id);guardar()}
  editor();if(practica)ensayar()
 }
 function pasosVisibles(terminado){
- const b=guion.juegos[actual.id.slice(0,3)];
  el('guia').className=terminado?'rutaCielo completa':'rutaCielo';
  el('fase').textContent=terminado?'¡Reto resuelto!':practica?'Ejemplo de Amanda':'Tu turno';
- el('gesto').textContent=terminado?'Avanza con Siguiente o pulsa Repetir para intentarlo de nuevo.':practica?'Observa los pasos. Vuelve a tu diseño cuando quieras.':b.accion;
+ const ayudaActiva=!terminado&&!practica;
+ el('miniAlternar').hidden=!ayudaActiva;
+ el('miniCielo').hidden=!ayudaActiva;
+ if(ayudaActiva)mostrarMini();
+ else el('gesto').textContent=terminado?'Avanza con Siguiente o pulsa Repetir para intentarlo de nuevo.':'Observa los pasos. Vuelve a tu diseño cuando quieras.';
  el('sig').className=terminado?'oro resaltar':'';
  el('reset').textContent=terminado?'Repetir':'Reiniciar';
  el('luego').hidden=terminado;
@@ -69,15 +72,23 @@ function pasosVisibles(terminado){
  el('undo').disabled=terminado||practica||!historial.length
 }
 function editor(){
+ pasoMini=0;miniCerrado=false;
  const b=guion.juegos[actual.id.slice(0,3)];
  zona.innerHTML=`<div class="barra"><button onclick="banco('${b.id}')">← ${b.nombre}</button><h3>${actual.id} · ${esc(actual.nombre)}</h3><button id="sig" onclick="siguiente()">Siguiente →</button></div>
  <div class="zona tallerCielo"><article class="panel">
- <div id="guia">${emblema(puerta)}<div><strong id="fase"></strong><div id="gesto"></div></div></div>
- <div id="montaje"></div></article>
- <aside><small>${practica?'EJEMPLO · SIN PUNTOS':'TU META'}</small><p id="consigna">${esc(actual.consigna)}</p>
+ <div id="guia">${emblema(puerta)}<div><strong id="fase"></strong><div id="gesto"></div></div><button id="miniAlternar" aria-controls="miniCielo" onclick="alternarMini()">Dibujo</button></div>
+ <div id="miniCielo">
+ <div id="miniDibujo"></div>
+ <div class="miniMandos"><small id="miniTexto"></small><div id="miniIdea" aria-live="polite"></div>
+ <div><button id="miniAtras" aria-label="Paso anterior del dibujo" onclick="mostrarMini(pasoMini-1)">‹</button>
+ <button class="primario" id="miniAvanza" onclick="mostrarMini((pasoMini+1)%3)"></button>
+ <button id="miniIr" onclick="irAlControl()">A mi reto ↓</button></div></div>
+ </div>
+ <div id="lecturaPremio" hidden></div><div id="montaje"></div></article>
+ <aside><small>${practica?'EJEMPLO · SIN PUNTOS':'TU META'}</small><p id="consigna">${esc(actual.consigna.replace('y pulsa FIN.', 'y termina con la última palabra de algún verso del archivo.'))}</p>
  <div id="nota" role="status" class="aviso"></div><div class="fila">
  <button id="pista" onclick="pista()">Pista ${ensayo.pista?'2':'1'}</button>
- <button id="demo" onclick="demo()">${practica?'Volver a mi diseño':'Ver ejemplo'}</button>
+ <button id="demo" onclick="demo()">${practica?'Volver a mi diseño':'Ver solución'}</button>
  <button id="leer" onclick="leer()" ${jugador.resueltos.includes(actual.id)?'':'hidden'}>Releer</button></div>
  <details><summary>Cómo funciona</summary><p>${esc(b.ayuda)}</p><p>${esc(b.regla)}</p></details>
  <div id="traza"></div><input type="range" aria-label="Paso de la prueba" hidden min="0" value="0" id="paso" oninput="detener();mostrarPaso(+this.value)">
@@ -102,7 +113,7 @@ function pintar(){
    destino.ondragover=ev=>ev.preventDefault();
    destino.ondrop=ev=>{ev.preventDefault();if(arrastre&&arrastre.dataset.origen===destino.dataset.destino)arrastre.click();arrastre=null}
   }
-  mensaje(practica?'Tu diseño sigue guardado. El ejemplo no suma puntos.':ensayo.cerrado?'Ya completaste este reto.':Object.keys(ensayo.a).length&&r.mensaje?r.mensaje:'Al acertar verás una estrella. Puedes hacer cambios sin perder puntos.');
+  mensaje(practica?'Tu diseño sigue guardado. El ejemplo no suma puntos.':ensayo.cerrado?'Ya completaste este reto.':Object.keys(ensayo.a).length&&r.mensaje?r.mensaje:'Cada cambio se comprueba solo. Cuando aciertes, aparecerá una estrella.');
   el('premio').innerHTML='';el('fiesta').innerHTML='';
   el('traza').textContent='';el('paso').hidden=true;
   el('pausa').textContent='Pausa';el('previa').disabled=false;
@@ -164,14 +175,24 @@ function completar(prueba){
  const r=resumen(jugador),m=b.misiones.find(m=>m.escenarios.includes(id));
  pasosVisibles(true);el('leer').hidden=false;
  const nuevos=r.puntos-antes.puntos;
- if(nuevos)celebrar();
+ if(nuevos){celebrar();parent.efecto?.('logro')}
  el('fase').textContent=nuevos?'★ ¡Reto resuelto! +'+nuevos+' puntos':'★ ¡Lo lograste otra vez!';
  mensaje(igual(ensayo.a,actual.solucion)?actual.explica:'También funciona tu solución. '+prueba.mensaje);
  let premiosNuevos=premios.filter(p=>r.logros.includes(p.id)&&!antes.logros.includes(p.id)).map(p=>p.nombre);
+ const nuevaMision=r.cerradas.includes(m.id)&&!antes.cerradas.includes(m.id);
+ const nuevoModulo=r.modulos.length>antes.modulos.length;
+ const tomas=[];
+ if(nuevaMision)tomas.push(m.escena_de_cierre);
+ if(nuevoModulo)tomas.push(cartaGanada(r.modulos.length));
  el('premio').innerHTML=`<p><b>${m.id} · ${m.escenarios.filter(i=>jugador.resueltos.includes(i)).length} / 5</b></p>`+
-  (r.cerradas.includes(m.id)&&!antes.cerradas.includes(m.id)?`<p><b>Amanda</b>　${m.escena_de_cierre.texto}</p><p>${m.pregunta}</p>`:'')+
+  (nuevaMision?`<p>${m.pregunta}</p>`:'')+
   (r.piezas.includes(k)&&!antes.piezas.includes(k)?`<p>★ ${b.pieza} · ${b.cierre}</p>`:'')+
-  (r.modulos.length>antes.modulos.length?`<p>Nuevo módulo · ${guion.salas[k[0]].modulo}</p>`+cartaGanada(r.modulos.length):'')+
+  (nuevoModulo?`<p>Nuevo módulo · ${guion.salas[k[0]].modulo}</p>`:'')+
   (premiosNuevos.length?'<b>★ '+premiosNuevos.join(' · ')+'</b>':'');
+ if(tomas.length){
+  el('lecturaPremio').innerHTML=relatoCielo(tomas,'repetirPremio');
+  el('lecturaPremio').hidden=false;
+  narrar(tomas)
+ }
  el('nota').scrollIntoView({block:'nearest'})
 }

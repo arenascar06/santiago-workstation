@@ -1,48 +1,133 @@
-function vista(){
+function zonaRecomendada(){
+ const posibles=misiones[id].zonas.length?misiones[id].zonas:[1,2,3,4,5,6];
+ const marcasAuto=(id===2?huellas:marcas)[firma(auto)]||0;
+ return posibles.find(n=>!(marcasAuto&(1<<(n-1))))||posibles[0];
+}
+// Una sugerencia de montaje. La prueba real admite cualquier combinación que cumpla la misión.
+function propuesta(t){
+ const carga=t.carga??(t.plazas>=4?1:0);
+ const cabina=t.rescate?3:Math.max(0,(t.plazas||1)-(carga===1?3:0)-1);
+ const chasis=carga===4?3:carga>=2?2:carga===1?1:0;
+ const ruedas=chasis>=1?chasis:t.nieve?2:t.extra===3?1:0;
+ const motor=chasis>=2?chasis:t.litros<.3?0:1;
+ const cambio=chasis===3?0:t.kmh>=240?2:1;
+ return {...baseAuto,chasis,cabina,motor,ruedas,traseras:ruedas,carga,cambio,tanque:chasis===3?2:t.litros<.3?0:1,extra:t.extra??(motor===1?1:0)};
+}
+const metasGaraje=[{},{carga:1,plazas:5,kmh:165},{rescate:true,carga:2,extra:3},{carga:3},{carga:4,extra:2},{carga:5,plazas:3}];
+function propuestaLibre(){
+ const p=propuesta({carga:Math.max(0,auto.carga)});
+ if(auto.carga<=1&&auto.chasis>=2){
+  p.chasis=auto.chasis;p.motor=p.ruedas=p.traseras=p.chasis;
+ }
+ return p;
+}
+function sugerencia(s,checks,ruta){
+ const meta=ruta?.meta||metasGaraje[id];
+ if(ruta?.restaurar)return {recuperar:true,razon:'Este tramo se corre con las mismas piezas. Toca aquí para recuperarlas.'};
+ let falta=checks.find(c=>!c[0])?.[2];
+ const p=ruta?.modelo||(id?propuesta(meta):propuestaLibre());
+ const orden=['chasis','cabina','carga','ruedas','traseras','motor','extra','cambio','tanque'];
+ const revisar=()=>orden.find(k=>auto[k]!==p[k]);
+ if(s.problema&&(!falta||p[s.foco]!==auto[s.foco]))falta=s.foco;
+ if(!falta){
+  if(ruta){if(!ruta.ajustar)return {}}
+  else if(!id)return {};
+  else{
+   const zonas=id===2?misiones[2].zonas:[zonaRecomendada()];
+   if(zonas.every(n=>{
+    const v=evaluar(simular(auto,n),id,{...huellas});
+    return v.ok||v.parte==='zona';
+   }))return {};
+  }
+ }
+ if(!falta||p[falta]===auto[falta])falta=revisar();
+ if(!falta)return {};
+ const k=falta==='traseras'?'ruedas':falta,i=p[falta];
+ const razon={
+  chasis:['Menos peso permite ganar velocidad.','Da una base estable para viajar en familia.','Soporta hasta 38.000 kg de peso total.','Soporta el peso del volquete y sus rocas.'][p.chasis],
+  cabina:['Viaja un solo conductor.','Suma dos plazas en la cabina.','Suma tres plazas en la cabina.','Su puerta permite salir por la derecha.'][p.cabina],
+  ruedas:['Son ligeras y se agarran bien al asfalto.','Se adaptan al asfalto y a la tierra.','Se agarran bien incluso en la nieve.','Pueden rodar con hasta 400.000 kg.'][p.ruedas],
+  carga:['Sin carga, el auto pesa menos.','Añade tres plazas y espacio para maletas.','Su gancho permite remolcar otro auto.','Mantiene fríos los 4.000 L de jugo.','Lleva las rocas sin que se caigan.','Transporta los 20.000 kg de caramelos.'][p.carga],
+  extra:['Al quitar el accesorio ahorras peso.','Reduce la resistencia del aire.','Protege el frente de los golpes.','Da una señal visible de emergencia.'][p.extra],
+  motor:['Es ligero y consume poco combustible.','Aporta 195 kW para ganar velocidad.','Su fuerza ayuda a mover la carga.','Sus 3.400 kW mueven cargas enormes.'][p.motor],
+  tanque:['Ahorra peso en rutas cortas.','Tiene 60 L y pesa menos que el grande.','Lleva 230 L para que no falte combustible.'][p.tanque],
+  cambio:['Da más empuje para subir pendientes.','Equilibra la fuerza y la velocidad.','Permite alcanzar más velocidad en rectas.'][p.cambio]
+ }[k];
+ return {k,i,razon:ruta?.duplicado?'Esta ruta pide un diseño distinto. Cambiar el color no cuenta.':razon};
+}
+function orientarGaraje(ruta){
+ const s=comprobar(auto),zona=ruta?.meta.zona||zonaRecomendada(),objetivo=listaZonas[zona-1].nombre;
+ const paso=sugerencia(s,ruta?[]:requisitos(auto,id),ruta);
+ const {k,i,razon,recuperar}=paso;
+ const abrir=k&&(sel!==k||k==='ruedas'&&ejes!=='ambos');
+ const tip=$('tip'),tocar=k&&(abrir?'Abre '+nombres[k]:'Elige '+catalogo[k][i][0]);
+ const texto=recuperar?'Recupera tu auto':k?tocar:'Pulsa Elegir zona';
+ const motivo=razon||('Busca la bandera en '+objetivo+' (zona '+zona+'). '+(manual?'Mantén ↑ para salir.':'El auto acelera solo.'));
+ tip.removeAttribute('title');tip.className=(s.problema?'warn':k||recuperar?'paso':'listo');
+ tip.innerHTML='<small>'+(recuperar?'Pista de Howard':k?'Prueba este cambio':'Listo para salir')+'</small><strong>'+texto+'</strong><span>'+motivo+'</span>';
+ const clave=recuperar?'ap-mismo':ruta?.duplicado?'ap-distinto':s.problema?'ap-ajuste':k?'ap-elegir':'ap-zona';
+ $('howard').onclick=()=>{
+  const frase=parent.pistaHoward?.(clave);
+  if(frase)txt('observacion',frase);
+ };
+ tip.onclick=()=>recuperar?ruta.restaurar():k?abrir?select(k):elegir(i):$('test').click();
+ document.querySelectorAll('[data-paso]').forEach(b=>b.removeAttribute('data-paso'));
+ const blanco=recuperar?tip:k?document.querySelector(abrir?'.tab[data-familia="'+k+'"]':'.item[data-indice="'+i+'"]'):$('test');
+ if(blanco)blanco.dataset.paso='1';
+ txt('test',s.problema?'Revisar auto':ruta?'Elegir zona '+zona:'Elegir zona');
+ if(s.problema&&!recuperar)txt('observacion',s.foco===k||k==='ruedas'&&s.foco==='traseras'?s.problema:'Antes de salir, hay que ajustar el peso del auto. Sigue el paso amarillo.');
+ return clave;
+}
+function vista(montaje=false){
  const s=comprobar(auto),m=misiones[id],checks=requisitos(auto,id);
- dibujar();ponerLista();
+ dibujar(montaje);ponerLista();
  $('stats').innerHTML=[['Peso actual',num(s.kg)+' kg'],['Potencia',num(s.kw)+' kW'],['Límite',s.tope?num(s.tope)+' km/h':'—'],['Plazas',s.plazas],['Depósito',s.litros+' L']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
  $('undo').disabled=!historial.length;
  $('free').classList.toggle('active',id===0);$('missions').classList.toggle('active',id!==0);
  txt('count',victorias.filter(Boolean).length+' / 5');txt('angle',apart?'Juntar piezas':'Separar piezas');
- txt('mode',id?'Misión '+id+' de 5'+(victorias[id-1]?'  ✓':''):'Diseño libre');
- txt('switch',id?'Cambiar misión':'Ver misiones →');
- txt('title',m.titulo);txt('mission',m.texto);
+ txt('mode',id?'Misión '+id+' de 5'+(victorias[id-1]?'  ✓':''):'Taller libre');
+ txt('switch',id?'Cambiar misión':'Ver misiones');
+ txt('title',id?m.titulo:marcas[firma(auto)]?'Tu propio diseño':'Tu primer viaje');txt('mission',id?m.texto:'Toca una pieza en el auto o elige una de abajo. Prueba tu diseño en las seis zonas.');
+ $('info').classList.toggle('libre',!id);
+ $('info').classList.remove('viaje');
  let parte=$('requirements');parte.innerHTML='';
  for(let [ok,k,foco] of checks){
   const b=document.createElement('button');b.className='require'+(ok?' yes':'');b.innerHTML='<i>'+(ok?'✓':'›')+'</i>'+k;
-  b.onclick=()=>select(foco);parte.append(b)
+  b.onclick=()=>select(foco);b.title='Ver '+nombres[foco].toLowerCase();parte.append(b)
  }
  if(id===2||!id){
   const q=id?huellas[firma(auto)]:marcas[firma(auto)];
-  parte.insertAdjacentHTML('beforeend','<div class="stamp">'+(id?'Grúa':'Zonas')+' '+listaZonas.map((z,j)=>'<i class="'+((q>>j)&1?'yes':'')+'">'+z.n+'</i>').join('')+'</div>');
-  if(!id)parte.insertAdjacentHTML('beforeend','<p style="margin-top:13px;font-weight:bold;color:#13675f">Toca el auto o arrastra piezas al elevador.</p>')
+  parte.insertAdjacentHTML('beforeend','<div class="stamp">'+(id?'Grúa':'Tus zonas')+' '+listaZonas.map((z,j)=>'<i class="'+((q>>j)&1?'yes':'')+'">'+z.n+'</i>').join('')+'</div>');
  }
- const tip=$('tip');tip.classList.toggle('warn',!!s.problema);
- tip.innerHTML=s.problema?'<b>Ajuste pendiente · </b>'+s.problema:'<b>'+nombres[sel]+' · </b>'+guia[sel];
- tip.onclick=()=>s.problema?select(s.foco):ayuda();
- txt('test',s.problema?'Revisar auto →':'Elegir zona →');
+ txt('observacion',guia[sel]);
+ orientarGaraje();
 }
-$('test').onclick=()=>{let s=comprobar(auto);if(s.problema){select(s.foco);mensaje(s.problema)}else zonas()};
+$('test').onclick=()=>{
+ if(!comprobar(auto).problema)return zonas();
+ const b=document.querySelector('[data-paso]');
+ if(b?.classList.contains('tab'))b.click();
+ document.querySelector('[data-paso]')?.focus();
+};
 let focoPrevio=null;
 function cerrar(){
+ parent.callar?.();
  shown('shade',false);$('panel').innerHTML='';
  const enPista=!$('race').hidden;
  document.querySelector('#app>header').inert=enPista;$('work').inert=enPista;$('race').inert=false;
  if(focoPrevio?.isConnected&&!focoPrevio.closest('[inert]'))focoPrevio.focus({preventScroll:true});focoPrevio=null
 }
 function cuadro(tit,p,body,botones='',width=1050){
- cancelarArrastre();if($('shade').hidden)focoPrevio=document.activeElement;
+ parent.callar?.();cancelarArrastre();if($('shade').hidden)focoPrevio=document.activeElement;
  document.querySelector('#app>header').inert=true;$('work').inert=true;$('race').inert=true;
  const panel=$('panel');panel.style.width=width+'px';
- panel.innerHTML='<div class="mhead" style="color:var(--ink)"><h2 id="dt">'+tit+'</h2><button class="minor close" data-act="close">Cerrar ✕</button></div>'+(p?'<p>'+p+'</p>':'')+body+(botones?'<div class="ft">'+botones+'</div>':'');
+ panel.innerHTML='<div class="mhead" style="color:var(--ink)"><h2 id="dt">'+tit+'</h2><button class="minor close" data-act="close">Cerrar</button></div>'+(p?'<p>'+p+'</p>':'')+body+(botones?'<div class="ft">'+botones+'</div>':'');
  shown('shade',true);panel.scrollTop=0;panel.querySelector('.close').focus({preventScroll:true})
 }
 const btn=(t,a,cl='minor')=>'<button class="'+cl+'" data-act="'+a+'">'+t+'</button>';
-const presets=[baseAuto,{chasis:1,cabina:1,carga:1},{cabina:3,carga:2,chasis:2,extra:3},{chasis:2,carga:3},{chasis:3,carga:4,extra:2,ruedas:3,traseras:3},{chasis:2,cabina:2,carga:5}];
+const presets=metasGaraje.map(propuesta);
 function mostrarMisiones(){
  const cards=misiones.map((m,j)=>'<button data-act="reto'+j+'" class="mline '+(id===j?'on':'')+'"><canvas width="274" height="113" class="thumb"></canvas><div><h3>'+(j?j+'. ':'')+m.titulo+(victorias[j-1]?' ✓':'')+'</h3><p>'+m.texto+'</p></div></button>').join('');
- cuadro('Elige tu misión','Puedes conservar tu auto actual y modificarlo tantas veces como quieras. Las casillas verdes indican qué condiciones ya cumples.','<div class="mlist">'+cards+'</div>');
+ cuadro('Elige tu misión','Elige una misión. Conservas tu auto y puedes probar distintas soluciones. Cada marca verde indica una meta cumplida.','<div class="mlist">'+cards+'</div>');
  $('panel').querySelectorAll('.thumb').forEach((c,j)=>mini(c,{...baseAuto,...presets[j],color:pinturas[[0,2,1,4,1,5][j]]}))
 }
 function cambiarMision(i){id=i;cerrar();grabar();vista();bip(820)}
@@ -51,6 +136,16 @@ $('free').onclick=()=>cambiarMision(0);
 $('inicio').onclick=alInicio;
 $('sprint').onclick=()=>{grabar();if(activo())parent.openGame(4)};
 function ayuda(){
+ cuadro('Cómo armar tu auto','Prueba el primer viaje en tres pasos. Puedes cambiar cualquier pieza antes de salir.',
+ '<div class="escuela">'+
+ ['Escoge tu reto','Cambia una pieza','Sal a la pista'].map((nombre,j)=>'<button class="leccion" data-act="leccion'+j+'"><small>Paso '+(j+1)+'</small><canvas width="480" height="161"></canvas><strong>'+nombre+'</strong><span>'+['Prueba las cinco misiones o sigue tu propio plan en el taller libre.','Pulsa una pieza o arrástrala al elevador. El borde amarillo marca una sugerencia.','Elige la zona de la bandera. En automático no tienes que acelerar.'][j]+'</span><b>'+['Ver misiones','Ir a la bandeja','Probar mi auto'][j]+'</b></button>').join('')+
+ '</div>',btn('Más consejos','consejos')+btn('Volver al garaje','close','secondary'),1010);
+ const [m,p,z]=$('panel').querySelectorAll('canvas');
+ mini(m,{...presets[3],color:pinturas[1]});
+ vistaPieza('motor',1,p);
+ const c=z.getContext('2d');c.scale(480/1280,161/430);pintarZona(c,1,160,4,null);c.translate(220,191);c.scale(.61,.61);pintarAuto(c,baseAuto);
+}
+function consejos(){
  cuadro('Cómo inventar tu auto','',`<ol class="tutorial"><li><b>Elige una misión o arma libremente.</b> Prueba con el auto inicial o pulsa Desmontar. Toca la pieza que quieras cambiar o arrástrala desde la bandeja. Usa Deshacer para volver atrás.</li>
  <li><b>Ajusta el diseño.</b> Las ruedas se montan por pares. Cada eje puede tener un modelo distinto. Prueba qué pasa al añadir carga y cambiar el motor.</li>
  <li><b>Guarda un modelo.</b> Hay seis plazas en Mis autos. Recupera un diseño y cambia una sola pieza para comparar su tiempo con el anterior.</li>
@@ -74,12 +169,12 @@ function guardar(i){
 function confirmar(i){let name=$('design').value.trim()||'Invento '+(i+1);fotos[i]={nombre:name,auto:{...auto}};grabar();cerrar();mensaje(local?'Guardado en Mis autos · '+name:'Guardado solo para esta sesión.')}
 const capturas={};
 function zonas(){
- const wanted=misiones[id].zonas;
+ const destino=zonaRecomendada();
  const z=listaZonas.map((a,j)=>{
   let saved=(id===2?huellas:marcas)[firma(auto)]||0,ya=(saved>>j)&1;
-  let rec=wanted.includes(a.n)||id===5;
+  let rec=destino===a.n;
   return '<button class="zone '+(rec?'target':'')+'" data-act="ir'+a.n+'"><canvas width="480" height="161"></canvas>'+
-   (ya||rec?'<b>'+(ya?'✓ Superada':'Objetivo')+'</b>':'')+'<strong>'+a.n+' · '+a.nombre+'</strong><p>'+a.suelo+' · '+num(a.m)+' m</p></button>'
+   (ya||rec?'<b>'+(rec?'⚑ '+(id?'Objetivo':'Prueba aquí'):'✓ Superada')+'</b>':'')+'<strong>'+a.n+' · '+a.nombre+'</strong><p>'+a.suelo+' · '+num(a.m)+' m</p></button>'
  }).join('');
  cuadro('Seis zonas de prueba',id?'Misión '+id+' · '+misiones[id].texto:'Elige un paisaje. Compara qué le cuesta más a tu auto, subir pendientes o alcanzar velocidad.','<div class="zlist">'+z+'</div>',
  '<span style="margin-right:auto">'+(manual?'Mantén ↑ para acelerar y ↓ para frenar.':'El auto acelera solo. Puedes frenar o cambiar el ritmo.')+'</span>'+btn('Automático','auto',manual?'minor':'secondary')+btn('Manual','manual',manual?'secondary':'minor'));
@@ -90,7 +185,7 @@ function zonas(){
  })
 }
 function volver(){detener();shown('race',false);cerrar();apart=false;vista();$('test').focus({preventScroll:true})}
-const acciones={book:libreta,close:cerrar,auto:()=>{manual=false;grabar();zonas()},manual:()=>{manual=true;grabar();zonas()},volver,zonas:()=>{volver();zonas()},otra:()=>{volver();mostrarMisiones()},repeat:()=>salida(run.n),pista:()=>{const k=partePendiente;volver();select(k)}};
+const acciones={leccion0:mostrarMisiones,leccion1:()=>{cerrar();(document.querySelector('.tab[data-paso],.item[data-paso]')||document.querySelector('.tab.active')).focus()},leccion2:()=>{cerrar();$('test').click()},consejos,book:libreta,close:cerrar,auto:()=>{manual=false;grabar();zonas()},manual:()=>{manual=true;grabar();zonas()},volver,zonas:()=>{volver();zonas()},otra:()=>{volver();mostrarMisiones()},repeat:()=>salida(run.n),pista:()=>{const k=partePendiente;volver();select(k)}};
 $('panel').onclick=e=>{
  let b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act;if(acciones[a])return acciones[a]();

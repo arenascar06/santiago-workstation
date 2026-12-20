@@ -12,6 +12,7 @@ async function probar(browser,dir){
  async function aislada(nombre,fn){
   const contexto=await browser.newContext({viewport,deviceScaleFactor:1,offline:true});
   try{
+   await contexto.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
    const page=await contexto.newPage();
    page.on('pageerror',err=>fallos.push(String(err).slice(0,350)));
    page.on('request',req=>{if(/^https?:/.test(req.url()))fallos.push('Petición externa '+req.url().slice(0,100))});

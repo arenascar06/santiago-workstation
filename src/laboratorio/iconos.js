@@ -44,12 +44,12 @@
  };
  const reglas=[
   ['guardar',/^(guardar|guardado|mis planos|reemplazar|sobrescribir|actualizar diseno)/],
-  ['silencio',/^(voz|sonido|audio).*(apagado|no\b|silencio|desactivad)/],
-  ['voz',/^(voz|sonido|audio|howard|oir|escuchar|hablar|silenciar|leer en voz|repetir voz)/],
+  ['silencio',/^(voz|sonido|efectos|audio|oir).*(apagado|no\b|silencio|desactivad)/],
+  ['voz',/^(voz|sonido|efectos|audio|howard|oir|escuchar|hablar|silenciar|leer en voz|repetir voz)/],
   ['mapa',/^(mapa|plaza|ver las cinco salas|elegir zona|mis aventuras|ver casos|juegos|otras salas)/],
   ['control',/^(sala de control|tablero|resultado|estadisticas|mi avance)/],
   ['mision',/^(misiones|mi mision|primera mision|retomar|contratos|santiago|carreras|expedicion|otros? retos?|otra mision|retos|casos|desafios|ver capitulo|ver mis luces|ver las luces|todos\b)/],
-  ['inicio',/^(inicio|taller|laboratorio|garaje|ir al taller|volver al taller|menu|juego clasico|regresar al taller)/],
+  ['inicio',/^(inicio|taller|laboratorio|garaje|ir al taller|volver al laboratorio|volver al taller|menu|juego clasico|regresar al taller)/],
   ['volver',/^(volver|regresar|atras|antes|anterior|salir|paso anterior|capitulo anterior|reto anterior)/],
   ['seguir',/^(siguiente|entrar|paso siguiente|despues|continuar|omitir|seguir|avanzar|ir a|empezar|comenzar|saltar|acelerar|desde el inicio)/],
   ['premio',/^(logros|premios|sellos|insignias|sellar mi patente|estrenar|preparar estreno)/],
@@ -106,6 +106,15 @@
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','1em');svg.setAttribute('height','1em');path.setAttribute('d',dibujos[nombre]);path.setAttribute('stroke','currentColor');
   path.setAttribute('stroke-width','2.2');path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');
   path.setAttribute('stroke-linejoin','round');svg.append(path);return svg
+ }
+ for(const cabecera of document.querySelectorAll('header')){
+  const volver=cabecera.querySelector('#home,#volver,#inicio,#back,a[href="#"],button[onclick="volverTaller()"]');
+  if(!volver)continue;
+  cabecera.classList.add('barraTaller');volver.classList.add('regresoTaller');
+  if(volver.tagName==='A'){
+   volver.querySelector('svg')?.remove();
+   volver.prepend(crear(volver.textContent.includes('laboratorio')?'inicio':'volver'))
+  }
  }
  function desborda(n){return n.scrollWidth>n.clientWidth+2||n.scrollHeight>n.clientHeight+2}
  function pintar(){
