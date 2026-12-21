@@ -19,6 +19,7 @@ async function probar(){
   p.setDefaultTimeout(8000);
   await p.goto(require('node:url').pathToFileURL(pagina).href);
   await p.waitForSelector('#lab');
+  await p.waitForFunction(()=>typeof readSession==='function');
   return {ctx,p}
  };
  let ctx,p;

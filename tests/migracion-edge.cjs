@@ -65,6 +65,7 @@ async function sesion(v,fn,recuperar=false) {
   assert.equal(await p.locator('meta[name="taller-version"]').getAttribute('content'),v);
   assert.equal(await p.evaluate(()=>navigator.onLine),false);
   informe.edge=ctx.browser()?.version();
+  await p.waitForFunction(()=>typeof readSession==='function');
   await p.locator('#skip:visible,#lab:visible').first().waitFor();
   if(await p.locator('#skip').isVisible())await p.click('#skip');
   await p.waitForFunction(()=>document.getElementById('intro').hidden&&document.getElementById('lab').inert===false);

@@ -27,7 +27,7 @@ async function probar(browser,dir){
  }
  await aislada('El taller de los inventos de Santiago',async page=>{
   async function mapa(){
-   await page.locator('#lab:visible,#taller:visible').first().waitFor();
+   await page.locator('#estaciones [data-puerta="0"]:visible,#taller:visible').first().waitFor();
    if(!await page.locator('#taller').isVisible())await page.locator('#mapa').click();
    await page.locator('#taller').waitFor();
   }

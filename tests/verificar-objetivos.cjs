@@ -152,6 +152,7 @@ async function jugar(j){
     await p.evaluate(()=>home())
    }
    await p.reload({timeout:90000});
+   await p.waitForFunction(()=>typeof progress==='function');
    for(const {j,casos} of juegos){
     const guardadas=await p.evaluate(n=>progress(n),j);
     if(guardadas.filter(Boolean).length!==50)errores.push('Tras recargar, el juego '+j+' no tiene 50 victorias');

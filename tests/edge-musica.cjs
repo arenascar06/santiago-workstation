@@ -23,7 +23,7 @@ async function pruebaMusica(browser,dir){
  ];
  try{
   await p.goto(pathToFileURL(join(__dirname,'../dist','El taller de los inventos de Santiago.html')).href,{timeout:30000});
-  await p.waitForSelector('#lab:visible');await abrir('tren');
+  await p.waitForSelector('#estaciones [data-puerta="0"]');await abrir('tren');
   await clic('#abrirCanciones');await boton('#tocadiscos[open]').waitFor();
   const marco=p.frames()[1],lista=f.locator('#listaDiscos button');
   assert.equal(await lista.count(),3);

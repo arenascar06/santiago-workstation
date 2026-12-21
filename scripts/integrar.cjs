@@ -6,10 +6,17 @@ fs.mkdirSync(path.join(raiz,'dist'),{recursive:true});
 process.chdir(path.join(raiz,'dist'));
 const read=f=>fs.readFileSync(path.join(raiz,'src',f),'utf8').replaceAll('\r\n','\n'),b64=f=>fs.readFileSync(path.resolve(raiz,'assets',f)).toString('base64');
 const insignias=read('laboratorio/insignias.js');
+// Usa el dibujo original de la intro en los dos talleres, sin incluir sus paisajes ni vehículos.
+const intro='../scripts/intro/conduccion.js';
+const piloto=`function pilotoSantiago(c,t,avion=false){
+${fragmento(intro,' const {sin,cos,PI}=Math',' function tornillo(')}
+${fragmento(intro,' function piloto(){',' function insignia(')}
+ c.save();c.lineCap='round';c.lineJoin='round';piloto();c.restore()
+}`;
 const ensamblar=()=>{
  let css=read('garaje/garaje.css').replace('@@TALLER@@',b64('imagenes/garaje/taller.svg'));
  let logica=['garaje/motor.js','garaje/vehiculos.js','garaje/paisajes.js','garaje/banco.js','garaje/interfaz.js','garaje/pista.js','laboratorio/expedicion.js'].map(read).join('\n;\n');
- return read('garaje/garaje.html').replace('@@CSS@@',()=>css).replace('@@LOGICA@@',()=>logica)
+ return read('garaje/garaje.html').replace('@@CSS@@',()=>css).replace('@@LOGICA@@',()=>logica+'\n;\n'+piloto)
 };
 const datos=f=>JSON.stringify(JSON.parse(read(f))).replaceAll('<','\\u003c');
 function cielo(){
@@ -31,7 +38,7 @@ const navegacion=read('laboratorio/navegacion.css');
 const conIconos=s=>s.replace('</head>',()=>'<style>'+navegacion+'</style></head>').replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictogramas+'</script></body></html>');
 const modules=extras.map((f,j)=>{
  let s=j===11?historias():j===8?cielo():j===9?read(f).replace('@@INVENTOS@@',()=>datos('sala/inventos.json')):j?read(f):ensamblar();
- if(j===5)s=s.replace('@@TALLER@@',()=>b64('imagenes/garaje/taller.svg'));
+ if(j===5)s=s.replace('@@TALLER@@',()=>b64('imagenes/garaje/taller.svg')).replace('/*@@PILOTO@@*/',()=>piloto);
  assert(!s.includes('@@'),f+' tiene marcadores pendientes');
  if(j===2)s=s.replace('<script src="entregas.js"></script>',()=>'<script>'+read('rutas/entregas.js')+'</script>');
  if(j===7)s=s.replace('<script src="sensores.js"></script>',()=>'<script>'+read('circuitos/sensores.js')+'</script>');

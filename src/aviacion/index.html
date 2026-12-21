@@ -498,7 +498,7 @@ function flight(a,id,route){
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-function plane(a){
+function plane(a,conPiloto=false){
  const [body,wing,cabin,engine,prop,tank,tail,gear,box,paint]=a;
  const tone=colors[paint],ink='#153850',deep='#1c5673',gold='#ffc552',glass='#63d7e6';
  const path=(d,c=tone,more='')=>'<path d="'+d+'" fill="'+c+'" '+more+'/>';
@@ -522,7 +522,15 @@ function plane(a){
  if(engine>0)p+=group('translate(77 -53) scale(.9)',nacelle);
  if(fin)p+=fin+path('M-217 1L-246 38 -193 38 -117 6Z',gold);
  if(box===1)p+=frame(-108,-82,123,46,'#e3a250',4)+path('M-94 -82v45M-18 -82v45M-64 -82v45','none','stroke-width="7"');
- if(cabin>=0)p+=path('M'+[105,71,42][cabin]+' -27q9 -47 32 -47H150Q183 -73 198 -20Z',tone)+
+ if(conPiloto&&cabin>=0){
+  // La cabina abierta deja a Santiago entre el ala trasera y el fuselaje de su avión.
+  p+=path('M'+[94,66,40][cabin]+' -29q6 -40 27 -40H145Q183 -70 208 -19Z')+
+   (cabin>0?frame(73,-62,20,19,glass):'')+(cabin===2?frame(49,-60,19,17,glass):'')+
+   frame(96,-64,98,47,ink,14)+
+   '<foreignObject transform="translate(152 -27) scale(.43)" x="-324" y="-264" width="448" height="308" pointer-events="none">'+
+   '<canvas xmlns="http://www.w3.org/1999/xhtml" id="santiagoPiloto" width="448" height="308" role="img" aria-label="Santiago pilota tu avión"></canvas></foreignObject>'+
+   path('M184 -85Q206 -82 212 -28H193Z',glass)+detalle('M190 -77l5 25','#f4ffff',3);
+ }else if(cabin>=0)p+=path('M'+[105,71,42][cabin]+' -27q9 -47 32 -47H150Q183 -73 198 -20Z',tone)+
   path('M119 -39L132 -66H150Q165 -65 181 -40Z',glass)+path('M142 -63l-12 20','none','stroke="white"')+
   (cabin>0?frame(86,-65,24,23,glass,6):'')+(cabin===2?frame(57,-62,22,20,glass,6):'');
  if(body>=0){
@@ -649,7 +657,7 @@ function guardarInvento(v){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 260"><g transform="translate(252 128)">'+plane(model)+'</g></svg>';
  parent.saveSession?.('invento.hangar.v1',{version:1,modelo:model.slice(),nombre,mision:mission,contrato:legs[stage]?.[0]??null,velocidad:v.speed,altura:v.ceiling,alcance:v.range,masa:v.total,svg})
 }
-function scene(a,zone){
+function scene(a,zone,conPiloto=false){
  const snow=zone===2,sea=zone===1;
  const ground=sea?'#139cbb':snow?'#d2eff9':'#91ba65',land=snow?'#6096b1':'#599e93';
  const background='<svg id="view" role="group" aria-label="Vista del avión en la zona de vuelo" xmlns="http://www.w3.org/2000/svg" viewBox="0 48 760 306" preserveAspectRatio="xMidYMid meet">'+
@@ -671,7 +679,7 @@ function scene(a,zone){
  '<g transform="translate(24 231)"><path d="M0 0V82" stroke="#183d52" stroke-width="6"/><path d="M0 -11L57 0V15L0 12Z" fill="#ed633f" stroke="#173f53" stroke-width="3"/><path d="M15 -5V12M37 -2V14" stroke="#fff6dc" stroke-width="9"/></g>'+
  '<path d="M29 349H90M640 349H701" stroke="#fff6dc" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/></g>'+
  (separado?'<g id="aircraft"><g transform="translate(368 222) scale(.29)">'+plane(a)+'</g>'+piezasSueltas(a)+'</g>':
- '<g id="aircraft" transform="translate(361 219) scale(1.15 1.02)"><g class="newPiece">'+plane(a)+'</g>'+puntos()+'</g>')+'</svg>';
+ '<g id="aircraft" transform="translate(361 219) scale(1.15 1.02)"><g class="newPiece">'+plane(a,conPiloto)+'</g>'+puntos()+'</g>')+'</svg>';
  const old=$('view');if(old)old.remove();
  document.querySelector('.fondoHangar').insertAdjacentHTML('afterend',background);
 }
@@ -993,9 +1001,12 @@ function lock(active){
  $('contracts').disabled=active;$('zone').disabled=active||mission>=0||stage>=0;
  $('skip').hidden=!active;$('run').textContent=active?'Pausar':'Probar vuelo';
 }
+/*@@PILOTO@@*/
 function moverAvion(rise,tilt,t,x){
  const scale=.93-.25*rise;
- $('aircraft').setAttribute('transform','translate('+(x)+' '+(224-rise*86)+') rotate('+tilt+') scale('+scale+')');
+ // Deja espacio para la cabeza del piloto incluso al subir con la nariz inclinada.
+ const altura=224-rise*(run.libre?60:86);
+ $('aircraft').setAttribute('transform','translate('+(x)+' '+altura+') rotate('+tilt+') scale('+scale+')');
  $('land').setAttribute('transform','translate(0 '+(rise*44)+')');
  $('clouds').setAttribute('transform','translate('+(-t*720%760)+' 0)');
  $('mounts').setAttribute('patternTransform','translate('+(-t*1090%780)+' 0)');
@@ -1014,8 +1025,10 @@ function volarLibre(){
   setStatus(v.reason,'error');return
  }
  cancelarMandos();cancelAnimationFrame(raf);
- separado=false;scene(model,zona);
- run={libre:true,v,vel:0,h:0,km:0,despegando:true,paused:false,last:performance.now()};
+ separado=false;scene(model,zona,true);
+ const piloto=$('santiagoPiloto').getContext('2d');
+ piloto.translate(324,264);
+ run={libre:true,v,piloto,segundos:0,vel:0,h:0,km:0,despegando:true,paused:false,last:performance.now()};
  $('piloto').hidden=false;document.querySelector('.wrapper').classList.add('pilotando');
  $('lugarVuelo').textContent='Vuelo libre · '+zones[zona].name.slice(4);
  $('faseLibre').textContent='¡Despegamos!';
@@ -1028,6 +1041,8 @@ function dibujarLibre(){
  const {v,h,vel,km,despegando}=run,subida=h/v.ceiling;
  const angulo=despegando?(h>0?-8:0):h>0&&h<v.ceiling?(run.subir?-9:run.bajar?8:0):0;
  moverAvion(subida,angulo,km,359);
+ run.piloto.clearRect(-324,-264,448,308);
+ pilotoSantiago(run.piloto,(run.segundos%4)/4,true);
  $('badge').textContent=kg(vel)+' km/h · '+kg(h)+' m de altura';
  $('lectura').textContent=kg(h)+' m';$('altura').value=h;
  const aviso=despegando?'El avión despega solo. Luego usa ↑ y ↓ o los botones para pilotear.':h?'Suelta las flechas para mantener la altura.':vel?'El avión está frenando.':'Recorriste '+kg(km*1000)+' m. Pulsa Repetir para despegar otra vez.';
@@ -1039,7 +1054,7 @@ function pilotear(now){
  // La simulación sigue el tiempo real y el paisaje solo se redibuja unas 30 veces por segundo.
  const dt=Math.min(.1,(now-r.last)/1000);
  if(dt>=.03){
-  r.last=now;
+  r.last=now;r.segundos+=dt;
   const {v}=r;
   if(r.despegando){
    r.vel=Math.min(v.speed,r.vel+v.speed*dt/(1.2+Math.min(v.takeoff/1500,2)));

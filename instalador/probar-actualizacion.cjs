@@ -49,6 +49,7 @@ module.exports=async function simular(chromium,pagina,perfil){
     consultas++;
     if(red==='caida')return r.abort();
     const lista=[crea(actual),crea('0.0.1'),{...crea('400.0.0'),draft:true},{...crea('300.0.0'),prerelease:true},crea('2.0.0-rc.1')];
+    if(red==='incompatible')lista.push({...crea(nueva),assets:[]});
     if(red==='nueva')lista.push(crea(nueva),crea(partes[0]+'.'+(partes[1]+2)+'.0'));
     return r.fulfill({json:lista,headers:{'Access-Control-Allow-Origin':'*'}})
    });
@@ -85,7 +86,11 @@ module.exports=async function simular(chromium,pagina,perfil){
    if(await p.evaluate(()=>actualizaciones.portatil)){
     await f.getByText('No se pudo actualizar el juego',{exact:true}).waitFor();
     assert.equal(indices,1);assert(await f.locator('#descargaManual').isHidden());
-    assert.equal(await p.evaluate(()=>actualizaciones.version),actual)
+    assert.equal(await p.evaluate(()=>actualizaciones.version),actual);
+    assert(fs.readFileSync(pagina).equals(juego));
+    assert.deepEqual(await p.evaluate(()=>[readSession('tren.v1',{}).ganados,localStorage.getItem('tallerInventosRemake.manual')]),anterior);
+    red='incompatible';await buscar();
+    await f.locator('#descargaManual:visible').waitFor();assert.equal(indices,1)
    }else{
     await f.locator('#descargaManual:visible').waitFor();assert.equal(indices,0)
    }

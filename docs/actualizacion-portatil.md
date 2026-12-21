@@ -8,7 +8,7 @@ Si la conexión se corta, conserva la versión anterior y vuelve a pulsar el bot
 
 ## Primera entrega por un adulto
 
-El programa de las versiones 1.5.0 a 1.7.0 no contiene el nuevo actualizador portátil. Un PR no cambia el archivo que ya está en el equipo. Hace falta **una primera sustitución supervisada** con el HTML oficial que incluya las dos claves públicas. La versión propuesta para esta entrega es la 1.8.0.
+El actualizador portátil se incluye desde la 1.8.0. Si usas una versión anterior, un adulto debe **sustituir el HTML una vez** por el archivo oficial que incluye las dos claves públicas.
 
 1. Comprueba la procedencia del HTML y su SHA-256 contra la publicación oficial desde la cuenta adulta. Cierra el juego y Edge en el perfil del jugador. Haz un respaldo privado del HTML anterior y del perfil de Edge que guarda la partida. El botón **Guardar** del juego es una copia interna adicional.
 2. Conserva exactamente el mismo nombre, carpeta, acceso, cuenta y perfil de navegador. Donde ya existe una instalación protegida, un adulto debe sustituir únicamente el contenido de `Santiago.html`. Deja intacta la carpeta de datos. No concedas permisos de escritura al jugador ni cambies la edición a la del lanzador.

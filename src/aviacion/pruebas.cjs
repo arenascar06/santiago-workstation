@@ -29,9 +29,12 @@ const {valid,catalog,base,flight,requirement,dom,context,KEY}=mock();
 const paleta=html.slice(html.indexOf('const colors='),html.indexOf(';',html.indexOf('const colors='))+1);
 const avion=html.slice(html.indexOf('function plane('),html.indexOf('function photoSVG('));
 const plane=vm.runInNewContext(paleta+'\n'+avion+'\nplane');
-for(const a of [base,...winners]){
+for(const a of [base,...modelos]){
  assert.equal(plane(a),context.plane(a));
- assert.doesNotMatch(plane(a),/NaN|undefined|<image|<script/);
+ assert.doesNotMatch(context.photoSVG(a),/NaN|undefined|<image|<script|<canvas|<foreignObject/);
+ const libre=plane(a,true);
+ assert.equal((libre.match(/<canvas [^>]*id="santiagoPiloto"/g)||[]).length,1);
+ assert.doesNotMatch(libre,/NaN|undefined/);
 }
 assert.match(html,/<header>\s*<button id="home" class="navbtn">Volver al laboratorio/);
 const count=Array(50).fill(0),fail=new Set();

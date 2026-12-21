@@ -1,1 +1,6 @@
-null
+{
+  "kty": "EC",
+  "x": "3hV9kLG3dOzeJwR1sTVqbPLhlRJlCTJ05A2BUWxCsSU",
+  "y": "KcUiDdF6ZQgo9oWqHhN9Gr2X0aN_5vm79BMAeXfi4F8",
+  "crv": "P-256"
+}
