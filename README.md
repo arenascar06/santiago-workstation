@@ -1,40 +1,103 @@
-# Santiago’s Invention Workshop
+<h1 align="center">
+  <img src="docs/artwork/workshop.svg" width="100%" alt="Santiago’s Invention Workshop — Learn through play">
+</h1>
 
-*El taller de los inventos de Santiago* · **v2.0.0 in review** · [Play the stable release (v1.9.0)](https://github.com/arenascar06/santiago-workstation/releases/tag/v1.9.0)
+<p align="center">
+  <strong>El taller de los inventos de Santiago</strong><br>
+  An offline educational adventure in Latin American Spanish for families and classrooms.<br>
+  <strong>3 stories</strong> &nbsp; · &nbsp; <strong>400 missions</strong> &nbsp; · &nbsp; <strong>Free build mode</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Instalar-Taller-Santiago.exe"><img src="docs/artwork/install.svg" width="229" alt="Download the Windows installer"></a>
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download the portable HTML game"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v1.9.0">Stable v1.9.0</a> &nbsp; · &nbsp;
+  <a href="#compatibility-and-installation">Compatibility</a> &nbsp; · &nbsp;
+  <a href="#your-first-five-minutes">How to play</a>
+</p>
+
+### Meet Santiago
+
+**How do you take the night sky to someone who can’t come to the fair?**
+
+That’s the problem Amanda brings to Santiago. Her grandmother, Carmen, will be watching from bed. Santiago starts with a lamp and a card with a tiny hole. Hold the card up to the light and a bright dot appears. Could a box with dozens of holes fill Carmen’s room with stars?
+
+You play as **Santiago**, a young inventor with brass goggles and a habit of taking his friends’ questions back to the workbench. **Howard**, his workshop guide, lights up the stations, explains the tools and offers a hint when you get stuck. You get to decide what to try next.
+
+![Santiago and Howard in the workshop, with a car, a plane, a mechanical arm and an electronics bench](docs/screenshots/workshop.png)
+
+### How the game turns practice into play
+
+The goal is to help children **make a prediction, test it and explain what changed**. In the workshop, a stalled car or a dark bulb gives you a clue. Change one part and try again. If you’re stuck, Howard can help you decide what to check next.
+
+Each of the eight workshop games has 50 missions. The progress bar in **Juegos** tracks the ones you’ve solved. In the stories, finishing a chapter opens the next one. You can go back to an earlier chapter to explore a different choice.
+
+Once the projector works, Santiago discovers that Carmen can only see one corner of the room from her bed. Can you aim the stars there? Can you make them appear one at a time so she can name them? A puzzle about light becomes a lesson in designing for someone else.
+
+### Three adventures in the workshop
+
+<table>
+  <tr>
+    <td width="32%"><img src="docs/artwork/pocket-sky.png" width="100%" alt="El cielo de bolsillo, a fair under the stars"></td>
+    <td><strong>A Pocketful of Sky</strong> · Light and problem solving<br>
+    Solve puzzles in five rooms to collect the parts for Amanda’s projector. Put the pieces together and light up Carmen’s ceiling.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/artwork/paper-train.png" width="100%" alt="El tren de papel, a train at night"></td>
+    <td><strong>The Paper Train</strong> · Rhythm and storytelling<br>
+    Santiago’s mom, Vanessa, needs an ending for her radio play. Leave a pause so listeners can hear the station announcement. Then hear your sounds and words in the show.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/artwork/ink-city.png" width="100%" alt="La ciudad de tinta, two dogs and a streetcar"></td>
+    <td><strong>The Ink City</strong> · Art and spatial reasoning<br>
+    Rain washed away Gabriela’s mural. Close the outline of a cup, move the light to change its shadow and decide what belongs in the last corner of the painting.</td>
+  </tr>
+</table>
+
+### Your first five minutes
+
+1. **Follow Howard’s lights.** Click a station or use <kbd>←</kbd> <kbd>→</kbd> to walk and <kbd>Enter</kbd> to go in. Press <kbd>Space</kbd> to jump. Replay the tour from **Juegos → Guía de Howard**.
+2. **Try a story.** Open **Misiones → El cielo de bolsillo**. Watch Amanda’s introduction, then follow **Mi misión** to the next task. **Mi recorrido** shows what you’ve finished, what’s next and which chapters you can replay.
+3. **Build something your way.** In **Garaje → Juego libre**, choose a chassis, change the engine and press **Conducir libre**. In **Hangar → Juego libre**, use **Volar libre** to pilot your plane. Choose **Mesa libre** for a blank blueprint.
+4. **Pick up where you left off.** Completed missions save automatically. Use **Guardar** for a manual backup. To finish, select **Sala de control → Guardar y salir** and confirm.
+
+| Build a car | Fly your own plane |
+| :---: | :---: |
+| [![The garage with a sports car and four chassis options](docs/screenshots/garage.png)](docs/screenshots/garage.png) | [![Santiago piloting a plane over the valley](docs/screenshots/flight.png)](docs/screenshots/flight.png) |
+| **Design a rescue truck** | **Follow your story** |
+| [![A rescue truck built from blocks on the blueprint table](docs/screenshots/blueprint.png)](docs/screenshots/blueprint.png) | [![The Ink City timeline with completed, current and locked chapters](docs/screenshots/ink-city.png)](docs/screenshots/ink-city.png) |
+
+> **For families and teachers** · Try a two-run experiment. Ask “What do you think will happen if we change just the engine?” Drive the same route twice, compare the results and invite your child to describe the difference in **Sala de control → Diario → En mis palabras**.
+
+### Compatibility and installation
+
+Tested on **Windows PCs with Microsoft Edge**, using a keyboard and mouse. We checked the layout in **1366 × 600** and **1366 × 768** windows. Other operating systems, browsers and touch-only devices have not been verified.
+
+| Choose | Best for | Getting started |
+| :--- | :--- | :--- |
+| [Windows installer](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Instalar-Taller-Santiago.exe) · 82 MB | A regular player on a home or school PC | Open the installer in the player’s Windows account, choose **Instalar**, then open the desktop shortcut. The launcher uses Edge and .NET Framework. |
+| [Portable HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html) · 113 MB | Trying the game without installing it | Save the file in a permanent folder and open it in Edge. Keep its name, location and browser profile when updating. |
+
+**Play offline.** Both downloads include the stories, music, videos and voices. Menus, instructions and narration are in Latin American Spanish. After downloading, you only need a connection to check for updates or fetch additional content. You can play without developer tools or a game account.
+
+<details>
+<summary><strong>Keeping saves safe on a shared computer</strong></summary>
+
+Installed and portable editions save separately on the device. Use a different Windows account for each player to keep journals and photos separate. Clearing the browser profile can erase portable progress. A manual backup excludes the diary, activity log and unfinished cards.
+
+For updates, open **Sala de control → Actualizar juego**. See the [portable update guide](docs/actualizacion-portatil.md) and [family settings for restricted connections](docs/20-12-26-actualizaciones-y-control-parental.md) in Spanish.
+
+</details>
+
+<details>
+<summary><strong>Developer guide · v2.0.0 in review</strong></summary>
 
 ## Summary / Context
 
-**Play as Santiago, a young inventor who builds things to help people.** Amanda wants her grandmother to see the stars from bed. Can you turn a box, a light and a card with tiny holes into a star projector? Howard will show you around the workshop. You decide what to build, test it, and change the parts until it works.
-
-The goal is to help kids learn by experimenting. A heavier car might need a different engine. A bulb that stays dark might need a fresh battery. The game gives players a place to make a prediction, see what happens, and try another idea. The menus, stories and recorded voices are in **Latin American Spanish**. The game works offline.
-
-![Santiago in the workshop with Howard, the garage, the hangar and the three story entrances](docs/screenshots/workshop.png)
-
-### Choose an adventure
-
-| Story | What Santiago does |
-|---|---|
-| *El cielo de bolsillo* · A Pocketful of Sky | Help Amanda bring the night sky to Carmen’s room. Solve puzzles about light and movement, build the projector and decide how to share the show. |
-| *El tren de papel* · The Paper Train | Vanessa’s radio play has lost its ending. Collect sounds, arrange rhythms and choose the words that bring the train’s last scene to life. |
-| *La ciudad de tinta* · The Ink City | A storm washed away Gabriela’s mural. Rebuild the streets using shapes, color and shadows, then decide what belongs in its unfinished corner. |
-
-### Explore at your own pace
-
-There are **400 missions across eight games** alongside the stories. Try a different chassis, fly a plane you built, wire a circuit or guide a delivery robot through portals. Open **Mesa libre** to build your own design on a blank blueprint.
-
-| Build a car in the garage | Take the controls in free flight |
-|:---:|:---:|
-| [![A sports car and four chassis options in the garage](docs/screenshots/garage.png)](docs/screenshots/garage.png) | [![Santiago flying his plane over the valley](docs/screenshots/flight.png)](docs/screenshots/flight.png) |
-| **Design a rescue truck piece by piece** | **Revisit a chapter or find your next task** |
-| [![A rescue truck assembled on the blueprint grid](docs/screenshots/blueprint.png)](docs/screenshots/blueprint.png) | [![Chapter two of The Ink City with two tasks and a chapter timeline](docs/screenshots/ink-city.png)](docs/screenshots/ink-city.png) |
-
-### Play on Windows
-
-1. Download the [Windows installer](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Instalar-Taller-Santiago.exe) or [portable HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html). Both links are for **v1.9.0**. The installer uses Microsoft Edge and .NET Framework 4.8. Open the portable file directly in Edge.
-2. Follow Howard’s lights. Walk with **← / →**, jump with **Space**, or click a station. Select **Misiones** for a story or **Juego libre** for free play. Click Howard’s portrait to hear the guide again.
-3. Progress saves automatically. Use **Sala de control → Guardar y salir** to finish. Installed and portable copies have separate saves. When updating a portable copy, keep the same filename, folder and browser profile. See the [portable update guide](docs/actualizacion-portatil.md).
-
-**Sharing a computer?** Use separate Windows accounts so another player cannot see a child’s journal, photos or saved work. A manual in-game backup excludes the diary, activity log and unfinished cards. See [family settings and updates](docs/20-12-26-actualizaciones-y-control-parental.md) and the [family and educational license](LICENSE.md) before sharing. Howard’s original artwork belongs to its respective rights holders. Recorded voices were produced with [ElevenLabs](https://elevenlabs.io).
+This branch moves the workshop’s internal code to English. Players keep the Spanish game, the same voices and their existing progress. The downloads above point to the current stable release.
 
 ## Changes
 
@@ -70,4 +133,12 @@ Close the game and back up the player’s profile before changing versions. For 
 
 ## Pending
 
-Verify performance on the target Asus X555Q and test the published update from a restricted Windows account before wider distribution.
+Verify the next published update from a restricted Windows account. Confirm compatibility on additional systems before listing them here.
+
+</details>
+
+---
+
+[Family and educational license](LICENSE.md) · [Release notes](https://github.com/arenascar06/santiago-workstation/releases) · Voices produced with [ElevenLabs](https://elevenlabs.io)
+
+Howard’s original artwork remains subject to its owners’ rights. Review the license before sharing a copy.
