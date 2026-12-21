@@ -1,52 +1,73 @@
-# El taller de los inventos de Santiago · v1.9.0
+# Santiago’s Invention Workshop
 
-![Santiago y Howard en el laboratorio](assets/imagenes/laboratorio/portada.png)
+*El taller de los inventos de Santiago* · **v2.0.0 in review** · [Play the stable release (v1.9.0)](https://github.com/arenascar06/santiago-workstation/releases/tag/v1.9.0)
 
-## Resumen / Contexto
+## Summary / Context
 
-La versión 1.9.0 está en preparación. Incluye un panel familiar, ocho retos de máquinas y comprobaciones de firma para las actualizaciones de Windows. Las tres historias y las 400 misiones de los ocho juegos se pueden jugar sin conexión.
+**Play as Santiago, a young inventor who builds things to help people.** Amanda wants her grandmother to see the stars from bed. Can you turn a box, a light and a card with tiny holes into a star projector? Howard will show you around the workshop. You decide what to build, test it, and change the parts until it works.
 
-**[Última versión publicada](https://github.com/arenascar06/santiago-workstation/releases/latest)** · [Cómo actualizar](docs/20-12-26-actualizaciones-y-control-parental.md) · [Licencia de uso familiar y educativo](LICENSE.md)
+The goal is to help kids learn by experimenting. A heavier car might need a different engine. A bulb that stays dark might need a fresh battery. The game gives players a place to make a prediction, see what happens, and try another idea. The menus, stories and recorded voices are in **Latin American Spanish**. The game works offline.
 
-- **Windows.** Con Edge y .NET Framework 4.8, abre `Instalar-Taller-Santiago.exe` desde la cuenta que usará el juego. Elige **Instalar** o **Actualizar**. En una instalación anterior, usa el instalador 1.9.0 una vez para renovar el lanzador. Después puedes actualizar desde **Sala de control → Actualizar juego**.
-- **Portátil.** Abre `Taller-Santiago-v1.9.0.html` en Edge. Para conservar una partida existente, sigue la [guía de actualización portátil](docs/actualizacion-portatil.md). La edición instalada y la portátil guardan las partidas por separado.
-- **Primera visita.** Sigue las luces de Howard. Puedes volver a verlas en **Juegos → Guía de Howard**. Desde **Misiones**, elige una historia. En el Garaje y el Hangar, selecciona **Juego libre** para conducir o volar.
-- **Antes de prestar el juego.** Entrega el instalador o el HTML completo, sin el perfil del navegador. Si prestas el equipo, usa otra cuenta de Windows. Quienes comparten una cuenta pueden ver el diario, las fotos y las fichas. Pausar el diario es reversible. El juego guarda el avance automáticamente. Para terminar, usa **Sala de control → Guardar y salir**.
+![Santiago in the workshop with Howard, the garage, the hangar and the three story entrances](docs/screenshots/workshop.png)
 
-## Cambios
+### Choose an adventure
 
-| Archivo | Qué cambia en la versión 1.9.0 |
+| Story | What Santiago does |
 |---|---|
-| [Panel familiar](src/sala/index.html#L336) | En la Sala puedes pausar el diario y la actividad. Para eliminar la partida y sus copias locales, cierra otras ventanas del taller y escribe **BORRAR** cuando se solicite. |
-| [Guardado](src/menu.html#L105) y [copias](src/laboratorio/respaldo.js#L16) | El taller avisa si hay cambios del diario en otra ventana o si una foto solo quedó en memoria. Las copias nuevas excluyen diario, bitácora y borradores de fichas. Las fotos y fichas guardadas sí pueden recuperarse. |
-| [Actualizador de Windows](instalador/Paquete.cs#L143) | El lanzador nuevo comprueba la firma del índice, la versión, el tamaño y el SHA-256 del HTML. Santiago puede iniciar la actualización desde la Sala. |
-| [Garaje](src/garaje/banco.js#L151), [Hangar](src/aviacion/index.html#L780) y [saltos](src/laboratorio/plataformas.js#L4) | El selector mantiene el foco de teclado, se respeta el movimiento reducido y Santiago puede saltar aunque el navegador bloquee WebAssembly. |
-| [Voces](scripts/integrar.cjs#L72) y [video](src/menu.html#L294) | Howard conserva su aspecto y sus gestos de la 1.8.0. Las grabaciones se consultan al necesitarlas y los videos liberan su memoria al terminar. Voces con elevenlabs.io. |
-| [Experimentos](src/sala/index.html#L655) y [Diario](src/sala/index.html#L592) | Elige una rueda, jala la cuerda o cambia el sentido de la cinta para cumplir una meta. La máquina se mueve al elegir. El diario conserva **Lo que hice** y **En mis palabras** por día. |
-| [Licencia](LICENSE.md#L7) | Puedes prestar copias completas sin modificar y estudiar el código para uso familiar o educativo sin fines comerciales. Los gráficos de Howard proceden del juego anterior y quedan sujetos a los derechos de sus titulares. Revisa los permisos de terceros antes de redistribuir el juego. |
+| *El cielo de bolsillo* · A Pocketful of Sky | Help Amanda bring the night sky to Carmen’s room. Solve puzzles about light and movement, build the projector and decide how to share the show. |
+| *El tren de papel* · The Paper Train | Vanessa’s radio play has lost its ending. Collect sounds, arrange rhythms and choose the words that bring the train’s last scene to life. |
+| *La ciudad de tinta* · The Ink City | A storm washed away Gabriela’s mural. Rebuild the streets using shapes, color and shadows, then decide what belongs in its unfinished corner. |
 
-## Condiciones para la validación
+### Explore at your own pace
 
-Usa **Node.js 24 o posterior** desde la raíz del repositorio. El material audiovisual está incluido. La compilación del HTML y las pruebas básicas funcionan sin instalar paquetes ni configurar claves de API.
+There are **400 missions across eight games** alongside the stories. Try a different chassis, fly a plane you built, wire a circuit or guide a delivery robot through portals. Open **Mesa libre** to build your own design on a blank blueprint.
 
-- [ ] Ejecuta `npm run build` y abre `dist/El taller de los inventos de Santiago.html` en Edge sin conexión.
-- [ ] Ejecuta `npm test` para verificar las reglas, el guardado y la recuperación.
-- [ ] En Windows, ejecuta `npm run installer` y comprueba que se genere `dist/Instalar-Taller-Santiago.exe`. Para firmar los ejecutables consulta la [configuración de Authenticode](docs/20-12-26-actualizaciones-y-control-parental.md#firma-de-los-ejecutables).
-- [ ] Con una partida desechable, prueba los tres tipos de máquina y comprueba su registro en **Lo que hice**. Escribe en **En mis palabras**, pausa el diario y comprueba que se oculta. Actívalo y comprueba el texto. Crea una copia manual, borra la partida desde el panel familiar y comprueba que vuelve la bienvenida y desaparece la copia.
-- [ ] Configura `PW_PATH` con la ruta del módulo Playwright. En Windows con Edge ejecuta `npm run test:edge`, `npm run test:misiones`, `npm run test:installer`, `npm run test:portatil` y `npm run test:extras`. Las pruebas de misiones generan informes en `dist/evidencia/` y simulan las acciones a 1366 × 600 y 1366 × 768.
+| Build a car in the garage | Take the controls in free flight |
+|:---:|:---:|
+| [![A sports car and four chassis options in the garage](docs/screenshots/garage.png)](docs/screenshots/garage.png) | [![Santiago flying his plane over the valley](docs/screenshots/flight.png)](docs/screenshots/flight.png) |
+| **Design a rescue truck piece by piece** | **Revisit a chapter or find your next task** |
+| [![A rescue truck assembled on the blueprint grid](docs/screenshots/blueprint.png)](docs/screenshots/blueprint.png) | [![Chapter two of The Ink City with two tasks and a chapter timeline](docs/screenshots/ink-city.png)](docs/screenshots/ink-city.png) |
 
-### Preparar una publicación
+### Play on Windows
 
-1. Conserva las [claves privadas](docs/actualizacion-portatil.md) fuera del repositorio y verifica que correspondan a las claves públicas incluidas.
-2. Ejecuta `npm run release:prepare` para generar el instalador, `dist/Taller-Santiago-vX.Y.Z.html` y el canal firmado `dist/canal-portatil`.
-3. Publica el canal con `npm run portatil:publicar`. Crea un borrador de versión estable `vX.Y.Z` con el código correspondiente, adjunta el instalador y el mismo HTML. Verifica los archivos y sus sumas antes de publicar. Las nuevas versiones publicadas son inmutables.
+1. Download the [Windows installer](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Instalar-Taller-Santiago.exe) or [portable HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html). Both links are for **v1.9.0**. The installer uses Microsoft Edge and .NET Framework 4.8. Open the portable file directly in Edge.
+2. Follow Howard’s lights. Walk with **← / →**, jump with **Space**, or click a station. Select **Misiones** for a story or **Juego libre** for free play. Click Howard’s portrait to hear the guide again.
+3. Progress saves automatically. Use **Sala de control → Guardar y salir** to finish. Installed and portable copies have separate saves. When updating a portable copy, keep the same filename, folder and browser profile. See the [portable update guide](docs/actualizacion-portatil.md).
 
-Para regenerar los videos, configura Playwright y Edge e instala FFmpeg con H.264 y AAC. Para el [tráiler de inicio](scripts/intro/render-intro.cjs), ejecuta `node scripts/intro/render-intro.cjs assets/video/intro.mp4`. Para las [introducciones de las historias](scripts/intro/render-historia.cjs), ejecuta `node scripts/intro/render-historia.cjs cielo` y sustituye `cielo` por `tren` o `tinta` según la historia. Vuelve a compilar para incluir los videos nuevos.
+**Sharing a computer?** Use separate Windows accounts so another player cannot see a child’s journal, photos or saved work. A manual in-game backup excludes the diary, activity log and unfinished cards. See [family settings and updates](docs/20-12-26-actualizaciones-y-control-parental.md) and the [family and educational license](LICENSE.md) before sharing. Howard’s original artwork belongs to its respective rights holders. Recorded voices were produced with [ElevenLabs](https://elevenlabs.io).
+
+## Changes
+
+| Area | What changed for v2.0.0 |
+|---|---|
+| [Build and content](scripts/build.cjs#L21) | English module names separate game logic from the Spanish story, library and voice catalogs in [locales/es-419](locales/es-419). The build embeds these resources in the offline HTML. |
+| [Dialogue](src/laboratory/voice-catalog.cjs#L8) | Stable cue IDs connect dialogue to existing recordings even when internal names change. |
+| [Movement](src/laboratory/movement.rs#L17) and [Windows updates](installer/UpdatePackage.cs#L143) | The Rust and Windows sources use English names while keeping the existing WebAssembly exports and signed update format. |
+| [Saved games](src/menu.html#L220) and [compatibility test](tests/save-compatibility.cjs#L116) | The game keeps the original storage keys. A new offline test checks progress both before and after switching back to v1.9.0. |
+
+## Validation
+
+Use **Node.js 24 or later** from the repository root. The game includes its media. The basic build and tests require no API keys or dependency installation.
+
+- [ ] Run `npm run build`. Open `dist/El taller de los inventos de Santiago.html` in Edge offline and play the introduction.
+- [ ] Run `npm test` to check game rules, saves and recovery. On Windows, run `npm run installer` to build `dist/Instalar-Taller-Santiago.exe`.
+- [ ] For browser tests, install Playwright separately and set `PW_PATH` to its module directory. Run `npm run test:edge`, `npm run test:missions`, `npm run test:installer`, `npm run test:portable` and `npm run test:extras`. Mission reports go to `dist/evidencia/`.
+- [ ] Download the official v1.9.0 HTML linked above into `dist/`. Run the command below. It uses a disposable Edge profile and checks the diary, activity log, photo, story choice, mission progress and manual backup across **1.9.0 → 2.0.0 → 1.9.0**.
+
+```sh
+node tests/save-compatibility.cjs "dist/Taller-Santiago-v1.9.0.html" "dist/El taller de los inventos de Santiago.html"
+```
+
+### Maintainer notes
+
+Keep private signing keys outside the repository. Follow the [signed release procedure](docs/actualizacion-portatil.md) and [Windows signing instructions](docs/20-12-26-actualizaciones-y-control-parental.md#firma-de-los-ejecutables). `npm run release:prepare` builds the installer, versioned HTML and signed update package. Verify the files before running `npm run portable:publish`. Publish the matching installer and HTML together on GitHub.
+
+To regenerate the videos, use Edge, Playwright and FFmpeg with H.264 and AAC. Run `node scripts/intro/render-intro.cjs assets/video/intro.mp4` for the opening or `node scripts/intro/render-story.cjs cielo` for a story. The other story IDs are `tren` and `tinta`. Rebuild the game afterward.
 
 ## Rollback
 
-Con el juego cerrado, respalda la partida y el perfil de Edge. Para recuperar la [v1.8.0](https://github.com/arenascar06/santiago-workstation/releases/tag/v1.8.0) instalada, desinstala la versión actual y usa el instalador anterior. La partida permanece en `%LOCALAPPDATA%\TallerSantiago\Partida`. Para la portátil sigue la [guía de recuperación](docs/actualizacion-portatil.md#firma-guardado-y-recuperación). Una versión anterior puede volver a mostrar un diario pausado. El borrado confirmado no se deshace al cambiar de versión.
+Close the game and back up the player’s profile before changing versions. For the installed edition, keep `%LOCALAPPDATA%\TallerSantiago\Partida` and reinstall [v1.9.0](https://github.com/arenascar06/santiago-workstation/releases/tag/v1.9.0). For portable play, follow the [recovery instructions](docs/actualizacion-portatil.md#firma-guardado-y-recuperación). Restoring an older executable cannot recover deleted saves.
 
-## Pendientes
+## Pending
 
-Queda medir la fluidez en el Asus X555Q y verificar la actualización desde la cuenta infantil al publicar una versión superior. Para identificar al editor de Windows se necesita un certificado de firma de código de confianza.
+Verify performance on the target Asus X555Q and test the published update from a restricted Windows account before wider distribution.

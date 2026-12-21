@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Las historias del taller</title><style>@@CSS@@</style></head><body>
+<header class="barraLibro">
+<button onclick="backToWorkshop()">Volver al laboratorio</button><b id="nombreLibro"></b>
+<nav><button id="irGuion" onclick="chapterView()">Mi misión</button><button id="abrirRecorrido" aria-haspopup="dialog" data-sonido="enlace" onclick="storyTimeline()">Mi recorrido</button><button id="irMapa" onclick="bookMap()">Mapa</button><button id="abrirCanciones" onclick="songs()">♫ Canciones</button><button id="irObra" onclick="openArtwork()">Mi obra</button><button onclick="achievementsView()">Premios</button></nav>
+<span id="saldo" aria-live="polite"></span><button id="vozLibro" onclick="toggleVoice()">Voz</button></header>
+<aside id="temporal" hidden>Tu progreso se conserva solo mientras mantengas abierto el taller.</aside>
+<main id="vista"></main>
+<dialog id="tocadiscos" aria-labelledby="tituloDiscos">
+<header><h2 id="tituloDiscos">El tocadiscos de Santiago</h2><button onclick="stopMusic()">Cerrar</button></header>
+<nav id="listaDiscos" aria-label="Canciones"></nav>
+<div class="panelDisco"><div id="vinilo" aria-hidden="true"></div><article>
+<h2 id="nombreDisco"></h2><p id="tipoDisco"></p>
+<audio id="pistaDisco"></audio>
+<div class="linea"><button id="tocarDisco" onclick="playRecord()">Reproducir</button><button onclick="hintDisk.currentTime=0;lastHit=-1;hitsPulse=0;updateDisk();elem('pulsosBien').textContent='Toca el tambor al ritmo de la luz.'">Al inicio</button><small id="tiempoDisco"></small></div>
+<progress id="avanceDisco" aria-label="Avance de la canción"></progress>
+<p id="retoPulso"></p><div class="linea"><div id="cuentaDisco"></div><button id="tambor" onclick="tapDrum()">Tocar el tambor</button></div>
+<output id="pulsosBien"></output></article></div></dialog>
+<script>
+'use strict';
+const book=@@DATOS@@,recordings=@@CANCIONES@@;
+@@JS@@
+startStory();
+</script></body></html>

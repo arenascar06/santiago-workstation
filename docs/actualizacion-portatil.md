@@ -22,9 +22,9 @@ Usa Node.js 24 o posterior y Git. El proceso de publicación se ejecuta desde la
 ### Una sola vez
 
 ```sh
-node scripts/misiones.cjs iniciar
-node scripts/publicar-portatil.cjs iniciar
-git add src/laboratorio/clave-misiones.json src/laboratorio/clave-portatil.json
+node scripts/missions.cjs init
+node scripts/publish-portable.cjs init
+git add src/laboratory/mission-key.json src/laboratory/portable-key.json
 git commit -m "Fijar las claves públicas del Taller"
 ```
 
@@ -35,18 +35,18 @@ La primera clave firma [datos de misiones](misiones-firmadas.md). La segunda aut
 1. Actualiza la versión de `package.json` a una versión semántica superior aún libre. Confirma que los cambios de código y las claves públicas están en la rama de publicación. Compila, ejecuta las pruebas y genera el paquete en tu equipo.
 
 ```sh
-npm run release:portatil
+npm run release:portable
 npm test
-node tests/edge-portatil.cjs
-node tests/edge-misiones-extra.cjs
+node tests/edge-portable.cjs
+node tests/edge-extra-missions.cjs
 ```
 
-Para preparar también el instalador de Windows, usa `npm run release:prepare` en lugar de `npm run release:portatil`. Si solo tienes Node sin npm, los tres pasos de construcción portátil son `node scripts/integrar.cjs`, `node scripts/preparar-release.cjs --solo-html` y `node scripts/publicar-portatil.cjs preparar`. El archivo de distribución es `dist/Taller-Santiago-vX.Y.Z.html`. Los archivos del canal quedan en `dist/canal-portatil`. No edites el HTML después de firmarlo.
+Para preparar también el instalador de Windows, usa `npm run release:prepare` en lugar de `npm run release:portable`. Si solo tienes Node sin npm, los tres pasos de construcción portátil son `node scripts/build.cjs`, `node scripts/prepare-release.cjs --html-only` y `node scripts/publish-portable.cjs prepare`. El archivo de distribución es `dist/Taller-Santiago-vX.Y.Z.html`. Los archivos del canal quedan en `dist/canal-portatil`. No edites el HTML después de firmarlo.
 
 2. Cuando estés listo para publicar, ejecuta el siguiente comando desde el equipo del adulto con permiso de escritura en el repositorio.
 
 ```sh
-node scripts/publicar-portatil.cjs publicar
+node scripts/publish-portable.cjs publish
 ```
 
 El comando comprueba que las partes reconstruyen exactamente el archivo de distribución y que la firma es válida. Publica **solo** el índice y las partes en una nueva rama `taller-portatil-vX.Y.Z` de `arenascar06/santiago-workstation`. No mezcla los binarios con main, no cambia la rama de trabajo y no sustituye una rama existente. La rama de cada versión ocupa aproximadamente el tamaño del HTML. Si una entrega ya publicada tiene un error, prepara una versión superior.
@@ -84,6 +84,6 @@ No borres datos del navegador para deshacer un cambio. La limpieza del perfil pu
 
 ## Qué cubren las pruebas
 
-`tests/edge-portatil.cjs` usa un perfil desechable, una clave efímera, el HTML compilado y una versión de partida de ensayo. Las respuestas de GitHub se simulan sin conexión. Comprueba rutas, rechazo de firmas o resúmenes inválidos, redirecciones, interrupción, paquete truncado, progreso, arranque en frío y recuperación frente a corrupción. No escribe sobre archivos instalados. La migración desde una copia oficial se comprueba por separado con `node tests/migracion-edge.cjs "ruta/al/Taller-Santiago-v1.8.0.html"`.
+`tests/edge-portable.cjs` usa un perfil desechable, una clave efímera, el HTML compilado y una versión de partida de ensayo. Las respuestas de GitHub se simulan sin conexión. Comprueba rutas, rechazo de firmas o resúmenes inválidos, redirecciones, interrupción, paquete truncado, progreso, arranque en frío y recuperación frente a corrupción. No escribe sobre archivos instalados. La migración desde una copia oficial se comprueba por separado con `node tests/migration-edge.cjs "ruta/al/Taller-Santiago-v1.8.0.html"`.
 
 Las pruebas locales no acreditan una descarga de producción desde la cuenta infantil. Esa validación requiere la clave definitiva, la primera entrega de la base y una publicación superior legítima.
