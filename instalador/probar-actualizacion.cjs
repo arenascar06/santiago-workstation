@@ -30,7 +30,7 @@ module.exports=async function simular(chromium,pagina,perfil){
   const ctx=await chromium.launchPersistentContext(perfil,{channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,viewport:{width:1366,height}});
   try{
    const p=ctx.pages()[0]||await ctx.newPage(),errores=[];
-   let red='caida',consultas=0,instalaciones=0,arranques=0;
+   let red='caida',consultas=0,instalaciones=0,arranques=0,indices=0;
    p.setDefaultTimeout(10000);
    p.on('pageerror',e=>errores.push(e.message.slice(0,150)));
    await ctx.route(/^https?:/,async r=>{
@@ -39,12 +39,17 @@ module.exports=async function simular(chromium,pagina,perfil){
      if(url.pathname.includes('/instalar/'))instalaciones++;else arranques++;
      return r.continue()
     }
+    if(url.href==='https://api.github.com/repos/arenascar06/santiago-workstation/contents/indice.json?ref=taller-portatil-v'+nueva){
+     indices++;
+     return r.fulfill({status:404,body:'',headers:{'Access-Control-Allow-Origin':'*'}})
+    }
     if(url.origin+url.pathname!=='https://api.github.com/repos/arenascar06/santiago-workstation/releases'){
      errores.push(url.hostname);return r.abort()
     }
     consultas++;
     if(red==='caida')return r.abort();
     const lista=[crea(actual),crea('0.0.1'),{...crea('400.0.0'),draft:true},{...crea('300.0.0'),prerelease:true},crea('2.0.0-rc.1')];
+    if(red==='incompatible')lista.push({...crea(nueva),assets:[]});
     if(red==='nueva')lista.push(crea(nueva),crea(partes[0]+'.'+(partes[1]+2)+'.0'));
     return r.fulfill({json:lista,headers:{'Access-Control-Allow-Origin':'*'}})
    });
@@ -78,7 +83,18 @@ module.exports=async function simular(chromium,pagina,perfil){
    // Se restaura el mismo punto de partida para la segunda pasada y la comprobación portátil.
    fs.copyFileSync(pagina+'.anterior',pagina);
    await p.goto('about:blank');await p.goto(url,{timeout:60000});await abrir();await buscar();
-   await f.locator('#descargaManual:visible').waitFor();assert(await f.locator('#instalarActualizacion').isHidden());
+   if(await p.evaluate(()=>actualizaciones.portatil)){
+    await f.getByText('No se pudo actualizar el juego',{exact:true}).waitFor();
+    assert.equal(indices,1);assert(await f.locator('#descargaManual').isHidden());
+    assert.equal(await p.evaluate(()=>actualizaciones.version),actual);
+    assert(fs.readFileSync(pagina).equals(juego));
+    assert.deepEqual(await p.evaluate(()=>[readSession('tren.v1',{}).ganados,localStorage.getItem('tallerInventosRemake.manual')]),anterior);
+    red='incompatible';await buscar();
+    await f.locator('#descargaManual:visible').waitFor();assert.equal(indices,1)
+   }else{
+    await f.locator('#descargaManual:visible').waitFor();assert.equal(indices,0)
+   }
+   assert(await f.locator('#instalarActualizacion').isHidden());
    assert.equal(instalaciones,2);assert.deepEqual(errores,[]);
    console.log('Actualización · 1366×'+height,'sin red, al día, oferta estable, cancelación, fallo, recuperación, recarga, partida y portátil.')
   }finally{await ctx.close();await s.salir()}

@@ -159,3 +159,10 @@ nav .active span{color:var(--ink)}.slot strong{max-width:100%;overflow-wrap:anyw
  @keyframes abrirFicha{from{transform:translateY(7px);opacity:.7}}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
+#app[data-extra] #expedicion{display:none}
+#app[data-extra] #title{font-size:23px;overflow-wrap:anywhere;line-height:1.08}
+#app[data-extra] #info{gap:5px}
+#app[data-extra] #ztop{font-size:22px;max-width:670px;overflow-wrap:anywhere}
+#app[data-extra] #panel p{overflow-wrap:anywhere}
+#guardadoExtra{font-weight:bold;color:#106255}
+#guardadoExtra[data-estado="error"]{color:#9b381f}

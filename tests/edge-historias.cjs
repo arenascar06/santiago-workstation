@@ -5,6 +5,8 @@ async function pruebaHistorias(browser,dir){
  p.on('pageerror',e=>err.push(e.message));
  p.on('request',r=>{if(/^https?:/.test(r.url()))err.push('Conexión externa')});
  const foto=n=>p.screenshot({path:join(dir,n+'.png')});
+ // En la copia portátil, el laboratorio puede ser visible antes de que el gestor inicie el juego.
+ const esperarLaboratorio=()=>p.waitForFunction(()=>typeof x==='number'&&lab.offsetWidth>0&&!lab.inert);
  const f=p.frameLocator('#game'),w=()=>p.frames()[1],click=s=>f.locator(s).first().click();
  const abrir=async k=>{await p.click(`[data-viaje="${k}"]`);await f.locator('#nombreLibro').waitFor();const s=f.locator('#saltarPresentacion');if(await s.isVisible())await s.click()};
  const volver=async()=>{await click('.barraLibro button');await p.waitForSelector('#lab:visible')};
@@ -34,7 +36,7 @@ async function pruebaHistorias(browser,dir){
    await click('[data-mural=escuchar]')
   }
   await comprobarVoz();
-  await volver();await p.reload();await p.waitForSelector('#lab:visible');
+  await volver();await p.reload();await esperarLaboratorio();
   assert.equal(await p.locator('#guia [data-personaje]').getAttribute('data-personaje'),actor);
   assert.equal(await p.locator('#parlamento').innerText(),texto);
   await p.click('#guia');await comprobarVoz();
@@ -43,6 +45,7 @@ async function pruebaHistorias(browser,dir){
  p.setDefaultTimeout(6500);
  try{
   await p.goto(pathToFileURL(join(__dirname,'../dist','El taller de los inventos de Santiago.html')).href);
+  await esperarLaboratorio();
   for(const orden of [['Space','ArrowLeft'],['ArrowRight','Space']]){
    const x0=await p.evaluate(()=>x);
    await p.keyboard.press(orden[0]);await p.keyboard.press(orden[1]);
@@ -106,7 +109,7 @@ async function pruebaHistorias(browser,dir){
    await despedida(cap+'-B',actor,tren?/patio/i:/mural/i);
    assert.equal((await cifras())[0],12);await foto('estreno-'+nombre)
   }
-  await volver();await p.reload();await p.waitForSelector('#lab:visible');
+  await volver();await p.reload();await esperarLaboratorio();
   assert(await p.evaluate(()=>['tinta','tren'].every(k=>resumenHistoria(k).capitulos===12)));
   for(let piezas=0;piezas<=5;piezas++){
    const clave=piezas<5?'cielo-piezas':'cielo-encender';

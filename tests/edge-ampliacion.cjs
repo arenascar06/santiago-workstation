@@ -17,6 +17,7 @@ async function probar(browser,dir){
  page.on('request',req=>{if(/^https?:/.test(req.url()))errores.push('Se intentó abrir '+req.url().slice(0,125))});
  const foto=nombre=>page.screenshot({path:path.join(dir,nombre+'.png')});
  async function abrir(j){
+  await page.waitForFunction(()=>typeof window.openGame==='function');
   await page.evaluate(indice=>new Promise((resolve,reject)=>{
    const limite=setTimeout(()=>reject(Error('No se abrió la actividad '+indice)),16000);
    const game=document.getElementById('game');

@@ -5,6 +5,7 @@ async function probar(browser,dir){
  const foto=k=>p.screenshot({path:join(dir,k+'.png')});
  try{
  await p.goto(pathToFileURL(join(__dirname,'../dist','El taller de los inventos de Santiago.html')).href);
+ await p.waitForSelector('#intro:visible');
  await p.waitForFunction(()=>!$('intro').hidden&&media.currentTime>0);
  await p.click('#skip');
  assert(await p.evaluate(()=>$('intro').hidden&&!lab.inert&&taller.hidden));
@@ -87,6 +88,7 @@ async function probar(browser,dir){
  assert.equal(await p.evaluate(()=>vozActiva),true);
  await p.click('#disco');await p.getByText('Recuperar copia',{exact:true}).click();
  await Promise.all([p.waitForEvent('load'),p.getByText('Sí, recuperar',{exact:true}).click()]);
+ await p.waitForSelector('#estaciones [data-puerta="0"]');
  await p.waitForSelector('#casos');
  assert(await p.locator('#intro').isHidden());
  assert.deepEqual(await p.evaluate(()=>[vozActiva,localStorage.getItem('estadoAjeno')]),[false,'se conserva']);

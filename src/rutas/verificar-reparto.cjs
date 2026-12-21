@@ -27,6 +27,7 @@ function ejemplos(){
 async function abrir(page,ganadas){
  await page.goto(pathToFileURL(html).href,{timeout:90000});
  informe.version=await page.locator('meta[name="taller-version"]').getAttribute('content');
+ await page.waitForFunction(()=>typeof openGame==='function');
  await page.evaluate(()=>openGame(2));
  const marco=await page.locator('#game').elementHandle().then(h=>h.contentFrame());
  await marco.locator('#ruta').waitFor();

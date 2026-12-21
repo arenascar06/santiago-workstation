@@ -9,8 +9,25 @@ async function probarLibre(p,f,avion){
  await clic(avion?'#parts button:last-child':'[data-familia="color"]');
  await clic(avion?'#choices button:nth-child(2)':'[data-indice="1"]');
  const antes=await estado();
+ // Registrar la fase que se dibuja, sin sustituir al personaje ni alterar el reloj.
+ await p.emulateMedia({reducedMotion:'no-preference'});
+ await marco.evaluate(()=>{
+  const original=pilotoSantiago;
+  pilotoSantiago=(ctx,fase,vuelo=false)=>{
+   original(ctx,fase,vuelo);
+   const {width,height}=ctx.canvas.getBoundingClientRect();
+   window.pilotoVisible={fase,vuelo,visible:width>0&&height>0}
+  }
+ });
+ const comprobarPausa=async()=>{
+  const ultimo=await marco.evaluate(()=>window.pilotoVisible.fase);
+  await marco.evaluate(()=>new Promise(fin=>requestAnimationFrame(()=>requestAnimationFrame(()=>fin()))));
+  assert.equal(await marco.evaluate(()=>window.pilotoVisible.fase),ultimo)
+ };
  await clic('#probarLibre');
  assert.equal(await marco.evaluate(()=>run.libre),true);
+ const primero=await marco.evaluate(()=>window.pilotoVisible);
+ assert(primero.visible&&primero.vuelo===avion&&Number.isFinite(primero.fase));
  if(avion){
   await marco.waitForFunction(()=>!run.despegando&&run.h>0);
   const altura=await marco.evaluate(()=>run.h);
@@ -18,6 +35,8 @@ async function probarLibre(p,f,avion){
   await marco.waitForFunction(h=>run.h>h+100,altura);
   await p.keyboard.up('ArrowUp');await clic('#pausaLibre');
   assert(await marco.evaluate(()=>run.paused));
+  assert.notEqual(await marco.evaluate(()=>window.pilotoVisible.fase),primero.fase);
+  await comprobarPausa();
   await clic('#pausaLibre');
   await p.keyboard.down('ArrowDown');
   await marco.waitForFunction(()=>run.h===0&&run.vel===0);
@@ -28,6 +47,7 @@ async function probarLibre(p,f,avion){
   await marco.waitForFunction(()=>!raf);
   await p.keyboard.down('ArrowUp');
   await marco.waitForFunction(()=>run.vel>5);
+  assert.notEqual(await marco.evaluate(()=>window.pilotoVisible.fase),primero.fase);
   await p.keyboard.up('ArrowUp');await p.keyboard.down('ArrowDown');
   await marco.waitForFunction(()=>!run.vel&&!raf);
   await p.keyboard.up('ArrowDown');
@@ -44,8 +64,10 @@ async function probarLibre(p,f,avion){
   await p.keyboard.down('ArrowUp');await marco.waitForFunction(()=>run.x>run.meta);
   await p.keyboard.up('ArrowUp');await clic('#pause');
   assert(await marco.evaluate(()=>paused&&!run.fin));
+  await comprobarPausa();
   await clic('#rerun');await clic('#back')
  }
+ await p.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await estado(),antes);
  await f.locator('#probarLibre').waitFor()
 }

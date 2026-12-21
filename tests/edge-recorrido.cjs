@@ -143,7 +143,7 @@ module.exports=async function probarRecorridos(browser,dir){
    await p.setViewportSize({width:1366,height:600});
    await click('button[onclick="volverTaller()"]')
   }
-  await p.reload({timeout:40000});await p.waitForSelector('#lab:visible');
+  await p.reload({timeout:40000});await p.waitForSelector('#estaciones [data-puerta="0"]');
   assert.deepEqual(await p.evaluate(()=>[readSession('cielo.v1').estreno,resumenHistoria('tren').capitulos,resumenHistoria('tinta').capitulos]),[true,12,12]);
   assert.deepEqual(errores,[]);
   console.log('Mi recorrido · 31 pasos, volver a capítulos y retos, candados, 3 videos sin conexión, repetición y progreso al recargar.')

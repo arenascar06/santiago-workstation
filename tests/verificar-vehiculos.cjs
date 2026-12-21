@@ -101,7 +101,7 @@ async function probar(){
     if(fallo)throw Error('Misión '+fallo.mision+' · '+fallo.error);
     assert.equal(datos.casos.length,50);
     await p.reload({timeout:90000});
-    await p.locator('#lab').waitFor();
+    await p.waitForFunction(()=>typeof openGame==='function');
     if(await p.locator('#skip').isVisible())await p.click('#skip');
     const despues=await abrir();
     datos.recarga=await despues.locator('#count').innerText();

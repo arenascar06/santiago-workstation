@@ -10,7 +10,10 @@ async function probarCielo(browser,dir){
  await page.goto(url);const fr=page.frameLocator('#game');
  const foto=name=>page.screenshot({path:join(dir,name+'.png')});
  const click=async sel=>fr.locator(sel).first().click();
- const abrir=async()=>{await page.locator('#mapa').click();await page.locator('#cielo').click();await fr.locator('header').waitFor()};
+ const abrir=async()=>{
+  await page.waitForSelector('#estaciones [data-puerta="0"]');
+  await page.locator('#mapa').click();await page.locator('#cielo').click();await fr.locator('header').waitFor()
+ };
  const plaza=()=>fr.getByRole('button',{name:'Plaza',exact:true}).click();
  async function entrar(s,parte='strong'){
   const carpa=fr.locator('[data-portal="'+s+'"]'),nombre=await carpa.locator('strong').innerText();

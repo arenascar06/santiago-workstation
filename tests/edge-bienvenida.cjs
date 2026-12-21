@@ -88,7 +88,7 @@ async function bienvenida(browser,dir){
   await p.click('#mapa');await p.click('#ver');await p.click('#skip');
   await p.click('#regreso');
   assert.deepEqual(await p.evaluate(()=>window.cargasPrueba),[inicio,inicio],'Volver del mapa o repetir la película no genera otro saludo');
-  await p.reload({timeout:90000});await p.waitForSelector('#lab:visible');
+  await p.reload({timeout:90000});await p.waitForSelector('#estaciones [data-puerta="0"]');
   assert.ok(await p.evaluate(claves=>$('intro').hidden&&!lab.inert&&claves.every(k=>
    $('parlamento').textContent!==pistasHoward[k][0]&&!grabacion.src.endsWith(pistasHoward[k][1])),[inicio,regreso]),'Recargar la pestaña mantiene la sesión');
   await p.close();

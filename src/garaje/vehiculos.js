@@ -1,7 +1,8 @@
 /* Taller de inventos · Remake. Dibujo vectorial original para el banco de montaje.
    Vista de 720 × 290. Un valor -1 deja libre el anclaje de cada pieza. */
-function pintarAuto(ctx, a, t=0, rot=0, exploded=0, montaje="", avance=1) {
+function pintarAuto(ctx, a, t=0, rot=0, exploded=0, montaje="", avance=1, fasePiloto=null) {
  const c=ctx, E=Math.max(0,Math.min(1,exploded)), A=a.chasis, B=a.cabina, M=a.motor, W=a.ruedas, K=a.carga, X=a.extra;
+ const libre=fasePiloto!==null,roof=(libre?[56,42,40,45]:[78,53,40,48])[B];
  const ink='#142f39', deep='#09232d', cream='#fff2ce', yellow='#ffc65b', rust='#8c4626', dark='#284753', sea='#097878', snow='#f9ffff';
  const hue=a.color||'#db4a32';
  function mix(k){let rgb=parseInt(hue.slice(1),16);return 'rgb('+[16,8,0].map(s=>{const a=rgb>>s&255;return Math.round(k<0?a*(1+k):a+(255-a)*k)}).join(',')+')'}
@@ -108,13 +109,25 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0, montaje="", avance=1) {
  }
  function cabin(){
   if(B<0)return;
-  const roof=[78,53,40,48][B],res=B===3;
+  const res=B===3;
+  function conductor(ventana,x,y){
+   P(ventana,glass,null);
+   clip(ventana,()=>local(x,y,()=>{
+    c.scale(.28,.28);pilotoSantiago(c,fasePiloto)
+   }));
+   L(ventana,ink,3);
+  }
   local(0,-E*32,()=>{
    if(B===0){
-    P('M326 177Q336 122 372 103Q404 61 449 81Q475 92 501 132L525 149 524 192 323 192Z',paint(75,120),ink,4);
-    P('M372 134Q385 88 423 88Q453 84 487 134Z',glass,ink,3);
-    seat(418,112,28);piloto(432,109);L('M456 128l10-10M459 114l12 11',ink,4);
-    P('M411 94Q437 86 459 110L423 122Z','#cafff732',null);
+    if(libre){
+     P('M326 177Q336 122 362 96Q389 43 449 59Q481 68 501 132L525 149 524 192 323 192Z',paint(56,136),ink,4);
+     conductor('M360 134Q374 64 419 64Q467 61 488 134Z',437,136);
+    }else{
+     P('M326 177Q336 122 372 103Q404 61 449 81Q475 92 501 132L525 149 524 192 323 192Z',paint(75,120),ink,4);
+     P('M372 134Q385 88 423 88Q453 84 487 134Z',glass,ink,3);
+     seat(418,112,28);piloto(432,109);L('M456 128l10-10M459 114l12 11',ink,4);
+     P('M411 94Q437 86 459 110L423 122Z','#cafff732',null);
+    }
     L('M334 153Q419 127 511 146',cream,5);
     grille(341,160,6,18);O(435,165,23,cream,shade,2);text('1',435,166,30,ink);
     R(489,155,25,9,4,brass(155,9));
@@ -123,11 +136,12 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0, montaje="", avance=1) {
     P(shell,paint(roof,192-roof),ink,4);
     R(322,roof-2,145,11,5,res?cream:paint(roof,12),ink,3);
     L('M332 '+(roof+1)+'h123',hot,2.5);
-    const y=roof+16;
-    let panes=B===2?[[337,42],[385,42],[433,56]]:[[338,63],[408,80]];
+    const y=roof+(libre?12:16);
+    const panes=B!==2?[[338,63],[408,80]]:libre?[[337,30],[373,30],[409,80]]:[[337,42],[385,42],[433,56]];
     panes.forEach(([x,w],j)=>{
      let last=j===panes.length-1;
      let d=last?'M'+x+' '+(y+5)+'q0-5 6-5h11Q454 '+y+' 461 '+(y+8)+'L488 117Q490 123 482 123H'+(x+5)+'q-5 0-5-5Z':'M'+x+' '+(y+5)+'q0-5 5-5h'+(w-10)+'q5 0 5 5V118q0 5-5 5h-'+(w-10)+'q-5 0-5-5Z';
+     if(libre&&last){conductor(d,450,127);return}
      P(d,glass,ink,3);
      clip(d,()=>{
       seat(x+w*.39,103,B===2?23:29);
@@ -303,7 +317,7 @@ function pintarAuto(ctx, a, t=0, rot=0, exploded=0, montaje="", avance=1) {
     stud(695,130);stud(696,209);R(667,203,34,18,3,steel(203,20));bolts(676,212,2,15)
    })
   }else if(X===3){
-   const anchor=Math.max(38,[79,53,40,48][B]||52);
+   const anchor=libre?roof:[79,53,40,48][B]||52;
    local(436,Math.max(20,anchor-22-34*E),()=>{
     R(-14,6,29,15,4,dark);R(-22,15,45,8,3,steel(15,8));
     const z=c.createRadialGradient(25,0,5,80,-4,110);z.addColorStop(0,'#fff5bd99');z.addColorStop(1,'#fff1c200');

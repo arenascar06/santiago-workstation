@@ -77,4 +77,7 @@ function verificar(){
  }
  window.addEventListener('error',e=>fin('ERROR '+e.message));pruebas().catch(e=>fin('FALLO '+e.message+' '+e.stack.slice(0,210)));
 }
-fs.writeFileSync('verificar.html',base.replace('</body>',()=>'<script>('+verificar.toString()+')()</script></body>'));
+// El gestor inicia los scripts en orden después de consultar la copia portátil en IndexedDB.
+const gestor='<script id="gestorPortatil">';
+if(!base.includes(gestor))throw Error('Falta el gestor de inicio del taller.');
+fs.writeFileSync('verificar.html',base.replace(gestor,()=>'<script type="application/x-taller">('+verificar.toString()+')()</script>'+gestor));

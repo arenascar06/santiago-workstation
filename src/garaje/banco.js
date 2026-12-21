@@ -19,9 +19,15 @@ function organizado(a){
  for(let k of claves)if(Number.isInteger(a[k])&&a[k]>=-1&&a[k]<catalogo[k].length)r[k]=a[k];
  if(pinturas.includes(a.color))r.color=a.color;return r;
 }
-const raw=leer();
-let auto=organizado(raw.auto),id=Number.isInteger(raw.id)&&misiones[raw.id]?raw.id:0,sel='chasis',ejes='ambos',apart=false,voz=false;
-const victorias=Array.from({length:5},(_,i)=>!!raw.victorias?.[i]||!!(activo()&&parent.progress(0)[i]));
+const adicional=parent.misionesExtra?.activa?.();
+// Ni siquiera leer() es inocua: repara datos antiguos escribiendo una copia.
+const raw=adicional?{}:leer();
+let auto=organizado(raw.auto),id=adicional?prepararAdicional(adicional):Number.isInteger(raw.id)&&misiones[raw.id]?raw.id:0,sel='chasis',ejes='ambos',apart=false,voz=false;
+if(adicional){
+ $('app').dataset.extra=adicional.id;
+ for(const control of ['free','missions','book','sprint','foto','switch','save'])shown(control,false);
+}
+const victorias=Array.from({length:5},(_,i)=>!!raw.victorias?.[i]||!!(!adicional&&activo()&&parent.progress(0)[i]));
 const notas=Array.isArray(raw.notas)?raw.notas.slice(0,6).map(o=>o&&o.a&&[o.s,o.pico,o.uso,o.kg].every(Number.isFinite)?{...o,a:organizado(o.a)}:null):[];
 function dic(o){return !o||typeof o!=='object'||Array.isArray(o)?{}:Object.fromEntries(Object.entries(o).filter(([k,v])=>/^[0-5](?:\.[0-5]){8}$/.test(k)&&Number.isInteger(v)&&v>0&&v<=63))}
 const fotos=Array.from({length:6},(_,i)=>raw.fotos?.[i]?.auto?{nombre:String(raw.fotos[i].nombre).slice(0,25),auto:organizado(raw.fotos[i].auto)}:null);
@@ -29,7 +35,7 @@ const huellas=dic(raw.huellas);
 const marcas=dic(raw.marcas);
 let manual=!!raw.manual,ritmo=[1,4,8].includes(raw.ritmo)?raw.ritmo:4;
 function grabar(){
- if(!local)return;
+ if(adicional||!local)return;
  try{localStorage.setItem(llave,JSON.stringify({auto,id,victorias,huellas,marcas,fotos,notas,manual,ritmo}));local=true}catch(e){local=false}
 }
 let temporizador;

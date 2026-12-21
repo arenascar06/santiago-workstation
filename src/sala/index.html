@@ -51,6 +51,8 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 }
 @media(max-width:480px){#actualizacion .emblema{width:44px}.botonesActualizacion button{width:100%}}
 #notasActualizacion{font-size:16px;line-height:1.35;background:#e9f3ef;padding:10px 14px;border-radius:10px;white-space:pre-line;max-height:22dvh;overflow-y:auto}
+#avanceActualizacion{display:flex;align-items:center;gap:12px;color:#0e5958;font-variant-numeric:tabular-nums}
+#progresoActualizacion{flex:1;min-width:0;height:18px;accent-color:#08796f}
 #actualizacion[aria-busy=true] #estadoActualizacion:focus{outline:none}
 .opcionesSala button,.pruebaSala button{display:flex;align-items:center;gap:8px;justify-content:center}
 .opcionesSala svg,.pruebaSala svg{width:23px;height:23px;flex:none}
@@ -127,6 +129,48 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
  #salirJuego{padding:6px 10px}
 }
 @media(max-width:740px){#salirJuego{padding:5px 11px}#salirJuego svg{width:26px}}
+#misionesNuevas{display:flex;align-items:center;gap:11px;flex:none;padding:9px 12px;text-align:left;font-size:16px;background:#ffcf68;color:#163949;box-shadow:0 3px #c48028}
+#misionesNuevas:hover{background:#ffe09a}
+#misionesNuevas svg{width:32px;flex:none}
+#panelMisiones{width:min(742px,94vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;scrollbar-color:#78a8a7 #fffcef;border:3px solid #12394b;padding:0;background:#faf6e9;border-radius:22px;box-shadow:0 6px #092539}
+#panelMisiones [hidden]{display:none!important}
+#panelMisiones .cabeceraMisiones{display:flex;align-items:center;gap:17px;background:#133d50;color:#fff9e1;padding:16px 22px}
+#panelMisiones .cabeceraMisiones svg{width:89px;flex:none}
+#panelMisiones h2{font-size:clamp(23px,3vw,30px);color:#ffdc87}
+#panelMisiones .cabeceraMisiones small{color:#baf4e9}
+#cerrarMisiones{margin-left:auto;background:#28596a;color:#fff9e1;box-shadow:0 2px #0a2431;border:1px solid #81adae;padding:7px 14px;font-size:16px}
+#cerrarMisiones:hover:enabled{background:#376e7f}
+#panelMisiones .interiorMisiones{padding:18px 22px 23px;gap:16px}
+#panelMisiones .mensajesMisiones{border-left:5px solid #148376;border-radius:12px;background:#e0f1eb;padding:13px 16px;overflow-wrap:anywhere}
+#panelMisiones[data-fase=oferta] .mensajesMisiones{background:#ffefc7;border-color:#cf8422}
+#panelMisiones[data-fase=error] .mensajesMisiones{background:#ffe6d9;border-color:#ae4722}
+#panelMisiones h3{font-size:20px}
+#textoMisiones{font-size:16px;font-weight:550;margin-top:5px}
+#panelMisiones .accionesMisiones{display:flex;gap:12px;flex-wrap:wrap}
+#panelMisiones .accionesMisiones button{padding:9px 14px;font-size:16px}
+#panelMisiones .opcionesMisiones{display:grid;gap:10px}
+#panelMisiones .opcionesMisiones small{color:#345968}
+#panelMisiones .coleccionMisiones{display:grid;gap:12px;padding-top:15px;border-top:2px dashed #b5cdc5}
+#avanceMisiones{font-size:15px}
+#listaMisiones{list-style:none;display:grid;gap:10px;padding:0;margin:0;max-height:clamp(150px,34dvh,390px);overflow:auto;scrollbar-color:#6d9a99 transparent}
+#listaMisiones li{display:flex;align-items:center;gap:13px;background:#fffefa;border:1px solid #c8dcd6;padding:12px 13px;border-radius:14px}
+#listaMisiones .insigniaMision{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;color:#15596a;background:#e1eff2;flex:none}
+#listaMisiones svg{width:28px}
+#listaMisiones li[data-completada=true] .insigniaMision{background:#d9f0df;color:#076747}
+#listaMisiones h4{font-size:17px;overflow-wrap:anywhere}
+#listaMisiones small{display:block;color:#385d69}
+#listaMisiones button{margin-left:auto;flex:none;font-size:16px;padding:8px 15px}
+#vacioMisiones{color:#416473;font-size:16px}
+#mostrarRespaldo{justify-self:start;padding:7px 0;border-radius:2px;color:#155b65;font-size:16px;text-decoration:underline;text-underline-offset:4px;background:transparent;box-shadow:none}
+#mostrarRespaldo:hover:enabled{color:#0b7566;background:transparent}
+@media(min-width:741px) and (max-height:800px){.rail{gap:clamp(7px,1.6vh,13px)}.rail footer{padding:4px 7px}.rail nav button{padding:7px 9px}}
+@media(max-width:740px){#misionesNuevas{padding:5px 11px}#misionesNuevas svg{width:26px}}
+@media(max-width:540px){
+ #panelMisiones .cabeceraMisiones{gap:8px;padding:15px}#panelMisiones .cabeceraMisiones svg{display:none}
+ #panelMisiones .interiorMisiones{padding:14px;gap:14px}#panelMisiones .accionesMisiones button{flex:1 1 165px}
+ #listaMisiones{max-height:none}#listaMisiones li{display:grid;grid-template-columns:auto 1fr;gap:8px}
+ #listaMisiones button{grid-column:1/-1;width:100%}#cerrarMisiones{font-size:15px;padding:7px 9px}
+}
 </style>
 </head>
 <body>
@@ -134,6 +178,13 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
  <aside class="rail">
   <header><button id="home">Volver al laboratorio</button><h1>Sala de control</h1></header>
   <nav id="nav" aria-label="Herramientas del taller"></nav>
+  <button id="misionesNuevas" type="button" aria-haspopup="dialog" aria-controls="panelMisiones">
+   <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M7 31V6M3 31h10M7 7c8-7 15 6 24-1v15c-9 7-16-6-24 1Z" fill="#fff6d6"/>
+    <path d="M8 7q4-3 8-1v7q-4-2-8 1zm8 6 7 2v7l-7-2zm7-5q4 1 7-1v7q-3 2-7 1z" fill="currentColor" stroke="none"/>
+   </svg>
+   Misiones nuevas
+  </button>
   <button id="actualizarJuego" type="button" aria-label="Actualizar juego" aria-haspopup="dialog" aria-controls="actualizacion" aria-describedby="versionSala">
    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 17a13 13 0 0 1 23-7l2 3m0-8v8h-8M31 19a13 13 0 0 1-23 7l-2-3m0 8v-8h8"/><path d="M18 23V12m-5 5 5-5 5 5"/></svg>
    <span>Actualizar juego<small id="versionSala"></small></span>
@@ -147,6 +198,46 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
  <main id="main" tabindex="-1"><div class="stack" id="page"></div><p id="live" role="status"></p></main>
 </div>
 <dialog id="dialog"><div class="stack" id="content"></div></dialog>
+<dialog id="panelMisiones" aria-labelledby="tituloMisiones" aria-describedby="textoMisiones">
+ <div class="cabeceraMisiones">
+  <svg viewBox="0 0 108 80" stroke="#122f42" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" aria-hidden="true">
+   <path d="M15 52a34 34 0 1 1 67 5" fill="#5bc4b3"/>
+   <path d="M5 65h98" stroke="#b6dfd6"/>
+   <path d="M80 47V8m0 2c8-5 13 5 22 0v18c-9 5-14-5-22 0Z" fill="#fff8da"/>
+   <path d="M81 10q3-2 7-1v9q-4-1-7 1zm7 8 7 2v9l-7-2zm7-7q4 1 6-1v9q-2 2-6 1z" fill="#12394b" stroke="none"/>
+   <path d="M10 54v-8l13-4 8-17h27l15 17 15 4 3 9-5 4H14Z" fill="#ffbb44"/>
+   <path d="M35 30h19l11 12H29Z" fill="#d7f7ff"/><path d="M45 30v12M37 48h5M81 51h6"/>
+   <path d="M2 36h13M5 28h9" stroke="#fff2b2"/>
+   <circle cx="26" cy="57" r="10" fill="#17374a"/><circle cx="71" cy="57" r="10" fill="#17374a"/>
+   <g stroke="#a3dad6" fill="#fdf2cc"><circle cx="26" cy="57" r="4"/><circle cx="71" cy="57" r="4"/></g>
+  </svg>
+  <div><small>Garaje</small><h2 id="tituloMisiones">Misiones nuevas</h2></div>
+  <button id="cerrarMisiones" type="button">Cerrar</button>
+ </div>
+ <div class="stack interiorMisiones">
+  <div class="mensajesMisiones" role="status" aria-live="polite" aria-atomic="true">
+   <h3 id="estadoMisiones" tabindex="-1"></h3>
+   <p id="textoMisiones"></p>
+  </div>
+  <div id="opcionesMisiones" class="opcionesMisiones">
+   <div class="accionesMisiones">
+    <button class="teal" id="buscarMisiones" type="button" aria-describedby="ayudaBuscarMisiones">Buscar en internet</button>
+    <button id="importarMisiones" type="button" aria-describedby="ayudaArchivoMisiones">Abrir archivo</button>
+    <input type="file" id="archivoMisiones" accept=".json,application/json" aria-label="Archivo de misiones firmado" hidden>
+   </div>
+   <small><span id="ayudaBuscarMisiones">Solo necesitas internet para buscar.</span> <span id="ayudaArchivoMisiones">Si un adulto tiene un archivo de misiones firmado, pueden abrirlo aquí sin conexión.</span></small>
+  </div>
+  <div id="ofertaMisiones" class="accionesMisiones" hidden>
+   <button type="button" id="cancelarMisiones">Ahora no</button>
+   <button type="button" class="sun" id="descargarMisiones">Descargar misiones</button>
+  </div>
+  <section class="coleccionMisiones" aria-labelledby="tituloColeccion">
+   <div class="row spread"><h3 id="tituloColeccion">Para jugar sin conexión</h3><strong id="avanceMisiones"></strong></div>
+   <p id="vacioMisiones" hidden>Tus misiones aparecerán aquí cuando las guardes.</p>
+   <ul id="listaMisiones" hidden></ul>
+  </section>
+ </div>
+</dialog>
 <dialog id="actualizacion" aria-modal="true" aria-labelledby="tituloActualizacion" aria-describedby="textoActualizacion">
  <div class="stack">
   <div class="row">
@@ -167,11 +258,18 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
    <p id="textoActualizacion"></p>
    <p id="notasActualizacion" hidden></p>
   </div>
+  <div id="avanceActualizacion" hidden>
+   <progress id="progresoActualizacion" aria-label="Descarga de la actualización" value="0" max="100"></progress>
+   <strong id="porcentajeActualizacion" aria-hidden="true"></strong>
+  </div>
+  <button id="mostrarRespaldo" type="button" hidden>Mostrar copia de mi partida</button>
   <div class="row botonesActualizacion">
+   <button id="cancelarRespaldo" type="button" hidden>Cancelar</button>
+   <button id="confirmarRespaldo" class="warn" type="button" hidden>Sí, recuperar la copia</button>
    <button id="cerrarActualizacion" type="button">Cerrar</button>
    <button id="buscarActualizacion" class="teal" type="button">Buscar novedades</button>
    <button id="instalarActualizacion" class="sun" type="button" hidden>Instalar actualización</button>
-   <button id="descargaManual" class="teal" type="button" hidden>Abrir página oficial</button>
+   <button id="descargaManual" class="teal" type="button" hidden>Ayuda para un adulto</button>
    <button id="cancelarInstalacion" type="button" hidden>Cancelar</button>
    <button id="confirmarInstalacion" class="sun" type="button" hidden>Sí, instalar</button>
   </div>
@@ -645,91 +743,298 @@ function experimentos(){
  <div class="grid">${pruebas.map(([j,nombre,q,pasos])=>`<article class="paper stack pruebaSala"><span class="tag">${nombre}</span><h3>${q}</h3><p>${pasos}</p>
  <button class="teal" data-taller="${j}" onclick="stop();parent.openGame(${j})">${icon(j===5?9:j===6?12:10)}Abrir ${nombre} →</button></article>`).join('')}</div></details>`
 }
-// La actualización solo comienza con un clic de confirmación. Abrir la ventana
-// no consulta la red y las respuestas de una búsqueda cerrada se descartan.
+// Abrir la colección solo lee la partida de este equipo. Cada búsqueda o
+// importación requiere un gesto y después una confirmación independiente.
+const panelMisiones=$('panelMisiones');
+const cerrarMisiones=(()=>{
+ const servicio=parent.misionesExtra,lista=$('listaMisiones'),archivo=$('archivoMisiones');
+ const zonas=['Puerto','Bosque','Sierra','Paso nevado','Valle','Cantera'];
+ const texto=(id,valor)=>{$(id).textContent=valor};
+ const agregar=(padre,tipo,valor)=>{
+  const nodo=document.createElement(tipo);
+  if(valor!=null)nodo.textContent=valor;
+  padre.append(nodo);return nodo
+ };
+ let solicitud=0,fase='cerrado',misiones=[],desdeArchivo=false;
+ const vigente=id=>panelMisiones.open&&id===solicitud;
+ const trabajando=()=>['leyendo','buscando','abriendo','guardando','jugando'].includes(fase);
+ function aviso(etapa,titulo,detalle){
+  fase=etapa;panelMisiones.dataset.fase=etapa;
+  texto('estadoMisiones',titulo);texto('textoMisiones',detalle);
+  const ocupada=trabajando(),oferta=etapa==='oferta';
+  panelMisiones.setAttribute('aria-busy',String(ocupada));
+  $('opcionesMisiones').hidden=oferta||!servicio;
+  $('ofertaMisiones').hidden=!oferta;
+  $('cerrarMisiones').disabled=etapa==='guardando'||etapa==='jugando';
+  for(const id of ['buscarMisiones','importarMisiones','archivoMisiones'])$(id).disabled=ocupada||oferta||!servicio;
+  $('descargarMisiones').disabled=$('cancelarMisiones').disabled=!oferta;
+  lista.querySelectorAll('button').forEach(b=>{b.disabled=ocupada||oferta});
+  if(panelMisiones.open){
+   const foco=oferta?'cancelarMisiones':ocupada?'estadoMisiones':!servicio?'cerrarMisiones':'buscarMisiones';
+   $(foco).focus({preventScroll:true})
+  }
+ }
+ function normal(){
+  aviso('inicio',misiones.length?'Elige tu próximo reto':'¿Qué auto vas a construir?',
+   misiones.length?'Puedes repetir una misión o buscar más para tu garaje.':'Busca misiones para armar tu auto y probarlo en las pistas del garaje.')
+ }
+ function fallo(error,titulo){
+  aviso('error',titulo,error?.message||'Vuelve a intentarlo cuando quieras.')
+ }
+ function pintar(datos){
+  misiones=datos.misiones;
+  lista.replaceChildren();lista.hidden=!misiones.length;
+  $('vacioMisiones').hidden=!!misiones.length;
+  const cumplidas=misiones.filter(m=>m.completada).length;
+  texto('avanceMisiones',misiones.length?cumplidas+' de '+misiones.length+' superadas':'');
+  for(const m of misiones){
+   const fila=agregar(lista,'li');
+   fila.dataset.completada=String(!!m.completada);
+   const insignia=agregar(fila,'span');
+   insignia.className='insigniaMision';
+   insignia.innerHTML=icon(m.completada?7:10);
+   const datos=agregar(fila,'div');
+   agregar(datos,'h4',m.titulo);
+   const detalles=['Zona '+m.zona+(zonas[m.zona-1]?' · '+zonas[m.zona-1]:'')];
+   if(m.segundos>0)detalles.push(m.segundos+' s');
+   if(m.centilitros>0)detalles.push((m.centilitros/100).toLocaleString('es-ES')+' L');
+   if(m.completada)detalles.push('Superada');
+   agregar(datos,'small',detalles.join(' · '));
+   const jugar=agregar(fila,'button',m.completada?'Repetir':'Jugar');
+   jugar.type='button';jugar.className=m.completada?'':'teal';
+   jugar.dataset.misionExtra=m.id;
+   jugar.setAttribute('aria-label',jugar.textContent+' · '+m.titulo);
+   jugar.onclick=async()=>{
+    if(trabajando()||fase==='oferta'||!panelMisiones.open)return;
+    const id=++solicitud;
+    aviso('jugando','Abriendo el garaje…',m.titulo);
+    try{
+     await servicio.jugar(m.id);
+     if(vigente(id)){fase='abierta';cerrar()}
+    }catch(error){if(vigente(id))fallo(error,'No se pudo abrir la misión')}
+   }
+  }
+ }
+ function cerrar(){
+  if(!panelMisiones.open||fase==='guardando'||fase==='jugando')return;
+  solicitud++;fase='cerrado';archivo.value='';
+  panelMisiones.close();$('misionesNuevas').focus({preventScroll:true})
+ }
+ $('misionesNuevas').onclick=async()=>{
+  if(panelMisiones.open||instalando())return;
+  const id=++solicitud;
+  misiones=[];lista.replaceChildren();lista.hidden=true;$('vacioMisiones').hidden=true;
+  texto('avanceMisiones','');
+  aviso('leyendo','Buscando tus misiones guardadas…','Estamos revisando este equipo.');
+  panelMisiones.showModal();panelMisiones.scrollTop=0;
+  if(!servicio)return aviso('sinServicio','Misiones no disponibles','Esta edición todavía no admite misiones nuevas.');
+  try{
+   // Una búsqueda que ya se cerró no debe retrasar el juego sin conexión.
+   const datos=await servicio.estado();
+   if(vigente(id)){pintar(datos);normal()}
+  }catch(error){if(vigente(id))fallo(error,'No se pudieron leer tus misiones')}
+ };
+ async function preparar(fichero){
+  if(!servicio||!panelMisiones.open||trabajando()||fase==='oferta')return;
+  const id=++solicitud;desdeArchivo=!!fichero;
+  aviso(desdeArchivo?'abriendo':'buscando',desdeArchivo?'Comprobando el archivo…':'Buscando misiones en internet…',
+   'Puedes cerrar esta ventana y seguir jugando.');
+  try{
+   let resultado;
+   if(fichero){
+    // El lector admite 48.000 caracteres. Acotar antes de leer archivos ajenos.
+    if(fichero.size>3*48000+3)throw Error('El archivo de misiones es demasiado grande.');
+    const contenido=await fichero.text();
+    if(!vigente(id))return;
+    resultado=await servicio.importar(contenido)
+   }else resultado=await servicio.buscar();
+   if(!vigente(id))return;
+   const n=resultado.nuevas;
+   if(n===0)return misiones.length?
+    aviso('alDia','Ya tienes estas misiones','Puedes jugar con las que guardaste en este equipo.'):
+    aviso('alDia','Todavía no hay misiones nuevas','Vuelve a buscar otro día. Puedes seguir jugando en el garaje.');
+   texto('descargarMisiones',desdeArchivo?'Guardar misiones':'Descargar misiones');
+   aviso('oferta',n===1?'¡Hay una misión nueva!':'¡Hay '+n+' misiones nuevas!',
+    n===1?'¿Quieres guardarla en este equipo para jugar sin conexión?':'¿Quieres guardarlas en este equipo para jugar sin conexión?')
+  }catch(error){if(vigente(id))fallo(error,desdeArchivo?'No se pudo abrir el archivo':'No se pudieron buscar misiones')}
+ }
+ $('buscarMisiones').onclick=()=>preparar(null);
+ $('importarMisiones').onclick=()=>{archivo.value='';archivo.click()};
+ archivo.onchange=()=>{
+  const seleccionado=archivo.files?.[0];archivo.value='';
+  if(seleccionado)preparar(seleccionado)
+ };
+ $('cancelarMisiones').onclick=()=>{if(fase==='oferta')normal()};
+ $('descargarMisiones').onclick=async()=>{
+  if(fase!=='oferta'||!panelMisiones.open)return;
+  const id=++solicitud;
+  aviso('guardando','Guardando tus misiones…','Mantén el taller abierto un momento.');
+  try{
+   await servicio.descargar();
+   if(!vigente(id))return;
+  }catch(error){
+   if(vigente(id))fallo(error,'No se pudieron guardar las misiones');
+   return
+  }
+  try{
+   const datos=await servicio.estado();
+   if(vigente(id)){
+    pintar(datos);
+    aviso('guardadas','¡Misiones guardadas!','Elige una misión de la lista. Ahora puedes jugar sin conexión.');
+    lista.querySelector('button')?.focus({preventScroll:true})
+   }
+  }catch(error){if(vigente(id))fallo(error,'Misiones guardadas. Vuelve a abrir la lista.')}
+ };
+ panelMisiones.oncancel=e=>{e.preventDefault();cerrar()};
+ $('cerrarMisiones').onclick=cerrar;
+ return cerrar
+})();
+// Solo Buscar consulta la red. En la edición portátil también inicia la descarga.
+// Cerrar durante la búsqueda descarta la respuesta antes de tocar la partida.
 const actualizador=parent.actualizaciones;
+const portatil=actualizador?.portatil===true&&!actualizador.instalado;
 const versionEquipo=actualizador?.version;
 $('versionSala').textContent=versionEquipo?'Versión '+versionEquipo:'Versión no disponible';
 $('versionLocal').textContent=versionEquipo||'No disponible';
 const panelActualizacion=$('actualizacion');
-let paquete=null,solicitud=0,faseActualizacion='cerrado';
-const instalando=()=>faseActualizacion==='instalando'||faseActualizacion==='reinicio';
+let paquete=null,solicitud=0,faseActualizacion='cerrado',copiaPartida=null,volverDeCopia=null;
+const instalando=()=>['descargando','instalando','reinicio','restaurando'].includes(faseActualizacion);
+function botonRespaldo(){
+ $('mostrarRespaldo').hidden=!copiaPartida?.disponible||!['inicio','alDia','error','sinServicio','errorRespaldo'].includes(faseActualizacion)
+}
 function estadoActualizacion(fase,titulo,texto){
  faseActualizacion=fase;
- const buscar=['inicio','alDia','error','errorInstalacion'].includes(fase);
+ const buscar=['inicio','alDia','error','errorInstalacion'].includes(fase)||(fase==='errorRespaldo'&&!!actualizador);
  const oferta=fase==='oferta',confirmar=fase==='confirmar';
+ const restaurar=fase==='confirmarRespaldo';
  const manual=fase==='errorInstalacion'||oferta&&(!actualizador.instalado||!paquete.compatible);
  const ocupado=instalando()||fase==='buscando'||fase==='abriendo';
  $('estadoActualizacion').textContent=titulo;
  $('textoActualizacion').textContent=texto;
+ $('avanceActualizacion').hidden=fase!=='descargando';
  $('notasActualizacion').hidden=!oferta||!paquete.notas;
  $('notasActualizacion').textContent=oferta?paquete.notas||'':'';
  $('novedad').hidden=!paquete;
  $('versionNueva').textContent=paquete?.version||'';
  $('pesoActualizacion').textContent=paquete?.bytes>0?Math.ceil(paquete.bytes/1000000)+' MB':'';
  panelActualizacion.setAttribute('aria-busy',String(ocupado));
- $('cerrarActualizacion').disabled=instalando();
- $('cerrarActualizacion').hidden=confirmar;
+ $('cerrarActualizacion').disabled=$('home').disabled=$('salirJuego').disabled=$('actualizarJuego').disabled=instalando();
+ botonRespaldo();
+ $('cerrarActualizacion').hidden=confirmar||restaurar;
+ $('cancelarRespaldo').hidden=$('confirmarRespaldo').hidden=!restaurar;
+ $('confirmarRespaldo').disabled=!restaurar;
  $('cerrarActualizacion').textContent=['alDia','error','manual','sinServicio'].includes(fase)?'Volver a jugar':'Cerrar';
  $('buscarActualizacion').hidden=!buscar;
- $('buscarActualizacion').textContent=fase==='error'?'Intentar de nuevo':fase==='errorInstalacion'?'Reintentar':'Buscar novedades';
+ $('buscarActualizacion').textContent=portatil?'Buscar y actualizar':fase==='error'?'Intentar de nuevo':fase==='errorInstalacion'?'Reintentar':'Buscar novedades';
  $('instalarActualizacion').hidden=!oferta||manual;
  $('descargaManual').hidden=!manual;
  $('cancelarInstalacion').hidden=!confirmar;
  $('confirmarInstalacion').hidden=!confirmar;
  $('confirmarInstalacion').disabled=!confirmar;
  if(panelActualizacion.open){
-  const foco=confirmar?'cancelarInstalacion':oferta?(manual?'descargaManual':'instalarActualizacion'):buscar?'buscarActualizacion':ocupado?'estadoActualizacion':'cerrarActualizacion';
+  const foco=restaurar?'cancelarRespaldo':confirmar?'cancelarInstalacion':oferta?(manual?'descargaManual':'instalarActualizacion'):buscar?'buscarActualizacion':ocupado?'estadoActualizacion':'cerrarActualizacion';
   $(foco).focus({preventScroll:true})
  }
 }
 function cerrarActualizacion(){
  if(instalando())return;
- solicitud++;paquete=null;faseActualizacion='cerrado';
+ solicitud++;paquete=null;copiaPartida=null;volverDeCopia=null;faseActualizacion='cerrado';
  panelActualizacion.close();
  $('actualizarJuego').focus({preventScroll:true})
 }
 $('actualizarJuego').onclick=()=>{
  if(panelActualizacion.open||instalando())return;
- paquete=null;
- if(actualizador)estadoActualizacion('inicio','¿Hay una versión nueva?','Para buscar novedades necesitas internet. Tú decides si quieres instalar una actualización.');
+ paquete=null;copiaPartida=null;volverDeCopia=null;
+ if(portatil)estadoActualizacion('inicio','¿Hay una versión nueva?','Con internet, pulsa «Buscar y actualizar». Si hay una versión nueva, el taller la descargará, comprobará su firma y guardará tu partida antes de reiniciarse.');
+ else if(actualizador)estadoActualizacion('inicio','¿Hay una versión nueva?','Para buscar novedades necesitas internet. Tú decides si quieres instalar una actualización.');
  else estadoActualizacion('sinServicio','Actualizaciones no disponibles','Esta copia no permite buscar novedades. Puedes seguir jugando.');
  panelActualizacion.showModal();
- $(actualizador?'buscarActualizacion':'cerrarActualizacion').focus()
+ $(actualizador?'buscarActualizacion':'cerrarActualizacion').focus();
+ const sesion=++sesionRespaldo;
+ if(parent.respaldo)Promise.resolve().then(()=>parent.respaldo.estado()).then(copia=>{
+  if(sesion===sesionRespaldo&&panelActualizacion.open){copiaPartida=copia;botonRespaldo()}
+ }).catch(()=>{}) // Si no hay copia utilizable, la actualización sigue disponible.
+};
+let sesionRespaldo=0;
+$('mostrarRespaldo').onclick=()=>{
+ if(!copiaPartida?.disponible||$('mostrarRespaldo').hidden)return;
+ volverDeCopia=[faseActualizacion,$('estadoActualizacion').textContent,$('textoActualizacion').textContent];
+ const fecha=copiaPartida.fecha?new Date(copiaPartida.fecha):null;
+ const cuando=fecha&&Number.isFinite(fecha.getTime())?' del '+fecha.toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}):' anterior';
+ estadoActualizacion('confirmarRespaldo','¿Recuperar tu partida'+cuando+'?',
+  'Tu progreso volverá al momento de la copia. Los avances más recientes dejarán de aparecer en la partida. El juego se reiniciará.')
+};
+$('cancelarRespaldo').onclick=()=>{
+ if(faseActualizacion!=='confirmarRespaldo'||!volverDeCopia)return;
+ estadoActualizacion(...volverDeCopia);$('mostrarRespaldo').focus()
+};
+$('confirmarRespaldo').onclick=async()=>{
+ if(faseActualizacion!=='confirmarRespaldo'||!copiaPartida?.disponible)return;
+ estadoActualizacion('restaurando','Recuperando tu partida…','Mantén el taller abierto hasta que se reinicie.');
+ try{
+  await parent.respaldo.recuperar();
+  estadoActualizacion('reinicio','Partida recuperada','El taller se está reiniciando.')
+ }catch(error){
+  estadoActualizacion('errorRespaldo','No se pudo recuperar la copia',error?.message||'Vuelve a intentarlo cuando quieras.')
+ }
 };
 $('cerrarActualizacion').onclick=cerrarActualizacion;
 panelActualizacion.oncancel=e=>{e.preventDefault();cerrarActualizacion()};
 function mostrarOferta(){
- const manual=!actualizador.instalado||!paquete.compatible;
- estadoActualizacion('oferta','Hay una nueva versión',manual?
-  (!actualizador.instalado&&paquete.compatible?
-   'Esta copia es portátil. Pide ayuda a un adulto para descargar el HTML y sustituir el anterior con el mismo nombre y en la misma carpeta.':
-   'Esta versión necesita el instalador de Windows. Pide ayuda a un adulto para descargarlo de la página oficial.'):
+ if(!actualizador.instalado)return estadoActualizacion('oferta','Se necesita ayuda de un adulto',
+  !paquete.compatible?'Esta versión no tiene una descarga compatible con tu taller. Puedes seguir jugando.':
+  'Esta copia no admite actualizaciones firmadas. Puedes seguir jugando con la versión actual.');
+ estadoActualizacion('oferta','Hay una nueva versión',!paquete.compatible?
+  'Esta versión necesita el instalador de Windows. Pide ayuda a un adulto para descargarlo de la página oficial.':
   'Puedes instalarla ahora o cerrar esta ventana y seguir jugando.')
 }
 function falloActualizacion(error,titulo){
  paquete=null;
  estadoActualizacion('error',titulo,error?.message||'Revisa tu conexión e inténtalo de nuevo cuando quieras.')
 }
+async function descargarPortatil(id){
+ estadoActualizacion('descargando','Descargando la actualización…','Espera con el taller abierto. Comprobaremos la firma y haremos una copia de tu partida antes de reiniciar.');
+ const progreso=$('progresoActualizacion');
+ progreso.value=0;
+ $('porcentajeActualizacion').textContent='0 %';
+ await actualizador.descargarPortatil(paquete.version,({recibidos,total})=>{
+  if(id!==solicitud||faseActualizacion!=='descargando')return;
+  const bytes=total||paquete.bytes;
+  if(!Number.isFinite(recibidos)||!Number.isFinite(bytes)||bytes<=0)return;
+  const porcentaje=Math.min(100,Math.floor(recibidos/bytes*100));
+  if(porcentaje<=progreso.value)return;
+  progreso.value=porcentaje;
+  $('porcentajeActualizacion').textContent=porcentaje+' %';
+  if(porcentaje===100)$('estadoActualizacion').textContent='Comprobando la actualización…'
+ });
+ estadoActualizacion('reinicio','Reiniciando el juego…','Espera a que se abra la nueva versión.')
+}
 $('buscarActualizacion').onclick=async()=>{
- if(!actualizador||!['inicio','alDia','error','errorInstalacion'].includes(faseActualizacion))return;
+ if(!actualizador||!['inicio','alDia','error','errorInstalacion','errorRespaldo'].includes(faseActualizacion))return;
  const id=++solicitud;
+ paquete=null;
  estadoActualizacion('buscando','Buscando novedades…','Puedes cerrar esta ventana y seguir jugando.');
  try{
   const r=await actualizador.buscar();
   if(id!==solicitud)return;
   if(!r.disponible)return estadoActualizacion('alDia','Tu juego está al día','Ya tienes la versión más reciente.');
-  paquete=r;mostrarOferta()
- }catch(e){if(id===solicitud)falloActualizacion(e,'No se pudo buscar una actualización')}
+  paquete=r;
+  if(portatil&&paquete.compatible)await descargarPortatil(id);
+  else mostrarOferta()
+ }catch(e){
+  if(id===solicitud)falloActualizacion(e,faseActualizacion==='descargando'?'No se pudo actualizar el juego':'No se pudo buscar una actualización')
+ }
 };
 $('descargaManual').onclick=async()=>{
  if(faseActualizacion!=='errorInstalacion'&&(faseActualizacion!=='oferta'||actualizador.instalado&&paquete.compatible))return;
+ if(!actualizador.instalado)return estadoActualizacion('manual','Ayuda para un adulto',
+  'Comprueba si hay una versión portátil oficial firmada. Haz una copia de la partida antes de actualizar y conserva la carpeta, el nombre del archivo y el perfil del navegador.');
  const id=++solicitud;
- estadoActualizacion('abriendo','Abriendo la página oficial…','La descarga se hace en tu navegador.');
+ estadoActualizacion('abriendo','Preparando la ayuda…','Puedes seguir jugando con la versión actual.');
  try{
-  await actualizador.manual(paquete.version);
-  if(id===solicitud)estadoActualizacion('manual','Continúa en el navegador','Puedes volver al juego mientras descargas la nueva versión.')
- }catch(e){if(id===solicitud)falloActualizacion(e,'No se pudo abrir la página oficial')}
+  const url=await actualizador.manual(paquete.version);
+  if(id===solicitud)estadoActualizacion('manual','Actualización con un adulto','Desde una cuenta autorizada, revisa la publicación oficial. Antes de actualizar, cierra el taller y respalda la partida. Conserva el mismo perfil y la misma ruta del juego. '+url)
+ }catch(e){if(id===solicitud)falloActualizacion(e,'No se pudo preparar la ayuda')}
 };
 $('instalarActualizacion').onclick=()=>{
  if(faseActualizacion!=='oferta'||!actualizador.instalado||!paquete.compatible)return;
@@ -772,7 +1077,8 @@ $('salirJuego').onclick=()=>{
 $('home').onclick=()=>{if(!instalando()){stop();parent.home()}};
 addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.repeat)return;
- if(panelActualizacion.open){e.preventDefault();cerrarActualizacion()}
+ if(panelMisiones.open){e.preventDefault();cerrarMisiones()}
+ else if(panelActualizacion.open){e.preventDefault();cerrarActualizacion()}
  else if(!$('dialog').open)$('home').click()
 });
 show(0);

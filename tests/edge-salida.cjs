@@ -19,6 +19,7 @@ module.exports=async(browser,dir)=>{
  const intentos=()=>p.evaluate(()=>window.intentosCerrar);
  try{
   await p.goto(url);
+  await p.waitForSelector('#estaciones [data-puerta="0"]');
   const historialInicial=await p.evaluate(()=>history.length);
   await p.click('#disco');await p.click('#diario .salir');
   const manual=await leer('manual');
@@ -74,6 +75,7 @@ module.exports=async(browser,dir)=>{
   // Edge permite cerrar ventanas creadas por el juego. Aquí se usa su cierre real.
   const [ventana]=await Promise.all([p.waitForEvent('popup'),p.evaluate(url=>{window.open(url)},url)]);
   await ventana.waitForLoadState();
+  await ventana.waitForSelector('#estaciones [data-puerta="0"]');
   await ventana.click('#consola');
   const sala=ventana.frameLocator('#game');
   await sala.locator('[data-page="2"]').click();
@@ -81,7 +83,7 @@ module.exports=async(browser,dir)=>{
   await sala.locator('#textoDiario').fill(texto+' ¡Mañana sigo!');
   await sala.locator('#salirJuego').click();
   await Promise.all([ventana.waitForEvent('close'),sala.locator('#confirmarSalida').click()]);
-  await p.reload();await p.waitForSelector('#lab:visible');
+  await p.reload();await p.waitForSelector('#estaciones [data-puerta="0"]');
   assert.equal(JSON.parse(await leer('sala.diario.v1'))[0].texto,texto+' ¡Mañana sigo!');
   assert.equal(JSON.parse(await leer('tren.v1')).decisiones.TR01,'TR01-B');
   assert.equal(await leer('aventura.v1'),viaje);

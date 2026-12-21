@@ -133,6 +133,23 @@ encargoGaraje('Estrellas del valle','Lleva a cinco observadores al mirador.',5,
  {cabina:1,carga:1,extra:0},{kmh:150,litros:0.23},{cabina:1,motor:0,carga:1,extra:0,cambio:2});
 encargoGaraje('La cima rocosa','Lleva a tres guías entre las rocas.',6,
  {cabina:2,extra:2,chasis:2},{seg:31,litros:0.49},{chasis:2,cabina:2,ruedas:1,extra:2,tanque:0,cambio:0});
+// Una misión adicional usa un objeto independiente. No ocupa un número del catálogo.
+function objetivoGaraje(id){return id?.adicional?id:misiones[id]}
+function prepararAdicional(m){
+ const {cabina,ruedas,extra,zona,segundos,centilitros}=m;
+ const condiciones={cabina,ruedas,extra},meta={seg:segundos,litros:centilitros/100};
+ const ejemplo={...baseAuto,...condiciones,traseras:ruedas};
+ const texto='Zona '+zona+' · Hasta '+segundos+' s y '+meta.litros.toFixed(2).replace('.',',')+' L.';
+ const reto={adicional:m.id,titulo:m.titulo,texto,zonas:[zona],condiciones,meta,ejemplo};
+ // Las pistas solo recomiendan un diseño que terminó el recorrido en automático.
+ // El jugador puede probar cualquier combinación y conducir a su ritmo.
+ for(const chasis of [0,1,2,3])for(const carga of [0,1,2,3,4,5])
+ for(const motor of [1,0,2,3])for(const cambio of [1,0,2])for(const tanque of [1,0,2]){
+  const candidato={...ejemplo,chasis,carga,motor,cambio,tanque};
+  if(evaluar(simular(candidato,zona),reto,{}).ok)return {...reto,ejemplo:candidato};
+ }
+ return {...reto,ejemplo:null};
+}
 function marcaGaraje(r,meta){
  if(meta.litros&&(meta.seg||meta.kmh)){
   const marca=marcaGaraje(r,meta.seg?{seg:meta.seg}:{kmh:meta.kmh}),consumo=marcaGaraje(r,{litros:meta.litros});
@@ -168,7 +185,7 @@ function requisitos(a,id){
  case 3:return [[a.cabina===0,'Un solo conductor','cabina'],[a.carga===3,'Depósito de jugo refrigerado','carga'],[[1,2].includes(a.ruedas)&&[1,2].includes(a.traseras),'Ruedas para tierra y asfalto',[1,2].includes(a.ruedas)?'traseras':'ruedas']];
  case 4:return [[a.carga===4,'Volquete lleno de rocas','carga'],[a.extra===2,'Protección frontal','extra'],[a.chasis===3,'Chasis para 200.000 kg','chasis']];
  case 5:return [[a.carga===5,'Dispensador de caramelos','carga'],[ok.plazas>=3,'Tres plazas a bordo','cabina']];
- default:return Object.entries(misiones[id]?.condiciones||{}).map(([k,i])=>{
+ default:return Object.entries(objetivoGaraje(id)?.condiciones||{}).map(([k,i])=>{
   if(k==='plazas')return [ok.plazas>=i,'Al menos '+i+' plazas','cabina'];
   if(k==='ruedas')return [a.ruedas===i&&a.traseras===i,'Ambos ejes · '+catalogo.ruedas[i][0],a.ruedas===i?'traseras':'ruedas'];
   return [a[k]===i,nombres[k]+' · '+catalogo[k][i][0],k];
@@ -218,7 +235,7 @@ function paso(r,acel=1,freno=false,dt=.05){
 }
 function simular(a,n){let r=iniciar(a,n);while(!r.fin)paso(r);return r}
 function evaluar(r,id,huellas){
- const obj=misiones[id],clave=firma(r.a);
+ const obj=objetivoGaraje(id),clave=firma(r.a);
  let marcas=huellas[clave]||0;
  const nmarcas=()=>marcas.toString(2).split('1').length-1;
  const salida=(ok,titulo,texto,parte='')=>({ok,titulo,texto,parte,marcas});

@@ -83,7 +83,7 @@ function expedicionGaraje(){
  return {rutas,codigo,condiciones,restaurar,revisar,registrar};
 }
 
-if(typeof document!=='undefined')(()=>{
+if(typeof document!=='undefined'&&!globalThis.parent?.misionesExtra?.activa?.())(()=>{
  const {rutas,codigo,condiciones,restaurar,registrar,revisar}=expedicionGaraje();
  const llaveRuta='expedicion.v1';
  const datos=restaurar(parent.readSession?.(llaveRuta,{}));
