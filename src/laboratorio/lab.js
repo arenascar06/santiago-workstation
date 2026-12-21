@@ -316,11 +316,13 @@ function guardarYSalir(){
  return true
 }
 function guardarPartida(){
+ if(window.perfiles?.invitado)return false;
  const n=capitulo(),clave='tallerInventosRemake.manual';
  let ok=false;
  if(guardarViaje()&&reintentarGuardado()){
   try{
    const copia=window.respaldo.leerManual();
+   const localStorage=almacenJuego();
    if(copia['tallerInventosRemake.'+claveViaje]&&Object.values(copia).every(v=>typeof v==='string')){
     const anterior=localStorage.getItem(clave);
     ok=saveLocal(clave,{copia,cap:n,x,zona:seleccion});
@@ -338,9 +340,13 @@ function guardarPartida(){
  return ok
 }
 function recuperacion(){
+ if(window.perfiles?.invitado){
+  dialogo('<h2>Estás jugando como invitado</h2><p>Tu avance y tus inventos se perderán al cerrar, recargar o cambiar de jugador. Elige un perfil para empezar una partida que se pueda guardar.</p>');
+  return
+ }
  const datos=readLocal('tallerInventosRemake.manual',null);
  if(!datos?.copia||!capitulos[datos.cap]){guardarPartida();return}
- dialogo(`<h2>Partida de Santiago</h2><p>Tu progreso se guarda automáticamente. «Guardar ahora» reemplaza tu copia anterior. Con «Recuperar copia» volverás al punto guardado en «${capitulos[datos.cap][0]}».</p><button class="encender" onclick="guardarPartida()">Guardar ahora</button> <button onclick="pedirRecuperar()">Recuperar copia</button>`)
+ dialogo(`<h2>Tu partida</h2><p>Tu progreso se guarda automáticamente. «Guardar ahora» reemplaza tu copia anterior. Con «Recuperar copia» volverás al punto guardado en «${capitulos[datos.cap][0]}».</p><button class="encender" onclick="guardarPartida()">Guardar ahora</button> <button onclick="pedirRecuperar()">Recuperar copia</button>`)
 }
 function pedirRecuperar(){
  dialogo('<h2>¿Volver a tu partida guardada?</h2><p>Se reemplazarán tu avance, diseños, fotos y fichas por los de la copia. Pueden volver fotos y fichas borradas. Tu diario, actividad, notas y borradores de la Sala se conservarán como están.</p><button onclick="cerrarPanel()">Cancelar</button> <button onclick="recuperarManual()">Sí, recuperar</button>')
@@ -377,7 +383,7 @@ function iniciarLab(){
  $('guia').onclick=()=>{if(!vozActiva)$('charla').click();else narrarEncargo()};
  $('charla').onclick=()=>{vozActiva=!vozActiva;saveSession('voz',vozActiva);callar();$('charla').textContent='Voz · '+(vozActiva?'Sí':'No');if(vozActiva)narrarEncargo();else if(bienvenida==='bienvenida-inicio')iluminarPaso(0)};
  window.addEventListener('keydown',e=>{
-  if(caso>=0||cur!==-1||!$('intro').hidden||panel.open)return;
+  if(caso>=0||cur!==-1||!$('intro').hidden||panel.open||$('jugadores').open)return;
   if(mapa){if(e.key==='Escape')verMapa(false);return}
   if(lab.hidden||e.repeat)return;
   if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON')return;

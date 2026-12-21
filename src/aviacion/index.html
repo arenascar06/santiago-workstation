@@ -721,7 +721,7 @@ function trial(a,leg){
 const KEY='taller.remake.aviacion.v1';
 let temporary=false;
 function load(){
- try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{temporary=true;return {}}
+ try{return JSON.parse((parent.perfiles?.almacen??localStorage).getItem(KEY))||{}}catch{temporary=true;return {}}
 }
 const saved=load();
 const stamps=new Set(legs.map(l=>l[0]).filter(id=>Array.isArray(saved.stamps)&&saved.stamps.includes(id)));
@@ -737,7 +737,7 @@ const destination=()=>stage>=0?legs[stage][2]:mission<0?route:missions[mission][
 const verdict=(a=model)=>stage>=0?trial(a,legs[stage]):flight(a,mission,route);
 const setStatus=(s,kind='')=>{$('status').textContent=s;$('status').className=kind};
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify({model,slots,mission,route,stage:legs[stage]?.[0],stamps:[...stamps]}));temporary=false}catch{temporary=true}
+ try{(parent.perfiles?.almacen??localStorage).setItem(KEY,JSON.stringify({model,slots,mission,route,stage:legs[stage]?.[0],stamps:[...stamps]}));temporary=false}catch{temporary=true}
  $('mode').textContent=temporary?'Temporal':'';
  $('mode').style.color='#974108';
 }

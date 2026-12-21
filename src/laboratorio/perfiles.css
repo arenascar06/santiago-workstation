@@ -1,0 +1,32 @@
+#lab .cabecera #jugador{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;text-align:left;max-width:182px;background:#14484d;border-color:#80decc}
+#jugador svg{width:38px;height:38px;flex:none}
+#jugador span{min-width:0}
+#jugador b{display:block;font-size:17px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:20px}
+#jugador .tipoJugador{display:block;font:700 13px/16px 'Segoe UI',sans-serif;color:#ffcb74;letter-spacing:.4px}
+#lab .cabecera strong{font-size:25px}
+#jugadores{width:min(740px,94vw);max-height:94dvh;padding:clamp(17px,4vw,34px);border:3px solid #e9b259;border-radius:26px;color:#fff5dc;background:linear-gradient(140deg,#18485b,#0a2439);box-shadow:0 20px 66px #08121c99}
+#jugadores::backdrop{background:#031929c9}
+#jugadores header,#jugadores footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#jugadores h2{font-size:clamp(26px,4vw,38px);margin:2px 0 12px}
+#jugadores small{font-weight:800;color:#ffcd7e;font-size:13px;letter-spacing:1.6px}
+#jugadores p{line-height:1.4;margin:0 0 16px;color:#d0ede9}
+#jugadores button,#jugadores fieldset span{border:2px solid #699899;background:#183849;border-radius:15px;padding:11px 16px;box-shadow:0 4px #061a29;font-weight:bold}
+#jugadores .principal{background:#ffcb67;border-color:#ffedb7;color:#0e3142}
+#jugadores .turnos{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:13px;margin:20px 0}
+#jugadores .turnos button,#jugadores fieldset span{display:grid;justify-items:center;align-content:start;gap:7px;overflow-wrap:anywhere;padding:14px 7px;background:#174855}
+#jugadores .turnos span{font-size:15px;color:#ffda94}
+#jugadores .turnos svg{width:85px;height:85px}
+#jugadores [data-jugador=visita]{border-style:dashed;background:#132f45}
+#jugadores button:hover,#jugadores fieldset span:hover{border-color:#ffc664}
+#jugadores .advertencia{font-size:16px;margin:17px 0 0}
+#jugadores #avisoJugador{margin:16px 0 0;color:#ffd089}
+#jugadores #avisoJugador:empty{display:none}
+#jugadores #apodo{display:block;width:100%;font:bold 22px 'Trebuchet MS',sans-serif;padding:12px 14px;border-radius:12px;background:#fff9df;color:#133344;border:2px solid #7adacf;margin:10px 0 18px}
+#jugadores fieldset{position:relative;display:grid;gap:10px;grid-template-columns:repeat(6,1fr);border:0;margin:0 0 20px;padding:0;min-width:0}
+#jugadores legend{padding:0;margin-bottom:10px}
+#jugadores fieldset input{position:absolute;opacity:0}
+#jugadores fieldset span{cursor:pointer;font-size:15px}
+#jugadores fieldset svg{width:min(10vw,70px)}
+#jugadores fieldset input:checked+span{border-color:#ffce67;color:#123348;background:#ffde8d}
+#jugadores fieldset input:focus-visible+span,#jugadores #apodo:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:620px){#jugadores fieldset{grid-template-columns:repeat(3,1fr)}}

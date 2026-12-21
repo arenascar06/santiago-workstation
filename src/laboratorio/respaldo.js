@@ -1,7 +1,19 @@
 // El juego sigue usando localStorage. Esta base privada solo guarda puntos de
 // recuperación de la misma instalación, nunca ficheros elegidos por el usuario.
 window.respaldo=(()=>{
+ const localStorage=window.perfiles?.almacen??globalThis.localStorage;
  const base='TallerSantiago.respaldo.v1',marca='TallerSantiago.actualizacionPendiente.v1';
+ // Una actualización en modo invitado solo necesita el testigo de reinicio.
+ // No se escriben partidas, diarios, fotos ni puntos de recuperación.
+ if(window.perfiles?.invitado){
+  const testigo=marca+'.visita.'+location.pathname;
+  return Object.freeze({
+   async preparar(){const id=crypto.randomUUID();sessionStorage.setItem(testigo,id);return id},
+   async comprobar(){return sessionStorage.getItem(testigo)},
+   async cerrar(){sessionStorage.removeItem(testigo)},
+   async estado(){return {disponible:false}}
+  })
+ }
  const prefijo='tallerInventosRemake.';
  const claves=[
   ...['aventura.v1','aventuraActiva.v1','logros.v1','misiones.v1','misiones-garaje.v1','misiones-hangar.v1',
@@ -13,7 +25,7 @@ window.respaldo=(()=>{
   ...[0,1,2,3].map(i=>'taller.remake.planos.v1.'+i)
  ];
  // La copia manual y la copia de migración de Cielo tienen sus propios ciclos de vida.
- const personales=['diario','bitacora','notas','borradorFicha','borradorNota'].map(k=>prefijo+'sala.'+k+'.v1');
+ const personales=['diario','privado','bitacora','notas','borradorFicha','borradorNota'].map(k=>prefijo+'sala.'+k+'.v1');
  const privadas=[...personales,prefijo+'manual',prefijo+'cielo.copia',prefijo+'sala.diarioActivo.v1'];
  const apartado=/^TallerRemake\.garaje\.v1\.respaldo\.\d+$/;
  const fallo='No pudimos verificar la copia de seguridad. Mantén abierto el juego y revisa el espacio disponible.';
@@ -34,7 +46,8 @@ window.respaldo=(()=>{
    return await new Promise((aceptar,rechazar)=>{
     const tx=db.transaction('copias',nuevo===undefined?'readonly':'readwrite',{durability:'strict'});
     const store=tx.objectStore('copias');
-    const solicitud=nuevo===null?store.delete(location.pathname):nuevo?store.put(nuevo,location.pathname):store.get(location.pathname);
+    const id=window.perfiles?.sufijo?[location.pathname,window.perfiles.activo.id]:location.pathname;
+    const solicitud=nuevo===null?store.delete(id):nuevo?store.put(nuevo,id):store.get(id);
     tx.onabort=()=>rechazar(Error(fallo));
     tx.oncomplete=()=>aceptar(solicitud.result)
    })
@@ -217,7 +230,7 @@ window.respaldo=(()=>{
  }
  // Una pestaña abierta conserva la partida en memoria y podría volver a
  // escribirla al salir. Solo borrar si somos la única ventana del taller.
- const bloqueo='TallerSantiago.partida';
+ const bloqueo='TallerSantiago.partida'+(window.perfiles?.sufijo||'');
  let soltar,registroVentana;
  function registrarVentana(){
   if(!window.navigator?.locks)return;
@@ -241,6 +254,7 @@ window.respaldo=(()=>{
     }
     pendientesDeGuardado.clear();
     sessionStorage.removeItem(claveIntro);
+    window.perfiles?.olvidar();
     location.reload()
    }catch{throw Error('El borrado quedó incompleto. Revisa el acceso al almacenamiento y vuelve a borrar la partida.')}
   }

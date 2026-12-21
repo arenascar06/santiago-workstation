@@ -37,6 +37,7 @@
 #taller :is(#ver,#recorrer){font-size:16px;text-decoration:underline;text-underline-offset:4px;color:#ffdc97}
 @media(prefers-reduced-motion:no-preference){#listaJuegos{animation:desplegar .2s ease-out}@keyframes desplegar{from{opacity:.45;transform:translateY(9px)}}}
 @@ESTILOS@@
+__ESTILOS_PERFILES__
 </style></head><body>
 @@ESCENA@@
 <div id="taller" hidden role="dialog" aria-modal="true" aria-labelledby="nombreJuegos">
@@ -65,6 +66,7 @@
 <script>
 const modules=__MODULES__;
 __INSIGNIAS__
+__PERFILES__
 const info=[
  ['Garaje','Construye un auto para cada terreno.',0,4,'Carreras','Prueba tu motor en la pista.'],
  ['Hangar','Diseña un avión para llevar tu carga.',5,1,'Pruebas de vuelo','Despega y cruza la meta a la altura indicada.'],
@@ -77,6 +79,7 @@ function juegoMapa(id,nombre,descripcion,figura){
 const $=s=>document.getElementById(s),taller=$('taller'),game=$('game'),media=$('pelicula');
 // Los índices antiguos siguen intactos. Los objetivos clásicos extra usan sus códigos de origen.
 const key='tallerInventosRemake.logros.v1', newKey='tallerInventosRemake.misiones.v1';
+function almacenJuego(){return window.perfiles?.almacen??localStorage}
 const ids=[
  ['BD4200','BD4201','BD4202','BD4203','BD4204'],
  ...['vuelo','ruta','circuito','carrera'].map(tipo=>Array.from({length:50},(_,i)=>tipo+(i+1))),
@@ -90,7 +93,7 @@ const todos=ids.flat(),nuevos=todos.filter(id=>!anteriores.includes(id));
 let canSave=true,cur=-1;
 const logros=new Set();
 function readLocal(k,def){
- try{const raw=localStorage.getItem(k);return raw==null?def:JSON.parse(raw)}
+ try{const raw=almacenJuego().getItem(k);return raw==null?def:JSON.parse(raw)}
  catch{canSave=false;return def}
 }
 const pendientesDeGuardado=new Map();
@@ -106,13 +109,13 @@ function saveLocal(k,value){
  try{
   if(k===claveDiario){
    if(!diarioActivo())return false;
-   const original=localStorage.getItem(k);
+   const original=almacenJuego().getItem(k);
    if(baseDiario===undefined)baseDiario=original;
    if(original!==baseDiario)return false
   }
   const texto=JSON.stringify(value);
-  localStorage.setItem(k,texto);
-  if(localStorage.getItem(k)===texto){
+  almacenJuego().setItem(k,texto);
+  if(almacenJuego().getItem(k)===texto){
    if(k===claveDiario)baseDiario=undefined;
    pendientesDeGuardado.delete(k);
    canSave=pendientesDeGuardado.size===0;
@@ -199,11 +202,16 @@ function award(j,i){
  if(anteriores.includes(ids[j][i]))saveLocal(key,anteriores.map(id=>logros.has(id)));
  else saveLocal(newKey,nuevos.filter(id=>logros.has(id)));
 }
-window.addEventListener('storage',e=>{if(e.key===key||e.key===newKey){recuperar();if(cur===-1)draw()}});
+window.addEventListener('storage',e=>{
+ const {prefijo,invitado}=window.perfiles;
+ if(!invitado&&(e.key===prefijo+key||e.key===prefijo+newKey)){recuperar();if(cur===-1)draw()}
+});
 
 const memory=Object.create(null);
 window.addEventListener('storage',e=>{
- const k=e.key;
+ const {prefijo,invitado}=window.perfiles;
+ if(invitado||!e.key?.startsWith(prefijo))return;
+ const k=e.key.slice(prefijo.length);
  if(!k?.startsWith('tallerInventosRemake.sala.'))return;
  if(!pendientesDeGuardado.has(k))delete memory[k.slice('tallerInventosRemake.'.length)];
  if(k===ajusteDiario&&cur===9)game.contentWindow?.cambioDiario?.()
@@ -235,14 +243,14 @@ function album(){
  const a=readSession('album.v1',[]);
  return Array.isArray(a)?a.filter(x=>typeof x?.title==='string'&&typeof x.img==='string'&&/^data:image\/(?:png|svg\+xml);base64,[a-z0-9+/=]+$/i.test(x.img)).slice(0,12):[]
 }
-function fotoTemporal(){return pendientesDeGuardado.has('tallerInventosRemake.album.v1')}
+function fotoTemporal(){return !!window.perfiles?.invitado||pendientesDeGuardado.has('tallerInventosRemake.album.v1')}
 function photo(title,src){
  const a=album();
  if(a.length>=12||typeof src!=='string'||src.length>170000)return false;
  const img=src.startsWith('data:image/png;base64,')?src:
    'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(src)));
  a.unshift({title:String(title).slice(0,64),img});
- const guardada=saveSession('album.v1',a);
+ const guardada=saveSession('album.v1',a)&&!window.perfiles?.invitado;
  anotarActividad('Álbum','foto',a[0].title,guardada?'Guardaste una foto de tu invento.':'Tomaste una foto de tu invento.');
  return guardada?true:'temporal'
 }
@@ -257,7 +265,7 @@ for(const [id,tipo] of Object.entries({mapaTren:'tren',mapaTinta:'tinta',cielo:'
 function draw(){
  const n=totalGanados();
  $('bar').style.width=(n/totalRetos*100)+'%';$('total').textContent=n+' / '+totalRetos;
- $('save').textContent=!canSave?'Guardado temporal. Mantén esta ventana abierta.':n===totalRetos?'¡Completaste todos los retos del taller!':'Tu progreso se guarda automáticamente.';
+ $('save').textContent=window.perfiles.invitado?'Invitado · El avance se pierde al salir.':!canSave?'Guardado temporal. Mantén esta ventana abierta.':n===totalRetos?'¡Completaste todos los retos del taller!':'Tu progreso se guarda automáticamente.';
  $('cards').innerHTML=info.map(([title,desc,j,k,extra,detalle])=>
   juegoMapa(j,title,desc,insignia(j))+juegoMapa(k,extra,detalle,insignia(k))
  ).join('');
@@ -287,7 +295,7 @@ function home(){
  if(typeof volverAlLab==='function')volverAlLab();
 }
 
-const claveIntro='tallerInventosRemake.intro.v2';
+const claveIntro='tallerInventosRemake.intro.v2'+window.perfiles.sufijo;
 let estreno=false;
 // Decodificar solo el video solicitado. En Edge antiguo se usan bloques
 // múltiplos de cuatro para evitar otra cadena del tamaño de la película.
@@ -337,5 +345,6 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('intro').hidden
 draw()
 </script><script>
 @@LAB@@
-iniciarLab();introDeSesion();window.actualizaciones.listo()
+__JUGADORES__
+iniciarLab();iniciarJugadores();window.actualizaciones.listo()
 </script></body></html>

@@ -4,6 +4,8 @@
  const publica=@@CLAVEMISIONES@@;
  const lector=globalThis.ExtrasTaller;
  const catalogo='https://api.github.com/repos/arenascar06/santiago-workstation/releases';
+ const temporal=new Map();
+ const marcas='logros'+(window.perfiles?.sufijo||'');
  let clave,pendiente=null,activa=null,turno=0;
  async function llave(){
   if(!publica)throw Error('Falta configurar la firma de misiones en el equipo de desarrollo.');
@@ -14,6 +16,11 @@
  // Una sola base independiente. Una descarga nunca escribe sobre los logros.
  function operacion(modo,fn,borrar=false){
   return new Promise((resolve,reject)=>{
+   if(window.perfiles?.invitado){
+    if(borrar){temporal.delete(marcas);resolve();return}
+    resolve(fn({put:(v,k)=>temporal.set(k,v)},temporal.get('catalogo')??null,temporal.get(marcas)??[]));
+    return
+   }
    const fallo=()=>reject(Error('No pudimos acceder a tus misiones. Revisa el espacio y vuelve a intentarlo.'));
    let abrir;
    try{abrir=indexedDB.open('TallerSantiago.misionesAdicionales',1)}catch{return fallo()}
@@ -28,8 +35,8 @@
      let resultado,motivo;
      tx.oncomplete=()=>resolve(resultado);
      tx.onabort=()=>motivo?reject(motivo):fallo();
-     if(borrar){tabla.delete('logros');return}
-     const pedido=tabla.get('catalogo'),logros=tabla.get('logros');
+     if(borrar){tabla.delete(marcas);return}
+     const pedido=tabla.get('catalogo'),logros=tabla.get(marcas);
      logros.onsuccess=()=>{
       try{
        const lista=logros.result??[];
@@ -116,7 +123,7 @@
  async function completar(id){
   if(cur!==0||!activa||id!==activa.id)return false;
   return operacion('readwrite',(tabla,_,lista)=>{
-   if(!lista.includes(id))tabla.put([...lista,id],'logros');
+   if(!lista.includes(id))tabla.put([...lista,id],marcas);
    return true
   })
  }

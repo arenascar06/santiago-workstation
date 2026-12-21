@@ -9,9 +9,10 @@ const llave='TallerRemake.garaje.v1';
 let local=true;
 function leer(){
  try{
- const s=localStorage.getItem(llave);if(!s)return {};
+ const almacen=parent.perfiles?.almacen??localStorage;
+ const s=almacen.getItem(llave);if(!s)return {};
  try{const o=JSON.parse(s);if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch(e){}
- localStorage.setItem(llave+'.respaldo.'+Date.now(),s);return {};
+ almacen.setItem(llave+'.respaldo.'+Date.now(),s);return {};
  }catch(e){local=false;return {}}
 }
 function organizado(a){
@@ -36,7 +37,7 @@ const marcas=dic(raw.marcas);
 let manual=!!raw.manual,ritmo=[1,4,8].includes(raw.ritmo)?raw.ritmo:4;
 function grabar(){
  if(adicional||!local)return;
- try{localStorage.setItem(llave,JSON.stringify({auto,id,victorias,huellas,marcas,fotos,notas,manual,ritmo}));local=true}catch(e){local=false}
+ try{(parent.perfiles?.almacen??localStorage).setItem(llave,JSON.stringify({auto,id,victorias,huellas,marcas,fotos,notas,manual,ritmo}));local=true}catch(e){local=false}
 }
 let temporizador;
 function mensaje(t){clearTimeout(temporizador);txt('toast',t);shown('toast',true);temporizador=setTimeout(()=>shown('toast',false),3400)}

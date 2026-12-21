@@ -514,9 +514,10 @@ function ficha(id,j,k){
 
 const key='taller.remake.circuitos.v1';
 const empty=id=>missions[id].slots.map(()=>-1);
+const almacen=()=>parent.perfiles?.almacen??localStorage;
 function load(){
  let stored;
- try{stored=JSON.parse(localStorage.getItem(key));}catch{}
+ try{stored=JSON.parse(almacen().getItem(key));}catch{}
  return missions.map((m,i)=>empty(i).map((_,j)=>{
   const v=stored?.[i]?.[j];
   return Number.isInteger(v)&&v>=0&&v<3?v:-1;
@@ -530,7 +531,7 @@ function toast(t){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.hidden=true,2600);
 }
 function save(){
- try{localStorage.setItem(key,JSON.stringify(designs));}catch{toast('Los montajes solo durarán mientras esta mesa siga abierta.');}
+ try{almacen().setItem(key,JSON.stringify(designs));}catch{toast('Los montajes solo durarán mientras esta mesa siga abierta.');}
 }
 // Cada aparato tiene una muestra de funcionamiento y un gesto mecánico más corto.
 // Las capas se mezclan una sola vez en memoria. No hay archivos ni peticiones de red.
@@ -937,10 +938,10 @@ function mount(){
    toast('Muestra de sonido · '+missions[missions[level].modelo??level].title);
    play();
   }else by('toast').hidden=true;
-  try{localStorage.setItem(preferenciaSonido,String(enabled))}catch{}
+  try{almacen().setItem(preferenciaSonido,String(enabled))}catch{}
  };
  choose(0,null);
- try{estadoSonido(efectosPermitidos()&&localStorage.getItem(preferenciaSonido)==='true')}catch{}
+ try{estadoSonido(efectosPermitidos()&&almacen().getItem(preferenciaSonido)==='true')}catch{}
 }
 if(typeof document!=='undefined')mount();
 </script>
