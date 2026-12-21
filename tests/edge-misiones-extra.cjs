@@ -45,6 +45,8 @@ async function sesion(fn){
    await r.fulfill({json,headers:{'access-control-allow-origin':'*'}})
   });
   await p.goto(pathToFileURL(juego).href,{timeout:120000});
+  await p.waitForFunction(()=>window.actualizaciones?.portatil===true);
+  assert.equal(await p.evaluate(()=>window.actualizaciones.listo()),true);
   await p.locator('#skip:visible,#lab:visible').first().waitFor();
   if(await p.locator('#skip').isVisible())await p.click('#skip');
   await p.waitForFunction(()=>document.getElementById('intro').hidden&&!document.getElementById('lab').inert);
@@ -62,7 +64,11 @@ async function probar(){
  const html=fs.readFileSync(path.join(dist,'El taller de los inventos de Santiago.html'),'utf8');
  const original='const publica='+JSON.stringify(require('../scripts/clave-publica.cjs')())+';';
  assert.equal(html.split(original).length,2,'Compila antes de probar.');
- fs.writeFileSync(juego,html.replace(original,()=>'const publica='+JSON.stringify(pub)+';'));
+ const anterior='const clavePortatil='+JSON.stringify(require('../scripts/publicar-portatil.cjs').publica())+';';
+ assert.equal(html.split(anterior).length,2);
+ const clave=generateKeyPairSync('ec',{namedCurve:'prime256v1'}).publicKey.export({format:'jwk'});
+ fs.writeFileSync(juego,html.replace(original,()=>'const publica='+JSON.stringify(pub)+';')
+  .replace(anterior,()=>'const clavePortatil='+JSON.stringify(clave)+';'));
  const uno=await paquete(1,inicio),dos=await paquete(2,inicio,segundo);
  await sesion(async p=>{
   await p.evaluate(()=>{
@@ -121,13 +127,14 @@ async function probar(){
   assert.ok(await p.evaluate(()=>guardarViaje()&&reintentarGuardado()));
   marca=await p.evaluate(()=>respaldo.preparar(actualizaciones.version,actualizaciones.version));
   assert.ok(marca);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('TallerSantiago.actualizacionPendiente.v1')),marca);
   console.log('Importación local, revisión anterior, catálogo recortado y copia previa comprobados.')
  });
  const n=intentos.length;
  await sesion(async p=>{
-  const id=await p.evaluate(()=>respaldo.comprobar(actualizaciones.version));
-  assert.equal(id,marca);
-  await p.evaluate(id=>respaldo.cerrar(id),id);
+  // Al iniciar con clave portátil, listo() valida la partida y cierra la marca.
+  assert.equal(await p.evaluate(()=>localStorage.getItem('TallerSantiago.actualizacionPendiente.v1')),null);
+  assert.equal(await p.evaluate(()=>respaldo.comprobar(actualizaciones.version)),null);
   assert.equal((await p.evaluate(()=>respaldo.estado())).disponible,true);
   const s=await abrir(p);
   assert.equal(await s.locator('#avanceMisiones').textContent(),'1 de 2 superadas');
@@ -143,6 +150,8 @@ async function probar(){
   assert.equal((await partida(p))[1],'[6,8,11]');
   await s.locator('#mostrarRespaldo').click();
   await Promise.all([p.waitForEvent('load',{timeout:120000}),s.locator('#confirmarRespaldo').click()]);
+  await p.waitForFunction(()=>window.actualizaciones?.portatil===true);
+  assert.equal(await p.evaluate(()=>window.actualizaciones.listo()),true);
   assert.deepEqual(await partida(p),antes);
   assert.equal((await estado(p)).misiones[0].completada,true);
   assert.equal(intentos.length,n);

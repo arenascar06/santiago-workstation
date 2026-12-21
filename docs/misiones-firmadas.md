@@ -95,6 +95,7 @@ node tests/respaldo.cjs
 node tests/edge-misiones-extra.cjs
 node tests/migracion-edge.cjs "ruta/al/Taller-Santiago-v1.5.0.html"
 node tests/migracion-edge.cjs "ruta/al/Taller-Santiago-v1.6.0.html"
+node tests/migracion-edge.cjs "ruta/al/Taller-Santiago-v1.7.0.html"
 ```
 
-La prueba de misiones genera una clave efímera en memoria y simula las respuestas del catálogo con Edge desconectado. La de migración acepta las huellas de los dos HTML oficiales y compara una partida de ensayo antes, después y tras cerrar y reabrir Edge. Para la aceptación final en la cuenta restringida, comprueba el acceso directo, la búsqueda en la Sala y la reapertura sin conexión. Comprueba también los bloqueos de otros repositorios, sitios, descargas y cambios de restricciones en el perfil real. No concedas permisos adicionales para conseguir que una prueba pase.
+La prueba de misiones genera claves efímeras en memoria y simula las respuestas del catálogo con Edge desconectado. La de migración acepta las huellas de los tres HTML oficiales y compara una partida de ensayo antes, después y tras cerrar y reabrir Edge. Para la aceptación final en la cuenta restringida, comprueba el acceso directo, la búsqueda en la Sala y la reapertura sin conexión. Comprueba también los bloqueos de otros repositorios, sitios, descargas y cambios de restricciones en el perfil real. No concedas permisos adicionales para conseguir que una prueba pase.

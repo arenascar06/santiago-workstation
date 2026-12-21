@@ -30,7 +30,7 @@ module.exports=async function simular(chromium,pagina,perfil){
   const ctx=await chromium.launchPersistentContext(perfil,{channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,viewport:{width:1366,height}});
   try{
    const p=ctx.pages()[0]||await ctx.newPage(),errores=[];
-   let red='caida',consultas=0,instalaciones=0,arranques=0;
+   let red='caida',consultas=0,instalaciones=0,arranques=0,indices=0;
    p.setDefaultTimeout(10000);
    p.on('pageerror',e=>errores.push(e.message.slice(0,150)));
    await ctx.route(/^https?:/,async r=>{
@@ -38,6 +38,10 @@ module.exports=async function simular(chromium,pagina,perfil){
     if(url.origin==='http://127.0.0.1:'+s.fragmento.split('=')[1].split('.')[0]){
      if(url.pathname.includes('/instalar/'))instalaciones++;else arranques++;
      return r.continue()
+    }
+    if(url.href==='https://api.github.com/repos/arenascar06/santiago-workstation/contents/indice.json?ref=taller-portatil-v'+nueva){
+     indices++;
+     return r.fulfill({status:404,body:'',headers:{'Access-Control-Allow-Origin':'*'}})
     }
     if(url.origin+url.pathname!=='https://api.github.com/repos/arenascar06/santiago-workstation/releases'){
      errores.push(url.hostname);return r.abort()
@@ -78,7 +82,14 @@ module.exports=async function simular(chromium,pagina,perfil){
    // Se restaura el mismo punto de partida para la segunda pasada y la comprobación portátil.
    fs.copyFileSync(pagina+'.anterior',pagina);
    await p.goto('about:blank');await p.goto(url,{timeout:60000});await abrir();await buscar();
-   await f.locator('#descargaManual:visible').waitFor();assert(await f.locator('#instalarActualizacion').isHidden());
+   if(await p.evaluate(()=>actualizaciones.portatil)){
+    await f.getByText('No se pudo actualizar el juego',{exact:true}).waitFor();
+    assert.equal(indices,1);assert(await f.locator('#descargaManual').isHidden());
+    assert.equal(await p.evaluate(()=>actualizaciones.version),actual)
+   }else{
+    await f.locator('#descargaManual:visible').waitFor();assert.equal(indices,0)
+   }
+   assert(await f.locator('#instalarActualizacion').isHidden());
    assert.equal(instalaciones,2);assert.deepEqual(errores,[]);
    console.log('Actualización · 1366×'+height,'sin red, al día, oferta estable, cancelación, fallo, recuperación, recarga, partida y portátil.')
   }finally{await ctx.close();await s.salir()}
