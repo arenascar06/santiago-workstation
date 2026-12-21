@@ -8,7 +8,7 @@
 
 **Desde 1.5 con el juego instalado**
 
-1. Guarda las notas y fichas pendientes. Pulsa **Guardar** en el laboratorio.
+1. Comprueba que tu diario y tus fichas estén guardados. Pulsa **Guardar** en el laboratorio.
 2. Abre **Sala de control → Actualizar juego → Buscar novedades**. Compara las versiones. Puedes cerrar y seguir jugando.
 3. En la edición instalada, elige **Instalar actualización → Sí, instalar**. Mantén el juego abierto mientras verifica y reemplaza el HTML. Tras la recarga automática, comprueba la versión en la Sala y revisa tu avance.
 

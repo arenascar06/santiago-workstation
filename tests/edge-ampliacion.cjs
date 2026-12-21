@@ -159,7 +159,7 @@ async function probar(browser,dir){
   await foto('simulacion-maquinas');
   await maquinas.locator('#reset').click();
   let sala=await abrir(9);
-  const secciones=['Mis aventuras','Crear una idea','Diario',null,'Tus capturas','Glosario','Inventos reales','Fichas de inventos','Experimentos'];
+  const secciones=['Mis aventuras','Crear una idea','Diario',null,'Tus capturas','Glosario','Inventos reales','Fichas de inventos','Máquinas en acción'];
   const ver=async i=>{
    const pagina=[0,8,2,null,4,4,4,8,8][i];
    await sala.locator(`[data-page="${pagina}"]`).click();
@@ -187,7 +187,8 @@ async function probar(browser,dir){
   }
   const diario='Probé con tres aviones.\n¿Cuál llegará más lejos mañana?';
   const certificado={name:'Lámpara de bolsillo',problem:'Alumbrar el camino',how:'Un sensor abre el circuito con luz.',novel:'Ajuste para leer en la feria'};
-  const nota={guess:'Con más piezas gastará más energía.',result:'La segunda cinta consume un punto más.'};
+  const controlesPrueba=['[data-experimento]','.escogerReto button','[data-ajuste]'];
+  const controlesAnimacion=['#play','#reiniciarExperimento','#timeline'];
   for(const [i,nombre] of secciones.entries()){
    if(!nombre)continue;
    await ver(i);
@@ -199,34 +200,31 @@ async function probar(browser,dir){
    }
    if(i===8){
     assert.equal(await sala.locator('[data-experimento]').count(),3);
-    await comprobarControles(['[data-experimento]','[data-ajuste]','[data-pronostico]','#play','#step']);
+    assert.equal(await sala.locator('[data-pronostico],#step').count(),0);
+    await comprobarControles(controlesPrueba);
     await sala.click('[data-experimento="1"]');
+    assert.equal(await sala.locator('#play').isVisible(),false);
+    await sala.click('[data-ajuste="0"]');
+    await comprobarControles(controlesAnimacion);
+    await sala.locator('#timeline').press('End');
+    assert.match(await sala.locator('#resultado').innerText(),/Prueba otra vez/);
+    assert.equal(await sala.locator('#siguienteReto').count(),0);
     await sala.click('[data-ajuste="1"]');
-    await sala.click('[data-pronostico="0"]');
-    await sala.click('#step');
-    assert.equal(await sala.locator('#timeline').inputValue(),'20');
-    await sala.click('#play');
     await sala.waitForFunction(()=>document.getElementById('timeline').value==='240',null,{timeout:15000});
     assert.match(await sala.locator('#resultado').innerText(),/La caja subió 16 cm/);
+    assert.equal(await sala.locator('#anotarExperimento').count(),0);
     await foto('sala-experimento');
-    await sala.click('#anotarExperimento');
-    for(const campo of ['question','guess','result'])assert((await sala.locator('#'+campo).inputValue()).trim(),campo);
-    await ver(8);
     await sala.click('#reiniciarExperimento');
     assert.equal(await sala.locator('#timeline').inputValue(),'0');
    }
    if(i===1){
-    nota.question=await sala.locator('#challenge').textContent();
-    await foto('sala-1');
-    await sala.locator('#useIdea').click();
-    assert.equal(await sala.locator('#question').inputValue(),nota.question);
-    continue;
+    const idea=await sala.locator('#challenge').textContent();
+    await sala.getByRole('button',{name:/Cambiar/}).first().click();
+    assert.notEqual(await sala.locator('#challenge').textContent(),idea);
+    assert.equal(await sala.getByRole('button',{name:/Llevar al diario/i}).count(),0);
    }
    if(i===2){
-    for(const k of ['guess','result'])await sala.locator('#'+k).fill(nota[k]);
-    await sala.locator('#saveNote').click();
-    assert.match(await sala.locator('#live').textContent(),/guardada/);
-    await ver(2);
+    assert.equal(await sala.locator('#pruebasDiario,#saveNote').count(),0);
     await comprobarControles(['#fechaDiario','#textoDiario']);
     const registro=await sala.locator('#accionesDiario').innerText();
     assert.match(registro,/Hangar/);
@@ -262,12 +260,27 @@ async function probar(browser,dir){
   }
   await page.setViewportSize({width:1366,height:600});
   await ver(8);
-  await comprobarControles(['[data-experimento]','[data-ajuste]','[data-pronostico]','#play','#step']);
-  await foto('sala-experimentos-600');
+  await sala.click('[data-experimento="0"]');
+  // La polea se reprodujo en tiempo real. Avanzar con el teclado en el resto.
+  for(const [lab,soluciones] of [[1,0,2],[1,2,0],[1,0]].entries()){
+   for(const [reto,opcion] of soluciones.entries()){
+    assert.deepEqual(await sala.evaluate(()=>[lab,reto,ajuste]),[lab,reto,-1]);
+    await comprobarControles(controlesPrueba);
+    await sala.click('[data-ajuste="'+opcion+'"]');
+    await sala.locator('#timeline').press('End');
+    assert.match(await sala.locator('#resultado').innerText(),/¡Lo lograste!/);
+    await comprobarControles([...controlesPrueba,...controlesAnimacion,'#siguienteReto']);
+    if(!reto)await foto('sala-experimentos-'+lab+'-600');
+    await sala.click('#siguienteReto');
+   }
+  }
+  assert.deepEqual(await sala.evaluate(()=>[lab,reto,ajuste]),[0,0,-1]);
   await ver(2);
-  if(await sala.locator('#pruebasDiario').evaluate(n=>n.open))await sala.locator('#pruebasDiario summary').click();
   await comprobarControles(['#fechaDiario','#textoDiario']);
   assert.equal(await sala.locator('#textoDiario').inputValue(),diario);
+  assert.match(await sala.locator('#accionesDiario').innerText(),/Experimentos/);
+  assert.equal(await sala.locator('#pruebasDiario,#saveNote').count(),0);
+  assert.deepEqual(await page.evaluate(()=>['notas','borradorNota'].map(k=>localStorage.getItem('tallerInventosRemake.sala.'+k+'.v1'))),[null,null]);
   await foto('sala-diario-600');
   await page.setViewportSize(viewport);
   pruebas.push('Sala · cuatro secciones, actividad automática y diario, idea, álbum, simulación, biblioteca, glosario y ficha');
@@ -275,11 +288,7 @@ async function probar(browser,dir){
   sala=await abrir(9);
   await ver(2);
   assert.equal(await sala.locator('#textoDiario').inputValue(),diario);
-  const notas=sala.locator('#pruebasDiario');
-  if(!await notas.evaluate(n=>n.open))await notas.locator('summary').click();
-  assert.equal(await notas.locator('button.frame').count(),1);
-  await notas.locator('button.frame').first().click();
-  for(const [k,v] of Object.entries(nota))assert.equal(await sala.locator('#'+k).inputValue(),v);
+  assert.match(await sala.locator('#accionesDiario').innerText(),/Experimentos/);
   await ver(7);
   await sala.locator('button.frame').first().click();
   const leido=await sala.locator('#dialog').textContent();
@@ -291,7 +300,7 @@ async function probar(browser,dir){
   assert.match(await sellado.locator('#contracts').textContent(),/3\/18/);
   assert.deepEqual(await progreso(3),sellos);
   assert.deepEqual(await progreso(7),premios);
-  pruebas.push('Recarga · texto íntegro de la nota y la patente, avances separados y prácticas sin premios');
+  pruebas.push('Recarga · diario, actividad de experimentos y ficha conservados, avances separados y prácticas sin premios');
   assert.deepEqual(errores,[]);
   console.log('Edge · ampliación y sala de control',JSON.stringify(muestras));
  }catch(err){

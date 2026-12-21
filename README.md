@@ -4,7 +4,7 @@
 
 ## Resumen / Contexto
 
-La versión 1.9.0 está en preparación. Incluye un panel familiar, un nuevo diseño de Howard y comprobaciones de firma para las actualizaciones de Windows. Las tres historias y las 400 misiones de los ocho juegos se pueden jugar sin conexión.
+La versión 1.9.0 está en preparación. Incluye un panel familiar, ocho retos de máquinas y comprobaciones de firma para las actualizaciones de Windows. Las tres historias y las 400 misiones de los ocho juegos se pueden jugar sin conexión.
 
 **[Última versión publicada](https://github.com/arenascar06/santiago-workstation/releases/latest)** · [Cómo actualizar](docs/20-12-26-actualizaciones-y-control-parental.md) · [Licencia de uso familiar y educativo](LICENSE.md)
 
@@ -18,11 +18,12 @@ La versión 1.9.0 está en preparación. Incluye un panel familiar, un nuevo dis
 | Archivo | Qué cambia en la versión 1.9.0 |
 |---|---|
 | [Panel familiar](src/sala/index.html#L336) | En la Sala puedes pausar el diario y la actividad. Para eliminar la partida y sus copias locales, cierra otras ventanas del taller y escribe **BORRAR** cuando se solicite. |
-| [Guardado](src/menu.html#L105) y [copias](src/laboratorio/respaldo.js#L16) | El taller avisa si hay cambios del diario en otra ventana o si una foto solo quedó en memoria. Las copias nuevas excluyen diario, bitácora, notas y borradores de la Sala. Las fotos y fichas guardadas sí pueden recuperarse. |
+| [Guardado](src/menu.html#L105) y [copias](src/laboratorio/respaldo.js#L16) | El taller avisa si hay cambios del diario en otra ventana o si una foto solo quedó en memoria. Las copias nuevas excluyen diario, bitácora y borradores de fichas. Las fotos y fichas guardadas sí pueden recuperarse. |
 | [Actualizador de Windows](instalador/Paquete.cs#L143) | El lanzador nuevo comprueba la firma del índice, la versión, el tamaño y el SHA-256 del HTML. Santiago puede iniciar la actualización desde la Sala. |
 | [Garaje](src/garaje/banco.js#L151), [Hangar](src/aviacion/index.html#L780) y [saltos](src/laboratorio/plataformas.js#L4) | El selector mantiene el foco de teclado, se respeta el movimiento reducido y Santiago puede saltar aunque el navegador bloquee WebAssembly. |
-| [Howard](scripts/dibujar-guia.cjs#L18), [voces](scripts/integrar.cjs#L72) y [video](src/menu.html#L294) | Howard es un búho mecánico con gestos ilustrados. Las grabaciones se consultan al necesitarlas y los videos liberan su memoria al terminar. Voces con elevenlabs.io. |
-| [Licencia](LICENSE.md#L7) | Puedes prestar copias completas sin modificar y estudiar el código para uso familiar o educativo sin fines comerciales. Consulta las condiciones de los materiales ajenos. |
+| [Voces](scripts/integrar.cjs#L72) y [video](src/menu.html#L294) | Howard conserva su aspecto y sus gestos de la 1.8.0. Las grabaciones se consultan al necesitarlas y los videos liberan su memoria al terminar. Voces con elevenlabs.io. |
+| [Experimentos](src/sala/index.html#L655) y [Diario](src/sala/index.html#L592) | Elige una rueda, jala la cuerda o cambia el sentido de la cinta para cumplir una meta. La máquina se mueve al elegir. El diario conserva **Lo que hice** y **En mis palabras** por día. |
+| [Licencia](LICENSE.md#L7) | Puedes prestar copias completas sin modificar y estudiar el código para uso familiar o educativo sin fines comerciales. Los gráficos de Howard proceden del juego anterior y quedan sujetos a los derechos de sus titulares. Revisa los permisos de terceros antes de redistribuir el juego. |
 
 ## Condiciones para la validación
 
@@ -31,7 +32,7 @@ Usa **Node.js 24 o posterior** desde la raíz del repositorio. El material audio
 - [ ] Ejecuta `npm run build` y abre `dist/El taller de los inventos de Santiago.html` en Edge sin conexión.
 - [ ] Ejecuta `npm test` para verificar las reglas, el guardado y la recuperación.
 - [ ] En Windows, ejecuta `npm run installer` y comprueba que se genere `dist/Instalar-Taller-Santiago.exe`. Para firmar los ejecutables consulta la [configuración de Authenticode](docs/20-12-26-actualizaciones-y-control-parental.md#firma-de-los-ejecutables).
-- [ ] Con una partida desechable, guarda una nota, pausa el diario y comprueba que se oculta. Actívalo y comprueba la nota. Crea una copia manual, borra la partida desde el panel familiar y comprueba que vuelve la bienvenida y desaparece la copia.
+- [ ] Con una partida desechable, prueba los tres tipos de máquina y comprueba su registro en **Lo que hice**. Escribe en **En mis palabras**, pausa el diario y comprueba que se oculta. Actívalo y comprueba el texto. Crea una copia manual, borra la partida desde el panel familiar y comprueba que vuelve la bienvenida y desaparece la copia.
 - [ ] Configura `PW_PATH` con la ruta del módulo Playwright. En Windows con Edge ejecuta `npm run test:edge`, `npm run test:misiones`, `npm run test:installer`, `npm run test:portatil` y `npm run test:extras`. Las pruebas de misiones generan informes en `dist/evidencia/` y simulan las acciones a 1366 × 600 y 1366 × 768.
 
 ### Preparar una publicación

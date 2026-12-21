@@ -3,16 +3,20 @@ const inventos=require('./inventos.json');
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8').replace('@@INVENTOS@@',()=>JSON.stringify(inventos));
 const code=html.split('<script>')[1].split('</script>')[0];
 assert.doesNotMatch(code,/@@(?:VIDEOS|INVENTOS)@@|sampleGroups|Investigar en (?:mi|el) diario/);
+assert.doesNotMatch(html,/pruebasDiario|Notas de experimentos|Llevar al diario|borradorExperimento|saveNote|editNote|guardarBorradorNota/i);
 const notaAnterior={q:'¿Cómo se mueve la rueda?',guess:'Con la cinta',result:'Giró.'};
 const memory={'album.v1':[{title:'A < B',img:'data:image/png;base64,AA=='}],'cielo.v1':{resueltos:['F01-01','F01-01','F02-03']}};
+// Las versiones anteriores podían dejar una nota y un borrador en el perfil.
 memory['sala.notas.v1']=[{...notaAnterior}];
+memory['sala.borradorNota.v1']={q:'Borrador de otra versión'};
 memory['sala.diario.v1']=[{fecha:'2025-03-10',texto:'Dibujé un avión.'}];
 let timer,allow=true;
 function create(){
  const nodes={};
  function dom(id){return nodes[id]??={innerHTML:'',value:'',focus(){},showModal(){this.open=true},close(){this.open=false}}}
  const ctx={document:{getElementById:dom},addEventListener(){},clearInterval(){timer=null},setInterval(fn){timer=fn;return 1},
- parent:{diarioActivo:()=>true,fotoTemporal:()=>false,progress:j=>Array([5,50,50,50,50,5,50,50][j]).fill(true),readSession:(k,v)=>memory[k]??v,
+ parent:{diarioActivo:()=>true,fotoTemporal:()=>false,progress:j=>Array([5,50,50,50,50,5,50,50][j]).fill(true),
+ readSession:(k,v)=>{assert(!['sala.notas.v1','sala.borradorNota.v1'].includes(k),'La Sala ya no debe leer '+k);return memory[k]??v},
  saveSession:(k,v)=>{memory[k]=v;return allow},album:()=>memory['album.v1'].slice()}};
  vm.createContext(ctx);vm.runInContext(code,ctx);
  return {ctx,dom,run:cmd=>vm.runInContext(cmd,ctx)};
@@ -45,7 +49,8 @@ const registro=[
 ];
 ctx.parent.bitacoraDiaria=()=>structuredClone(registro);
 ctx.show(2);
-for(const texto of ['Circuito de ratones','Cinta y cámara',notaAnterior.q])assert(page().includes(texto),texto);
+for(const texto of ['Lo que hice','En mis palabras','Circuito de ratones','Cinta y cámara'])assert(page().includes(texto),texto);
+assert(!page().includes(notaAnterior.q)&&!page().includes(memory['sala.borradorNota.v1'].q));
 assert.deepEqual([...page().matchAll(/<option value="([\d-]+)"/g)].map(m=>m[1]),[hoy,'2025-03-10','2025-03-09']);
 const abrirDia=fecha=>{
  ctx.cambiarDiaDiario(fecha);
@@ -73,37 +78,22 @@ assert(abrirDia('2025-03-10').includes('Dibujé un avión.'));
 escribirDiario('');
 assert.equal(memory['sala.diario.v1'].length,1);
 assert(abrirDia('2025-03-09').includes('Hangar'));
-ctx.editNote(0);
-assert(dom('editor').innerHTML.includes(notaAnterior.result));
-assert.deepEqual(memory['sala.notas.v1'],[notaAnterior]);
-// Una salida conserva el texto parcial sin crear certificados ni sobrescribir la nota original.
+// Salir conserva la ficha parcial sin crear certificados.
 {
  const prueba=create();
- prueba.ctx.show(2);prueba.ctx.editNote(0);
- prueba.dom('saveNote').dataset={indice:'0'};
- prueba.dom('question').value=notaAnterior.q;
- prueba.dom('guess').value='Con una <rueda>';
- prueba.ctx.guardarBorradorNota();
  prueba.ctx.show(7);
  prueba.dom('name').value='Mi primer avión';
  prueba.dom('how').value='Un resorte </textarea>';
  prueba.ctx.guardarBorradorFicha();
  const regreso=create();
- regreso.ctx.show(2);
- assert.match(regreso.dom('page').innerHTML,/Con una &lt;rueda&gt;/);
- assert.match(regreso.dom('page').innerHTML,/data-indice="0"/);
  regreso.ctx.show(7);
  assert.match(regreso.dom('page').innerHTML,/Mi primer avión/);
  assert.match(regreso.dom('page').innerHTML,/Un resorte &lt;\/textarea&gt;/);
- assert.deepEqual(memory['sala.notas.v1'],[notaAnterior]);
  assert.equal(memory['sala.patentes.v1'],undefined);
 }
 ctx.show(1);const start=ctx.challenge();ctx.changeIdea(0);assert.notEqual(start,ctx.challenge());
-run('draft=challenge();show(2)');assert(page().includes(ctx.challenge()));
-dom('question').value='<img onerror=foo>';dom('guess').value='Avanza';ctx.saveNote(-1);assert(page().includes('&lt;img onerror=foo&gt;'));
-dom('result').value='Llegó';ctx.saveNote(0);ctx.editNote(0);assert(dom('editor').innerHTML.includes('Llegó'));
-const fresh=create();fresh.ctx.show(2);assert(fresh.dom('page').innerHTML.includes('Prueba anotada'));
-assert.deepEqual(memory['sala.notas.v1'][1],notaAnterior);
+assert(page().includes(ctx.challenge()));
+assert.doesNotMatch(page(),/show\(2\)|guarda la pregunta en el diario/i);
 {
  ctx.show(4);
  assert.deepEqual([...page().matchAll(/<img [^>]*src="([^"]+)"/g)].map(m=>m[1]),memory['album.v1'].map(f=>f.img));
@@ -117,40 +107,56 @@ ctx.show(5);assert(ctx.terms('helice').includes('Hélice'));
 ctx.show(7);ctx.register();assert.equal(memory['sala.patentes.v1'],undefined);
 for(const id of ['name','problem','how','novel'])dom(id).value='Mi idea';
 ctx.register();assert.equal(memory['sala.patentes.v1'].length,1);assert(dom('content').innerHTML.includes('Mi idea'));
-// Comprobar las tres predicciones para cada configuración y el registro de cada ensayo.
-const nNotas=memory['sala.notas.v1'].length,experimentos=[];
+// Cada reto debe mostrar un resultado distinto según la pieza que se pruebe.
+const experimentos=[];
 ctx.parent.anotarExperimento=nombre=>experimentos.push(nombre);
-for(const [i,correctas] of [[2,1,0],[0,1,2],[0,1]].entries()){
- ctx.experimentar(i);
- assert.equal(run('lab'),i);
- assert.equal((page().match(/data-ajuste=/g)||[]).length,correctas.length);
+const soluciones=[[1,0,2],[1,2,0],[1,0]];
+ctx.experimentar(0);
+ctx.elegirAjuste(0);timer();
+ctx.elegirAjuste(1);
+assert(timer);assert.equal(run('tick'),0);
+timer();ctx.play();assert(!timer);
+ctx.elegirAjuste(2);assert(timer);assert.equal(run('tick'),0);
+for(const [i,correctas] of soluciones.entries()){
  for(const [k,correcta] of correctas.entries()){
-  ctx.elegirAjuste(k);
-  assert.equal(run('pronostico'),-1);
-  ctx.play();assert(!timer);
-  const antes=experimentos.length;
-  for(let opcion=0;opcion<3;opcion++){
-   ctx.predecir(opcion);
+  ctx.experimentar(i,k);
+  assert.equal(run('lab'),i);
+  assert.equal(run('reto'),k);
+  assert.equal(run('ajuste'),-1);
+  assert(!timer);
+  assert.equal((page().match(/data-ajuste=/g)||[]).length,correctas.length);
+  assert.doesNotMatch(page(),/data-pronostico|id="step"/);
+  for(let opcion=0;opcion<correctas.length;opcion++){
+   const antes=experimentos.length;
+   ctx.elegirAjuste(opcion);
+   assert(timer);
    const inicio=ctx.diagram();
-   ctx.play();
    for(let j=0;j<40;j++)timer();
+   assert.equal(experimentos.length,antes);
    assert.notEqual(inicio,ctx.diagram());
    ctx.play();assert(!timer);
    ctx.play();
    for(let j=0;j<40;j++)timer();
    assert.equal(run('tick'),240);
    assert(!timer);
-   assert.match(dom('resultado').innerHTML,opcion===correcta?/¡Acertaste!/:/¡Descubriste algo nuevo!/);
+   const resultado=dom('resultado').innerHTML;
+   assert.match(resultado,opcion===correcta?/¡Lo lograste!/:/Prueba otra vez/);
+   assert.equal(resultado.includes('id="siguienteReto"'),opcion===correcta);
+   assert.equal(run('active'),8);
+   assert.doesNotMatch(resultado,/show\(2\)|anotarExperimento/);
+   assert.equal(experimentos.length,antes+1);
+   assert.equal(experimentos.at(-1),run('labs[lab]'));
+   ctx.play();
+   for(let j=0;j<80;j++)timer();
+   assert.equal(experimentos.length,antes+1,'Repetir no duplica el registro del diario');
   }
-  assert.equal(experimentos.length,antes+1);
-  assert.equal(experimentos.at(-1),run('labs[lab]'));
-  ctx.anotarExperimento();
-  assert.equal(run('active'),2);
-  assert(page().includes(ctx.ensayo().resultado));
-  assert.equal(memory['sala.notas.v1'].length,nNotas);
-  ctx.experimentar(i);
  }
 }
+assert.equal(experimentos.length,22);
+assert.deepEqual(memory['sala.notas.v1'],[notaAnterior]);
+assert.deepEqual(memory['sala.borradorNota.v1'],{q:'Borrador de otra versión'});
+assert.equal(memory['sala.diario.v1'].length,1);
+assert.equal(memory['sala.diario.v1'][0].texto,'Dibujé un avión.');
 const destinos=[];
 ctx.parent.openGame=j=>destinos.push(j);
 for(const [,id,accion] of page().matchAll(/data-taller="(\d+)" onclick="([^"]+)"/g)){
@@ -228,5 +234,5 @@ memory['cielo.v1']=copia;
 console.log('Sala · 3 aventuras, 9 áreas, 90 minijuegos, 6 accesos, 70 logros del cielo y adaptador no disponible OK.');
 allow=false;escribirDiario('Volveré mañana.');
 assert.match(dom('estadoDiario').textContent,/temporal/i);
-ctx.saveNote(0);assert(dom('state').textContent.includes('Temporal'));
-console.log('Sala OK · 4 secciones, diario por fecha, 3 experimentos con 8 configuraciones, álbum personal, glosario,',inventos.length,'inventos en 6 períodos, guardado, edición, borrado y modo temporal.');
+assert(dom('state').textContent.includes('Temporal'));
+console.log('Sala OK · 4 secciones, diario por fecha, 8 retos de 3 máquinas con 22 ensayos, álbum personal, glosario,',inventos.length,'inventos en 6 períodos, guardado, edición, borrado y modo temporal.');

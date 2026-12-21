@@ -18,7 +18,7 @@ const intentos=[],errores=[];
 let canal,antes,marca;
 const captura=(p,n)=>p.screenshot({path:path.join(evidencia,n+'.png'),timeout:15000});
 const estado=p=>p.evaluate(()=>misionesExtra.estado());
-const partida=p=>p.evaluate(()=>[totalGanados(),...['misiones-garaje.v1','sala.notas.v1','expedicion.v1','manual','misiones.v1'].map(k=>localStorage.getItem('tallerInventosRemake.'+k))]);
+const partida=p=>p.evaluate(()=>[totalGanados(),...['misiones-garaje.v1','sala.diario.v1','expedicion.v1','manual','misiones.v1'].map(k=>localStorage.getItem('tallerInventosRemake.'+k))]);
 async function abrir(p){
  await p.click('#consola');
  const sala=p.frameLocator('#game');
@@ -75,7 +75,7 @@ async function probar(){
    openGame(7);award(7,0);home();
    saveSession('misiones-garaje.v1',[6,8]);
    saveSession('expedicion.v1',{prueba:'expedición'});
-   saveSession('sala.notas.v1',[{q:'¿Se derrite la nieve?',guess:'',result:''}]);
+   saveSession('sala.diario.v1',[{fecha:'2025-03-10',texto:'Hoy probé mis ruedas en la nieve.'}]);
    guardarPartida();cerrarPanel()
   });
   antes=await partida(p);
@@ -141,7 +141,7 @@ async function probar(){
   await captura(p,'04-reapertura');
   assert.deepEqual(await partida(p),antes);
   assert.equal(intentos.length,n);
-  console.log('Segundo inicio de Edge sin conexión, logros, notas y misiones conservados. Cero solicitudes al reabrir.')
+  console.log('Segundo inicio de Edge sin conexión, logros, diario y misiones conservados. Cero solicitudes al reabrir.')
   await s.locator('#cerrarMisiones').click();
   await p.evaluate(()=>saveSession('misiones-garaje.v1',[6,8,11]));
   await s.locator('#actualizarJuego').click();

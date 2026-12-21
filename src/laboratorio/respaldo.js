@@ -13,6 +13,7 @@ window.respaldo=(()=>{
   ...[0,1,2,3].map(i=>'taller.remake.planos.v1.'+i)
  ];
  // La copia manual y la copia de migración de Cielo tienen sus propios ciclos de vida.
+ // Las claves de notas anteriores a 1.9 solo se identifican para proteger las copias y el borrado completo.
  const personales=['diario','bitacora','notas','borradorFicha','borradorNota'].map(k=>prefijo+'sala.'+k+'.v1');
  const privadas=[...personales,prefijo+'manual',prefijo+'cielo.copia',prefijo+'sala.diarioActivo.v1'];
  const apartado=/^TallerRemake\.garaje\.v1\.respaldo\.\d+$/;

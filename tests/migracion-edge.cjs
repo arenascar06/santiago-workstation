@@ -175,17 +175,23 @@ async function probar(){
  await sesion(actual,async p=>{
    const r=informe.despues=await estado(p);
    assert.deepEqual(r,informe.antes,'El estado persistente cambió al pasar a '+actual);
-   test('Tras actualizar, mismos logros, diseño, imagen, notas, historial de control y copia manual');
+   test('Tras actualizar, mismos logros, diseño, imagen, diario, datos heredados y copia manual');
    await p.click('#mapa');
    await p.waitForFunction(()=>document.getElementById('total').innerText.replace(/\s/g,'')==='2/400');
    await foto(p,'02-progreso-despues');
    await p.click('#regreso');
    const sala=await modulo(p,'sala','#actualizarJuego');
-   assert.equal(await sala.evaluate(()=>notes[0]?.q),r.notas[0]);
+   await sala.click('[data-page="2"]');
+   const fecha=await p.evaluate(()=>window.readSession('sala.diario.v1',[])[0].fecha);
+   await sala.selectOption('#fechaDiario',fecha);
+   assert.equal(await sala.locator('#textoDiario').inputValue(),'Hoy aprendí a usar la grúa.');
+   assert.equal(await sala.locator('#pruebasDiario,#saveNote,#question').count(),0);
+   assert(!(await sala.locator('#page').textContent()).includes(r.notas[0]));
+   test('El diario conserva el texto y oculta las notas de experimentos de la versión anterior');
    await volver(p);
    const garage=await modulo(p,0,'#items');
    assert.ok(await garage.evaluate(()=>fotos[0]?.nombre==='Escarabajo azul'&&superada(6)));
-   test('La nueva interfaz reconoce el diseño, la misión de Garaje y la nota anterior');
+   test('La nueva interfaz reconoce el diseño y la misión del Garaje');
    await volver(p);
    const novedades=await modulo(p,'sala','#misionesNuevas');
    await novedades.click('#misionesNuevas');

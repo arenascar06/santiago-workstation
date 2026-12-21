@@ -218,7 +218,7 @@ function readSession(k,def){
  return memory[k]
 }
 function saveSession(k,value){
- if(/^sala\.(diario|notas|borradorNota|bitacora)\.v1$/.test(k)&&!diarioActivo())return false;
+ if(/^sala\.(diario|bitacora)\.v1$/.test(k)&&!diarioActivo())return false;
  memory[k]=value;
  return saveLocal('tallerInventosRemake.'+k,value)
 }

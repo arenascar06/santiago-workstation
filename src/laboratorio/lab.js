@@ -330,9 +330,9 @@ function guardarPartida(){
  }
  const retos=k=>{const a=readSession(k+'.v1',{})?.[k==='cielo'?'resueltos':'ganados'];return Array.isArray(a)?a.length:0};
  dialogo(`<h2>${ok?'Partida guardada':'No se pudo guardar la partida'}</h2>
- ${ok?`<img class="ilustracion" alt="Howard en su mesa de inventos" src="data:image/png;base64,@@DESPACHO@@"><p>${capitulos[n][0]} · ${totalGanados()} de ${totalRetos} retos y ${['garaje','hangar','maquinas'].reduce((v,k)=>v+marcasExtra(k).length,0)} de 48 etapas.</p>
+ ${ok?`<img class="ilustracion" alt="Despacho de Howard" src="data:image/png;base64,@@DESPACHO@@"><p>${capitulos[n][0]} · ${totalGanados()} de ${totalRetos} retos y ${['garaje','hangar','maquinas'].reduce((v,k)=>v+marcasExtra(k).length,0)} de 48 etapas.</p>
  <p>El cielo de bolsillo · ${retos('cielo')}/1.000　 El tren de papel · ${retos('tren')}/400　 La ciudad de tinta · ${retos('tinta')}/400</p>
- <p>Vuelve a abrir el taller desde el mismo lugar. Esta copia incluye fotos y fichas. El diario, la actividad, las notas y los borradores de la Sala se guardan por separado.</p>`:
+ <p>Vuelve a abrir el taller desde el mismo lugar. Esta copia incluye fotos y fichas. El diario, la actividad y el borrador de tu ficha se guardan por separado.</p>`:
  '<p>Mantén esta ventana abierta. Revisa si el navegador permite guardar y si queda espacio disponible.</p><button onclick="guardarPartida()">Reintentar</button>'}
  <button class="encender" onclick="cerrarPanel()">Seguir jugando</button>`);
  return ok
@@ -343,7 +343,7 @@ function recuperacion(){
  dialogo(`<h2>Partida de Santiago</h2><p>Tu progreso se guarda automáticamente. «Guardar ahora» reemplaza tu copia anterior. Con «Recuperar copia» volverás al punto guardado en «${capitulos[datos.cap][0]}».</p><button class="encender" onclick="guardarPartida()">Guardar ahora</button> <button onclick="pedirRecuperar()">Recuperar copia</button>`)
 }
 function pedirRecuperar(){
- dialogo('<h2>¿Volver a tu partida guardada?</h2><p>Se reemplazarán tu avance, diseños, fotos y fichas por los de la copia. Pueden volver fotos y fichas borradas. Tu diario, actividad, notas y borradores de la Sala se conservarán como están.</p><button onclick="cerrarPanel()">Cancelar</button> <button onclick="recuperarManual()">Sí, recuperar</button>')
+ dialogo('<h2>¿Volver a tu partida guardada?</h2><p>Se reemplazarán tu avance, diseños, fotos y fichas por los de la copia. Pueden volver fotos y fichas borradas. Tu diario, tu actividad y el borrador de tu ficha se conservarán como están.</p><button onclick="cerrarPanel()">Cancelar</button> <button onclick="recuperarManual()">Sí, recuperar</button>')
 }
 function recuperarManual(){
  const copia=readLocal('tallerInventosRemake.manual',null)?.copia;
