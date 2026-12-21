@@ -812,7 +812,7 @@ function indicarPaso(){
 }
 const $=id=>document.getElementById(id);
 let store;
-try{store=window.localStorage}catch{}
+try{store=window.parent?.perfiles?.almacen??window.localStorage}catch{}
 const state=read(store),journey=journeyRead(store);
 let id=journey.active??state.mission,d,selected=-1,attempt=null,active=false,undo=[],hint=0,drag=null,frame=0,elapsed=0,stamp=null;
 // En modo paso a paso cuenta también el tramo en curso. En continuo vale cero.

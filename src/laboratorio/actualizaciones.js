@@ -97,7 +97,7 @@ window.actualizaciones=(()=>{
     const id=await window.respaldo.comprobar(version);
     const actualizado=await portatil.confirmar(version,id);
     await window.respaldo.cerrar(id);
-    if(actualizado&&cur<0)dialogo('<h2>¡Juego actualizado!</h2><p>Ya tienes la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="cerrarPanel()">Volver al laboratorio</button>');
+    if(actualizado&&cur<0)avisoActualizado();
     return true
    }catch{
     portatil.fallar();
@@ -111,12 +111,16 @@ window.actualizaciones=(()=>{
    const r=await pedir(local+'listo/'+version,{method:'POST'},6000);
    if(!r.ok)return false;
    await window.respaldo.cerrar(id);
-   if(r.ok&&r.actualizado&&cur<0)dialogo('<h2>¡Juego actualizado!</h2><p>Ya estás jugando la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="cerrarPanel()">Volver al laboratorio</button>')
+   if(r.ok&&r.actualizado&&cur<0)avisoActualizado()
    return true
   }catch{
    if(cur<0)dialogo('<h2>Revisa tu partida</h2><p>No pudimos confirmar el inicio. Si acabas de actualizar, cierra el taller y vuelve a abrirlo. Puedes revisar tu copia en la Sala de control.</p><button class="encender" onclick="cerrarPanel()">Volver al laboratorio</button>');
    return false
   }
+ }
+ function avisoActualizado(){
+  const estado=window.perfiles?.invitado?'Iniciaste una nueva visita sin guardar.':'Tu partida sigue aquí.';
+  dialogo('<h2>¡Juego actualizado!</h2><p>Ya tienes la versión '+version+'. '+estado+'</p><button class="encender" onclick="cerrarPanel()">Volver al laboratorio</button>')
  }
  function listo(){return inicio??=confirmarInicio()}
  return Object.freeze({version,instalado:!!local,portatil:!!portatil,buscar,manual,instalar,descargarPortatil,listo,get ocupado(){return ocupado||!!window.respaldo?.ocupado}})

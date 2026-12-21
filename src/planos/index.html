@@ -452,7 +452,7 @@ function preview(v,width,height){
 const $=id=>document.getElementById(id);
 const board=$('board'),g=board.getContext('2d'),plan=new Plan(),presets=examples();
 let store;
-try{store=window.localStorage}catch{}
+try{store=window.parent?.perfiles?.almacen??window.localStorage}catch{}
 const draft=readPlan(store,KEY)||presets[0],slots=[0,1,2,3].map(i=>readPlan(store,KEY+'.'+i));
 plan.apply([],draft.parts);plan.name=draft.name;
 let category=0,color=1,rot=0,brush=0,mode='select',selection=null,ghost=null,drag=null,space=false,playing=false;

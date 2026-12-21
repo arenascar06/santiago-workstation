@@ -38,6 +38,7 @@ const navegacion=read('laboratorio/navegacion.css');
 const conIconos=s=>s.replace('</head>',()=>'<style>'+navegacion+'</style></head>').replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictogramas+'</script></body></html>');
 const modules=extras.map((f,j)=>{
  let s=j===11?historias():j===8?cielo():j===9?read(f).replace('@@INVENTOS@@',()=>datos('sala/inventos.json')):j?read(f):ensamblar();
+ if(j===9)s=s.replace('</body>',()=>'<script>'+read('sala/privado.js')+'</script></body>');
  if(j===5)s=s.replace('@@TALLER@@',()=>b64('imagenes/garaje/taller.svg')).replace('/*@@PILOTO@@*/',()=>piloto);
  assert(!s.includes('@@'),f+' tiene marcadores pendientes');
  if(j===2)s=s.replace('<script src="entregas.js"></script>',()=>'<script>'+read('rutas/entregas.js')+'</script>');
@@ -62,6 +63,9 @@ const modules=extras.map((f,j)=>{
  return Buffer.from(s).toString('base64')
 });
 let src=conIconos(read('menu.html')).replace('__MODULES__',()=>JSON.stringify(modules)).replace('__INSIGNIAS__',()=>insignias);
+src=src.replace('__PERFILES__',()=>read('laboratorio/perfiles.js'))
+ .replace('__JUGADORES__',()=>read('laboratorio/jugadores.js'))
+ .replace('__ESTILOS_PERFILES__',()=>read('laboratorio/perfiles.css'));
 
 const capitulos=JSON.parse(read('laboratorio/capitulos.json'));
 const pistas=Object.entries(require('../src/laboratorio/catalogo-pistas.cjs')).map(([id,{texto,archivo}])=>{

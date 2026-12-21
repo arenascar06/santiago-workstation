@@ -1,5 +1,6 @@
 <section id="lab" aria-label="El taller de los inventos de Santiago">
  <div class="cabecera"><div><small>El taller de los inventos</small><strong>Laboratorio de Santiago</strong></div>
+ <button id="jugador" aria-haspopup="dialog" aria-controls="jugadores"></button>
  <button id="plan">Misiones</button><button id="mapa" aria-haspopup="dialog" aria-controls="taller">Juegos</button><button id="consola">Sala de control</button><button id="disco">Guardar</button><button id="charla">Voz · Sí</button><button id="efectos">Efectos · Sí</button></div>
  <div id="lucesTaller" aria-hidden="true"></div>
  <div id="feria" hidden aria-hidden="true"></div>
@@ -31,3 +32,7 @@
  <button id="seguir" class="encender">Mi misión →</button></div>
  <dialog id="diario"><button class="salir" onclick="cerrarPanel()">Cerrar</button><div id="contenido"></div></dialog>
 </section>
+<dialog id="jugadores" aria-labelledby="tituloJugadores">
+ <div id="elegirJugador"></div>
+ <p id="avisoJugador" role="alert"></p>
+</dialog>
