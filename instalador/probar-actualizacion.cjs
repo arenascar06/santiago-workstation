@@ -3,13 +3,15 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {spawn}=require('node:child_process'),{once}=require('node:events'),{pathToFileURL}=require('node:url');
 const esperar=ms=>new Promise(done=>setTimeout(done,ms));
-module.exports=async function simular(chromium,pagina,perfil){
+module.exports=async function simular(chromium,pagina,perfil,claveEnsayo){
  const carpeta=path.dirname(pagina),ruta=n=>path.join(carpeta,n);
  const juego=fs.readFileSync(pagina),inicio=juego.subarray(0,1024).toString('utf8');
  const actual=inicio.match(/name="taller-version" content="([\d.]+)"/)[1],partes=actual.split('.').map(Number);
  const nueva=partes[0]+'.'+(partes[1]+10)+'.0';
  const marca='name="taller-version" content="',pos=juego.indexOf(marca)+marca.length;
  const nuevoJuego=Buffer.concat([juego.subarray(0,pos),Buffer.from(nueva),juego.subarray(pos+actual.length)]);
+ const {indice}=require('../scripts/publicar-portatil.cjs').empaquetar(nuevoJuego,nueva,claveEnsayo);
+ const adulterado={...indice,firma:(indice.firma[0]==='A'?'B':'A')+indice.firma.slice(1)};
  const servicio=async()=>{
   const hijo=spawn(ruta('TallerSantiago.exe'),[],{windowsHide:true,stdio:'ignore',cwd:carpeta});
   const fin=once(hijo,'close');
@@ -23,8 +25,10 @@ module.exports=async function simular(chromium,pagina,perfil){
   }}
  };
  const crea=v=>({tag_name:'v'+v,draft:false,prerelease:false,body:'Santiago, explora una nueva pista.',assets:[{
-  name:'Taller-Santiago-v'+v+'.html',size:nuevoJuego.length,digest:'sha256:'+'a'.repeat(64),state:'uploaded',
+  name:'Taller-Santiago-v'+v+'.html',size:nuevoJuego.length,digest:'sha256:'+indice.datos.sha256,state:'uploaded',
   browser_download_url:'https://github.com/arenascar06/santiago-workstation/releases/download/v'+v+'/Taller-Santiago-v'+v+'.html'}]});
+ fs.writeFileSync(ruta('ensayo.ficha'),JSON.stringify(crea(nueva)));
+ fs.writeFileSync(ruta('ensayo.html'),nuevoJuego);
  for(const height of [600,768]){
   const s=await servicio();
   const ctx=await chromium.launchPersistentContext(perfil,{channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,viewport:{width:1366,height}});
@@ -59,7 +63,9 @@ module.exports=async function simular(chromium,pagina,perfil){
     await p.click('#consola');await f.locator('#actualizarJuego').click();
     assert.equal(await f.locator('#versionLocal').innerText(),actual)
    },buscar=()=>f.locator('#buscarActualizacion').click();
-   await p.goto(url+s.fragmento,{timeout:60000});await abrir();assert.equal(consultas,0);
+   await p.goto(url+s.fragmento,{timeout:60000});
+   assert(await p.evaluate(()=>actualizaciones.listo()),'El lanzador no confirmó el arranque inicial');
+   await abrir();assert.equal(consultas,0);
    const anterior=await p.evaluate(()=>[readSession('tren.v1',{}).ganados,localStorage.getItem('tallerInventosRemake.manual')]);
    assert(anterior[0].length&&anterior[1]);
    await buscar();await f.locator('#buscarActualizacion:visible').waitFor();
@@ -70,10 +76,11 @@ module.exports=async function simular(chromium,pagina,perfil){
    await f.locator('#instalarActualizacion').click();await f.locator('#cancelarInstalacion').click();
    assert.equal(instalaciones,0);
    const confirmar=async()=>{await f.locator('#instalarActualizacion').click();await f.locator('#confirmarInstalacion').click()};
-   fs.writeFileSync(ruta('ensayo.html'),'incompleto');
+   fs.writeFileSync(ruta('ensayo.indice'),JSON.stringify(adulterado));
    await confirmar();await f.getByText('No se pudo instalar la actualización',{exact:true}).waitFor();
+   assert.equal(instalaciones,1,'La solicitud con firma alterada debe llegar al lanzador');
    assert(fs.readFileSync(pagina).equals(juego));assert(!fs.existsSync(pagina+'.descarga'));
-   fs.writeFileSync(ruta('ensayo.html'),nuevoJuego);
+   fs.writeFileSync(ruta('ensayo.indice'),JSON.stringify(indice));
    await buscar();await confirmar();
    await p.getByText('¡Juego actualizado!',{exact:true}).waitFor({timeout:30000});
    assert.equal(await p.evaluate(()=>actualizaciones.version),nueva);
@@ -96,11 +103,11 @@ module.exports=async function simular(chromium,pagina,perfil){
    }
    assert(await f.locator('#instalarActualizacion').isHidden());
    assert.equal(instalaciones,2);assert.deepEqual(errores,[]);
-   console.log('Actualización · 1366×'+height,'sin red, al día, oferta estable, cancelación, fallo, recuperación, recarga, partida y portátil.')
+   console.log('Actualización · 1366×'+height,'sin red, al día, oferta estable, cancelación, firma alterada, firma válida, recarga, partida y portátil.')
   }finally{await ctx.close();await s.salir()}
  }
  // Interrupción después de reemplazar el archivo y antes de confirmar el nuevo arranque.
  fs.copyFileSync(pagina,pagina+'.pendiente');fs.writeFileSync(pagina,'interrumpido');
  const s=await servicio();try{assert(fs.readFileSync(pagina).equals(juego))}finally{await s.salir()}
- for(const f of [ruta('ensayo.html'),pagina+'.anterior'])fs.unlinkSync(f)
+ for(const f of [ruta('ensayo.html'),ruta('ensayo.ficha'),ruta('ensayo.indice'),pagina+'.anterior'])fs.unlinkSync(f)
 };

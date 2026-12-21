@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PW_PATH||'playwright');
 const {generateKeyPairSync}=require('node:crypto');
 const {publica,empaquetar}=require('../scripts/publicar-portatil.cjs');
-const {version}=require('../package.json'),anterior='1.7.0';
+const {version}=require('../package.json'),anterior='1.8.0';
 const dist=path.resolve(__dirname,'../dist'),capturas=path.join(dist,'evidencia-portatil');
 const tmp=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'taller-portatil-')));
 const archivo=path.join(tmp,'Santiago.html'),url=pathToFileURL(archivo).href;

@@ -24,6 +24,7 @@
 $('foto').onclick=()=>{
  if(adicional)return;
  const c=document.createElement('canvas');c.width=432;c.height=174;mini(c,auto);
- mensaje(parent.photo('Auto del garaje',c.toDataURL())?'Foto añadida al álbum de la sala de control.':'Revisa el espacio del álbum.')
+ const ok=parent.photo('Auto del garaje',c.toDataURL());
+ mensaje(ok==='temporal'?'Foto temporal. Mantén abierto el juego.':ok?'Foto añadida al álbum de la sala de control.':'Revisa el espacio del álbum.')
 }
 </script></body></html>

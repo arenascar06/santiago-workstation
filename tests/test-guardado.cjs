@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const fuente=f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8');
 const entre=(t,a,b)=>{const i=t.indexOf(a),j=t.indexOf(b,i+1);assert(i>=0&&j>i,a);return t.slice(i,j)};
 const menu=fuente('menu.html'),lab=fuente('laboratorio/lab.js');
-const padre=entre(menu,'const key=','function album(')+
+const padre=entre(menu,'const key=','function fit(')+fuente('laboratorio/respaldo.js')+'\n'+
   entre(lab,'const estaciones=','function callar(')+
   entre(lab,'function guardarPartida(','function iniciarLab(')+fuente('historias/avance.js');
 const prefijo='tallerInventosRemake.',manual=prefijo+'manual';
@@ -22,7 +22,7 @@ const localStorage={
 };
 function abrir(){
   const ctx=vm.createContext({
-    window:{addEventListener(){}},Audio:class{},$:()=>({}),localStorage,
+    window:{addEventListener(){}},Audio:class{},$:()=>({}),localStorage,btoa,
     capitulos:JSON.parse(fuente('laboratorio/capitulos.json')),location:{reload(){ctx.recarga=true}},
     dialogo:s=>ctx.aviso=s
   });
@@ -86,9 +86,13 @@ p=abrir();
 assert.ok(p.progress(0)[0]&&p.progress(6)[0]);
 assert.equal(p.marcasExtra('maquinas').length,1);
 p.saveSession('aventuraActiva.v1','tren');
+const privadas=['diario','bitacora','notas','borradorNota','borradorFicha'].map(k=>prefijo+'sala.'+k+'.v1');
+for(const k of privadas)datos.set(k,'["privado"]');
+datos.set(prefijo+'otro.juego','datos ajenos');
 comprobarManual(p,true);
 const primera=datos.get(manual);
 const copia=JSON.parse(primera).copia;
+for(const k of [...privadas,prefijo+'otro.juego'])assert(!Object.hasOwn(copia,k),k);
 for(const k of ['cielo.v1','tren.v1','tinta.v1','aventura.v1','logros.v1','misiones.v1'])assert.ok(copia[prefijo+k],k);
 p=abrir();
 p.recuperacion();
@@ -124,11 +128,27 @@ p.recuperarManual();
 assert.match(p.aviso,/No se pudo recuperar/);
 assert.deepEqual(datos,sinRecuperar);
 silencioso='';
+const heredada=JSON.parse(datos.get(manual));
+for(const k of [...privadas,prefijo+'otro.juego'])heredada.copia[k]='["antiguo"]';
+datos.set(manual,JSON.stringify(heredada));
+datos.delete(privadas[0]);
 p.recuperarManual();
 assert.equal(p.recarga,true);
+assert(!datos.has(privadas[0]));
+for(const k of privadas.slice(1))assert.equal(datos.get(k),sinRecuperar.get(k));
+assert.equal(datos.get(prefijo+'otro.juego'),'datos ajenos');
 assert.equal(leer(abrir(),'tinta.v1').ganados.length,2);
 assert.equal(datos.get('otraAplicacion'),'conservar');
 const estable=datos.get(manual);
+fallo=prefijo+'album.v1';
+assert.equal(p.photo('Mi avión','data:image/png;base64,AA=='),'temporal');
+assert.equal(p.fotoTemporal(),true);
+assert.equal(p.album()[0].title,'Mi avión');
+assert.equal(datos.has(fallo),false);
+fallo='';
+assert.equal(p.reintentarGuardado(),true);
+assert.equal(p.fotoTemporal(),false);
+assert.equal(abrir().album()[0].title,'Mi avión');
 denegar=true;
 p=abrir();
 resolverLibro(p,'tinta','D01-01');

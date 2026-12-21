@@ -122,6 +122,14 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 #salirJuego{flex:none;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid #f1b471;background:#703c30;color:#fff7e4;box-shadow:0 3px #092d39;font-size:16px}
 #salirJuego:hover{background:#934631}
 #salirJuego svg{width:32px;flex:none;color:#ffda85}
+#familia{display:flex;align-items:center;gap:11px;flex:none;font-size:16px;color:#143b4a;background:#ceefe7;padding:7px 12px}
+#familia:hover{background:#ecfff6}
+#familia svg{width:30px;flex:none}
+#dialog:has(#tituloFamilia){max-height:94dvh;overflow:auto;background:#fffdf4;border:3px solid #153445}
+#dialog summary{cursor:pointer;color:#146660}
+#dialog summary:focus-visible{outline:3px solid #ef922a}
+#dialog details p{font-size:15px;margin-top:6px}
+@media(min-width:741px) and (max-height:650px){.shell .rail{gap:5px}.shell .rail nav{gap:3px}.shell .rail footer{padding:0 5px}}
 #dialog:has(#tituloSalida){width:min(478px,92vw);border:3px solid #153445;border-radius:20px;background:#fffdf4;box-shadow:0 6px #092539}
 #dialog:has(#tituloSalida) .row{justify-content:flex-end}
 @media(max-height:660px) and (min-width:741px){
@@ -188,6 +196,12 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
   <button id="actualizarJuego" type="button" aria-label="Actualizar juego" aria-haspopup="dialog" aria-controls="actualizacion" aria-describedby="versionSala">
    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 17a13 13 0 0 1 23-7l2 3m0-8v8h-8M31 19a13 13 0 0 1-23 7l-2-3m0 8v-8h8"/><path d="M18 23V12m-5 5 5-5 5 5"/></svg>
    <span>Actualizar juego<small id="versionSala"></small></span>
+  </button>
+  <button id="familia" type="button" aria-haspopup="dialog" aria-controls="dialog">
+   <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="9" r="5"/><circle cx="23" cy="14" r="3.5"/><path d="M3 27v-5a8 8 0 0 1 16 0v5M17 27v-1a6 6 0 1 1 12 0v1"/>
+   </svg>
+   Panel familiar
   </button>
   <button id="salirJuego" type="button" aria-haspopup="dialog" aria-controls="dialog">
    <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 5H5v26h13M13 18h18m-7-7 7 7-7 7"/><path d="M5 5l9 4v4m0 10v4l-9 4" stroke-width="2"/></svg>
@@ -315,7 +329,61 @@ function modal(html){
  $('content').innerHTML=html+'<button onclick="$(\'dialog\').close()">Cerrar</button>';
  $('dialog').showModal();
 }
+function cambioDiario(){
+ if([1,2,8].includes(active))show(active);
+ if($('ajusteDiario'))panelFamiliar()
+}
+function panelFamiliar(){
+ const activo=parent.diarioActivo();
+ $('content').innerHTML=`<div class="row spread"><h2 id="tituloFamilia">Panel familiar</h2><button onclick="$('dialog').close()">Cerrar</button></div>
+ <p>Las partidas se guardan en este equipo. Si compartes la cuenta, otros jugadores pueden ver el diario.</p>
+ <section class="pad stack">
+ <h3>Diario y actividad · ${activo?'activados':'desactivados'}</h3>
+ <p>Al desactivarlos, el taller deja de registrar la actividad y oculta el diario y las notas. El historial volverá a aparecer al activarlos. Cualquier persona puede cambiar esta opción.</p>
+ <div><button id="ajusteDiario" class="teal">${activo?'Desactivar':'Activar'} diario y actividad</button></div></section>
+ <details><summary>Créditos y privacidad</summary>
+ <p>El taller de los inventos de Santiago · Voces con elevenlabs.io</p>
+ <p>Uso familiar y educativo sin fines comerciales. Puedes compartir la versión completa sin modificar.</p>
+ <p>Internet solo se necesita para buscar misiones o actualizar el juego en GitHub.</p>
+ <p>Las copias nuevas excluyen el diario, la actividad, las notas y los borradores de la Sala. Las antiguas pueden contenerlos. Recuperar una copia conserva esos datos actuales.</p></details>
+ <div><button class="warn" id="borrarPartida">Borrar mi partida…</button></div><small role="status" id="estadoFamilia"></small>`;
+ if(!$('dialog').open)$('dialog').showModal();
+ $('ajusteDiario').onclick=()=>{
+  if(!parent.activarDiario(!activo)){
+   $('estadoFamilia').textContent='No se guardó el cambio. Revisa el espacio disponible y mantén el taller abierto.';return
+  }
+  cambioDiario();$('ajusteDiario').focus()
+ };
+ $('borrarPartida').onclick=confirmarBorrado
+}
+$('familia').onclick=panelFamiliar;
+function confirmarBorrado(){
+ const d=$('dialog');
+ $('content').innerHTML=`<h2 id="tituloFamilia">¿Borrar toda la partida de este equipo?</h2>
+ <p>Se eliminarán el progreso, los logros, los diseños, las fotos, las fichas, el diario, la actividad, las notas, los borradores y los ajustes de esta partida.</p>
+ <p>También se borrarán sus copias manuales y de actualización. El juego y las misiones descargadas seguirán instalados.</p>
+ <label>Esta acción no se puede deshacer. Escribe BORRAR para confirmar.
+ <input id="palabraBorrado" autocomplete="off" spellcheck="false" maxlength="6"></label>
+ <div class="row"><button id="cancelarBorrado">Cancelar</button><button class="warn" disabled id="confirmarBorrado">Borrar definitivamente</button></div>
+ <p role="status" id="estadoBorrado"></p>`;
+ const cancelar=$('cancelarBorrado'),confirmar=$('confirmarBorrado'),palabra=$('palabraBorrado');
+ cancelar.focus();cancelar.onclick=panelFamiliar;
+ palabra.oninput=()=>{confirmar.disabled=palabra.value!=='BORRAR'};
+ confirmar.onclick=async()=>{
+  if(confirmar.disabled||palabra.value!=='BORRAR')return;
+  confirmar.disabled=cancelar.disabled=palabra.disabled=true;
+  d.oncancel=e=>e.preventDefault();
+  $('estadoBorrado').textContent='Borrando la partida. El taller se reiniciará.';
+  try{await parent.respaldo.borrar()}
+  catch(e){
+   d.oncancel=null;
+   $('estadoBorrado').textContent=e.message;
+   confirmar.disabled=cancelar.disabled=palabra.disabled=false;cancelar.focus()
+  }
+ }
+}
 function show(p){
+ liberarHoja();
  stop();active=p;
  const grupo=grupos.find(g=>g.includes(p));
  $('nav').innerHTML=grupos.map(g=>`<button data-page="${g[0]}" aria-pressed="${grupo===g}" onclick="show(${g[0]})">${icon(g[0])}${pages[g[0]]}</button>`).join('');
@@ -323,6 +391,7 @@ function show(p){
  const sub=grupo.length===1?'':`<div class="row opcionesSala">${grupo.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${i===4?'Imágenes':pages[i]}</button>`).join('')}</div>`;
  $('page').innerHTML=sub+[home,ideas,journal,null,album,glossary,historyPage,patent,experimentos][p]();
  $('main').scrollTop=0;$('main').focus({preventScroll:true});
+ if(p===2)prepararHoja()
 }
 const nombresJuego={
  M:["La prensa de estrellas","La rueda de retazos","Estrellas por encargo","El atlas de los tejados","Marcos a la medida","La brújula de sombras","El secreto de las cajas","El bazar de vidrios","El cuaderno de destellos","La ciudad bajo las estrellas"],
@@ -440,7 +509,7 @@ function challenge(){return '¿Cómo podrías '+idea.map((k,i)=>prompts[i][k]).j
 function ideas(){
  return heading('Crear una idea','Elige una tarea, un lugar y una regla. Dibuja tu solución en la Mesa libre o guarda la pregunta en el diario.')+
  `<div class="grid">${['¿Qué hace?','¿Dónde funciona?','¿Qué límite tiene?'].map((s,i)=>`<section class="paper stack"><span class="tag">${i+1} · ${s}</span><h3>${prompts[i][idea[i]]}</h3><button onclick="changeIdea(${i})">Cambiar ↻</button></section>`).join('')}</div>
- <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button class="teal" id="useIdea" onclick="borradorExperimento(challenge())">Llevar al diario</button><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
+ <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button class="teal" id="useIdea" ${parent.diarioActivo()?'':'disabled'} onclick="borradorExperimento(challenge())">Llevar al diario</button><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
  <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}${go(8,'Probar una máquina')}</div></div>`;
 }
 function changeIdea(i){
@@ -451,13 +520,46 @@ function fechaDiarioLocal(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
+// Adquirir antes de escribir permite guardar cada pulsación de forma síncrona.
+let soltarHoja;
+function liberarHoja(){
+ soltarHoja?.();soltarHoja=null
+}
+function prepararHoja(){
+ const campo=$('textoDiario');
+ if(!campo||!globalThis.navigator?.locks||soltarHoja)return;
+ campo.readOnly=true;
+ campo.onfocus=prepararHoja;
+ campo.onblur=liberarHoja;
+ navigator.locks.request('TallerSantiago.diario',{ifAvailable:true},lock=>{
+  if(!campo.isConnected||soltarHoja)return;
+  if(!lock){
+   $('estadoDiario').textContent='Otra ventana está editando el diario. Cierra esa hoja y vuelve a abrir el diario aquí.';
+   return
+  }
+  const texto=list('diario').find(e=>e.fecha===campo.dataset.fecha)?.texto||'';
+  if(texto!==campo.defaultValue)campo.value=campo.defaultValue=texto;
+  $('contadorDiario').textContent=texto.length+' / 1200';
+  $('estadoDiario').textContent='Se guarda mientras escribes.';
+  campo.readOnly=false;
+  return new Promise(resolve=>{soltarHoja=resolve})
+ }).catch(()=>{if(campo.isConnected)$('estadoDiario').textContent='No se pudo abrir el diario para escribir.'})
+}
 function guardarDiario(campo){
- const fecha=campo.dataset.fecha,texto=campo.value;
- const entradas=list('diario').filter(e=>e.fecha!==fecha);
- if(texto)entradas.push({fecha,texto});
- const ok=save('diario',entradas);
- $('estadoDiario').textContent=ok?'✓ Guardado en este equipo':'Guardado temporal. Mantén el juego abierto.';
- $('contadorDiario').textContent=texto.length+' / 1200'
+ if(!parent.diarioActivo()||globalThis.navigator?.locks&&!soltarHoja)return;
+ const fecha=campo.dataset.fecha,texto=campo.value,entradas=list('diario');
+ $('contadorDiario').textContent=texto.length+' / 1200';
+ const anterior=entradas.find(e=>e.fecha===fecha)?.texto||'';
+ if(anterior!==campo.defaultValue){
+  $('estadoDiario').textContent='Otra ventana cambió este día. Copia tu texto antes de volver a abrir el diario. No se guardó en esta ventana.';
+  campo.readOnly=true;
+  return
+ }
+ const nuevas=entradas.filter(e=>e.fecha!==fecha);
+ if(texto)nuevas.push({fecha,texto});
+ const ok=save('diario',nuevas);
+ campo.defaultValue=texto;
+ $('estadoDiario').textContent=ok?'✓ Guardado en este equipo':'Guardado temporal. Mantén el juego abierto.'
 }
 function hojaDiario(fecha,dias=parent.bitacoraDiaria?.()||[]){
  const acciones=dias.find(d=>d.fecha===fecha)?.acciones||[];
@@ -473,8 +575,13 @@ function hojaDiario(fecha,dias=parent.bitacoraDiaria?.()||[]){
 ${esc(texto)}</textarea>
  <div class="row spread"><small id="estadoDiario" role="status">Se guarda mientras escribes.</small><small id="contadorDiario">${texto.length} / 1200</small></div></section>`
 }
-function cambiarDiaDiario(fecha){$('hojaDiario').innerHTML=hojaDiario(fecha)}
+function cambiarDiaDiario(fecha){
+ liberarHoja();
+ $('hojaDiario').innerHTML=hojaDiario(fecha);
+ prepararHoja()
+}
 function journal(){
+ if(!parent.diarioActivo())return heading('Diario desactivado','El panel familiar permite volver a ver tus notas y tu actividad.');
  const hoy=fechaDiarioLocal(),dias=new Set([hoy]),registro=parent.bitacoraDiaria?.()||[];
  for(const {fecha} of [...registro,...list('diario')]){
   if(/^\d{4}-\d{2}-\d{2}$/.test(fecha)&&fecha<=hoy&&Number.isFinite(Date.parse(fecha)))dias.add(fecha)
@@ -491,6 +598,7 @@ function journal(){
  <div class="columns" id="hojaDiario">${hojaDiario(hoy,registro)}</div></section></div>`
 }
 function borradorExperimento(q,guess='',result=''){
+ if(!parent.diarioActivo())return;
  draft={q,guess,result};save('borradorNota',draft);show(2)
 }
 function guardarBorradorNota(){
@@ -517,6 +625,7 @@ function saveNote(i){
 function album(){
  const a=parent.album();
  return heading('Tus capturas',a.length+' de 12 fotos. '+(a.length?'Toca una imagen para verla en grande.':'Aquí aparecen las fotos que tomes en los talleres.'))+
+ (parent.fotoTemporal()?'<p role="status">Hay cambios temporales en el álbum. Mantén abierto el juego y libera espacio para guardarlos.</p>':'')+
  (a.length?`<div class="files">${a.map((item,i)=>`<button class="frame" onclick="viewPhoto(${i})"><img src="${esc(item.img)}" alt="Diseño guardado"><span class="note">${esc(item.title)}</span></button>`).join('')}</div>`:
  `<div class="paper stack"><h3>Tu primera foto</h3><p>Entra en el Hangar, monta tu avión y pulsa Foto. Encontrarás aquí la imagen al volver.</p><div>${jump(5,'Abrir el Hangar')}</div></div>`);
 }
@@ -526,7 +635,8 @@ function viewPhoto(i){
 }
 function confirmDelete(type,i){
  $('dialog').close();
- modal(`<h3>¿Quieres borrar ${type==='album'?'esta foto':type==='notas'?'esta nota':'esta ficha'}?</h3><p>Si la borras, no podrás recuperarla.</p><button id="delete" class="warn" onclick="removeItem('${type}',${i})">Sí, borrar</button>`);
+ const aviso=type==='notas'?'Recuperar una copia no hará que vuelva la nota.':'Puede volver a aparecer si recuperas una copia anterior.';
+ modal(`<h3>¿Quieres borrar ${type==='album'?'esta foto':type==='notas'?'esta nota':'esta ficha'}?</h3><p>${aviso} Para borrar también las copias de la partida, usa el panel familiar.</p><button id="delete" class="warn" onclick="removeItem('${type}',${i})">Sí, borrar</button>`);
 }
 function removeItem(type,i){
  const all=type==='album'?parent.album():type==='notas'?notes:patents;
@@ -535,10 +645,9 @@ function removeItem(type,i){
   if(draft.i===i)draft='';else draft.i--;
   save('borradorNota',draft)
  }
- if(type==='album'){
-  if(!parent.saveSession('album.v1',all))$('state').textContent='Cambios temporales';
- }else save(type,all);
+ const ok=type==='album'?parent.saveSession('album.v1',all):save(type,all);
  $('dialog').close();show(active);
+ if(!ok)$('live').textContent='El borrado es temporal. Mantén el juego abierto y revisa el espacio disponible.';
 }
 function guardarBorradorFicha(){
  ficha={name:$('name').value,problem:$('problem').value,how:$('how').value,novel:$('novel').value};
@@ -606,7 +715,7 @@ function respuesta(){
  if(tick<240)return tick?'Observa el movimiento hasta el final para comparar tu respuesta.':'Pulsa «Probar» o avanza paso a paso para comprobar tu idea.';
  const e=ensayo();
  return `<strong>${pronostico===e.acierto?'¡Acertaste!':'¡Descubriste algo nuevo!'}</strong> ${e.resultado}
- <div class="row"><button class="teal" id="anotarExperimento" onclick="anotarExperimento()">${icon(2)}Llevar al Diario</button>
+ <div class="row"><button class="teal" id="anotarExperimento" ${parent.diarioActivo()?'':'disabled'} onclick="anotarExperimento()">${icon(2)}Llevar al Diario</button>
  <button onclick="experimentar(${(lab+1)%labs.length})">${labs[(lab+1)%labs.length]} →</button></div>`
 }
 function diagram(){
@@ -962,7 +1071,7 @@ $('mostrarRespaldo').onclick=()=>{
  const fecha=copiaPartida.fecha?new Date(copiaPartida.fecha):null;
  const cuando=fecha&&Number.isFinite(fecha.getTime())?' del '+fecha.toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}):' anterior';
  estadoActualizacion('confirmarRespaldo','¿Recuperar tu partida'+cuando+'?',
-  'Tu progreso volverá al momento de la copia. Los avances más recientes dejarán de aparecer en la partida. El juego se reiniciará.')
+  'El progreso, los diseños, las fotos y las fichas volverán al momento de la copia. Pueden reaparecer fotos y fichas borradas. Se conservan el diario, la actividad, las notas y los borradores de la Sala. El juego se reiniciará.')
 };
 $('cancelarRespaldo').onclick=()=>{
  if(faseActualizacion!=='confirmarRespaldo'||!volverDeCopia)return;

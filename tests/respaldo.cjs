@@ -5,6 +5,8 @@ const codigo=['respaldo','actualizaciones'].map(nombre=>
  fs.readFileSync(require.resolve('../src/laboratorio/'+nombre+'.js'),'utf8')).join('\n');
 const pref='tallerInventosRemake.',marca='TallerSantiago.actualizacionPendiente.v1';
 const otra='ajustesDeOtraAplicacion',manual=pref+'manual',diario=pref+'sala.diario.v1',viaje=pref+'aventura.v1';
+const privadas=[diario,...['bitacora','notas','borradorFicha','borradorNota'].map(k=>pref+'sala.'+k+'.v1')];
+const aparte=[...privadas,manual,pref+'cielo.copia','TallerRemake.garaje.v1.respaldo.1700000000000'];
 const version='1.6.0',nueva='1.7.0',archivo='Taller-Santiago-v'+nueva+'.html';
 const oferta={tag_name:'v'+nueva,prerelease:false,draft:false,assets:[{
  name:archivo,size:50000,digest:'sha256:'+'a'.repeat(64),state:'uploaded',
@@ -49,6 +51,11 @@ function abrir(e,v=version,instalada=true,ruta='/TallerSantiago/Juego/Santiago.h
    solicitud.result={close(){},createObjectStore(){},transaction(_,modo){
     const tx={objectStore(){return {
      get(k){const req={result:structuredClone(e.base.get(k))};queueMicrotask(()=>tx.oncomplete());return req},
+     delete(k){
+      assert.equal(modo,'readwrite');
+      queueMicrotask(()=>{if(!e.omitir)e.base.delete(k);tx.oncomplete()});
+      return {}
+     },
      put(r,k){
       assert.equal(modo,'readwrite');
       const req={result:k};
@@ -68,7 +75,10 @@ function abrir(e,v=version,instalada=true,ruta='/TallerSantiago/Juego/Santiago.h
   return solicitud
  }};
  const ctx={setTimeout,clearTimeout,AbortController,TextEncoder,crypto:globalThis.crypto,
-  misionesExtra:{async estado(){if(e.catalogoIlegible)throw Error('Sin acceso al catálogo');return structuredClone(e.catalogo)}},
+  misionesExtra:{async estado(){if(e.catalogoIlegible)throw Error('Sin acceso al catálogo');return structuredClone(e.catalogo)},
+   async borrarLogros(){for(const m of e.catalogo.misiones)m.completada=false}},
+  claveIntro:pref+'intro.v2',sessionStorage:{removeItem(k){assert.equal(k,pref+'intro.v2')}},
+  pendientesDeGuardado:new Map(),
   document:{querySelector:()=>({content:v})},
   location:{protocol:'file:',hash:instalada?'#taller=3178.'+'a'.repeat(64):'',pathname:ruta,reload(){e.recargas++}},
   canSave:true,cur:-1,dialogo:s=>e.avisos.push(s),
@@ -108,7 +118,8 @@ async function pruebas(){
  await actualizar(e);
  assert.deepEqual(e.peticiones,['listo/'+version,'instalar/'+nueva]);
  const punto=[...e.base.values()][0].punto;
- for(const [k,v] of original)if(k!==otra)assert.equal(punto.datos[k],v,k);
+ for(const [k,v] of original)if(k!==otra&&!aparte.includes(k))assert.equal(punto.datos[k],v,k);
+ for(const k of aparte)assert(!Object.hasOwn(punto.datos,k),k);
  assert(!Object.hasOwn(punto.datos,otra));
  const q=abrir(e,nueva);
  assert(await q.actualizaciones.listo());
@@ -121,6 +132,8 @@ async function pruebas(){
  e.local.set(plano,'{"nuevo":true}');
  e.local.set(pref+'misiones.v1','["BD6010"]');
  e.local.set(diario,'[{"nota":"Mañana"}]');
+ e.local.set(pref+'sala.notas.v1','[{"q":"Actual"}]');
+ e.local.delete(pref+'sala.borradorNota.v1');
  e.local.set(manual,'{"copia":"posterior"}');
  e.local.set(otra,'cambio ajeno');
  const antesDeRecuperar=new Map(e.local);
@@ -130,7 +143,7 @@ async function pruebas(){
  e.noEscribir=null;
  await q.respaldo.recuperar();
  assert.equal(e.local.get(plano),original.get(plano));
- for(const k of [otra,diario,manual])assert.equal(e.local.get(k),antesDeRecuperar.get(k));
+ for(const k of [otra,...aparte])assert.equal(e.local.get(k),antesDeRecuperar.get(k));
  assert(!e.escrituras.some(k=>[otra,manual,pref+'cielo.copia'].includes(k)||k.includes('.respaldo.17')));
  await abrir(e,nueva).respaldo.recuperar();
  assert.deepEqual(e.local,antesDeRecuperar,'La partida sustituida se recupera con la misma opción');
@@ -210,6 +223,39 @@ async function pruebas(){
  await assert.rejects(otro.respaldo.recuperar());
  assert.equal(portatil.peticiones.length,0);
  assert.equal((await abrir(e,nueva,false,'/otra.html').respaldo.estado()).disponible,false);
+ // Una actualización iniciada con 1.8 todavía coteja todos los datos,
+ // pero recuperar esa copia no repone textos eliminados ni deshace nuevos.
+ const antigua=perfil();
+ await actualizar(antigua);
+ const viejo=[...antigua.base.values()][0].punto;
+ for(const k of aparte)viejo.datos[k]=antigua.local.get(k);
+ viejo.sello=require('node:crypto').createHash('sha256').update(JSON.stringify([viejo.fecha,viejo.origen,viejo.destino,viejo.datos,viejo.extras])).digest('hex');
+ antigua.local.set(marca,viejo.sello);
+ const migracion=abrir(antigua,nueva);
+ assert(await migracion.actualizaciones.listo());
+ antigua.local.delete(diario);
+ antigua.local.set(pref+'sala.notas.v1','["nuevas notas"]');
+ await migracion.respaldo.recuperar();
+ assert(!antigua.local.has(diario));
+ assert.equal(antigua.local.get(pref+'sala.notas.v1'),'["nuevas notas"]');
+ // Borrado por ámbito. No se toca otra ruta ni se usa un prefijo abierto.
+ const eliminar=perfil();
+ await actualizar(eliminar);
+ const p=abrir(eliminar,nueva);
+ eliminar.base.set('/otra.html',{fichero:'otro'});
+ eliminar.local.set(pref+'otro','dejar');
+ eliminar.local.set(pref+'sala.diarioActivo.v1','false');
+ eliminar.omitir=true;
+ await assert.rejects(p.respaldo.borrar(),/incompleto/);
+ assert(eliminar.local.has(manual));
+ eliminar.omitir=false;
+ p.pendientesDeGuardado.set(diario,[]);
+ await p.respaldo.borrar();
+ assert.equal(p.pendientesDeGuardado.size,0);
+ assert.deepEqual([...eliminar.local],[[otra,'no pertenece al taller'],[pref+'otro','dejar']]);
+ assert.deepEqual([...eliminar.base],[['/otra.html',{fichero:'otro'}]]);
+ assert.equal(eliminar.catalogo.misiones.length,2);
+ assert(eliminar.catalogo.misiones.every(x=>!x.completada));
  console.log('Respaldo · Claves de juego, recuperación reversible, diario y copia manual, cuota, corrupción, confirmación de versión y misiones adicionales.')
 }
 pruebas().catch(e=>{console.error(e);process.exitCode=1});

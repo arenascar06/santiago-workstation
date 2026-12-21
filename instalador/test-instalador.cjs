@@ -1,13 +1,33 @@
 'use strict';
 const {compilar,html,icono}=require('./crear.cjs');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
-const {execFileSync}=require('node:child_process');
+const {execFileSync,spawnSync}=require('node:child_process');
+const {generateKeyPairSync}=require('node:crypto');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'taller-prueba-'));
 const exe=path.join(dir,'Instalar.exe');
 const pagina=path.join(dir,'Juego','Santiago.html'),perfil=path.join(dir,'Partida');
 const ejecutar=accion=>execFileSync(exe,[dir,accion],{windowsHide:true,stdio:'inherit',timeout:30000});
+function probarFirmaWindows(){
+ // Ninguna solicitud de firma puede dejar un ejecutable nuevo sin firmar en la salida.
+ fs.writeFileSync(exe,'anterior');
+ const prueba='const {compilar,html,icono}=require(process.argv[1]);compilar(html,icono,process.argv[2])';
+ for(const [huella,error] of [['invalida',/Configura TALLER_CERTIFICADO/],['0'.repeat(40),/Falta un certificado/]]){
+  const r=spawnSync(process.execPath,['-e',prueba,require.resolve('./crear.cjs'),exe],{
+   cwd:dir,windowsHide:true,timeout:30000,encoding:'utf8',
+   env:{...process.env,TALLER_CERTIFICADO:huella,TALLER_SELLO_TIEMPO:''}
+  });
+  assert.ifError(r.error);
+  assert.equal(r.status,1);
+  assert.match(r.stderr,error);
+  assert.equal(fs.readFileSync(exe,'utf8'),'anterior');
+  assert.deepEqual(fs.readdirSync(dir),[path.basename(exe)])
+ }
+ console.log('Authenticode · huella inválida o certificado ausente conservan el instalador anterior.')
+}
 async function probar(){
- compilar(html,icono,exe,true);
+ probarFirmaWindows();
+ const {publicKey,privateKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+ compilar(html,icono,exe,publicKey.export({format:'jwk'}));
  ejecutar('instalar');
  assert(fs.readFileSync(html).equals(fs.readFileSync(pagina)));
  assert(fs.readFileSync(icono).equals(fs.readFileSync(path.join(dir,'Juego','Taller.ico'))));
@@ -51,7 +71,7 @@ async function probar(){
   assert.deepEqual(await leido(),guardado);
   assert(await p.evaluate(k=>!!localStorage.getItem(k),copia[0]));
   await ctx.close();ctx=null;
-  await require('./probar-actualizacion.cjs')(chromium,pagina,perfil);
+  await require('./probar-actualizacion.cjs')(chromium,pagina,perfil,privateKey);
   console.log('Accesos de escritorio e Inicio, instalación, autoguardado, copia manual, actualización y reinstalación en Edge sin conexión comprobados.');
  }finally{if(ctx)await ctx.close()}
 }

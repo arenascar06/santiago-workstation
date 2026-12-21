@@ -30,7 +30,7 @@ for(const [j,tipo] of [[0,'garaje'],[5,'hangar']]){
 }
 ctx.cielo.resueltos.shift();assert.equal(ctx.capitulo(),0);
 // Cambio de día local, sin fabricar actividad anterior ni duplicar una misión repetida.
-const local={},dia={readSession:(k,d)=>local[k]??d,saveSession:(k,v)=>{local[k]=v;return true}};
+const local={},dia={diarioActivo:()=>true,readSession:(k,d)=>local[k]??d,saveSession:(k,v)=>{local[k]=v;return true}};
 let fecha=[2026,11,19,23,59];
 dia.Date=class extends Date{constructor(){super(...fecha)}};
 vm.runInNewContext(menu.slice(menu.indexOf('const modulosDiario='),menu.indexOf('function progress(j)')),dia);
@@ -51,4 +51,9 @@ assert.equal(hoy.fecha,'2026-12-20');
 assert.equal(hoy.acciones[0].cantidad,1);
 assert.equal(hoy.acciones[1].cantidad,2);
 assert.match(hoy.acciones[1].detalle,/16 cm/);
+dia.diarioActivo=()=>false;
+dia.anotarActividad('Hangar');
+assert.equal(dia.bitacoraDiaria().length,0);
+dia.diarioActivo=()=>true;
+assert.equal(dia.bitacoraDiaria()[0].acciones.length,2);
 console.log('12 capítulos hasta el epílogo, 42 objetivos, 48 etapas, 25 retos y estreno comprobados con progreso simulado.');

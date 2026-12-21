@@ -12,7 +12,7 @@ function create(){
  const nodes={};
  function dom(id){return nodes[id]??={innerHTML:'',value:'',focus(){},showModal(){this.open=true},close(){this.open=false}}}
  const ctx={document:{getElementById:dom},addEventListener(){},clearInterval(){timer=null},setInterval(fn){timer=fn;return 1},
- parent:{progress:j=>Array([5,50,50,50,50,5,50,50][j]).fill(true),readSession:(k,v)=>memory[k]??v,
+ parent:{diarioActivo:()=>true,fotoTemporal:()=>false,progress:j=>Array([5,50,50,50,50,5,50,50][j]).fill(true),readSession:(k,v)=>memory[k]??v,
  saveSession:(k,v)=>{memory[k]=v;return allow},album:()=>memory['album.v1'].slice()}};
  vm.createContext(ctx);vm.runInContext(code,ctx);
  return {ctx,dom,run:cmd=>vm.runInContext(cmd,ctx)};
@@ -55,8 +55,17 @@ assert(abrirDia('2025-03-10').includes('Dibujé un avión.'));
 const diaConVuelo=abrirDia('2025-03-09');
 assert(diaConVuelo.includes('Hangar')&&diaConVuelo.includes('Entrega &lt;motor&gt;'));
 assert(!diaConVuelo.includes('Dibujé un avión.'));
-const escribirDiario=value=>ctx.guardarDiario({dataset:{fecha:'2025-03-09'},value});
+const campo={dataset:{fecha:'2025-03-09'},defaultValue:''};
+const escribirDiario=value=>{campo.value=value;ctx.guardarDiario(campo)};
 escribirDiario('Probé el motor.');
+const antiguo={dataset:campo.dataset,defaultValue:'',value:'Esto no debe sobrescribirlo.'};
+ctx.guardarDiario(antiguo);
+assert.equal(antiguo.readOnly,true);
+assert.match(dom('estadoDiario').textContent,/Otra ventana/);
+assert(abrirDia('2025-03-09').includes('Probé el motor.'));
+ctx.parent.diarioActivo=()=>false;
+ctx.show(2);assert.doesNotMatch(page(),/textoDiario|Probé el motor|Notas de experimentos/);
+ctx.parent.diarioActivo=()=>true;ctx.show(2);
 escribirDiario('Probé el motor.\n</textarea><b>¡Voló!</b>');
 assert.equal(memory['sala.diario.v1'].length,2);
 assert(abrirDia('2025-03-09').includes('&lt;/textarea&gt;&lt;b&gt;¡Voló!&lt;/b&gt;'));

@@ -1,4 +1,9 @@
 const capitulos=@@HISTORIA@@,locuciones=@@VOZ@@,pistasHoward=@@PISTAS@@;
+// Evita pasar las voces completas por el compilador de JavaScript al iniciar.
+for(const pista of Object.values(pistasHoward)){
+ const indice=pista[1];
+ Object.defineProperty(pista,1,{get:()=>$('pista-'+indice).textContent})
+}
 
 function dibujarSantiago(x,paso,camina,sentido,flexion=0){
  const canvas=$('santiago'),c=canvas.getContext('2d');
@@ -129,12 +134,12 @@ function pistaHoward(clave){
  return pista[0]
 }
 const vocesGuion=new Map();
-for(const [clave,[texto,mp3]] of Object.entries(pistasHoward)){
+for(const [clave,pista] of Object.entries(pistasHoward)){
  const nombre=vozDe(clave)||'Howard';
- vocesGuion.set(nombre+'|'+texto,mp3)
+ vocesGuion.set(nombre+'|'+pista[0],pista)
 }
 function narrarDialogo(nombre,texto,continuar){
- const audio=vocesGuion.get(nombre+'|'+texto);
+ const audio=vocesGuion.get(nombre+'|'+texto)?.[1];
  return reproducirHoward(audio,nombre==='Howard'?'':nombre,continuar)
 }
 function dialogo(html){
@@ -314,12 +319,8 @@ function guardarPartida(){
  const n=capitulo(),clave='tallerInventosRemake.manual';
  let ok=false;
  if(guardarViaje()&&reintentarGuardado()){
-  const copia={};
   try{
-   for(let i=0;i<localStorage.length;i++){
-    const k=localStorage.key(i);
-    if(k!==clave&&/^(?:tallerInventosRemake\.|TallerRemake\.garaje\.v1$|taller\.remake\.)/.test(k)&&!k.includes('cielo.copia'))copia[k]=localStorage.getItem(k)
-   }
+   const copia=window.respaldo.leerManual();
    if(copia['tallerInventosRemake.'+claveViaje]&&Object.values(copia).every(v=>typeof v==='string')){
     const anterior=localStorage.getItem(clave);
     ok=saveLocal(clave,{copia,cap:n,x,zona:seleccion});
@@ -329,9 +330,9 @@ function guardarPartida(){
  }
  const retos=k=>{const a=readSession(k+'.v1',{})?.[k==='cielo'?'resueltos':'ganados'];return Array.isArray(a)?a.length:0};
  dialogo(`<h2>${ok?'Partida guardada':'No se pudo guardar la partida'}</h2>
- ${ok?`<img class="ilustracion" alt="Despacho original de Howard" src="data:image/png;base64,@@DESPACHO@@"><p>${capitulos[n][0]} · ${totalGanados()} de ${totalRetos} retos y ${['garaje','hangar','maquinas'].reduce((v,k)=>v+marcasExtra(k).length,0)} de 48 etapas.</p>
+ ${ok?`<img class="ilustracion" alt="Howard en su mesa de inventos" src="data:image/png;base64,@@DESPACHO@@"><p>${capitulos[n][0]} · ${totalGanados()} de ${totalRetos} retos y ${['garaje','hangar','maquinas'].reduce((v,k)=>v+marcasExtra(k).length,0)} de 48 etapas.</p>
  <p>El cielo de bolsillo · ${retos('cielo')}/1.000　 El tren de papel · ${retos('tren')}/400　 La ciudad de tinta · ${retos('tinta')}/400</p>
- <p>Tu partida está en este equipo. Para seguir jugando, vuelve a abrir el taller desde el mismo lugar.</p>`:
+ <p>Vuelve a abrir el taller desde el mismo lugar. Esta copia incluye fotos y fichas. El diario, la actividad, las notas y los borradores de la Sala se guardan por separado.</p>`:
  '<p>Mantén esta ventana abierta. Revisa si el navegador permite guardar y si queda espacio disponible.</p><button onclick="guardarPartida()">Reintentar</button>'}
  <button class="encender" onclick="cerrarPanel()">Seguir jugando</button>`);
  return ok
@@ -342,38 +343,18 @@ function recuperacion(){
  dialogo(`<h2>Partida de Santiago</h2><p>Tu progreso se guarda automáticamente. «Guardar ahora» reemplaza tu copia anterior. Con «Recuperar copia» volverás al punto guardado en «${capitulos[datos.cap][0]}».</p><button class="encender" onclick="guardarPartida()">Guardar ahora</button> <button onclick="pedirRecuperar()">Recuperar copia</button>`)
 }
 function pedirRecuperar(){
- dialogo('<h2>¿Volver a tu partida guardada?</h2><p>Perderás los avances y diseños que hiciste después de guardar esa copia. Tu diario se conservará. Pulsa «Cancelar» para seguir como estás.</p><button onclick="cerrarPanel()">Cancelar</button> <button onclick="recuperarManual()">Sí, recuperar</button>')
+ dialogo('<h2>¿Volver a tu partida guardada?</h2><p>Se reemplazarán tu avance, diseños, fotos y fichas por los de la copia. Pueden volver fotos y fichas borradas. Tu diario, actividad, notas y borradores de la Sala se conservarán como están.</p><button onclick="cerrarPanel()">Cancelar</button> <button onclick="recuperarManual()">Sí, recuperar</button>')
 }
 function recuperarManual(){
- const datos=readLocal('tallerInventosRemake.manual',null);
- if(!datos?.copia)return;
- const copia=datos.copia,anterior={},nuevas=[];
- if(typeof copia!=='object'||Array.isArray(copia)||!copia['tallerInventosRemake.'+claveViaje]||Object.values(copia).some(v=>typeof v!=='string')){
+ const copia=readLocal('tallerInventosRemake.manual',null)?.copia;
+ if(!copia?.['tallerInventosRemake.'+claveViaje]||Object.values(copia).some(v=>typeof v!=='string')){
   dialogo('<h2>No se pudo recuperar</h2><p>La copia está incompleta. Tu partida sigue igual.</p>');return
  }
  try{
-  // Volver a una misión anterior no debe borrar lo que Santiago escribió después.
-  const diario=k=>k==='tallerInventosRemake.sala.diario.v1'||k==='tallerInventosRemake.sala.bitacora.v1';
-  for(let i=0;i<localStorage.length;i++){
-   const k=localStorage.key(i);
-   if(!diario(k)&&k!=='tallerInventosRemake.manual'&&/^(?:tallerInventosRemake\.|TallerRemake\.garaje\.v1$|taller\.remake\.)/.test(k))anterior[k]=localStorage.getItem(k)
-  }
-  const permitidas=k=>!diario(k)&&k!=='tallerInventosRemake.manual'&&/^(?:tallerInventosRemake\.|TallerRemake\.garaje\.v1$|taller\.remake\.)/.test(k);
-  for(const k of Object.keys(anterior))if(!Object.hasOwn(copia,k)){
-   localStorage.removeItem(k);
-   if(localStorage.getItem(k)!==null)throw Error('No se pudo quitar '+k)
-  }
-  for(const [k,v] of Object.entries(copia))if(permitidas(k)&&anterior[k]!==v){
-   if(!Object.hasOwn(anterior,k))nuevas.push(k);
-   localStorage.setItem(k,v);
-   if(localStorage.getItem(k)!==v)throw Error('No se pudo recuperar '+k)
-  }
-  pendientesDeGuardado.clear();
+  window.respaldo.recuperarManual(copia);
   location.reload()
  }catch{
-  for(const k of nuevas)try{localStorage.removeItem(k)}catch{}
-  for(const [k,v] of Object.entries(anterior))try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)}catch{}
-  dialogo('<h2>No se pudo recuperar</h2><p>El navegador no permite escribir todos los datos.</p>')
+  dialogo('<h2>No se pudo recuperar</h2><p>Revisa la copia y el espacio disponible. Mantén el juego abierto.</p>')
  }
 }
 function iniciarLab(){

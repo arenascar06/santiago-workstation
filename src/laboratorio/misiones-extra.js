@@ -12,7 +12,7 @@
   return clave
  }
  // Una sola base independiente. Una descarga nunca escribe sobre los logros.
- function operacion(modo,fn){
+ function operacion(modo,fn,borrar=false){
   return new Promise((resolve,reject)=>{
    const fallo=()=>reject(Error('No pudimos acceder a tus misiones. Revisa el espacio y vuelve a intentarlo.'));
    let abrir;
@@ -28,6 +28,7 @@
      let resultado,motivo;
      tx.oncomplete=()=>resolve(resultado);
      tx.onabort=()=>motivo?reject(motivo):fallo();
+     if(borrar){tabla.delete('logros');return}
      const pedido=tabla.get('catalogo'),logros=tabla.get('logros');
      logros.onsuccess=()=>{
       try{
@@ -119,6 +120,7 @@
    return true
   })
  }
- window.misionesExtra=Object.freeze({estado,buscar,importar,descargar,jugar,completar,
+ const borrarLogros=()=>operacion('readwrite',null,true);
+ window.misionesExtra=Object.freeze({estado,buscar,importar,descargar,jugar,completar,borrarLogros,
   activa:()=>activa, salir:()=>{activa=null;pendiente=null;turno++}});
 })();

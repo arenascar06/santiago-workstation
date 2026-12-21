@@ -1,6 +1,7 @@
 {
   "name": "santiago-s-workstation",
-  "version": "1.8.0",
+  "version": "1.9.0",
+  "license": "SEE LICENSE IN LICENSE.md",
   "private": true,
   "description": "El taller de los inventos de Santiago",
   "engines": {
@@ -17,7 +18,7 @@
     "portatil:preparar": "node scripts/publicar-portatil.cjs preparar",
     "portatil:publicar": "node scripts/publicar-portatil.cjs publicar",
     "installer": "npm run build && node instalador/crear.cjs",
-    "test:edge": "npm run build && node scripts/integracion-edge.cjs && node tests/edge.cjs",
+    "test:edge": "npm run build && node scripts/integracion-edge.cjs && node tests/edge.cjs && node tests/accesibilidad-edge.cjs",
     "test:installer": "npm run build && node instalador/test-paquete.cjs && node instalador/test-instalador.cjs",
     "test:misiones": "npm run build && node tests/misiones.cjs",
     "release:portatil": "npm run build && node scripts/preparar-release.cjs --solo-html && npm run portatil:preparar",

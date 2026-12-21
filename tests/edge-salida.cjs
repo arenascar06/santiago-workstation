@@ -88,11 +88,63 @@ module.exports=async(browser,dir)=>{
   assert.equal(JSON.parse(await leer('tren.v1')).decisiones.TR01,'TR01-B');
   assert.equal(await leer('aventura.v1'),viaje);
   assert.equal(await leer('manual'),manual);
+  await probarPanelFamiliar(p,url);
   assert.deepEqual(errores,[]);
   await probarCierreEnAplicacion(browser.browserType(),url);
   console.log('Salida · cancelar, Escape, error de escritura, reintento, cierre bloqueado y real, diario, viaje y copia manual.')
  }catch(e){if(!p.isClosed())await p.screenshot({path:join(dir,'fallo-salida.png')});throw e}
  finally{await contexto.close()}
+}
+
+async function probarPanelFamiliar(p,url){
+ const abrir=async pagina=>{
+  await pagina.click('#consola');
+  const sala=pagina.frameLocator('#game');
+  await sala.locator('[data-page="2"]').click();
+  return sala
+ };
+ const sala=await abrir(p);
+ await sala.locator('#textoDiario').fill('Texto de la primera ventana');
+ const otra=await p.context().newPage();
+ await otra.goto(url);
+ const segunda=await abrir(otra);
+ await segunda.getByText(/Otra ventana está editando/).waitFor();
+ assert.equal(await segunda.locator('#textoDiario').isEditable(),false);
+ await segunda.locator('#familia').click();
+ await segunda.locator('#borrarPartida').click();
+ assert(await segunda.locator('#confirmarBorrado').isDisabled());
+ await segunda.locator('#palabraBorrado').fill('BORRAR');
+ await segunda.locator('#confirmarBorrado').click();
+ await segunda.getByText(/Cierra las otras ventanas/).waitFor();
+ await otra.close();
+ await sala.locator('#familia').click();
+ await sala.locator('#ajusteDiario').click();
+ await sala.locator('#dialog').getByRole('button',{name:'Cerrar'}).click();
+ assert.equal(await sala.locator('#textoDiario').count(),0);
+ await sala.locator('#familia').click();
+ await sala.locator('#ajusteDiario').click();
+ await sala.locator('#dialog').getByRole('button',{name:'Cerrar'}).click();
+ assert.equal(await sala.locator('#textoDiario').inputValue(),'Texto de la primera ventana');
+ await p.evaluate(async()=>{
+  localStorage.setItem('tallerInventosRemake.otraAplicacion','ajeno');
+  photo('Foto','data:image/png;base64,AA==');
+  const sello=await respaldo.preparar('1.8.0','1.9.0');
+  await respaldo.cerrar(sello)
+ });
+ await sala.locator('#familia').click();
+ await sala.locator('#borrarPartida').click();
+ await sala.locator('#cancelarBorrado').click();
+ assert(await p.evaluate(()=>!!localStorage.getItem('tallerInventosRemake.manual')));
+ await sala.locator('#borrarPartida').click();
+ await sala.locator('#palabraBorrado').fill('BORRAR');
+ await Promise.all([p.waitForEvent('load'),sala.locator('#confirmarBorrado').click()]);
+ await p.waitForSelector('#estaciones [data-puerta="0"]');
+ const estado=await p.evaluate(async()=>({
+  copia:(await respaldo.estado()).disponible,diario:readSession('sala.diario.v1',[]),fotos:album(),
+  manual:localStorage.getItem('tallerInventosRemake.manual'),otra:localStorage.getItem('tallerInventosRemake.otraAplicacion')
+ }));
+ assert.deepEqual(estado,{copia:false,diario:[],fotos:[],manual:null,otra:'ajeno'});
+ console.log('Panel familiar · diario simultáneo, pausa, reactivación, cancelación y borrado con dos ventanas y copia de actualización.')
 }
 
 // Una ventana abierta por script siempre se puede cerrar. El lanzador de Santiago

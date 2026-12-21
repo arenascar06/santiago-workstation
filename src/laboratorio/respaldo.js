@@ -6,16 +6,16 @@ window.respaldo=(()=>{
  const claves=[
   ...['aventura.v1','aventuraActiva.v1','logros.v1','misiones.v1','misiones-garaje.v1','misiones-hangar.v1',
    'cielo.v1','cielo.intro.v1','tren.v1','tinta.v1','central.v1','expedicion.v1','album.v1','efectos.v1','voz','bienvenida.v1',
-   'sala.bitacora.v1','sala.diario.v1','sala.notas.v1','sala.patentes.v1','sala.borradorFicha.v1','sala.borradorNota.v1',
+   'sala.patentes.v1',
    'invento.garaje.v1','invento.hangar.v1','invento.aparatos.v1','invento.maquinas.v1'].map(k=>prefijo+k),
   'TallerRemake.garaje.v1','taller.remake.aviacion.v1','taller.remake.maquinas.v1','taller.remake.maquinas.santiago.v1',
   'taller.remake.circuitos.v1','taller.remake.circuitos.v1.sonido','taller.remake.planos.v1',
   ...[0,1,2,3].map(i=>'taller.remake.planos.v1.'+i)
  ];
  // La copia manual y la copia de migración de Cielo tienen sus propios ciclos de vida.
- const privadas=[prefijo+'manual',prefijo+'cielo.copia'];
+ const personales=['diario','bitacora','notas','borradorFicha','borradorNota'].map(k=>prefijo+'sala.'+k+'.v1');
+ const privadas=[...personales,prefijo+'manual',prefijo+'cielo.copia',prefijo+'sala.diarioActivo.v1'];
  const apartado=/^TallerRemake\.garaje\.v1\.respaldo\.\d+$/;
- const diario=[prefijo+'sala.diario.v1',prefijo+'sala.bitacora.v1'];
  const fallo='No pudimos verificar la copia de seguridad. Mantén abierto el juego y revisa el espacio disponible.';
  const cambio='La partida cambió durante la actualización. Revisa la copia en la Sala de control.';
  let recuperando=false;
@@ -32,16 +32,15 @@ window.respaldo=(()=>{
   });
   try{
    return await new Promise((aceptar,rechazar)=>{
-    const tx=db.transaction('copias',nuevo?'readwrite':'readonly',{durability:'strict'});
+    const tx=db.transaction('copias',nuevo===undefined?'readonly':'readwrite',{durability:'strict'});
     const store=tx.objectStore('copias');
-    const solicitud=nuevo?store.put(nuevo,location.pathname):store.get(location.pathname);
+    const solicitud=nuevo===null?store.delete(location.pathname):nuevo?store.put(nuevo,location.pathname):store.get(location.pathname);
     tx.onabort=()=>rechazar(Error(fallo));
     tx.oncomplete=()=>aceptar(solicitud.result)
    })
   }finally{db.close()}
  }
- function leer(){
-  const datos={};
+ function clavesPropias(){
   const propias=[...claves,...privadas];
   // Los borradores antiguos que Garaje aparta al detectar un error pueden
   // contener datos sin formato. Solo se cotejan, nunca se restauran sobre el auto.
@@ -49,7 +48,11 @@ window.respaldo=(()=>{
    const k=localStorage.key(i);
    if(apartado.test(k))propias.push(k)
   }
-  for(const k of propias.sort()){
+  return propias
+ }
+ function leer(lista=claves){
+  const datos={};
+  for(const k of lista){
    const valor=localStorage.getItem(k);
    if(valor!==null)datos[k]=valor
   }
@@ -149,7 +152,9 @@ window.respaldo=(()=>{
   }
   if(!r?.pendiente||id!==r.punto.sello||![r.punto.origen,r.punto.destino].includes(version))throw Error(cambio);
   await catalogo(r.punto.extras);
-  const datos=leer();
+  // Las copias anteriores a 1.9 también cotejaban los textos del diario,
+  // la copia manual y los archivos apartados. No se vuelven a copiar.
+  const datos=leer(clavesPropias());
   // Se pueden añadir claves en la nueva versión. Se exige conservar intacta
   // cada clave de la partida anterior hasta reconocer explícitamente una migración.
   for(const [k,v] of Object.entries(r.punto.datos))if(datos[k]!==v)throw Error(cambio);
@@ -185,7 +190,6 @@ window.respaldo=(()=>{
    if(!r)throw Error(fallo);
    if(!reintentarGuardado())throw Error(fallo);
    const antes=leer(),objetivo={...r.punto.datos};
-   for(const k of diario)if(Object.hasOwn(antes,k))objetivo[k]=antes[k];
    const extras=await catalogo(r.punto.extras);
    const respaldo=await crear(antes,window.actualizaciones.version,null,extras);
    // Guardar ambas partidas antes de modificar la primera clave de localStorage.
@@ -204,5 +208,51 @@ window.respaldo=(()=>{
   }catch{throw Error('No se pudo recuperar la partida. Revisa el espacio disponible y vuelve a intentarlo.')}
   finally{recuperando=false}
  }
- return Object.freeze({preparar,comprobar,cerrar,estado,recuperar,get ocupado(){return recuperando}})
+ function recuperarManual(copia){
+  if(!reintentarGuardado())throw Error(fallo);
+  const anterior=leer();
+  const datos=Object.fromEntries(Object.entries(copia).filter(([k])=>claves.includes(k)));
+  validar(datos);
+  try{aplicar(datos)}catch(e){aplicar(anterior);throw e}
+ }
+ // Una pestaña abierta conserva la partida en memoria y podría volver a
+ // escribirla al salir. Solo borrar si somos la única ventana del taller.
+ const bloqueo='TallerSantiago.partida';
+ let soltar,registroVentana;
+ function registrarVentana(){
+  if(!window.navigator?.locks)return;
+  const abierta=new Promise(resolve=>{soltar=resolve});
+  registroVentana=navigator.locks.request(bloqueo,{mode:'shared'},()=>abierta)
+ }
+ registrarVentana();
+ async function borrar(){
+  if(window.actualizaciones?.ocupado||recuperando)throw Error('Espera a que termine la actualización.');
+  recuperando=true;
+  async function limpiar(){
+   try{
+    const propias=clavesPropias();
+    await registro(null);
+    if(await registro()!==undefined)throw Error(fallo);
+    await window.misionesExtra.borrarLogros();
+    marcar(null);
+    for(const k of propias){
+     localStorage.removeItem(k);
+     if(localStorage.getItem(k)!==null)throw Error(fallo)
+    }
+    pendientesDeGuardado.clear();
+    sessionStorage.removeItem(claveIntro);
+    location.reload()
+   }catch{throw Error('El borrado quedó incompleto. Revisa el acceso al almacenamiento y vuelve a borrar la partida.')}
+  }
+  try{
+   if(!window.navigator?.locks)return await limpiar();
+   soltar();
+   await registroVentana;
+   await navigator.locks.request(bloqueo,{ifAvailable:true},lock=>{
+    if(!lock)throw Error('Cierra las otras ventanas del taller y vuelve a intentarlo. No se borró nada.');
+    return limpiar()
+   })
+  }catch(e){recuperando=false;registrarVentana();throw e}
+ }
+ return Object.freeze({preparar,comprobar,cerrar,estado,recuperar,leerManual:()=>leer(),recuperarManual,borrar,get ocupado(){return recuperando}})
 })();
