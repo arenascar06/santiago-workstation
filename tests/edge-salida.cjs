@@ -55,7 +55,13 @@ module.exports=async(browser,dir)=>{
    };
    window.restaurarEscritura=()=>{Storage.prototype.setItem=original}
   });
+  // Al salir del campo se libera el permiso de escritura. Volver a enfocarlo
+  // debe recuperarlo antes de aceptar la primera letra del nuevo texto.
+  assert.equal(await campo.isEditable(),false);
+  await campo.click();
   await campo.fill(texto);
+  assert.equal(await campo.inputValue(),texto);
+  await f.locator('#estadoDiario').getByText(/Guardado temporal/).waitFor();
   assert.equal(await leer('sala.diario.v1'),anterior);
   await abrir();
   await f.locator('#confirmarSalida').click();
@@ -104,6 +110,10 @@ async function probarPanelFamiliar(p,url){
   return sala
  };
  const sala=await abrir(p);
+ for(let i=0;i<3;i++){
+  await sala.locator('#textoDiario:not([readonly])').waitFor();
+  await sala.locator('[data-page="2"]').click()
+ }
  await sala.locator('#textoDiario').fill('Texto de la primera ventana');
  const otra=await p.context().newPage();
  await otra.goto(url);

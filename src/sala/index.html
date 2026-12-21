@@ -521,18 +521,27 @@ function fechaDiarioLocal(){
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
 // Adquirir antes de escribir permite guardar cada pulsación de forma síncrona.
-let soltarHoja;
+let soltarHoja,turnoHoja,generacionHoja=0;
 function liberarHoja(){
+ generacionHoja++;
  soltarHoja?.();soltarHoja=null
 }
-function prepararHoja(){
+async function prepararHoja(){
  const campo=$('textoDiario');
  if(!campo||!globalThis.navigator?.locks||soltarHoja)return;
  campo.readOnly=true;
  campo.onfocus=prepararHoja;
- campo.onblur=liberarHoja;
- navigator.locks.request('TallerSantiago.diario',{ifAvailable:true},lock=>{
-  if(!campo.isConnected||soltarHoja)return;
+ campo.onblur=()=>{
+  campo.readOnly=true;
+  liberarHoja()
+ };
+ // Al cambiar de día o volver de las notas, espera a que Edge libere
+ // el permiso anterior de esta pestaña antes de pedir el siguiente.
+ const turno=++generacionHoja;
+ await turnoHoja;
+ if(turno!==generacionHoja||!campo.isConnected)return;
+ turnoHoja=navigator.locks.request('TallerSantiago.diario',{ifAvailable:true},lock=>{
+  if(turno!==generacionHoja||!campo.isConnected)return;
   if(!lock){
    $('estadoDiario').textContent='Otra ventana está editando el diario. Cierra esa hoja y vuelve a abrir el diario aquí.';
    return
