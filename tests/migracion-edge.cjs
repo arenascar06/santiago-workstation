@@ -1,4 +1,4 @@
-// node tests/migracion-edge.cjs ruta/Taller-Santiago-v1.7.0.html [ruta/al/juego-actual.html]
+// node tests/migracion-edge.cjs ruta/Taller-Santiago-v1.8.0.html [ruta/al/juego-actual.html]
 // Se usa el HTML oficial anterior, una copia de trabajo y perfiles de ensayo nuevos.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
@@ -7,11 +7,12 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PW_PATH||'playwright');
 const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const huella=f=>hash(fs.readFileSync(f));
-assert.ok(process.argv[2],'Se necesita el archivo oficial de la versión 1.5.0, 1.6.0 o 1.7.0');
+assert.ok(process.argv[2],'Se necesita el archivo oficial de la versión 1.5.0, 1.6.0, 1.7.0 o 1.8.0');
 const originales={
  '1.5.0':'5b99cd6041514447583ce23533762d72934b351b361a5d4b523f0d80cabde375',
  '1.6.0':'42f6707bcf1ac57c947e5b945302364fabd5b8d94652d8bad19729e7491711bb',
- '1.7.0':'28fe636010eedbfbfff1c9a81f3f3f92922adf3973ddac230e782204f3478bdc'
+ '1.7.0':'28fe636010eedbfbfff1c9a81f3f3f92922adf3973ddac230e782204f3478bdc',
+ '1.8.0':'0c1a426f10470d24550a3405444176260a77ecaa607fb955a3169c40d341dcc8'
 };
 const suma=huella(process.argv[2]);
 const anterior=Object.keys(originales).find(v=>originales[v]===suma);
@@ -174,17 +175,23 @@ async function probar(){
  await sesion(actual,async p=>{
    const r=informe.despues=await estado(p);
    assert.deepEqual(r,informe.antes,'El estado persistente cambió al pasar a '+actual);
-   test('Tras actualizar, mismos logros, diseño, imagen, notas, historial de control y copia manual');
+   test('Tras actualizar, mismos logros, diseño, imagen, diario, datos heredados y copia manual');
    await p.click('#mapa');
    await p.waitForFunction(()=>document.getElementById('total').innerText.replace(/\s/g,'')==='2/400');
    await foto(p,'02-progreso-despues');
    await p.click('#regreso');
    const sala=await modulo(p,'sala','#actualizarJuego');
-   assert.equal(await sala.evaluate(()=>notes[0]?.q),r.notas[0]);
+   await sala.click('[data-page="2"]');
+   const fecha=await p.evaluate(()=>window.readSession('sala.diario.v1',[])[0].fecha);
+   await sala.selectOption('#fechaDiario',fecha);
+   assert.equal(await sala.locator('#textoDiario').inputValue(),'Hoy aprendí a usar la grúa.');
+   assert.equal(await sala.locator('#pruebasDiario,#saveNote,#question').count(),0);
+   assert(!(await sala.locator('#page').textContent()).includes(r.notas[0]));
+   test('El diario conserva el texto y oculta las notas de experimentos de la versión anterior');
    await volver(p);
    const garage=await modulo(p,0,'#items');
    assert.ok(await garage.evaluate(()=>fotos[0]?.nombre==='Escarabajo azul'&&superada(6)));
-   test('La nueva interfaz reconoce el diseño, la misión de Garaje y la nota anterior');
+   test('La nueva interfaz reconoce el diseño y la misión del Garaje');
    await volver(p);
    const novedades=await modulo(p,'sala','#misionesNuevas');
    await novedades.click('#misionesNuevas');

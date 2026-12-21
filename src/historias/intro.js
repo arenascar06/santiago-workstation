@@ -11,10 +11,7 @@ function verIntroHistoria(id,titulo,alCerrar){
  d.querySelector('b').textContent=titulo;
  const video=d.querySelector('video'),activar=d.querySelector('.iniciarVideo');
  video.setAttribute('aria-label',titulo+' · Video con subtítulos');
- const archivo=parent.document.getElementById('video'+id[0].toUpperCase()+id.slice(1)).textContent.trim();
- const datos=atob(archivo),bytes=new Uint8Array(datos.length);
- for(let i=0;i<datos.length;i++)bytes[i]=datos.charCodeAt(i);
- const url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+ const url=parent.urlVideo('video'+id[0].toUpperCase()+id.slice(1));
  function limpiar(){
   window.removeEventListener('pagehide',limpiar);
   document.removeEventListener('visibilitychange',pausar);

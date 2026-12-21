@@ -146,7 +146,10 @@ function ponerLista(){
  for(let k of Object.keys(nombres)){
   if(k==='traseras')continue;
   const b=document.createElement('button');b.dataset.familia=k;b.className='tab'+(sel===k?' active':'');b.setAttribute('aria-pressed',sel===k);
-  b.innerHTML=insignia(k)+nombres[k]+(auto[k]===-1||k==='ruedas'&&auto.traseras===-1?' <b>!</b>':'');b.onclick=()=>select(k);tabs.append(b)
+  b.innerHTML=insignia(k)+nombres[k]+(auto[k]===-1||k==='ruedas'&&auto.traseras===-1?' <b>!</b>':'');b.onclick=e=>{
+   select(k);
+   if(e?.detail===0)$('tabs').querySelector('[data-familia="'+k+'"]').focus()
+  };tabs.append(b)
  }
  if(!['color','tanque','cambio'].includes(sel)){
   let b=document.createElement('button');b.id='remove';b.textContent='Quitar pieza';b.onclick=()=>elegir(['carga','extra'].includes(sel)?0:-1);tabs.append(b)
@@ -154,7 +157,7 @@ function ponerLista(){
  if(sel==='ruedas'){
   let axes=document.createElement('div');axes.id='axes';
   for(let [key,label] of [['ambos','Ambos ejes'],['ruedas','Delantero'],['traseras','Trasero']]){
-   const b=document.createElement('button');b.className='ax'+(ejes===key?' on':'');b.textContent=label;b.onclick=()=>{ejes=key;vista()};axes.append(b)
+   const b=document.createElement('button');b.className='ax'+(ejes===key?' on':'');b.textContent=label;b.onclick=e=>{ejes=key;vista();if(e?.detail===0)$('axes').querySelector('.on').focus()};axes.append(b)
   }lista.append(axes)
  }
  const cat=sel==='color'?paleta.map(v=>[v,'']):catalogo[sel];
@@ -163,7 +166,11 @@ function ponerLista(){
   let on=sel==='color'?auto.color===pinturas[i]:sel==='ruedas'?(ejes==='ambos'?auto.ruedas===i&&auto.traseras===i:auto[ejes]===i):auto[sel]===i;
   b.dataset.indice=i;b.className='item'+(on?' on':'');b.setAttribute('aria-pressed',on);b.innerHTML=icono(sel,i)+'<b>'+title+'</b><span>'+detail+'</span>';
   if(b.querySelector('canvas'))vistaPieza(sel,i,b.querySelector('canvas'));
-  b.onclick=()=>{if(!dragged)elegir(i)};
+  b.onclick=e=>{
+   if(dragged)return;
+   elegir(i);
+   if(e?.detail===0)$('items').querySelector('[data-indice="'+i+'"]')?.focus()
+  };
   b.onpointerdown=e=>{if(e.button!==0)return;dragged=false;if(arrastre)return;arrastre={sel,ejes,i,title,x:e.clientX,y:e.clientY,pid:e.pointerId};if(b.hasPointerCapture?.(e.pointerId)===false&&e.isTrusted)b.setPointerCapture(e.pointerId)};b.onlostpointercapture=()=>{if(arrastre)cancelarArrastre()};
   lista.append(b)
  })

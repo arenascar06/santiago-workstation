@@ -2,7 +2,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="taller-version" content="@@VERSION@@">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; frame-src 'self' data: blob:; media-src data: blob:; img-src data: blob:; connect-src http://127.0.0.1:* https://api.github.com/repos/arenascar06/santiago-workstation/releases; font-src data:;">
-<title>El taller de los inventos de Santiago</title>
+<title>El taller de los inventos de Santiago · Voces con elevenlabs.io</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark}body{background:#082d3a;font:18px 'Trebuchet MS','Segoe UI',sans-serif;margin:0;color:#fff4d1;overflow:hidden}button{color:inherit;background:none;font:inherit;cursor:pointer;border:0}button:focus-visible{outline:4px solid #fff;outline-offset:4px}button:hover{filter:brightness(1.08)}
 [hidden]{display:none!important}
@@ -94,18 +94,33 @@ function readLocal(k,def){
  catch{canSave=false;return def}
 }
 const pendientesDeGuardado=new Map();
+const claveDiario='tallerInventosRemake.sala.diario.v1';
+const ajusteDiario='tallerInventosRemake.sala.diarioActivo.v1';
+let baseDiario;
+function diarioActivo(){return readLocal(ajusteDiario,true)!==false}
+function activarDiario(activo){
+ if(!activo&&!reintentarGuardado())return false;
+ return saveLocal(ajusteDiario,activo)
+}
 function saveLocal(k,value){
  try{
+  if(k===claveDiario){
+   if(!diarioActivo())return false;
+   const original=localStorage.getItem(k);
+   if(baseDiario===undefined)baseDiario=original;
+   if(original!==baseDiario)return false
+  }
   const texto=JSON.stringify(value);
   localStorage.setItem(k,texto);
   if(localStorage.getItem(k)===texto){
+   if(k===claveDiario)baseDiario=undefined;
    pendientesDeGuardado.delete(k);
    canSave=pendientesDeGuardado.size===0;
    return true
   }
  }catch{}
  // Las copias son independientes. Nunca reintentar una copia antigua sobre otra posterior.
- if(k!=='tallerInventosRemake.manual'&&k!=='tallerInventosRemake.cielo.copia'){
+ if(k!==ajusteDiario&&k!=='tallerInventosRemake.manual'&&k!=='tallerInventosRemake.cielo.copia'){
   pendientesDeGuardado.set(k,value);
   canSave=false
  }
@@ -130,6 +145,7 @@ function fechaLocal(){
  return [hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,'0'),String(hoy.getDate()).padStart(2,'0')].join('-')
 }
 function anotarActividad(nombre,tipo,id,detalle=''){
+ if(!diarioActivo())return;
  const registro=readSession(claveBitacora,[]);
  const dias=Array.isArray(registro)?registro:[];
  const fecha=fechaLocal();
@@ -152,6 +168,7 @@ function anotarExperimento(nombre,opcion){
  anotarActividad('Experimentos','prueba',nombre+' '+opcion,'Probaste «'+nombre+'» con la opción «'+opcion+'».')
 }
 function bitacoraDiaria(){
+ if(!diarioActivo())return [];
  const dias=readSession(claveBitacora,[]);
  const etiquetas={misión:'misiones',reto:'retos',etapa:'etapas',caso:'casos',capítulo:'capítulos',prueba:'pruebas',foto:'fotos',diseño:'diseños',estreno:'estrenos'};
  return (Array.isArray(dias)?dias:[]).filter(d=>typeof d?.fecha==='string'&&Array.isArray(d.areas)).map(d=>({
@@ -185,7 +202,14 @@ function award(j,i){
 window.addEventListener('storage',e=>{if(e.key===key||e.key===newKey){recuperar();if(cur===-1)draw()}});
 
 const memory=Object.create(null);
+window.addEventListener('storage',e=>{
+ const k=e.key;
+ if(!k?.startsWith('tallerInventosRemake.sala.'))return;
+ if(!pendientesDeGuardado.has(k))delete memory[k.slice('tallerInventosRemake.'.length)];
+ if(k===ajusteDiario&&cur===9)game.contentWindow?.cambioDiario?.()
+});
 function readSession(k,def){
+ if(k==='sala.diario.v1'&&!pendientesDeGuardado.has(claveDiario))return readLocal(claveDiario,def);
   if(!Object.hasOwn(memory,k)){
   const raw=readLocal('tallerInventosRemake.'+k,null);
   if(raw==null)return def;
@@ -194,6 +218,7 @@ function readSession(k,def){
  return memory[k]
 }
 function saveSession(k,value){
+ if(/^sala\.(diario|bitacora)\.v1$/.test(k)&&!diarioActivo())return false;
  memory[k]=value;
  return saveLocal('tallerInventosRemake.'+k,value)
 }
@@ -210,15 +235,16 @@ function album(){
  const a=readSession('album.v1',[]);
  return Array.isArray(a)?a.filter(x=>typeof x?.title==='string'&&typeof x.img==='string'&&/^data:image\/(?:png|svg\+xml);base64,[a-z0-9+/=]+$/i.test(x.img)).slice(0,12):[]
 }
+function fotoTemporal(){return pendientesDeGuardado.has('tallerInventosRemake.album.v1')}
 function photo(title,src){
  const a=album();
  if(a.length>=12||typeof src!=='string'||src.length>170000)return false;
  const img=src.startsWith('data:image/png;base64,')?src:
    'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(src)));
  a.unshift({title:String(title).slice(0,64),img});
- saveSession('album.v1',a);
- anotarActividad('Álbum','foto',a[0].title,'Guardaste una foto de tu invento.');
- return true
+ const guardada=saveSession('album.v1',a);
+ anotarActividad('Álbum','foto',a[0].title,guardada?'Guardaste una foto de tu invento.':'Tomaste una foto de tu invento.');
+ return guardada?true:'temporal'
 }
 
 function fit(){taller.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')';if($('lab'))$('lab').style.transform=taller.style.transform}
@@ -263,14 +289,22 @@ function home(){
 
 const claveIntro='tallerInventosRemake.intro.v2';
 let estreno=false;
+// Decodificar solo el video solicitado. En Edge antiguo se usan bloques
+// múltiplos de cuatro para evitar otra cadena del tamaño de la película.
+function urlVideo(id){
+ const base64=$(id).textContent.trim(),partes=[];
+ if(Uint8Array.fromBase64)partes.push(Uint8Array.fromBase64(base64));
+ else for(let pos=0;pos<base64.length;pos+=262144){
+  const texto=atob(base64.slice(pos,pos+262144)),bytes=new Uint8Array(texto.length);
+  for(let i=0;i<texto.length;i++)bytes[i]=texto.charCodeAt(i);
+  partes.push(bytes)
+ }
+ return URL.createObjectURL(new Blob(partes,{type:'video/mp4'}))
+}
 async function reproducirIntro(inicial){
  estreno=inicial;
  callar();
- if(!media.getAttribute('src')){
-  const binario=atob($('mp4').textContent.trim()),bytes=new Uint8Array(binario.length);
-  for(let k=0;k<binario.length;k++)bytes[k]=binario.charCodeAt(k);
-  media.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
- }
+ if(!media.getAttribute('src'))media.src=urlVideo('mp4');
  $('intro').hidden=false;taller.hidden=true;$('lab').inert=true;
  media.currentTime=0;media.volume=.7;media.muted=false;
  $('skip').focus();
@@ -293,6 +327,8 @@ media.onvolumechange=()=>{$('oirIntro').hidden=!media.muted&&media.volume>0};
 function salir(){
  if($('intro').hidden)return;
  media.pause();$('intro').hidden=true;
+ const anterior=media.getAttribute('src');
+ if(anterior){media.removeAttribute('src');media.load();URL.revokeObjectURL(anterior)}
  $('lab').inert=!estreno;taller.hidden=estreno;
  if(estreno)bienvenidaHoward();else $('ver').focus();
 }

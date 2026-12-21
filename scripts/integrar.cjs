@@ -68,6 +68,9 @@ const pistas=Object.entries(require('../src/laboratorio/catalogo-pistas.cjs')).m
  assert(fs.existsSync(archivo),'Falta grabar '+id+' con narrar-elevenlabs.cjs --pistas');
  return [id,[texto,b64(archivo)]]
 });
+// El navegador trata los MP3 como datos. El guion de inicio solo contiene el índice.
+const audios=pistas.map(([, [,audio]],i)=>'<script type="application/octet-stream" id="pista-'+i+'">'+audio+'</script>').join('');
+src=src.replace('<script id="mp4"',()=>audios+'<script id="mp4"');
 // Reutiliza los trazos de cada taller para mostrar el invento que sí se probó.
 function fragmento(f,desde,hasta){
  const texto=read(f),inicio=texto.indexOf(desde),fin=texto.indexOf(hasta,inicio+1);
@@ -86,7 +89,7 @@ const recursos={
  CLAVEMISIONES:JSON.stringify(require('./clave-publica.cjs')()),
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'imagenes/laboratorio/gesto-'+i+'.png':'imagenes/laboratorio/howard.png'))),
  PORTADAS:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(read('historias/catalogo.json')).capitulos).map(([k,c])=>[k,c.map(t=>t.titulo)]))),
- PISTAS:JSON.stringify(Object.fromEntries(pistas)),HISTORIA:JSON.stringify(capitulos),VOZ:JSON.stringify(capitulos.map((_,i)=>b64('audio/voces/'+i+'.mp3'))),
+ PISTAS:JSON.stringify(Object.fromEntries(pistas.map(([id,[texto]],i)=>[id,[texto,i]]))),HISTORIA:JSON.stringify(capitulos),VOZ:JSON.stringify(capitulos.map((_,i)=>b64('audio/voces/'+i+'.mp3'))),
  HOWARD:b64('imagenes/laboratorio/howard.png'),FONDO:b64('imagenes/laboratorio/fondo.png'),CUPULA:b64('imagenes/laboratorio/observatorio.webp'),DESPACHO:b64('imagenes/laboratorio/despacho.png')
 };
 for(const [k,v] of Object.entries(recursos))src=src.replaceAll('@@'+k+'@@',()=>v);

@@ -13,8 +13,11 @@ internal static class Paquete {
     const string Almacen = "release-assets.githubusercontent.com";
     const int Maximo = 200 * 1024 * 1024;
     const int MaximoFicha = 2 * 1024 * 1024;
-    const string Numero = @"(?:0|[1-9][0-9]{0,9})";
+    const int MaximoIndice = 4096;
+    const int Bloque = 40 * 1024 * 1024;
+    const string Numero = @"(?:0|[1-9][0-9]{0,4})";
     const string Patron = Numero + @"\." + Numero + @"\." + Numero;
+    enum Recurso { Ficha, Indice, Html }
 
     static bool Valida(string version) {
         Version numero;
@@ -48,13 +51,19 @@ internal static class Paquete {
         return destino;
     }
 
-    static void Solicitar(string url, bool ficha, Action<Stream, long> recibir) {
+    static void Solicitar(string url, Recurso recurso, Action<Stream, long> recibir) {
+#if ENSAYO
+        // Solo se sustituye el transporte. El lanzador de prueba también exige una firma válida.
+        string ruta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ensayo." + recurso.ToString().ToLowerInvariant());
+        using (var entrada = File.OpenRead(ruta)) recibir(entrada, entrada.Length);
+#else
         Uri destino = new Uri(url);
         try {
             for (int salto = 0; ; salto++) {
                 var peticion = (HttpWebRequest)WebRequest.Create(destino);
                 peticion.UserAgent = "TallerSantiago-Actualizador";
-                peticion.Accept = ficha ? "application/vnd.github+json" : "application/octet-stream";
+                peticion.Accept = recurso == Recurso.Ficha ? "application/vnd.github+json" :
+                    recurso == Recurso.Indice ? "application/vnd.github.raw+json" : "application/octet-stream";
                 peticion.AllowAutoRedirect = false;
                 // Se respeta la configuración de proxy del equipo.
                 peticion.UseDefaultCredentials = false;
@@ -69,7 +78,7 @@ internal static class Paquete {
                             recibir(entrada, respuesta.ContentLength);
                         return;
                     }
-                    if (ficha || salto != 0 || (estado != 301 && estado != 302 && estado != 303 && estado != 307 && estado != 308))
+                    if (recurso != Recurso.Html || salto != 0 || (estado != 301 && estado != 302 && estado != 303 && estado != 307 && estado != 308))
                         throw new InvalidDataException("El servidor no entregó el archivo solicitado.");
                     destino = Redireccion(respuesta.Headers["Location"]);
                 }
@@ -80,9 +89,10 @@ internal static class Paquete {
             // Una excepción de transporte puede incluir la URL temporal firmada.
             var red = ex as WebException;
             if (red != null && red.Response != null) red.Response.Close();
-            throw new IOException(ficha ? "No se pudo consultar la versión publicada." :
+            throw new IOException(recurso != Recurso.Html ? "No se pudo consultar la versión publicada." :
                 "No se pudo descargar o guardar el juego. Revisa la conexión y el espacio disponible.");
         }
+#endif
     }
 
     static int Copiar(Stream entrada, Stream salida, int limite, SHA256 hash) {
@@ -99,17 +109,21 @@ internal static class Paquete {
         return total;
     }
 
-    static Dictionary<string, object> Ficha(Stream entrada, long largo) {
-        if (largo > MaximoFicha) throw new InvalidDataException("La ficha de publicación es demasiado grande.");
+    static string LeerTexto(Stream entrada, long largo, int maximo) {
+        if (largo > maximo) throw new InvalidDataException("La ficha de publicación es demasiado grande.");
         using (var memoria = new MemoryStream()) {
-            int total = Copiar(entrada, memoria, MaximoFicha, null);
+            int total = Copiar(entrada, memoria, maximo, null);
             if (largo >= 0 && largo != total) throw new InvalidDataException("La ficha de publicación está incompleta.");
-            try {
-                var lector = new JavaScriptSerializer { MaxJsonLength = MaximoFicha, RecursionLimit = 32 };
-                return lector.DeserializeObject(new UTF8Encoding(false, true).GetString(memoria.ToArray())) as Dictionary<string, object>;
-            } catch (Exception) {
-                throw new InvalidDataException("No se pudo leer la ficha de publicación.");
-            }
+            return new UTF8Encoding(false, true).GetString(memoria.ToArray());
+        }
+    }
+
+    static Dictionary<string, object> Objeto(string texto) {
+        try {
+            var lector = new JavaScriptSerializer { MaxJsonLength = MaximoFicha, RecursionLimit = 32 };
+            return lector.DeserializeObject(texto) as Dictionary<string, object>;
+        } catch (Exception) {
+            throw new InvalidDataException("No se pudo leer la ficha de publicación.");
         }
     }
 
@@ -118,14 +132,52 @@ internal static class Paquete {
         return ficha != null && ficha.TryGetValue(clave, out valor) ? valor : null;
     }
 
+    static byte[] Base64Url(string valor) {
+        string base64 = valor.Replace('-', '+').Replace('_', '/');
+        byte[] bytes = Convert.FromBase64String(base64.PadRight((base64.Length + 3) / 4 * 4, '='));
+        if (Convert.ToBase64String(bytes).TrimEnd('=') != base64)
+            throw new InvalidDataException("Codificación de firma incorrecta.");
+        return bytes;
+    }
+
+    static void VerificarIndice(string texto, string version, int tamano, string huella) {
+        var indice = Objeto(texto);
+        string firma = Dato(indice, "firma") as string;
+        var recibidos = Dato(indice, "datos") as Dictionary<string, object>;
+        var partes = Dato(recibidos, "partes") as object[];
+        if (firma == null || !Regex.IsMatch(firma, @"\A[A-Za-z0-9_-]{86}\z") ||
+            partes == null || partes.Length != (tamano + Bloque - 1) / Bloque ||
+            !Array.TrueForAll(partes, p => p is string && Regex.IsMatch((string)p, @"\A[a-f0-9]{64}\z")))
+            throw new InvalidDataException("El índice firmado no es válido.");
+
+        // Formato exacto de publicar-portatil.cjs. Vincula la versión, el tamaño y la huella de GitHub.
+        var datos = new { producto = "TallerSantiago", formato = 1, version, bytes = tamano, sha256 = huella, partes };
+        var json = new JavaScriptSerializer();
+        if (texto.TrimEnd('\r', '\n') != json.Serialize(new { datos, firma }))
+            throw new InvalidDataException("El índice no corresponde al juego publicado.");
+        byte[] mensaje = Encoding.UTF8.GetBytes("TALLER-PORTATIL-1\n" + json.Serialize(datos));
+        using (var recurso = typeof(Paquete).Assembly.GetManifestResourceStream("editor"))
+        using (var editor = new ECDsaCng()) {
+            var clave = Objeto(LeerTexto(recurso, recurso.Length, MaximoIndice));
+            editor.ImportParameters(new ECParameters {
+                Curve = ECCurve.NamedCurves.nistP256,
+                Q = new ECPoint { X = Base64Url((string)clave["x"]), Y = Base64Url((string)clave["y"]) }
+            });
+            editor.HashAlgorithm = CngAlgorithm.Sha256;
+            if (!editor.VerifyData(mensaje, Base64Url(firma)))
+                throw new InvalidDataException("La firma del editor no es válida.");
+        }
+    }
+
     public static void Descargar(string version, string archivoTemporal) {
         if (!Valida(version)) throw new ArgumentException("La versión solicitada no es válida.");
         string tag = "v" + version;
         string nombre = "Taller-Santiago-" + tag + ".html";
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         Dictionary<string, object> ficha = null;
-        Solicitar("https://api.github.com/repos/" + Repositorio + "/releases/tags/" + tag, true,
-            (entrada, largo) => { ficha = Ficha(entrada, largo); });
+        const string api = "https://api.github.com/repos/" + Repositorio;
+        Solicitar(api + "/releases/tags/" + tag, Recurso.Ficha,
+            (entrada, largo) => { ficha = Objeto(LeerTexto(entrada, largo, MaximoFicha)); });
         var archivos = Dato(ficha, "assets") as object[];
         if (!tag.Equals(Dato(ficha, "tag_name")) || !false.Equals(Dato(ficha, "draft")) ||
             !false.Equals(Dato(ficha, "prerelease")) || archivos == null)
@@ -143,7 +195,10 @@ internal static class Paquete {
             (int)tamano > Maximo || digest == null || !Regex.IsMatch(digest, @"\Asha256:[A-Fa-f0-9]{64}\z"))
             throw new InvalidDataException("Falta el juego publicado o su comprobante de integridad.");
         // La ficha no decide a qué URL nos conectamos.
-        Solicitar("https://github.com/" + Repositorio + "/releases/download/" + tag + "/" + nombre, false,
+        Solicitar(api + "/contents/indice.json?ref=taller-portatil-" + tag, Recurso.Indice,
+            (entrada, largo) => VerificarIndice(LeerTexto(entrada, largo, MaximoIndice), version,
+                (int)tamano, digest.Substring(7).ToLowerInvariant()));
+        Solicitar("https://github.com/" + Repositorio + "/releases/download/" + tag + "/" + nombre, Recurso.Html,
             (entrada, largo) => {
                 if (largo >= 0 && largo != (int)tamano)
                     throw new InvalidDataException("El tamaño anunciado no coincide con el publicado.");

@@ -39,12 +39,7 @@ static class Arranque {
         }
         if (!inicioConfirmado || File.Exists(Pendiente) || new Version(version)<=new Version(actual)) return Fallo;
         try {
-#if ENSAYO
-            // Datos del perfil de prueba sin acceso externo, con validador real en producción.
-            File.Copy(Path.Combine(Raiz, "ensayo.html"), Descarga);
-#else
             Paquete.Descargar(version, Descarga);
-#endif
             if (Paquete.VersionDe(Descarga)!=version || Paquete.VersionDe(Pagina)!=actual) return Fallo;
             File.Replace(Descarga, Pagina, Pendiente);
             limite = DateTime.UtcNow.AddMinutes(2);

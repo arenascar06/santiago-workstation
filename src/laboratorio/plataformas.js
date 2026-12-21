@@ -1,5 +1,38 @@
 
-const motorSaltos=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@@MOTOR@@'),c=>c.charCodeAt(0)))).exports;
+// Mismas unidades y pasos de 1/120 s que movimiento.rs. Hay equipos que no
+// permiten ejecutar WebAssembly. El resto del taller también funciona allí.
+function saltosLocales(){
+ let x,y,vy,piso,margen,salto,plataformas;
+ return {
+  reiniciar(px,py){x=px;y=py;vy=0;piso=0;margen=10;salto=0;plataformas=[]},
+  plataforma(izq,der,alto){if(plataformas.length<12&&izq<der)plataformas.push([izq,der,alto])},
+  paso(direccion,saltar){
+   if(saltar)salto=14;
+   if(salto>0&&margen>0){vy=-735;salto=margen=0}
+   x=Math.max(40,Math.min(1326,x+Math.sign(direccion)*2.8));
+   vy=Math.min(900,vy+15);
+   let siguiente=y+vy/120;
+   piso=-1;
+   if(vy>=0)for(let i=0;i<plataformas.length;i++){
+    const [izq,der,h]=plataformas[i];
+    if(y<=h&&h<=siguiente&&x>=izq-10&&x<=der+10){
+     siguiente=h;vy=0;piso=i
+    }
+   }
+   y=siguiente;margen=piso>=0?10:Math.max(0,margen-1);salto=Math.max(0,salto-1)
+  },
+  pos_x:()=>x,pos_y:()=>y,suelo:()=>piso
+ }
+}
+const motorSaltos=(()=>{
+ if(typeof WebAssembly!=='undefined'){
+  try{
+   const bytes=Uint8Array.from(atob('@@MOTOR@@'),c=>c.charCodeAt(0));
+   return new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
+  }catch{/* El navegador puede bloquear la compilación incluso con la API presente. */}
+ }
+ return saltosLocales()
+})();
 const zona2=$('zona2');
 let caso=-1;
 const guardadoCentral=readSession('central.v1',null);

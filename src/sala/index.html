@@ -56,7 +56,8 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 #actualizacion[aria-busy=true] #estadoActualizacion:focus{outline:none}
 .opcionesSala button,.pruebaSala button{display:flex;align-items:center;gap:8px;justify-content:center}
 .opcionesSala svg,.pruebaSala svg{width:23px;height:23px;flex:none}
-.opcionesSala button[aria-pressed=true]{background:#195665;color:#fff6dc}
+nav button[aria-pressed=true]:hover:enabled{background:#ffda89;color:#153445}
+.opcionesSala button[aria-pressed=true],.opcionesSala button[aria-pressed=true]:hover:enabled{background:#195665;color:#fff6dc}
 .epocas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .epocas button{font-size:16px;padding:10px 4px;font-variant-numeric:tabular-nums}
 .epocas button[aria-pressed=true]{background:#ffcf67;color:#113648}
@@ -77,34 +78,34 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 .libro>details[open]>summary{margin-bottom:12px}
 .pruebaSala{border-top:5px solid #da7940}.pruebaSala:nth-child(2){border-color:#7966bd}.pruebaSala:nth-child(3){border-color:#289f8e}
 .pruebaSala p{flex:1}
-.bancoPrueba{display:grid;grid-template-columns:minmax(355px,.8fr) minmax(0,1.2fr);gap:18px}
-.bancoPrueba .stack,.bancoPrueba .row{gap:8px}
-.bancoPrueba>.stack{align-content:space-between;gap:16px}
-.bancoPrueba h3{font-size:20px;line-height:1.26}
-.bancoPrueba button{padding:9px 12px;font-size:16px}
-.bancoPrueba .row button{flex:1}
-.bancoPrueba [data-ajuste][aria-pressed=true]{color:#fff;background:#0b766f;box-shadow:0 3px #154f50}
-.monitorPrueba{display:grid;gap:6px;align-content:start}
-.monitorPrueba .lab{border:2px solid #9fbeb7}
+.bancoPrueba{display:grid;grid-template-columns:minmax(320px,.75fr) minmax(0,1.25fr);gap:22px}
+.bancoPrueba>.stack{gap:16px;align-content:start}
+.bancoPrueba h3{font-size:25px;line-height:1.15}
+.bancoPrueba .row{gap:8px}
+.bancoPrueba button{padding:9px 10px;font-size:16px}
+.escogerReto button{border-radius:50%;width:36px;height:36px;padding:0}
+.opcionesPrueba svg{width:46px;height:46px;margin:0 auto 3px;background:#e6f6ef;border-radius:50%}
+.opcionesPrueba button{flex:1;min-width:88px;min-height:52px;border:2px solid #86b5ad;background:#e6f6ef}
+.opcionesPrueba [aria-pressed=true]{color:#fff;background:#0b766f;border-color:#0b766f;box-shadow:0 3px #154f50}
+.opcionesPrueba [aria-pressed=true]:hover:enabled{background:#09625c}
+.mandosPrueba button{flex:1}
+.mandosPrueba:has(#play:disabled),#timeline:disabled{display:none}
+.monitorPrueba{display:grid;gap:8px;align-content:start}
+.monitorPrueba .lab{border:2px solid #9fbeb7;background-color:#e4f2ed;background-image:radial-gradient(#b4d5cc 1px,transparent 1px);background-size:16px 16px}
 #resultado{padding:10px 13px;background:#e9f3ef;color:#173745;border-left:5px solid #088079;border-radius:9px;font-size:16px}
-#resultado .row{margin-top:8px}
-#resultado svg{display:inline-block;vertical-align:middle;width:21px;height:21px;margin-right:6px}
+#resultado.revisa{background:#fff0cc;border-color:#df8927}
+#resultado.revisa strong{color:#874003}
+#resultado.acierto{background:#d1f4de}
+#siguienteReto{display:block;margin-top:8px}
 #probarJuegos .grid{margin-top:12px}
 @media(min-width:741px) and (max-height:690px){
- .bancoPrueba{padding:12px 15px}.bancoPrueba button{padding:7px 9px}.monitorPrueba .lab{max-height:172px}
- .bancoPrueba>.stack{gap:10px}.bancoPrueba h3{font-size:19px}
+ .bancoPrueba{padding:12px 15px}.bancoPrueba button,.selectorMaquina button{padding:7px 9px}.monitorPrueba .lab{max-height:175px}
+ .bancoPrueba>.stack{gap:10px}.opcionesPrueba svg{width:38px;height:38px}.bancoPrueba h3{font-size:21px}
  #resultado{font-size:15px;padding:7px 11px}
 }
 @media(max-width:990px){.bancoPrueba{grid-template-columns:1fr}}
 @media(max-height:690px){#aventuras{gap:8px}.libro{padding:10px 14px}.libro>details>summary{padding-top:5px}.rail nav{gap:9px}.rail nav button{padding:10px}}
-#miDiario>h2{float:left;padding:5px 0}
-#pruebasDiario>summary{display:flex;align-items:center;gap:8px;cursor:pointer;width:fit-content;margin-left:auto;border-radius:12px;background:#dbecef;padding:10px 14px;box-shadow:0 3px #a9c6ce}
-#pruebasDiario>summary:hover{background:#c0eddf}
-#pruebasDiario>summary:focus-visible{outline:4px solid #ef922a;outline-offset:3px}
-#pruebasDiario>summary svg{width:23px}
-#pruebasDiario[open]>summary{background:#ffce64;box-shadow:0 3px #d7902b}
-#pruebasDiario[open] .abrirPruebas,#pruebasDiario:not([open]) .volverDiario,#pruebasDiario[open]+#paginaDiaria{display:none}
-#pruebasDiario>.columns,#paginaDiaria{clear:both;margin-top:17px}
+#paginaDiaria{margin-top:16px}
 #fechaDiario{max-width:100%;background:#fff3ce;box-shadow:0 3px #cead61}
 #hojaDiario{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
 #hojaDiario h3{display:flex;align-items:center;gap:10px}
@@ -118,10 +119,18 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
 #textoDiario{font-size:18px;line-height:30px;padding:5px 13px 5px 30px;min-height:194px;border-color:#b8cabb;background:linear-gradient(90deg,transparent 19px,#efb5a5 19px 21px,transparent 21px),repeating-linear-gradient(#fffdfa 0 29px,#c3dbdf 29px 30px) 0 5px}
 #estadoDiario{color:#12685b}
 @media(max-width:940px){#hojaDiario{grid-template-columns:1fr}}
-@media(max-width:580px){#miDiario>h2{float:none}#pruebasDiario>summary{margin:9px 0}#fechaDiario{font-size:14px}}
+@media(max-width:580px){#fechaDiario{font-size:14px}}
 #salirJuego{flex:none;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid #f1b471;background:#703c30;color:#fff7e4;box-shadow:0 3px #092d39;font-size:16px}
 #salirJuego:hover{background:#934631}
 #salirJuego svg{width:32px;flex:none;color:#ffda85}
+#familia{display:flex;align-items:center;gap:11px;flex:none;font-size:16px;color:#143b4a;background:#ceefe7;padding:7px 12px}
+#familia:hover{background:#ecfff6}
+#familia svg{width:30px;flex:none}
+#dialog:has(#tituloFamilia){max-height:94dvh;overflow:auto;background:#fffdf4;border:3px solid #153445}
+#dialog summary{cursor:pointer;color:#146660}
+#dialog summary:focus-visible{outline:3px solid #ef922a}
+#dialog details p{font-size:15px;margin-top:6px}
+@media(min-width:741px) and (max-height:650px){.shell .rail{gap:5px}.shell .rail nav{gap:3px}.shell .rail footer{padding:0 5px}}
 #dialog:has(#tituloSalida){width:min(478px,92vw);border:3px solid #153445;border-radius:20px;background:#fffdf4;box-shadow:0 6px #092539}
 #dialog:has(#tituloSalida) .row{justify-content:flex-end}
 @media(max-height:660px) and (min-width:741px){
@@ -188,6 +197,12 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif
   <button id="actualizarJuego" type="button" aria-label="Actualizar juego" aria-haspopup="dialog" aria-controls="actualizacion" aria-describedby="versionSala">
    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 17a13 13 0 0 1 23-7l2 3m0-8v8h-8M31 19a13 13 0 0 1-23 7l-2-3m0 8v-8h8"/><path d="M18 23V12m-5 5 5-5 5 5"/></svg>
    <span>Actualizar juego<small id="versionSala"></small></span>
+  </button>
+  <button id="familia" type="button" aria-haspopup="dialog" aria-controls="dialog">
+   <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="9" r="5"/><circle cx="23" cy="14" r="3.5"/><path d="M3 27v-5a8 8 0 0 1 16 0v5M17 27v-1a6 6 0 1 1 12 0v1"/>
+   </svg>
+   Panel familiar
   </button>
   <button id="salirJuego" type="button" aria-haspopup="dialog" aria-controls="dialog">
    <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 5H5v26h13M13 18h18m-7-7 7 7-7 7"/><path d="M5 5l9 4v4m0 10v4l-9 4" stroke-width="2"/></svg>
@@ -303,8 +318,7 @@ const jump=(j,label)=>`<button class="sun" onclick="parent.openGame(${j})">${lab
 const heading=(title,detail)=>`<h2>${title}</h2><p>${detail}</p>`;
 const field=(id,label,value='',max=360,short=false)=>`<label>${label}${short?`<input id="${id}" maxlength="${max}" value="${esc(value)}">`:`<textarea id="${id}" maxlength="${max}">${esc(value)}</textarea>`}</label>`;
 const list=k=>{const a=parent.readSession('sala.'+k+'.v1',[]);return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[]};
-let notes=list('notas'),patents=list('patentes'),active=0,timer=null,idea=[0,0,0],filter='',lab=0,tick=0;
-let draft=parent.readSession('sala.borradorNota.v1',null)||'';
+let patents=list('patentes'),active=0,timer=null,idea=[0,0,0],filter='',lab=0,tick=0;
 let ficha=parent.readSession('sala.borradorFicha.v1',null)||{};
 const save=(k,x)=>{
  const ok=parent.saveSession('sala.'+k+'.v1',x);
@@ -315,14 +329,69 @@ function modal(html){
  $('content').innerHTML=html+'<button onclick="$(\'dialog\').close()">Cerrar</button>';
  $('dialog').showModal();
 }
+function cambioDiario(){
+ if(active===2)show(2);
+ if($('ajusteDiario'))panelFamiliar()
+}
+function panelFamiliar(){
+ const activo=parent.diarioActivo();
+ $('content').innerHTML=`<div class="row spread"><h2 id="tituloFamilia">Panel familiar</h2><button onclick="$('dialog').close()">Cerrar</button></div>
+ <p>Las partidas se guardan en este equipo. Si compartes la cuenta, otros jugadores pueden ver el diario.</p>
+ <section class="pad stack">
+ <h3>Diario y actividad · ${activo?'activados':'desactivados'}</h3>
+ <p>Al desactivarlos, el taller deja de registrar la actividad y oculta el diario. El historial volverá a aparecer al activarlos. Cualquier persona puede cambiar esta opción.</p>
+ <div><button id="ajusteDiario" class="teal">${activo?'Desactivar':'Activar'} diario y actividad</button></div></section>
+ <details><summary>Créditos y privacidad</summary>
+ <p>El taller de los inventos de Santiago · Voces con elevenlabs.io</p>
+ <p>Uso familiar y educativo sin fines comerciales. Puedes compartir la versión completa sin modificar.</p>
+ <p>Internet solo se necesita para buscar misiones o actualizar el juego en GitHub.</p>
+ <p>Las copias nuevas excluyen el diario, la actividad y el borrador de tu ficha. Las antiguas pueden contenerlos. Recuperar una copia conserva esos datos actuales.</p></details>
+ <div><button class="warn" id="borrarPartida">Borrar mi partida…</button></div><small role="status" id="estadoFamilia"></small>`;
+ if(!$('dialog').open)$('dialog').showModal();
+ $('ajusteDiario').onclick=()=>{
+  if(!parent.activarDiario(!activo)){
+   $('estadoFamilia').textContent='No se guardó el cambio. Revisa el espacio disponible y mantén el taller abierto.';return
+  }
+  cambioDiario();$('ajusteDiario').focus()
+ };
+ $('borrarPartida').onclick=confirmarBorrado
+}
+$('familia').onclick=panelFamiliar;
+function confirmarBorrado(){
+ const d=$('dialog');
+ $('content').innerHTML=`<h2 id="tituloFamilia">¿Borrar toda la partida de este equipo?</h2>
+ <p>Se eliminarán el progreso, los logros, los diseños, las fotos, las fichas, el diario, la actividad, los borradores y los ajustes de esta partida.</p>
+ <p>También se borrarán sus copias manuales y de actualización. El juego y las misiones descargadas seguirán instalados.</p>
+ <label>Esta acción no se puede deshacer. Escribe BORRAR para confirmar.
+ <input id="palabraBorrado" autocomplete="off" spellcheck="false" maxlength="6"></label>
+ <div class="row"><button id="cancelarBorrado">Cancelar</button><button class="warn" disabled id="confirmarBorrado">Borrar definitivamente</button></div>
+ <p role="status" id="estadoBorrado"></p>`;
+ const cancelar=$('cancelarBorrado'),confirmar=$('confirmarBorrado'),palabra=$('palabraBorrado');
+ cancelar.focus();cancelar.onclick=panelFamiliar;
+ palabra.oninput=()=>{confirmar.disabled=palabra.value!=='BORRAR'};
+ confirmar.onclick=async()=>{
+  if(confirmar.disabled||palabra.value!=='BORRAR')return;
+  confirmar.disabled=cancelar.disabled=palabra.disabled=true;
+  d.oncancel=e=>e.preventDefault();
+  $('estadoBorrado').textContent='Borrando la partida. El taller se reiniciará.';
+  try{await parent.respaldo.borrar()}
+  catch(e){
+   d.oncancel=null;
+   $('estadoBorrado').textContent=e.message;
+   confirmar.disabled=cancelar.disabled=palabra.disabled=false;cancelar.focus()
+  }
+ }
+}
 function show(p){
+ liberarHoja();
  stop();active=p;
  const grupo=grupos.find(g=>g.includes(p));
  $('nav').innerHTML=grupos.map(g=>`<button data-page="${g[0]}" aria-pressed="${grupo===g}" onclick="show(${g[0]})">${icon(g[0])}${pages[g[0]]}</button>`).join('');
  $('live').textContent='';
- const sub=grupo.length===1?'':`<div class="row opcionesSala">${grupo.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${i===4?'Imágenes':pages[i]}</button>`).join('')}</div>`;
+ const sub=grupo.length===1?'':`<div class="row opcionesSala">${grupo.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${i===4?'Imágenes':i===8?'Máquinas en acción':pages[i]}</button>`).join('')}</div>`;
  $('page').innerHTML=sub+[home,ideas,journal,null,album,glossary,historyPage,patent,experimentos][p]();
  $('main').scrollTop=0;$('main').focus({preventScroll:true});
+ if(p===2)prepararHoja()
 }
 const nombresJuego={
  M:["La prensa de estrellas","La rueda de retazos","Estrellas por encargo","El atlas de los tejados","Marcos a la medida","La brújula de sombras","El secreto de las cajas","El bazar de vidrios","El cuaderno de destellos","La ciudad bajo las estrellas"],
@@ -438,9 +507,9 @@ const prompts=[
 ];
 function challenge(){return '¿Cómo podrías '+idea.map((k,i)=>prompts[i][k]).join(' ')+'?'}
 function ideas(){
- return heading('Crear una idea','Elige una tarea, un lugar y una regla. Dibuja tu solución en la Mesa libre o guarda la pregunta en el diario.')+
+ return heading('Crear una idea','Elige una tarea, un lugar y una regla. Dibuja tu solución en la Mesa libre.')+
  `<div class="grid">${['¿Qué hace?','¿Dónde funciona?','¿Qué límite tiene?'].map((s,i)=>`<section class="paper stack"><span class="tag">${i+1} · ${s}</span><h3>${prompts[i][idea[i]]}</h3><button onclick="changeIdea(${i})">Cambiar ↻</button></section>`).join('')}</div>
- <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button class="teal" id="useIdea" onclick="borradorExperimento(challenge())">Llevar al diario</button><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
+ <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
  <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}${go(8,'Probar una máquina')}</div></div>`;
 }
 function changeIdea(i){
@@ -451,13 +520,55 @@ function fechaDiarioLocal(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
+// Adquirir antes de escribir permite guardar cada pulsación de forma síncrona.
+let soltarHoja,turnoHoja,generacionHoja=0;
+function liberarHoja(){
+ generacionHoja++;
+ soltarHoja?.();soltarHoja=null
+}
+async function prepararHoja(){
+ const campo=$('textoDiario');
+ if(!campo||!globalThis.navigator?.locks||soltarHoja)return;
+ campo.readOnly=true;
+ campo.onfocus=prepararHoja;
+ campo.onblur=()=>{
+  campo.readOnly=true;
+  liberarHoja()
+ };
+ // Al cambiar de día o volver al diario, espera a que Edge libere
+ // el permiso anterior de esta pestaña antes de pedir el siguiente.
+ const turno=++generacionHoja;
+ await turnoHoja;
+ if(turno!==generacionHoja||!campo.isConnected)return;
+ turnoHoja=navigator.locks.request('TallerSantiago.diario',{ifAvailable:true},lock=>{
+  if(turno!==generacionHoja||!campo.isConnected)return;
+  if(!lock){
+   $('estadoDiario').textContent='Otra ventana está editando el diario. Cierra esa hoja y vuelve a abrir el diario aquí.';
+   return
+  }
+  const texto=list('diario').find(e=>e.fecha===campo.dataset.fecha)?.texto||'';
+  if(texto!==campo.defaultValue)campo.value=campo.defaultValue=texto;
+  $('contadorDiario').textContent=texto.length+' / 1200';
+  $('estadoDiario').textContent='Se guarda mientras escribes.';
+  campo.readOnly=false;
+  return new Promise(resolve=>{soltarHoja=resolve})
+ }).catch(()=>{if(campo.isConnected)$('estadoDiario').textContent='No se pudo abrir el diario para escribir.'})
+}
 function guardarDiario(campo){
- const fecha=campo.dataset.fecha,texto=campo.value;
- const entradas=list('diario').filter(e=>e.fecha!==fecha);
- if(texto)entradas.push({fecha,texto});
- const ok=save('diario',entradas);
- $('estadoDiario').textContent=ok?'✓ Guardado en este equipo':'Guardado temporal. Mantén el juego abierto.';
- $('contadorDiario').textContent=texto.length+' / 1200'
+ if(!parent.diarioActivo()||globalThis.navigator?.locks&&!soltarHoja)return;
+ const fecha=campo.dataset.fecha,texto=campo.value,entradas=list('diario');
+ $('contadorDiario').textContent=texto.length+' / 1200';
+ const anterior=entradas.find(e=>e.fecha===fecha)?.texto||'';
+ if(anterior!==campo.defaultValue){
+  $('estadoDiario').textContent='Otra ventana cambió este día. Copia tu texto antes de volver a abrir el diario. No se guardó en esta ventana.';
+  campo.readOnly=true;
+  return
+ }
+ const nuevas=entradas.filter(e=>e.fecha!==fecha);
+ if(texto)nuevas.push({fecha,texto});
+ const ok=save('diario',nuevas);
+ campo.defaultValue=texto;
+ $('estadoDiario').textContent=ok?'✓ Guardado en este equipo':'Guardado temporal. Mantén el juego abierto.'
 }
 function hojaDiario(fecha,dias=parent.bitacoraDiaria?.()||[]){
  const acciones=dias.find(d=>d.fecha===fecha)?.acciones||[];
@@ -473,8 +584,13 @@ function hojaDiario(fecha,dias=parent.bitacoraDiaria?.()||[]){
 ${esc(texto)}</textarea>
  <div class="row spread"><small id="estadoDiario" role="status">Se guarda mientras escribes.</small><small id="contadorDiario">${texto.length} / 1200</small></div></section>`
 }
-function cambiarDiaDiario(fecha){$('hojaDiario').innerHTML=hojaDiario(fecha)}
+function cambiarDiaDiario(fecha){
+ liberarHoja();
+ $('hojaDiario').innerHTML=hojaDiario(fecha);
+ prepararHoja()
+}
 function journal(){
+ if(!parent.diarioActivo())return heading('Diario desactivado','El panel familiar permite volver a ver lo que escribiste y tu actividad.');
  const hoy=fechaDiarioLocal(),dias=new Set([hoy]),registro=parent.bitacoraDiaria?.()||[];
  for(const {fecha} of [...registro,...list('diario')]){
   if(/^\d{4}-\d{2}-\d{2}$/.test(fecha)&&fecha<=hoy&&Number.isFinite(Date.parse(fecha)))dias.add(fecha)
@@ -482,41 +598,14 @@ function journal(){
  const fechaLarga=new Intl.DateTimeFormat('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const fechas=[...dias].sort().reverse().map(fecha=>`<option value="${fecha}">${fecha===hoy?'Hoy · ':''}${fechaLarga.format(new Date(fecha+'T12:00:00'))}</option>`);
  return `<div id="miDiario"><h2>Mi diario</h2>
- <details id="pruebasDiario" ${draft?'open':''}><summary>
- <span class="abrirPruebas">Notas de experimentos · ${notes.length}</span><span class="volverDiario">← Volver a mi día</span>${icon(2)}</summary>
- <div class="columns"><section class="paper stack" id="editor" oninput="guardarBorradorNota()">${noteFields(-1,true)}</section><section class="stack">
- <h3>Mis notas · ${notes.length}</h3>${notes.length?notes.map((n,i)=>`<button class="frame strip" onclick="editNote(${i})"><span class="note">${esc(n.q)}</span><small>${n.result?'Prueba anotada':'Por probar'} · Abrir →</small></button>`).join(''):`<div class="pad stack"><p>Cuando lleves un experimento al Diario, podrás guardar tus ideas aquí.</p>${go(1)}</div>`}</section></div></details>
  <section class="stack" id="paginaDiaria"><div class="row"><label for="fechaDiario">Ver día</label>
  <select id="fechaDiario" onchange="cambiarDiaDiario(this.value)">${fechas.join('')}</select></div>
  <div class="columns" id="hojaDiario">${hojaDiario(hoy,registro)}</div></section></div>`
 }
-function borradorExperimento(q,guess='',result=''){
- draft={q,guess,result};save('borradorNota',draft);show(2)
-}
-function guardarBorradorNota(){
- const q=$('question').value,guess=$('guess').value,result=$('result').value;
- draft=q||guess||result?{q,guess,result,i:Number($('saveNote').dataset.indice)}:'';
- save('borradorNota',draft)
-}
-function noteFields(i,retomar=false){
- const n=retomar&&draft?(typeof draft==='string'?{q:draft}:draft):notes[i]||{};
- if(retomar&&Number.isInteger(n.i)&&notes[n.i])i=n.i;
- return `<h3>${i<0?'Nueva nota':'Editar nota'}</h3>${field('question','Pregunta o título',n.q,160,true)}${field('guess','¿Qué crees que ocurrirá?',n.guess)}${field('result','¿Qué pasó? ¿Qué cambiarías?',n.result)}
- <div class="row"><button id="saveNote" data-indice="${i}" class="sun" onclick="saveNote(${i})">Guardar nota</button>${i>=0?`<button onclick="editNote(-1)">Nueva nota</button><button class="warn" onclick="confirmDelete('notas',${i})">Borrar</button>`:''}</div>`;
-}
-function editNote(i){$('pruebasDiario').open=true;$('editor').innerHTML=noteFields(i);$('question').focus()}
-function saveNote(i){
- const n={q:$('question').value.trim(),guess:$('guess').value.trim(),result:$('result').value.trim()};
- if(!n.q){$('question').focus();$('question').placeholder='Falta la pregunta';return}
- if(i>=0)notes[i]=n;else notes.unshift(n);
- draft='';
- const guardada=save('notas',notes),ok=save('borradorNota','')&&guardada;
- show(2);$('pruebasDiario').open=true;
- $('live').textContent=ok?'Nota guardada.':'La nota es temporal. Mantén el juego abierto.';
-}
 function album(){
  const a=parent.album();
  return heading('Tus capturas',a.length+' de 12 fotos. '+(a.length?'Toca una imagen para verla en grande.':'Aquí aparecen las fotos que tomes en los talleres.'))+
+ (parent.fotoTemporal()?'<p role="status">Hay cambios temporales en el álbum. Mantén abierto el juego y libera espacio para guardarlos.</p>':'')+
  (a.length?`<div class="files">${a.map((item,i)=>`<button class="frame" onclick="viewPhoto(${i})"><img src="${esc(item.img)}" alt="Diseño guardado"><span class="note">${esc(item.title)}</span></button>`).join('')}</div>`:
  `<div class="paper stack"><h3>Tu primera foto</h3><p>Entra en el Hangar, monta tu avión y pulsa Foto. Encontrarás aquí la imagen al volver.</p><div>${jump(5,'Abrir el Hangar')}</div></div>`);
 }
@@ -526,19 +615,15 @@ function viewPhoto(i){
 }
 function confirmDelete(type,i){
  $('dialog').close();
- modal(`<h3>¿Quieres borrar ${type==='album'?'esta foto':type==='notas'?'esta nota':'esta ficha'}?</h3><p>Si la borras, no podrás recuperarla.</p><button id="delete" class="warn" onclick="removeItem('${type}',${i})">Sí, borrar</button>`);
+ const aviso='Puede volver a aparecer si recuperas una copia anterior.';
+ modal(`<h3>¿Quieres borrar ${type==='album'?'esta foto':'esta ficha'}?</h3><p>${aviso} Para borrar también las copias de la partida, usa el panel familiar.</p><button id="delete" class="warn" onclick="removeItem('${type}',${i})">Sí, borrar</button>`);
 }
 function removeItem(type,i){
- const all=type==='album'?parent.album():type==='notas'?notes:patents;
+ const all=type==='album'?parent.album():patents;
  all.splice(i,1);
- if(type==='notas'&&draft.i>=i){
-  if(draft.i===i)draft='';else draft.i--;
-  save('borradorNota',draft)
- }
- if(type==='album'){
-  if(!parent.saveSession('album.v1',all))$('state').textContent='Cambios temporales';
- }else save(type,all);
+ const ok=type==='album'?parent.saveSession('album.v1',all):save(type,all);
  $('dialog').close();show(active);
+ if(!ok)$('live').textContent='El borrado es temporal. Mantén el juego abierto y revisa el espacio disponible.';
 }
 function guardarBorradorFicha(){
  ficha={name:$('name').value,problem:$('problem').value,how:$('how').value,novel:$('novel').value};
@@ -565,91 +650,117 @@ function certificate(i){
  modal(`<section class="cert stack"><div class="row spread"><span class="tag">Invento de Santiago</span><span class="seal">✓</span></div><h2 class="note">${esc(item.name)}</h2>${['problem','how','novel'].map((key,n)=>`<div><strong>${['Problema','Funcionamiento','Novedad'][n]}</strong><p class="note">${esc(item[key])}</p></div>`).join('')}<small>Certificado de juego · El taller de los inventos de Santiago</small></section><button class="warn" onclick="confirmDelete('patentes',${i})">Borrar certificado</button>`);
 }
 const labs=['Engranajes','Polea fija','Cinta transportadora'];
-let ajuste=0,pronostico=-1,registrado=false;
+const metas=[[3,2,6],[16,24,8],['derecha','izquierda']];
+let reto=0,ajuste=-1,registrado=false;
 function ensayo(){
+ const meta=metas[lab][reto];
  if(lab===0){
-  const dientes=[24,16,8][ajuste],vueltas=48/dientes;
-  return {cambio:'Cambia la rueda verde',opciones:['24 dientes','16 dientes','8 dientes'],
-   pregunta:'La rueda naranja dará 3 vueltas. ¿Cuántas dará la verde?',respuestas:['6 vueltas','3 vueltas','2 vueltas'],
-   acierto:2-ajuste,dientes,vueltas,
-   resultado:`La rueda verde dio ${vueltas} vueltas. En 3 vueltas, la rueda naranja mueve 48 dientes de la verde. Cada ${dientes} dientes, la verde completa una vuelta.`}
+  const dientes=[24,16,8][ajuste],vueltas=dientes?48/dientes:0;
+  return {meta,dientes,vueltas,acierto:vueltas===meta,
+   objetivo:`Haz que la rueda verde dé ${meta} vueltas.`,
+   accion:'La rueda naranja dará 3 vueltas. Toca una rueda verde para probarla.',
+   opciones:['24 dientes','16 dientes','8 dientes'],
+   pista:'Los dientes son las puntas de cada rueda. Con menos dientes, la rueda gira más rápido.',
+   mirando:'Sigue el punto blanco. Cada vez que vuelve arriba, cuenta una vuelta.',
+   resultado:`La verde dio ${vueltas} vueltas. `+(vueltas===meta?
+    `Pasaron 3 × 16 = 48 dientes. Cada ${dientes} dientes, la rueda verde dio una vuelta.`:
+    `Necesitas ${meta}. Elige una rueda con ${vueltas<meta?'menos dientes para que gire más':'más dientes para que gire menos'}.`)}
  }
  if(lab===1){
-  const cm=[8,16,24][ajuste];
-  return {cambio:'Elige cuánto jalar la cuerda',opciones:['8 cm','16 cm','24 cm'],
-   pregunta:`Si jalas la cuerda ${cm} cm hacia abajo, ¿cuánto subirá la caja?`,respuestas:['8 cm','16 cm','24 cm'],
-   acierto:ajuste,cm,resultado:`La caja subió ${cm} cm. La cuerda no se estira. Cuando un extremo baja, el otro sube la misma distancia. La polea cambia la dirección del movimiento.`}
+  const cm=[8,16,24][ajuste]||0;
+  return {meta,cm,acierto:cm===meta,
+   objetivo:'Sube la caja hasta la línea amarilla.',
+   accion:'Mira la altura de la línea. ¿Cuántos centímetros de cuerda vas a jalar?',
+   opciones:['8 cm','16 cm','24 cm'],
+   pista:'La rueda está fija. Cuando tiras de un extremo de la cuerda, el otro sube.',
+   mirando:'Compara cuánto baja la flecha con lo que sube la caja.',
+   resultado:`La caja subió ${cm} cm. `+(cm===meta?'La polea cambia la dirección. La caja sube lo mismo que baja el otro extremo.':
+    `${cm<meta?'Le faltaron':'Se pasó por'} ${Math.abs(cm-meta)} cm. Tira ${cm<meta?'más':'menos'} de la cuerda.`)}
  }
- const lado=ajuste?'izquierda':'derecha';
- return {cambio:'Elige hacia dónde va la caja',opciones:['A la derecha →','← A la izquierda'],
-  pregunta:`La caja irá hacia la ${lado}. ¿Hacia dónde irá la marca de abajo?`,respuestas:['← A la izquierda','A la derecha →','No se moverá'],
-  acierto:ajuste,resultado:`La marca fue hacia la ${ajuste?'derecha':'izquierda'}. La cinta forma un lazo. Arriba lleva la caja y abajo vuelve en sentido contrario.`}
+ const lado=ajuste===1?'derecha':'izquierda';
+ return {meta,lado,acierto:lado===meta,
+  objetivo:`Lleva la caja a la bandera de la ${meta}.`,
+  accion:'La marca roja va en la parte de abajo. Elige hacia dónde moverla.',
+  opciones:['Derecha','Izquierda'],
+  pista:'La cinta forma un lazo. Sigue las rayas amarillas alrededor de las ruedas.',
+  mirando:'Fíjate en la caja de arriba y en la marca roja de abajo.',
+  resultado:`La caja fue a la ${lado}. `+(lado===meta?'La cinta pasa por arriba y regresa por abajo. Por eso la marca va en sentido contrario.':'La marca y la caja se mueven en sentidos opuestos. Cambia la dirección de la marca.')}
 }
-function experimentar(i){
- lab=i;elegirAjuste(0)
+function experimentar(i,n=0){
+ lab=i;reto=n;ajuste=-1;tick=0;registrado=false;show(8)
 }
 function elegirAjuste(i){
- ajuste=i;pronostico=-1;tick=0;registrado=false;show(8)
-}
-function predecir(i){
- pronostico=i;tick=0;show(8);
- $('play').focus({preventScroll:true})
-}
-function anotarExperimento(){
- if(tick!==240)return;
- const e=ensayo();
- const pregunta=lab===0?`Con ${e.dientes} dientes en la rueda verde, ¿cuántas vueltas da si la naranja da 3?`:e.pregunta;
- borradorExperimento(pregunta,e.respuestas[pronostico],e.resultado)
+ ajuste=i;tick=0;registrado=false;show(8);
+ $('play').focus({preventScroll:true});play()
 }
 function respuesta(){
- if(pronostico<0)return 'Elige lo que crees que pasará. Puedes intentarlo todas las veces que quieras.';
- if(tick<240)return tick?'Observa el movimiento hasta el final para comparar tu respuesta.':'Pulsa «Probar» o avanza paso a paso para comprobar tu idea.';
  const e=ensayo();
- return `<strong>${pronostico===e.acierto?'¡Acertaste!':'¡Descubriste algo nuevo!'}</strong> ${e.resultado}
- <div class="row"><button class="teal" id="anotarExperimento" onclick="anotarExperimento()">${icon(2)}Llevar al Diario</button>
- <button onclick="experimentar(${(lab+1)%labs.length})">${labs[(lab+1)%labs.length]} →</button></div>`
+ if(ajuste<0)return e.pista;
+ if(tick<240)return e.mirando;
+ const ultima=reto+1===metas[lab].length;
+ const accion=ultima?`experimentar(${(lab+1)%labs.length})`:`experimentar(${lab},${reto+1})`;
+ const siguiente=ultima?(lab===2?'Volver al primer reto':labs[lab+1]):'Siguiente reto';
+ return e.acierto?
+  `<strong>¡Lo lograste!</strong> ${e.resultado}<button class="teal" id="siguienteReto" onclick="${accion}">${siguiente}</button>`:
+  `<strong>Prueba otra vez.</strong> ${e.resultado}`
+}
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const label=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#174657" font-size="23" font-weight="bold">${s}</text>`;
+function wheel(x,y,r,turn,n,color,fase=0){
+ const teeth=Array.from({length:n},(_,i)=>`<rect x="${r-9}" y="-5" width="15" height="10" rx="2" fill="${color}" transform="rotate(${i*360/n})"/>`).join('');
+ return `<g transform="translate(${x} ${y}) rotate(${turn})"><g transform="rotate(${fase})">${teeth}</g>${circle(0,0,r-5,color)}${circle(0,0,r*.69,'#e4f2ed')}<path d="M-${r*.74} 0H${r*.74}M0 -${r*.74}V${r*.74}" stroke="${color}" stroke-width="13"/>${circle(0,0,r*.27,'#154858')}${circle(0,0,6,'#fcf1bf')}${circle(0,-r*.76,5,'#fff')}</g>`
+}
+function dibujoOpcion(i){
+ const dientes=[24,16,8][i];
+ const dibujo=lab===0?wheel(100,100,dientes*60/16,0,dientes,'#0d8279'):
+ lab===1?`<path d="M100 15V${60+50*i}m-27 -22 27 27 27 -27" stroke="#b74527" stroke-width="16" stroke-linecap="round" fill="none"/>`:
+ `<g transform="translate(100 100) scale(${i?-1:1} 1)"><path d="M-60 0H80M36 -44L80 0 36 44" stroke="#123d53" stroke-width="18" fill="none"/>${circle(-50,0,34,'#c1352b')}</g>`;
+ return `<svg viewBox="0 0 200 200" aria-hidden="true">${dibujo}</svg>`
 }
 function diagram(){
  const t=tick/240,e=ensayo();
- const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
- const label=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#174657" font-size="23" font-weight="bold">${s}</text>`;
- function wheel(x,y,r,turn,n,color){
-  const teeth=Array.from({length:n},(_,i)=>`<rect x="${r-9}" y="-5" width="15" height="10" rx="2" fill="${color}" transform="rotate(${i*360/n})"/>`).join('');
-  return `<g transform="translate(${x} ${y}) rotate(${turn})">${teeth}${circle(0,0,r-5,color)}${circle(0,0,r*.69,'#e4f2ed')}<path d="M-${r*.74} 0H${r*.74}M0 -${r*.74}V${r*.74}" stroke="${color}" stroke-width="13"/>${circle(0,0,r*.27,'#154858')}${circle(0,0,6,'#fcf1bf')}${circle(0,-r*.75,5,'#fff')}</g>`;
- }
  if(lab===0){
-  const r=60*e.dientes/16;
-  return wheel(283,128,60,1080*t,16,'#cb572b')+wheel(343+r,128,r,180/e.dientes-e.vueltas*360*t,e.dientes,'#0d8279')+
-   label(118,110,'16 dientes')+label(118,149,'Vueltas · '+Math.floor(3*t))+label(632,110,e.dientes+' dientes')+label(632,149,'Vueltas · '+Math.floor(e.vueltas*t))
+  const r=e.dientes?60*e.dientes/16:60;
+  const verde=e.dientes?wheel(343+r,128,r,-e.vueltas*360*t,e.dientes,'#0d8279',180/e.dientes):
+   `<circle cx="403" cy="128" r="58" fill="#c0e7d8" stroke="#0d8279" stroke-width="4" stroke-dasharray="8 5"/>${label(403,136,'?')}`;
+  return wheel(283,128,60,1080*t,16,'#cb572b')+verde+
+   label(118,110,'16 dientes')+label(118,149,'Vueltas · '+Math.floor(3*t))+
+   label(632,110,e.dientes?e.dientes+' dientes':'Elige la verde')+label(632,149,'Vueltas · '+Math.floor(e.vueltas*t))+
+   `<path d="M${343+r} ${118-r}l-10 -15h20z" fill="#134357"/>`
  }
  if(lab===1){
-  const distancia=4*e.cm*t,y=177-distancia,r=90+distancia;
+  const distancia=2.75*e.cm*t,y=180-distancia,r=95+distancia,linea=236-2.75*e.meta;
   return `<path d="M312 ${y}V62A48 48 0 0 1 408 62V${r}" stroke="#234856" stroke-width="6" fill="none"/>${wheel(360,62,50,distancia*180/(48*Math.PI),0,'#137e79')}
-  <rect x="264" y="${y}" width="96" height="60" fill="#d87231" rx="8"/><path d="M280 ${y+10}l64 40m0 -40l-64 40" stroke="#ffcf6f" stroke-width="8"/>
-  <path d="M408 ${r}v34m-13 -12 13 13 13 -13" stroke="#c74c24" stroke-width="8" fill="none"/>
-  ${label(147,119,'Caja ↑')+label(147,154,Math.round(t*e.cm)+' cm')+label(566,119,'Cuerda ↓')+label(566,154,Math.round(t*e.cm)+' cm')}`;
+  <path d="M198 236H360" stroke="#8ba9a5" stroke-width="3" stroke-dasharray="7 5"/>
+  <rect x="270" y="${y}" width="84" height="56" fill="#d87231" rx="8"/><path d="M282 ${y+10}l60 36m0 -36l-60 36" stroke="#ffcf6f" stroke-width="8"/>
+  <rect x="164" y="${linea-3}" width="210" height="6" fill="#ffd344" stroke="#986100" stroke-width="1.5" rx="3"/>
+  <path d="M408 ${r}v36m-13 -12 13 13 13 -13" stroke="#c74c24" stroke-width="8" fill="none"/>
+  ${label(103,linea+7,e.meta+' cm')+label(146,66,'Caja ↑')+label(146,100,Math.round(t*e.cm)+' cm')+label(569,66,'Cuerda ↓')+label(569,100,Math.round(t*e.cm)+' cm')}`
  }
- const viaje=(ajuste?1-t:t)*448;
- return `<path d="M145 118H615A38 38 0 0 1 615 194H145A38 38 0 0 1 145 118Z" stroke="#163a4d" stroke-width="16" fill="none"/>
+ const viaje=(ajuste===1?1:-1)*205*t,bandera=e.meta==='derecha'?657:68;
+ return `<path d="M${bandera} 108V20" stroke="#174657" stroke-width="5"/><path d="M${bandera} 21l53 17-53 16z" fill="#fbbd34" stroke="#985020" stroke-width="3"/>
+ <path d="M145 118H615A38 38 0 0 1 615 194H145A38 38 0 0 1 145 118Z" stroke="#163a4d" stroke-width="16" fill="none"/>
  <path d="M145 118H615A38 38 0 0 1 615 194H145A38 38 0 0 1 145 118Z" stroke="#f5d071" stroke-dasharray="20 29" stroke-dashoffset="${-viaje}" stroke-width="5" fill="none"/>
  ${[145,615].map(q=>wheel(q,156,36,viaje*180/(38*Math.PI),0,'#0a7f77')).join('')}
- <g transform="translate(${156+viaje} 76)"><rect x="-42" y="-33" width="84" height="67" fill="#ce5d31" rx="5"/><rect x="-8" y="-33" width="16" height="67" fill="#ffc659"/></g>
- ${circle(604-viaje,194,17,'#163a4d')+circle(604-viaje,194,12,'#ff7254')+label(604-viaje,239,'Marca')}`;
+ <g transform="translate(${380+viaje} 76)"><rect x="-42" y="-33" width="84" height="67" fill="#ce5d31" rx="5"/><rect x="-8" y="-33" width="16" height="67" fill="#ffc659"/></g>
+ ${circle(380-viaje,194,17,'#163a4d')+circle(380-viaje,194,12,'#ff5544')+label(380-viaje,239,'Marca')}`
 }
 function move(n){
- if(pronostico<0)return;
+ if(ajuste<0)return;
  const previo=tick;
  tick=Math.min(n,240);$('timeline').value=tick;$('lab').innerHTML=diagram();
- $('step').disabled=tick===240;
  if(tick===240){
   stop();
   if(!registrado){registrado=true;parent.anotarExperimento?.(labs[lab],ensayo().opciones[ajuste])}
  }
- if(!previo||previo===240||tick===0||tick===240)$('resultado').innerHTML=respuesta()
+ if(previo===240||tick===240){
+  $('resultado').innerHTML=respuesta();
+  $('resultado').className=tick<240?'':ensayo().acierto?'acierto':'revisa'
+ }
 }
-function stop(){clearInterval(timer);timer=null;if($('play'))$('play').textContent=tick===240?'↻ Repetir':tick?'▶ Seguir':'▶ Probar'}
+function stop(){clearInterval(timer);timer=null;if($('play'))$('play').textContent=tick===240?'↻ Repetir':'▶ Seguir'}
 function play(){
- if(pronostico<0)return;
+ if(ajuste<0)return;
  if(timer){stop();return}
  if(tick===240)move(0);
  $('play').textContent='Ⅱ Pausar';timer=setInterval(()=>move(tick+3),40);
@@ -720,24 +831,23 @@ const pruebas=[
  [2,'Rutas de reparto','¿Puedo acortar la primera entrega?','Elige la ruta 1. Cuenta los pasos al entregar el paquete. Cambia una curva y vuelve a probar.']
 ];
 function experimentos(){
- const e=ensayo(),bloqueo=pronostico<0?' disabled':'';
+ const e=ensayo(),sinElegir=ajuste<0?' disabled':'';
  return `<div class="row spread"><h2>Prueba una máquina</h2>
- <div class="row" role="group" aria-label="Elige una máquina">${labs.map((nombre,i)=>`<button data-experimento="${i}" aria-pressed="${i===lab}" onclick="experimentar(${i})">${nombre}</button>`).join('')}</div></div>
+ <div class="row selectorMaquina" role="group" aria-label="Elige una máquina">${labs.map((nombre,i)=>`<button data-experimento="${i}" aria-pressed="${i===lab}" onclick="experimentar(${i})">${nombre}</button>`).join('')}</div></div>
  <section class="paper bancoPrueba">
  <div class="stack">
- <div class="stack"><span class="tag">1 · ${e.cambio}</span>
- <div class="row">${e.opciones.map((s,i)=>`<button data-ajuste="${i}" aria-pressed="${i===ajuste}" onclick="elegirAjuste(${i})">${s}</button>`).join('')}</div></div>
- <div class="stack"><span class="tag">2 · ¿Qué crees que pasará?</span><h3>${e.pregunta}</h3>
- <div class="row">${e.respuestas.map((s,i)=>`<button data-pronostico="${i}" aria-pressed="${i===pronostico}" onclick="predecir(${i})">${s}</button>`).join('')}</div></div>
- <div class="stack"><span class="tag">3 · Comprueba tu idea</span>
- <div class="row"><button class="sun" id="play" onclick="play()"${bloqueo}>${tick===240?'↻ Repetir':tick?'▶ Seguir':'▶ Probar'}</button>
- <button id="step" onclick="move(tick+20);stop()"${bloqueo}${tick===240?' disabled':''}>Paso a paso</button>
- <button id="reiniciarExperimento" onclick="elegirAjuste(ajuste)">↻ Reiniciar</button></div></div>
+ <div class="row escogerReto" role="group" aria-label="Elige un reto"><span class="tag">Reto</span>
+ ${metas[lab].map((_,i)=>`<button aria-label="Reto ${i+1}" aria-pressed="${i===reto}" onclick="experimentar(${lab},${i})">${i+1}</button>`).join('')}</div>
+ <h3>${e.objetivo}</h3>
+ <p>${e.accion}</p>
+ <div class="row opcionesPrueba">${e.opciones.map((s,i)=>`<button data-ajuste="${i}" aria-pressed="${i===ajuste}" onclick="elegirAjuste(${i})">${dibujoOpcion(i)}${s}</button>`).join('')}</div>
+ <div class="row mandosPrueba"><button id="play" onclick="play()"${sinElegir}>${tick===240?'↻ Repetir':'▶ Seguir'}</button>
+ <button id="reiniciarExperimento" onclick="experimentar(${lab},${reto})"${sinElegir}>↻ Reiniciar</button></div>
  </div>
  <div class="monitorPrueba">
- <svg id="lab" class="lab" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" role="img" aria-label="${labs[lab]}">${diagram()}</svg>
- <input aria-label="Avance de la prueba" type="range" min="0" max="240" id="timeline" value="${tick}" oninput="move(+this.value);stop()"${bloqueo}>
- <div id="resultado" role="status">${respuesta()}</div>
+ <svg id="lab" class="lab" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" role="img" aria-label="${labs[lab]}. ${e.objetivo}${lab===1?' La línea está a '+e.meta+' cm.':''}">${diagram()}</svg>
+ <input aria-label="Avance de la prueba" type="range" min="0" max="240" id="timeline" value="${tick}" oninput="move(+this.value);stop()"${sinElegir}>
+ <div id="resultado" role="status" class="${tick<240?'':e.acierto?'acierto':'revisa'}">${respuesta()}</div>
  </div></section>
  <details class="retosSala" id="probarJuegos"><summary>Probar en los juegos · Hangar, Circuito de ratones y Rutas de reparto</summary>
  <div class="grid">${pruebas.map(([j,nombre,q,pasos])=>`<article class="paper stack pruebaSala"><span class="tag">${nombre}</span><h3>${q}</h3><p>${pasos}</p>
@@ -962,7 +1072,7 @@ $('mostrarRespaldo').onclick=()=>{
  const fecha=copiaPartida.fecha?new Date(copiaPartida.fecha):null;
  const cuando=fecha&&Number.isFinite(fecha.getTime())?' del '+fecha.toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}):' anterior';
  estadoActualizacion('confirmarRespaldo','¿Recuperar tu partida'+cuando+'?',
-  'Tu progreso volverá al momento de la copia. Los avances más recientes dejarán de aparecer en la partida. El juego se reiniciará.')
+  'El progreso, los diseños, las fotos y las fichas volverán al momento de la copia. Pueden reaparecer fotos y fichas borradas. Se conservan el diario, la actividad y el borrador de tu ficha. El juego se reiniciará.')
 };
 $('cancelarRespaldo').onclick=()=>{
  if(faseActualizacion!=='confirmarRespaldo'||!volverDeCopia)return;
@@ -1038,7 +1148,7 @@ $('descargaManual').onclick=async()=>{
 };
 $('instalarActualizacion').onclick=()=>{
  if(faseActualizacion!=='oferta'||!actualizador.instalado||!paquete.compatible)return;
- estadoActualizacion('confirmar','¿Instalar la versión '+paquete.version+' ahora?','El juego se reiniciará. Si tienes una nota o una ficha sin guardar, cancela y guárdala primero.')
+ estadoActualizacion('confirmar','¿Instalar la versión '+paquete.version+' ahora?','El juego se reiniciará. Si tienes cambios sin guardar, cancela y guárdalos primero.')
 };
 $('cancelarInstalacion').onclick=()=>{if(faseActualizacion==='confirmar')mostrarOferta()};
 $('confirmarInstalacion').onclick=async()=>{

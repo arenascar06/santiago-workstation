@@ -14,7 +14,10 @@ function escenario(i){
  }
  return ruta
 }
-const m=new WebAssembly.Instance(new WebAssembly.Module(leer('movimiento.wasm'))).exports;
+const rust=new WebAssembly.Instance(new WebAssembly.Module(leer('movimiento.wasm'))).exports;
+const fuente=leer('plataformas.js').toString().split('const zona2=')[0];
+const local=require('node:vm').runInNewContext(fuente+'\nmotorSaltos',{WebAssembly:undefined});
+for(const m of [rust,local]){
 for(let caso=0;caso<12;caso++){
  const p=escenario(caso),dir=caso%2?-1:1;
  m.reiniciar(caso%2?1285:80,662);p.forEach(r=>m.plataforma(...r));
@@ -27,5 +30,12 @@ for(let caso=0;caso<12;caso++){
  m.paso(0,1);for(let i=0;i<300;i++)m.paso(dir,0);
  assert.equal(m.pos_y(),662)
 }
-console.log('Rust · 60 aterrizajes en 12 recorridos y regreso al piso sin caer fuera del plano')
+}
+// Comparar también cuadros entre aterrizajes, incluidos saltos encadenados y límites.
+for(const m of [rust,local]){m.reiniciar(80,662);escenario(0).forEach(r=>m.plataforma(...r))}
+for(let n=0;n<3200;n++){
+ for(const m of [rust,local])m.paso(n%1100<550?1:-1,n%91===0?1:0);
+ for(const campo of ['pos_x','pos_y','suelo'])assert.equal(local[campo](),rust[campo]())
+}
+console.log('Rust y alternativa local · 60 aterrizajes por motor y 3.200 cuadros idénticos')
 })()

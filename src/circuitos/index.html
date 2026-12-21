@@ -927,7 +927,8 @@ function mount(){
   play('paso',0);
   if(current().includes(-1)){toast('Completa el montaje antes de tomar la foto.');return;}
   const svg=picture(sample(level,current(),step));
-  toast(parent.photo?.(by('title').textContent+' · '+missions[level].tests[step],svg)?'Foto guardada en el álbum.':'No se pudo guardar la foto.');
+  const ok=parent.photo?.(by('title').textContent+' · '+missions[level].tests[step],svg);
+  toast(ok==='temporal'?'Foto temporal. Mantén abierto el juego.':ok?'Foto guardada en el álbum.':'No se pudo guardar la foto.');
  };
  by('sound').onclick=()=>{
   if(!enabled&&!efectosPermitidos()){toast('Activa Efectos en el laboratorio para escuchar los aparatos.');return}

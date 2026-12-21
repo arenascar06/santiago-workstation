@@ -773,7 +773,13 @@ function setDesign(a){if(!run&&valid(a,true)){anterior=null;model=a.slice();refr
 function buttons(id,items,selected,callback){
  const root=$(id);
  root.innerHTML=items.map((s,i)=>'<button aria-pressed="'+(i===selected)+'">'+s+'</button>').join('');
- Array.from(root.children).forEach((el,i)=>{el.onclick=()=>{if(!run)callback(i)}});
+ Array.from(root.children).forEach((el,i)=>{
+  el.onclick=e=>{
+   if(run)return;
+   callback(i);
+   if(e?.detail===0)root.children[i]?.focus()
+  }
+ });
 }
 const claveMisiones='misiones-hangar.v1';
 const grupos=['Clásicas','Escuela','Rutas','Expertos','Explorar','Encargos','Carga','Travesías','Desafíos','Maestros'];
@@ -1002,6 +1008,7 @@ function lock(active){
  $('skip').hidden=!active;$('run').textContent=active?'Pausar':'Probar vuelo';
 }
 /*@@PILOTO@@*/
+const reducirMovimiento=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 function moverAvion(rise,tilt,t,x){
  const scale=.93-.25*rise;
  // Deja espacio para la cabeza del piloto incluso al subir con la nariz inclinada.
@@ -1054,7 +1061,8 @@ function pilotear(now){
  // La simulación sigue el tiempo real y el paisaje solo se redibuja unas 30 veces por segundo.
  const dt=Math.min(.1,(now-r.last)/1000);
  if(dt>=.03){
-  r.last=now;r.segundos+=dt;
+  r.last=now;
+  if(!reducirMovimiento?.matches)r.segundos+=dt;
   const {v}=r;
   if(r.despegando){
    r.vel=Math.min(v.speed,r.vel+v.speed*dt/(1.2+Math.min(v.takeoff/1500,2)));
@@ -1161,7 +1169,7 @@ $('photo').onclick=()=>{
  if(run)return;
  if(!valid(model)){setStatus('Completa tu avión antes de hacer una foto.','error');return}
  const ok=parent.photo?.('Hangar · '+catalog[0][model[0]]+' '+catalog[9][model[9]].toLowerCase(),photoSVG(model));
- setStatus(ok?'¡Foto guardada en el álbum!':'El álbum no pudo guardar la foto.',ok?'win':'error');
+ setStatus(ok==='temporal'?'Foto temporal. Mantén abierto el juego.':ok?'¡Foto guardada en el álbum!':'El álbum no pudo guardar la foto.',ok===true?'win':'error');
 };
 function fleet(){
  $('route').textContent='Rumbo a '+zones[destination()].name+'. Las cifras usan el mismo destino para todos los modelos.';

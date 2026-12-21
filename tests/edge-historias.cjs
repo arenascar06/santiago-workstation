@@ -62,7 +62,7 @@ async function pruebaHistorias(browser,dir){
    }else if(i)await click('#dialogoLibro button:has-text("Siguiente")');
    const frase=await f.locator('#dialogoLibro p').innerText();
    await p.waitForFunction(([actor,texto])=>identidadVoz===actor&&!grabacion.paused&&
-    grabacion.currentTime>0&&grabacion.src.endsWith(vocesGuion.get(actor+'|'+texto)),[nombre,frase]);
+    grabacion.currentTime>0&&grabacion.src.endsWith(vocesGuion.get(actor+'|'+texto)?.[1]),[nombre,frase]);
   }
   await click('[data-eleccion="TR01-A"]');
   await p.waitForFunction(()=>identidadVoz==='Carlos'&&grabacion.currentTime>0&&grabacion.src.endsWith(pistasHoward['carlos-voz-tr01-a'][1]));

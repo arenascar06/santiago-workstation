@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PW_PATH||'playwright');
 const {generateKeyPairSync}=require('node:crypto');
 const {publica,empaquetar}=require('../scripts/publicar-portatil.cjs');
-const {version}=require('../package.json'),anterior='1.7.0';
+const {version}=require('../package.json'),anterior='1.8.0';
 const dist=path.resolve(__dirname,'../dist'),capturas=path.join(dist,'evidencia-portatil');
 const tmp=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'taller-portatil-')));
 const archivo=path.join(tmp,'Santiago.html'),url=pathToFileURL(archivo).href;
@@ -61,7 +61,7 @@ async function simular(route){
  const body=modo==='truncar'?partes[i].subarray(0,128):partes[i];
  return route.fulfill({headers,body,contentType:'application/vnd.github.raw+json'})
 }
-const comprobar=p=>p.evaluate(()=>Object.fromEntries(['misiones-garaje.v1','sala.notas.v1','misiones.v1','manual','expedicion.v1'].map(k=>[k,localStorage.getItem('tallerInventosRemake.'+k)])));
+const comprobar=p=>p.evaluate(()=>Object.fromEntries(['misiones-garaje.v1','sala.diario.v1','misiones.v1','manual','expedicion.v1'].map(k=>[k,localStorage.getItem('tallerInventosRemake.'+k)])));
 const foto=(p,n)=>p.screenshot({path:path.join(capturas,n+'.png'),timeout:20000});
 async function arrancar(p,v){
  await p.waitForFunction(v=>window.actualizaciones?.version===v,v,{timeout:120000});
@@ -102,7 +102,7 @@ async function prueba(){
    openGame(7);award(7,0);home();
    saveSession('misiones-garaje.v1',[6,8]);
    saveSession('expedicion.v1',{ensayo:true});
-   saveSession('sala.notas.v1',[{q:'¿De dónde viene el viento?',guess:'',result:''}]);
+   saveSession('sala.diario.v1',[{fecha:'2025-03-10',texto:'Hoy aprendí a volar con viento.'}]);
    guardarPartida();cerrarPanel()
   });
   guardado=await comprobar(p);
