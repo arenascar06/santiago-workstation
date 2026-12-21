@@ -9,12 +9,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Instalar-Taller-Santiago.exe"><img src="docs/artwork/install.svg" width="229" alt="Download the Windows installer"></a>
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download the portable HTML game"></a>
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Instalar-Taller-Santiago.exe"><img src="docs/artwork/install.svg" width="229" alt="Download the Windows installer"></a>
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download the portable HTML game"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v1.9.0">Stable v1.9.0</a> &nbsp; · &nbsp;
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.0.0">Stable v2.0.0</a> &nbsp; · &nbsp;
   <a href="#compatibility-and-installation">Compatibility</a> &nbsp; · &nbsp;
   <a href="#your-first-five-minutes">How to play</a>
 </p>
@@ -78,8 +78,8 @@ Tested on **Windows PCs with Microsoft Edge**, using a keyboard and mouse. We ch
 
 | Choose | Best for | Getting started |
 | :--- | :--- | :--- |
-| [Windows installer](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Instalar-Taller-Santiago.exe) · 82 MB | A regular player on a home or school PC | Open the installer in the player’s Windows account, choose **Instalar**, then open the desktop shortcut. The launcher uses Edge and .NET Framework. |
-| [Portable HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html) · 113 MB | Trying the game without installing it | Save the file in a permanent folder and open it in Edge. Keep its name, location and browser profile when updating. |
+| [Windows installer](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Instalar-Taller-Santiago.exe) · 82 MB | A regular player on a home or school PC | Open the installer in the player’s Windows account, choose **Instalar**, then open the desktop shortcut. The launcher uses Edge and .NET Framework. |
+| [Portable HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html) · 113 MB | Trying the game without installing it | Save the file in a permanent folder and open it in Edge. Keep its name, location and browser profile when updating. |
 
 **Play offline.** Both downloads include the stories, music, videos and voices. Menus, instructions and narration are in Latin American Spanish. After downloading, you only need a connection to check for updates or fetch additional content. You can play without developer tools or a game account.
 
@@ -93,11 +93,11 @@ For updates, open **Sala de control → Actualizar juego**. See the [portable up
 </details>
 
 <details>
-<summary><strong>Developer guide · v2.0.0 in review</strong></summary>
+<summary><strong>Developer guide · v2.0.0</strong></summary>
 
 ## Summary / Context
 
-This branch moves the workshop’s internal code to English. Players keep the Spanish game, the same voices and their existing progress. The downloads above point to the current stable release.
+Version 2.0.0 moves the workshop’s internal code to English. Players keep the Spanish game, the same voices and their existing progress. The downloads above point to the current stable release.
 
 ## Changes
 
@@ -115,7 +115,7 @@ Use **Node.js 24 or later** from the repository root. The game includes its medi
 - [ ] Run `npm run build`. Open `dist/El taller de los inventos de Santiago.html` in Edge offline and play the introduction.
 - [ ] Run `npm test` to check game rules, saves and recovery. On Windows, run `npm run installer` to build `dist/Instalar-Taller-Santiago.exe`.
 - [ ] For browser tests, install Playwright separately and set `PW_PATH` to its module directory. Run `npm run test:edge`, `npm run test:missions`, `npm run test:installer`, `npm run test:portable` and `npm run test:extras`. Mission reports go to `dist/evidencia/`.
-- [ ] Download the official v1.9.0 HTML linked above into `dist/`. Run the command below. It uses a disposable Edge profile and checks the diary, activity log, photo, story choice, mission progress and manual backup across **1.9.0 → 2.0.0 → 1.9.0**.
+- [ ] Download the [official v1.9.0 HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html) into `dist/`. Run the command below. It uses a disposable Edge profile and checks the diary, activity log, photo, story choice, mission progress and manual backup across **1.9.0 → 2.0.0 → 1.9.0**.
 
 ```sh
 node tests/save-compatibility.cjs "dist/Taller-Santiago-v1.9.0.html" "dist/El taller de los inventos de Santiago.html"
