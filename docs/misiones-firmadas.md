@@ -9,20 +9,20 @@ Utiliza Node.js 24 o posterior. Ejecuta los comandos desde la raíz del reposito
 ### 1. Configura la firma una vez
 
 ```sh
-node scripts/misiones.cjs iniciar
-node scripts/publicar-portatil.cjs iniciar
+node scripts/missions.cjs init
+node scripts/publish-portable.cjs init
 ```
 
-El comando crea una clave privada P-256 en `~/.taller-santiago/publicador.pem` y escribe **solo la clave pública** en `src/laboratorio/clave-misiones.json`. En Windows la carpeta privada cuelga de tu perfil de usuario. El archivo PEM no tiene contraseña. Restringe su acceso a tu usuario, evita carpetas compartidas y guarda una copia cifrada fuera del proyecto. Nunca lo publiques ni lo copies al equipo de Santiago. El comando reutiliza la clave existente y se detiene si no coincide.
+El comando crea una clave privada P-256 en `~/.taller-santiago/publicador.pem` y escribe **solo la clave pública** en `src/laboratory/mission-key.json`. En Windows la carpeta privada cuelga de tu perfil de usuario. El archivo PEM no tiene contraseña. Restringe su acceso a tu usuario, evita carpetas compartidas y guarda una copia cifrada fuera del proyecto. Nunca lo publiques ni lo copies al equipo de Santiago. El comando reutiliza la clave existente y se detiene si no coincide.
 
 Guarda en Git el archivo público, compila y distribuye una primera versión del juego con esa clave. Mientras el archivo público contenga `null`, la compilación sirve para desarrollo, la importación y la búsqueda de misiones se bloquean y el proceso de preparación de la publicación se detiene. La prueba de Edge incorpora una clave efímera solo en otra copia temporal.
 
 ```sh
-git add src/laboratorio/clave-misiones.json src/laboratorio/clave-portatil.json
+git add src/laboratory/mission-key.json src/laboratory/portable-key.json
 git commit -m "Fijar la clave pública de misiones"
-node scripts/integrar.cjs
-node tests/ejecutar.cjs
-node tests/edge-misiones-extra.cjs
+node scripts/build.cjs
+node tests/run.cjs
+node tests/edge-extra-missions.cjs
 ```
 
 Para distribuir la versión completa sigue el proceso del proyecto en Windows con `npm run release:prepare`. Revisa el número de versión antes de publicar. Esta operación prepara los archivos locales. No crea una publicación en GitHub. Los paquetes del programa conservan la verificación de integridad SHA-256 de GitHub. La firma independiente descrita aquí se aplica a los datos de las misiones adicionales.
@@ -38,10 +38,10 @@ Edita [el catálogo](../misiones/catalogo.json). Incluye un ejemplo jugable, **E
 | `zona` | Del 1 al 6 en orden de pista, desde Puerto hasta Cantera |
 | `segundos` | Límite de tiempo entero de 1 a 3600 |
 | `centilitros` | Consumo máximo de 1 a 10000, por ejemplo 40 equivale a 0,40 L |
-| `cabina`, `ruedas`, `extra` | Índices del [catálogo del Garaje](../src/garaje/motor.js) desde cero. Cabina y accesorios de 0 a 3, ruedas de 0 a 2 en ambos ejes |
+| `cabina`, `ruedas`, `extra` | Índices del [catálogo del Garaje](../src/garage/engine.js) desde cero. Cabina y accesorios de 0 a 3, ruedas de 0 a 2 en ambos ejes |
 
 ```sh
-node scripts/misiones.cjs firmar
+node scripts/missions.cjs sign
 ```
 
 El publicador usa el motor del Garaje para comprobar que cada reto admite al menos un montaje en automático. Acepta hasta 100 misiones y 32 KiB de datos por catálogo. No admite instrucciones, HTML, direcciones de red ni datos de la partida. Genera dos archivos equivalentes en `dist`.
@@ -89,13 +89,13 @@ La actualización completa del lanzador conserva sus destinos y el enlace local 
 Las pruebas de navegador requieren Microsoft Edge y Playwright. Los perfiles de ensayo son nuevos y no usan partidas reales.
 
 ```sh
-node scripts/integrar.cjs
-node tests/publicador.cjs
-node tests/respaldo.cjs
-node tests/edge-misiones-extra.cjs
-node tests/migracion-edge.cjs "ruta/al/Taller-Santiago-v1.5.0.html"
-node tests/migracion-edge.cjs "ruta/al/Taller-Santiago-v1.6.0.html"
-node tests/migracion-edge.cjs "ruta/al/Taller-Santiago-v1.7.0.html"
+node scripts/build.cjs
+node tests/publisher.cjs
+node tests/backup.cjs
+node tests/edge-extra-missions.cjs
+node tests/migration-edge.cjs "ruta/al/Taller-Santiago-v1.5.0.html"
+node tests/migration-edge.cjs "ruta/al/Taller-Santiago-v1.6.0.html"
+node tests/migration-edge.cjs "ruta/al/Taller-Santiago-v1.7.0.html"
 ```
 
 La prueba de misiones genera claves efímeras en memoria y simula las respuestas del catálogo con Edge desconectado. La de migración acepta las huellas de los tres HTML oficiales y compara una partida de ensayo antes, después y tras cerrar y reabrir Edge. Para la aceptación final en la cuenta restringida, comprueba el acceso directo, la búsqueda en la Sala y la reapertura sin conexión. Comprueba también los bloqueos de otros repositorios, sitios, descargas y cambios de restricciones en el perfil real. No concedas permisos adicionales para conseguir que una prueba pase.

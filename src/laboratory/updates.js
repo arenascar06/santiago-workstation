@@ -1,0 +1,123 @@
+// Query GitHub only when the player presses the control room button.
+window.actualizaciones=(()=>{
+ const version=document.querySelector('meta[name="taller-version"]').content;
+ const repo='arenascar06/santiago-workstation';
+ const pageData='https://github.com/'+repo+'/releases/';
+ const session=location.protocol==='file:'&&location.hash.match(/^#taller=([1-9]\d{0,4})\.([a-f0-9]{64})$/);
+ const local=session&&Number(session[1])<=65535?'http://127.0.0.1:'+session[1]+'/'+session[2]+'/':'';
+ const portable=!local&&window.tallerPortatil;
+ const pattern=/^(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})$/;
+ const larger=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return (x[0]-y[0]||x[1]-y[1]||x[2]-y[2])>0};
+ let offer=null,occupied=false,search=0,startPoint;
+ async function askFor(url,options,elapsedTime){
+  const control=new AbortController(),clock=setTimeout(()=>control.abort(),elapsedTime);
+  try{
+   const r=await fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:control.signal,...options});
+   if(!r.ok)throw Error('HTTP '+r.status);
+   return await r.json()
+  }finally{clearTimeout(clock)}
+ }
+ async function findItem(){
+  if(occupied)throw Error('Hay una actualización en curso.');
+  const turn=++search;
+  offer=null;
+  let result=null;
+  try{
+   for(let i=1;i<=10;i++){
+    const batches=await askFor('https://api.github.com/repos/'+repo+'/releases?per_page=100&page='+i,{},15000);
+    if(!Array.isArray(batches))throw Error('Catálogo inválido');
+    for(const r of batches){
+     if(r?.draft!==false||r.prerelease!==false||typeof r.tag_name!=='string'||r.tag_name[0]!=='v')continue;
+     const v=r.tag_name.slice(1);
+     if(!pattern.test(v)||!larger(v,result?.version||version))continue;
+     const name='Taller-Santiago-v'+v+'.html';
+     const files=Array.isArray(r.assets)?r.assets.filter(a=>a?.name===name):[];
+     const a=files[0];
+     const compatible=files.length===1&&a.state==='uploaded'&&a.browser_download_url===pageData+'download/v'+v+'/'+name&&
+      Number.isSafeInteger(a.size)&&a.size>=1024&&a.size<=200*1024*1024&&/^sha256:[a-f0-9]{64}$/.test(a.digest);
+     const notes=String(r.body||'').split(/\r?\n/).map(s=>s.trim()).find(s=>s&&!s.startsWith('#')&&!s.startsWith('|'))||'';
+     result={version:v,disponible:true,compatible,bytes:compatible?a.size:0,sha256:compatible?a.digest.slice(7):'',notas:notes.replace(/[*_`]/g,'').slice(0,240)}
+    }
+    if(batches.length<100)break;
+    if(i===10)throw Error('Catálogo incompleto')
+   }
+  }catch(e){
+   if(/HTTP (403|429)$/.test(e.message))throw Error('GitHub no permite más consultas por ahora. Prueba más tarde.');
+   throw Error('No pudimos consultar GitHub. Revisa la conexión o pide a un adulto que revise los permisos. Puedes seguir jugando.')
+  }
+  if(turn!==search)throw Error('Ya hay una búsqueda más reciente.');
+  offer=result&&Object.freeze(result);
+  return offer||{disponible:false}
+ }
+ function verify(v){
+  if(!offer||v!==offer.version||!larger(v,version)||!pattern.test(v))throw Error('Busca novedades otra vez.')
+ }
+ function manual(v){
+  verify(v);
+  return 'Taller-Santiago-v'+v+'.html'
+ }
+ async function downloadPortable(v,progress){
+  verify(v);
+  if(!portable||occupied||window.backup?.ocupado||!offer.compatible)throw Error('No hay un paquete portátil disponible.');
+  occupied=true;
+  try{
+   if(!await ready())throw Error('Primero revisa tu partida. La actualización se detuvo.');
+   const offerCurrent=offer;
+   await portable.descargar(offerCurrent,progress,async()=>{
+    if(!saveJourney()||!retrySaved())throw Error('Primero guarda tu partida. No se reemplazó el juego.');
+    return window.backup.preparar(version,v)
+   });
+   location.reload()
+  }catch(e){occupied=false;throw e}
+ }
+ async function install(v){
+  verify(v);
+  if(occupied||window.backup?.ocupado||!local||!offer.compatible)throw Error('Pide ayuda a un adulto para usar el instalador.');
+  if(!saveJourney()||!retrySaved())throw Error('Primero guarda tu partida. No se reemplazó el juego.');
+  occupied=true;
+  let id;
+  try{
+   if(!await ready())throw Error('No se verificó la partida al abrir el juego. Cierra el taller y vuelve a abrirlo.');
+   id=await window.backup.preparar(version,v);
+   const r=await askFor(local+'instalar/'+v,{method:'POST'},360000);
+   if(!r.ok){
+    await window.backup.cerrar(id);
+    throw Error('No se pudo validar el paquete.')
+   }
+   location.reload()
+  }catch(e){
+   occupied=false;
+   if(!id)throw e;
+   throw Error('No pudimos completar la actualización. Abre el juego desde su acceso directo e intenta otra vez. Tu partida sigue guardada.')
+  }
+ }
+ async function confirmStart(){
+  if(portable){
+   try{
+    const id=await window.backup.comprobar(version);
+    const updated=await portable.confirmar(version,id);
+    await window.backup.cerrar(id);
+    if(updated&&cur<0)dialogue('<h2>¡Juego actualizado!</h2><p>Ya tienes la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>');
+    return true
+   }catch{
+    portable.fallar();
+    return false
+   }
+  }
+  if(!local)return false;
+  try{
+   if(!retrySaved()||!canSave)throw Error();
+   const id=await window.backup.comprobar(version);
+   const r=await askFor(local+'listo/'+version,{method:'POST'},6000);
+   if(!r.ok)return false;
+   await window.backup.cerrar(id);
+   if(r.ok&&r.actualizado&&cur<0)dialogue('<h2>¡Juego actualizado!</h2><p>Ya estás jugando la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>')
+   return true
+  }catch{
+   if(cur<0)dialogue('<h2>Revisa tu partida</h2><p>No pudimos confirmar el inicio. Si acabas de actualizar, cierra el taller y vuelve a abrirlo. Puedes revisar tu copia en la Sala de control.</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>');
+   return false
+  }
+ }
+ function ready(){return startPoint??=confirmStart()}
+ return Object.freeze({version,instalado:!!local,portatil:!!portable,buscar:findItem,manual,instalar:install,descargarPortatil:downloadPortable,listo:ready,get ocupado(){return occupied||!!window.backup?.ocupado}})
+})();

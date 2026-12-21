@@ -38,7 +38,7 @@ La cuenta infantil puede seguir actualizando sin PIN. El lanzador nuevo comprueb
 
 ## Firma de los ejecutables
 
-Para identificar al editor ante Windows, usa un certificado de firma de código vigente y de confianza con clave privada en `Cert:\CurrentUser\My`. Antes de compilar, configura `TALLER_CERTIFICADO` con su huella de 40 dígitos hexadecimales y, opcionalmente, `TALLER_SELLO_TIEMPO` con la URL del servicio de sellado. [El proceso](../instalador/firmar.ps1) usa Windows PowerShell, firma primero el lanzador y después el instalador, y comprueba la firma, la identidad y el sello solicitado. Si falla, detén la distribución. Sin estas variables se generan ejecutables sin Authenticode. Windows puede mostrar un aviso de editor desconocido. La firma del índice del HTML es independiente.
+Para identificar al editor ante Windows, usa un certificado de firma de código vigente y de confianza con clave privada en `Cert:\CurrentUser\My`. Antes de compilar, configura `TALLER_CERTIFICADO` con su huella de 40 dígitos hexadecimales y, opcionalmente, `TALLER_SELLO_TIEMPO` con la URL del servicio de sellado. [El proceso](../installer/sign.ps1) usa Windows PowerShell, firma primero el lanzador y después el instalador, y comprueba la firma, la identidad y el sello solicitado. Si falla, detén la distribución. Sin estas variables se generan ejecutables sin Authenticode. Windows puede mostrar un aviso de editor desconocido. La firma del índice del HTML es independiente.
 
 ## Preparar la próxima versión
 
@@ -47,14 +47,14 @@ En Windows usa Node.js 24 o posterior, .NET Framework 4.8, Edge y Playwright dis
 ```sh
 npm test
 npm run test:edge
-npm run test:misiones
+npm run test:missions
 npm run test:installer
-npm run test:portatil
+npm run test:portable
 npm run test:extras
 npm run release:prepare
 ```
 
-Configura antes las [claves de publicación](actualizacion-portatil.md#desde-la-computadora-de-desarrollo). El último comando prepara `dist/Taller-Santiago-vX.Y.Z.html`, `dist/Instalar-Taller-Santiago.exe` y el canal firmado en `dist/canal-portatil`. Los archivos quedan en el equipo de desarrollo. Para distribuir la versión, publica primero el canal con `npm run portatil:publicar` y después adjunta el HTML exacto y el instalador a una [GitHub Release pública](https://docs.github.com/en/rest/releases/releases) con etiqueta `vX.Y.Z`. El juego busca la mayor versión estable superior a la local. Ignora etiquetas sueltas, borradores y versiones preliminares.
+Configura antes las [claves de publicación](actualizacion-portatil.md#desde-la-computadora-de-desarrollo). El último comando prepara `dist/Taller-Santiago-vX.Y.Z.html`, `dist/Instalar-Taller-Santiago.exe` y el canal firmado en `dist/canal-portatil`. Los archivos quedan en el equipo de desarrollo. Para distribuir la versión, publica primero el canal con `npm run portable:publish` y después adjunta el HTML exacto y el instalador a una [GitHub Release pública](https://docs.github.com/en/rest/releases/releases) con etiqueta `vX.Y.Z`. El juego busca la mayor versión estable superior a la local. Ignora etiquetas sueltas, borradores y versiones preliminares.
 
 Comprueba los [datos del archivo](https://docs.github.com/en/rest/releases/assets). La instalación desde el juego exige un único HTML con el nombre exacto, versión interna coincidente, estado `uploaded`, tamaño entre 1 KiB y 200 MiB y `digest` SHA-256 válido.
 

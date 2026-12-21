@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="318" viewBox="0 0 1200 318" role="img" aria-labelledby="title desc">
+  <title id="title">Santiago’s Invention Workshop</title>
+  <desc id="desc">Santiago wears his brass goggles beside a glowing light bulb. A little airplane climbs through the stars on his blueprint.</desc>
+  <defs>
+    <linearGradient id="night" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#147079"/><stop offset=".47" stop-color="#123851"/><stop offset="1" stop-color="#101f3e"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffeb94"/><stop offset=".6" stop-color="#ffca5d"/><stop offset="1" stop-color="#ffae44"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#fff5a7" stop-opacity=".8"/><stop offset=".38" stop-color="#ffb138" stop-opacity=".34"/><stop offset="1" stop-color="#ffac21" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 32V0H32" fill="none" stroke="#8aefe5" stroke-opacity=".15"/>
+      <circle r="1.5" fill="#93ebf2" opacity=".35"/>
+    </pattern>
+    <clipPath id="panel"><rect width="1200" height="318" rx="26"/></clipPath>
+    <path id="spark" d="M0-13Q1-2 10 0Q1 2 0 13Q-1 2-10 0Q-1-2 0-13" fill="#ffdd79"/>
+    <g id="rivet" fill="#0a2434">
+      <circle r="8"/><circle cy="-1" r="6" fill="#80c4bf"/><path d="M-3 2L3-4" stroke="#275264" stroke-width="2"/>
+    </g>
+    <g id="lens">
+      <ellipse rx="14" ry="13" fill="url(#gold)"/>
+      <ellipse rx="9" ry="8" fill="#146278"/>
+      <path d="M-5 1L1-5" stroke="#abf8ff"/>
+    </g>
+  </defs>
+  <g clip-path="url(#panel)">
+    <path fill="url(#night)" d="M0 0H1200V318H0Z"/>
+    <path fill="url(#grid)" d="M0 0H1200V318H0Z"/>
+    <g stroke="#76decf" fill="none" opacity=".36">
+      <circle cx="137" cy="270" r="191"/><circle cx="137" cy="270" r="182" stroke-dasharray="2 7" stroke-width="5"/>
+      <circle cx="1125" cy="129" r="141"/><circle cx="1125" cy="129" r="131" stroke-dasharray="2 7" stroke-width="4"/>
+      <path d="M1125 0V276M968 129H1200"/>
+    </g>
+    <rect x="10" y="10" width="1180" height="298" rx="18" stroke="#8eddd4" stroke-opacity=".52" stroke-width="2" fill="none"/>
+    <use xlink:href="#rivet" x="28" y="28"/><use xlink:href="#rivet" x="1172" y="28"/>
+    <use xlink:href="#rivet" x="28" y="290"/><use xlink:href="#rivet" x="1172" y="290"/>
+    <use xlink:href="#spark" x="62" y="50"/><use xlink:href="#spark" x="309" y="155"/>
+    <use xlink:href="#spark" x="360" y="66"/><use xlink:href="#spark" x="884" y="66"/>
+    <use xlink:href="#spark" x="982" y="170"/><use xlink:href="#spark" x="1145" y="184"/>
+    <g fill="#9ae1d6">
+      <circle cx="332" cy="89" r="3"/><circle cx="185" cy="51" r="4"/><circle cx="364" cy="129" r="2"/>
+      <circle cx="934" cy="101" r="4"/><circle cx="1050" cy="45" r="3"/><circle cx="819" cy="44" r="2"/>
+      <circle cx="929" cy="282" r="3"/><circle cx="1063" cy="266" r="2"/><circle cx="360" cy="254" r="3"/>
+    </g>
+    <!-- The same silhouette, colors and goggles as drawSantiago in the game. -->
+    <g transform="translate(127 64) scale(2.18)" stroke="#352633" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+      <path d="M-24 96Q-13 81 15 89L27 136L-27 136Z" fill="#1b546c"/>
+      <path d="M-23 99Q-34 87-40 102V127Q-39 139-21 133Z" fill="#b9703c"/>
+      <path d="M-12 95L4 110L16 94L13 134L-8 134Z" fill="#f3a934"/>
+      <path d="M-1 106L16 85Q1 80-17 88Z" fill="#ef7240"/>
+      <path d="M-28 120L-31 99Q-24 84-15 95L-12 120M14 94Q24 85 30 99L34 119H16Z" fill="#267c94"/>
+      <path d="M-31 47Q-33 21 5 24Q43 23 40 63Q39 89 11 91Q-22 91-28 74Z" fill="#ffbb77"/>
+      <ellipse cx="-28" cy="65" rx="9" ry="11" fill="#de8952"/>
+      <path d="M-31 63Q-45 45-33 30L-42 29Q-35 13-19 14L-21 6Q5 9 18 17L32 13Q50 18 44 35L49 40Q45 50 31 47L24 35Q16 46-8 46L-21 66Z" fill="#4c2b25"/>
+      <path d="M-29 28Q-14 15 3 23M22 25Q36 20 37 30" fill="none" stroke="#91502e" stroke-width="4"/>
+      <path d="M-31 48Q-2 34 43 41" fill="none" stroke="#2f4858" stroke-width="8"/>
+      <use xlink:href="#lens" x="-1" y="39"/><use xlink:href="#lens" x="28" y="39"/>
+      <g stroke="none" fill="#352633">
+        <ellipse cx="3" cy="63" rx="4" ry="7"/><ellipse cx="32" cy="63" rx="4" ry="7"/>
+        <ellipse cx="4" cy="60" rx="1.5" ry="2" fill="white"/><ellipse cx="33" cy="60" rx="1.5" ry="2" fill="white"/>
+      </g>
+      <path d="M9 75Q17 83 25 74" fill="none" stroke="#8b3e2d" stroke-width="2.7"/>
+      <path d="M15 66l4 3h-4" fill="none" stroke="#bb6038" stroke-width="2"/>
+    </g>
+    <g transform="translate(264 74) rotate(16)" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="85" fill="url(#aura)"/>
+      <path d="M0-34V-43M-24-25L-31-32M24-25L31-32M-33-2H-41M33-2H41" stroke="#ffdf74" stroke-width="4"/>
+      <path d="M-11 20C-11 12-22 11-22-4A22 22 0 1 1 22-4C22 10 11 14 11 20Z" fill="#fff69b" stroke="#ffbd3e" stroke-width="4"/>
+      <path d="M-4 19L-8-2L0 4L8-2L4 19" fill="none" stroke="#cd752a" stroke-width="3"/>
+      <path d="M-12 20H12V32L6 38H-6L-12 32Z" fill="#cee7db" stroke="#19364a" stroke-width="4"/>
+      <path d="M-11 29L11 24" stroke="#365777" stroke-width="3"/>
+    </g>
+    <path d="M890 262C970 269 1075 248 1055 207C1032 158 956 267 1121 157" fill="none" stroke="#85ebd7" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 9"/>
+    <g transform="translate(1076 111) rotate(-27)" stroke="#0a2535" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-17 0L-57-50H-30L24-2" fill="#f97941"/>
+      <path d="M-50-8L-68-33L-82-36L-77 6L-35 10" fill="#ffc142"/>
+      <path d="M-78-4Q-10-23 41-19Q71-16 64 9Q26 32-74 9Z" fill="#ffc042"/>
+      <path d="M-19-14Q-12-45 16-40Q30-39 39-19Z" fill="#85ebea"/>
+      <path d="M3-34L-5-23M12-30L8-24" stroke="#fff9d0" stroke-width="3"/>
+      <path d="M41-19Q72-16 64 9L45 15Z" fill="#eb5d43"/>
+      <path d="M-48 4L35-2" stroke="#f37843" stroke-width="6"/>
+      <path d="M-12 6L-41 58L-13 54L28 7Z" fill="#ff8346"/>
+      <path d="M-25 37L-3 34" stroke="#ffdf78" stroke-width="6"/>
+      <path d="M68-3H77" stroke="#ffde88"/>
+      <path d="M78 0Q61-49 77-45Q88-43 78 0Q94 42 79 43Q67 41 78 0Z" fill="#80e0d1" stroke-width="3"/>
+      <circle cx="77" cy="0" r="7" fill="#ff7744" stroke-width="3"/>
+    </g>
+    <g text-anchor="middle" font-family="'Trebuchet MS','Segoe UI',Arial,sans-serif" font-weight="900" stroke-linejoin="round">
+      <g transform="translate(615 0)">
+        <text y="136" font-size="108" letter-spacing="-4" fill="#071e32" stroke="#071e32" stroke-width="8">Santiago’s</text>
+        <text y="129" font-size="108" letter-spacing="-4" fill="#fff6d6" stroke="#fff6d6" stroke-width="1.5">Santiago’s</text>
+        <text y="218" font-size="67" letter-spacing="-2.5" fill="#071e32" stroke="#071e32" stroke-width="8">Invention Workshop</text>
+        <text y="211" font-size="67" letter-spacing="-2.5" fill="url(#gold)" stroke="#ffce64" stroke-width="1">Invention Workshop</text>
+        <path d="M-226 265H-170M170 265H226" stroke="#69c4be" stroke-width="2"/>
+        <text y="273" font-size="21" letter-spacing="4" fill="#97f3de">LEARN THROUGH PLAY</text>
+      </g>
+    </g>
+  </g>
+</svg>

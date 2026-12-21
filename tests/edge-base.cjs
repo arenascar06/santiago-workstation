@@ -5,37 +5,37 @@ const path=require('node:path'),fs=require('node:fs');
 const assert=require('node:assert/strict');
 const viewport={width:1366,height:768};
 const file=name=>pathToFileURL(path.join(__dirname,'../dist',name+'.html')).href;
-async function probar(browser,dir){
+async function tryOut(browser,dir){
  assert.equal(browser.browserType().name(),chromium.name());
  fs.mkdirSync(dir,{recursive:true});
- const fallos=[];
- async function aislada(nombre,fn){
-  const contexto=await browser.newContext({viewport,deviceScaleFactor:1,offline:true});
+ const failures=[];
+ async function isolated(name,fn){
+  const context=await browser.newContext({viewport,deviceScaleFactor:1,offline:true});
   try{
-   await contexto.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
-   const page=await contexto.newPage();
-   page.on('pageerror',err=>fallos.push(String(err).slice(0,350)));
-   page.on('request',req=>{if(/^https?:/.test(req.url()))fallos.push('Petición externa '+req.url().slice(0,100))});
-   await page.goto(file(nombre),{waitUntil:'load',timeout:90000});
+   await context.addInitScript(()=>{try{sessionStorage.setItem('tallerInventosRemake.intro.v2','1')}catch{}});
+   const page=await context.newPage();
+   page.on('pageerror',err=>failures.push(String(err).slice(0,350)));
+   page.on('request',req=>{if(/^https?:/.test(req.url()))failures.push('Petición externa '+req.url().slice(0,100))});
+   await page.goto(file(name),{waitUntil:'load',timeout:90000});
    assert.equal(await page.evaluate(()=>innerWidth===1366&&innerHeight===768),true);
    try{await fn(page)}
    catch(err){
-    await page.screenshot({path:path.join(dir,'fallo-'+nombre+'.png')}).catch(()=>{});
+    await page.screenshot({path:path.join(dir,'fallo-'+name+'.png')}).catch(()=>{});
     throw err;
    }
-  }finally{await contexto.close()}
+  }finally{await context.close()}
  }
- await aislada('El taller de los inventos de Santiago',async page=>{
-  async function mapa(){
+ await isolated('El taller de los inventos de Santiago',async page=>{
+  async function map(){
    await page.locator('#estaciones [data-puerta="0"]:visible,#taller:visible').first().waitFor();
    if(!await page.locator('#taller').isVisible())await page.locator('#mapa').click();
    await page.locator('#taller').waitFor();
   }
-  const foto=nombre=>page.screenshot({path:path.join(dir,nombre+'.png')});
-  async function abrir(j){
-   const boton=page.locator('[data-open="'+j+'"]').first();
-   if(await boton.isVisible())await boton.click();
-   else await page.evaluate(indice=>window.openGame(indice),j);
+  const photo=name=>page.screenshot({path:path.join(dir,name+'.png')});
+  async function openPanel(j){
+   const button=page.locator('[data-open="'+j+'"]').first();
+   if(await button.isVisible())await button.click();
+   else await page.evaluate(index=>window.openGame(index),j);
    await page.waitForFunction(()=>{
     const game=document.getElementById('game');
     const doc=game?.contentDocument;
@@ -46,15 +46,15 @@ async function probar(browser,dir){
    await frame.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
    return frame;
   }
-  async function logrado(j,k){
+  async function achieved(j,k){
    await page.waitForFunction(([m,i])=>window.progress(m)[i]===true,[j,k],{timeout:18000});
   }
-  await mapa();
+  await map();
   await page.evaluate(async()=>{await document.fonts.ready});
-  await foto('menu');
+  await photo('menu');
   for(let j=0;j<8;j++){
-   const frame=await abrir(j);
-   await foto('mod'+j);
+   const frame=await openPanel(j);
+   await photo('mod'+j);
    if(j===5){
     await frame.locator('#missions').click();await frame.locator('[data-flight="3"]').click();
     await frame.locator('#photo').click();
@@ -63,18 +63,18 @@ async function probar(browser,dir){
     await page.waitForFunction(()=>window.progress(5).some(Boolean),null,{timeout:15000});
    }
    if(j===6){
-    const cinta=frame.locator('[data-part="cinta"]');
-    await cinta.click();await cinta.click();
+    const belt=frame.locator('[data-part="cinta"]');
+    await belt.click();await belt.click();
     assert.equal(await frame.locator('[data-slot]').count(),5);
     await frame.locator('#play').click();
     await frame.locator('#play').click();
     assert.equal(await frame.locator('#mission').isDisabled(),true);
-    assert.equal(await cinta.isDisabled(),true);
+    assert.equal(await belt.isDisabled(),true);
     await frame.locator('#reset').click();
-    assert.equal(await cinta.isEnabled(),true);
+    assert.equal(await belt.isEnabled(),true);
     for(let i=0;i<25;i++)await frame.locator('#step').click();
     await frame.locator('#next').waitFor({timeout:30000});
-    await logrado(6,0);
+    await achieved(6,0);
     assert.equal(await frame.locator('#energy').textContent(),'30 / 30');
     await frame.locator('#photo').click();
     assert.match(await frame.locator('#log').textContent(),/Foto guardada/);
@@ -86,11 +86,11 @@ async function probar(browser,dir){
    if(j===7){
     for(const [slot,choice] of [1,2,0].entries())await frame.locator(`[data-slot="${slot}"][data-choice="${choice}"]`).click();
     await frame.locator('#run').click();
-    await logrado(7,0);
+    await achieved(7,0);
     await frame.locator('#photo').click();
    }
    if(j>=5){
-    await foto('resultado'+j);
+    await photo('resultado'+j);
     await page.waitForFunction(n=>window.album().length===n,j-4,{timeout:6000});
     await frame.locator('#home').click();
    }else{
@@ -100,65 +100,65 @@ async function probar(browser,dir){
      await page.evaluate(()=>window.home());
     }
    }
-   await mapa();
+   await map();
    await page.locator('#game').waitFor({state:'hidden'});
   }
-  const antes=await page.evaluate(()=>[5,6,7].map(j=>window.progress(j)));
-  assert.deepEqual(antes.map(a=>a.filter(Boolean).length),[1,1,1]);
+  const before=await page.evaluate(()=>[5,6,7].map(j=>window.progress(j)));
+  assert.deepEqual(before.map(a=>a.filter(Boolean).length),[1,1,1]);
   await page.reload({waitUntil:'load',timeout:90000});
-  await mapa();
-  assert.deepEqual(await page.evaluate(()=>[5,6,7].map(j=>window.progress(j))),antes);
-  const fotos=await page.evaluate(async()=>{
-   const fotos=window.album();
-   for(const item of fotos){
-    const imagen=new Image();
-    imagen.src=item.img;
-    await imagen.decode();
+  await map();
+  assert.deepEqual(await page.evaluate(()=>[5,6,7].map(j=>window.progress(j))),before);
+  const photos=await page.evaluate(async()=>{
+   const photos=window.album();
+   for(const item of photos){
+    const image=new Image();
+    image.src=item.img;
+    await image.decode();
    }
-   return fotos.length;
+   return photos.length;
   });
-  assert.equal(fotos,3);
-  const maquina=await abrir(6);
-  assert.equal(await maquina.locator('[data-slot]').count(),5);
-  await maquina.locator('#home').click();
-  await mapa();
-  async function comprobarPanel(){
+  assert.equal(photos,3);
+  const machine=await openPanel(6);
+  assert.equal(await machine.locator('[data-slot]').count(),5);
+  await machine.locator('#home').click();
+  await map();
+  async function checkPanel(){
    await page.locator('#taller').waitFor();
    assert.equal(await page.locator('#taller [data-open]:visible').count(),8);
    for(const id of ['#taller','#cards']){
-     const medidas=await page.locator(id).evaluate(n=>[n.scrollWidth-n.clientWidth,n.scrollHeight-n.clientHeight]);
-     assert.ok(medidas.every(d=>d<=1),id+' se desborda '+medidas.join(' × '));
+     const measurements=await page.locator(id).evaluate(n=>[n.scrollWidth-n.clientWidth,n.scrollHeight-n.clientHeight]);
+     assert.ok(measurements.every(d=>d<=1),id+' se desborda '+measurements.join(' × '));
    }
   }
-  async function comprobarRegreso(){
+  async function checkReturnTrip(){
    await page.locator('#taller').waitFor({state:'hidden'});
    await page.locator('#lab').waitFor();
   }
-  await comprobarPanel();
+  await checkPanel();
   await page.keyboard.press('Escape');
-  await comprobarRegreso();
+  await checkReturnTrip();
   await page.locator('#mapa').click();
-  await comprobarPanel();
+  await checkPanel();
   await page.locator('#regreso').click();
-  await comprobarRegreso();
+  await checkReturnTrip();
   await page.locator('[data-viaje="tren"]').click();
   await page.frameLocator('#game').locator('#saltarPresentacion').click();
   await page.frameLocator('#game').locator('.barraLibro button').first().click();
-  await comprobarRegreso();
+  await checkReturnTrip();
   await page.locator('#mapa').click();
-  await comprobarPanel();
+  await checkPanel();
   for(const id of ['#mapaTren','#mapaTinta','#cielo','#mapaLibre','#sala'])assert(await page.locator(id).isVisible(),id);
  });
- // verificar.html crea una partida artificial y necesita su propio perfil desechable.
- await aislada('verificar',async page=>{
-  const resultado=page.locator('#resultado');
-  await resultado.waitFor({timeout:90000});
-  const informe=await resultado.textContent();
-  fs.writeFileSync(path.join(dir,'verificar.txt'),informe);
+ // verificar.html creates a synthetic save and requires its own disposable profile.
+ await isolated('verificar',async page=>{
+  const result=page.locator('#resultado');
+  await result.waitFor({timeout:90000});
+  const report=await result.textContent();
+  fs.writeFileSync(path.join(dir,'verificar.txt'),report);
   await page.screenshot({path:path.join(dir,'verificar.png')});
-  assert.match(informe,/^CORRECTO/,informe);
+  assert.match(report,/^CORRECTO/,report);
  });
- assert.deepEqual(fallos,[]);
+ assert.deepEqual(failures,[]);
  console.log('Edge · menú, módulos 0 a 7, tres victorias, fotos, recarga y verificar.html en contextos independientes');
 }
-module.exports=probar;
+module.exports=tryOut;

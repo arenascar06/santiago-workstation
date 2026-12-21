@@ -71,145 +71,145 @@ const info=[
  ['Circuito de ratones','Arma un recorrido para los ratones.',6,2,'Rutas de reparto','Recoge las cajas y lleva el robot a la meta.'],
  ['Aparatos','Enciende luces, alarmas y motores.',7,3,'Circuitos','Arma un circuito que copie la fila «Meta».']
 ];
-function juegoMapa(id,nombre,descripcion,figura){
- return '<button data-open="'+id+'">'+figura+'<span><strong>'+nombre+'</strong><small>'+descripcion+'</small></span><b>'+cuenta(id)+'</b></button>'
+function gameMap(id,name,description,figure){
+ return '<button data-open="'+id+'">'+figure+'<span><strong>'+name+'</strong><small>'+description+'</small></span><b>'+count(id)+'</b></button>'
 }
-const $=s=>document.getElementById(s),taller=$('taller'),game=$('game'),media=$('pelicula');
-// Los índices antiguos siguen intactos. Los objetivos clásicos extra usan sus códigos de origen.
+const $=s=>document.getElementById(s),workshop=$('taller'),game=$('game'),average=$('pelicula');
+// Keep the old indices. Additional classic goals use their original codes.
 const key='tallerInventosRemake.logros.v1', newKey='tallerInventosRemake.misiones.v1';
 const ids=[
  ['BD4200','BD4201','BD4202','BD4203','BD4204'],
- ...['vuelo','ruta','circuito','carrera'].map(tipo=>Array.from({length:50},(_,i)=>tipo+(i+1))),
+ ...['vuelo','ruta','circuito','carrera'].map(type=>Array.from({length:50},(_,i)=>type+(i+1))),
  Array.from({length:5},(_,i)=>'BD'+(4000+i)),
  Array.from({length:50},(_,i)=>'BD'+(6000+i)),
  Array.from({length:50},(_,i)=>'BD'+(7300+2*i))
 ];
-// Los primeros 17 indicadores conservan sus posiciones en las partidas anteriores.
-const anteriores=[...ids[0],...ids.slice(1,5).flatMap(grupo=>grupo.slice(0,3))];
-const todos=ids.flat(),nuevos=todos.filter(id=>!anteriores.includes(id));
+// The first 17 flags retain their positions in older saves.
+const earlier=[...ids[0],...ids.slice(1,5).flatMap(group=>group.slice(0,3))];
+const all=ids.flat(),newItems=all.filter(id=>!earlier.includes(id));
 let canSave=true,cur=-1;
-const logros=new Set();
+const achievements=new Set();
 function readLocal(k,def){
  try{const raw=localStorage.getItem(k);return raw==null?def:JSON.parse(raw)}
  catch{canSave=false;return def}
 }
-const pendientesDeGuardado=new Map();
-const claveDiario='tallerInventosRemake.sala.diario.v1';
-const ajusteDiario='tallerInventosRemake.sala.diarioActivo.v1';
-let baseDiario;
-function diarioActivo(){return readLocal(ajusteDiario,true)!==false}
-function activarDiario(activo){
- if(!activo&&!reintentarGuardado())return false;
- return saveLocal(ajusteDiario,activo)
+const pendingWrites=new Map();
+const journalKey='tallerInventosRemake.sala.diario.v1';
+const journalSetting='tallerInventosRemake.sala.diarioActivo.v1';
+let journalBase;
+function journalEnabled(){return readLocal(journalSetting,true)!==false}
+function enableJournal(localActive){
+ if(!localActive&&!retrySaved())return false;
+ return saveLocal(journalSetting,localActive)
 }
 function saveLocal(k,value){
  try{
-  if(k===claveDiario){
-   if(!diarioActivo())return false;
+  if(k===journalKey){
+   if(!journalEnabled())return false;
    const original=localStorage.getItem(k);
-   if(baseDiario===undefined)baseDiario=original;
-   if(original!==baseDiario)return false
+   if(journalBase===undefined)journalBase=original;
+   if(original!==journalBase)return false
   }
-  const texto=JSON.stringify(value);
-  localStorage.setItem(k,texto);
-  if(localStorage.getItem(k)===texto){
-   if(k===claveDiario)baseDiario=undefined;
-   pendientesDeGuardado.delete(k);
-   canSave=pendientesDeGuardado.size===0;
+  const text=JSON.stringify(value);
+  localStorage.setItem(k,text);
+  if(localStorage.getItem(k)===text){
+   if(k===journalKey)journalBase=undefined;
+   pendingWrites.delete(k);
+   canSave=pendingWrites.size===0;
    return true
   }
  }catch{}
- // Las copias son independientes. Nunca reintentar una copia antigua sobre otra posterior.
- if(k!==ajusteDiario&&k!=='tallerInventosRemake.manual'&&k!=='tallerInventosRemake.cielo.copia'){
-  pendientesDeGuardado.set(k,value);
+ // Backups are independent. Never retry an older backup over a newer one.
+ if(k!==journalSetting&&k!=='tallerInventosRemake.manual'&&k!=='tallerInventosRemake.cielo.copia'){
+  pendingWrites.set(k,value);
   canSave=false
  }
  return false
 }
-function reintentarGuardado(){
- for(const [k,value] of pendientesDeGuardado)saveLocal(k,value);
- return pendientesDeGuardado.size===0
+function retrySaved(){
+ for(const [k,value] of pendingWrites)saveLocal(k,value);
+ return pendingWrites.size===0
 }
-window.addEventListener('pagehide',reintentarGuardado);
-function recuperar(){
+window.addEventListener('pagehide',retrySaved);
+function recover(){
  const v=readLocal(key,[]), m=readLocal(newKey,[]);
- if(Array.isArray(v)&&v.length===17)anteriores.forEach((id,i)=>{if(v[i]===true)logros.add(id)});
- if(Array.isArray(m))for(const id of m)if(nuevos.includes(id))logros.add(id);
+ if(Array.isArray(v)&&v.length===17)earlier.forEach((id,i)=>{if(v[i]===true)achievements.add(id)});
+ if(Array.isArray(m))for(const id of m)if(newItems.includes(id))achievements.add(id);
 }
-recuperar();
-// El Diario resume acciones del día local. Una repetición cuenta una sola vez por día.
-const modulosDiario=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'];
-const claveBitacora='sala.bitacora.v1';
-function fechaLocal(){
- const hoy=new Date();
- return [hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,'0'),String(hoy.getDate()).padStart(2,'0')].join('-')
+recover();
+// The journal summarizes activity by local day. Count each repeated action only once a day.
+const modulesJournal=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'];
+const activityLogKey='sala.bitacora.v1';
+function localDate(){
+ const today=new Date();
+ return [today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-')
 }
-function anotarActividad(nombre,tipo,id,detalle=''){
- if(!diarioActivo())return;
- const registro=readSession(claveBitacora,[]);
- const dias=Array.isArray(registro)?registro:[];
- const fecha=fechaLocal();
- let dia=dias.find(d=>d?.fecha===fecha);
- if(!dia){dia={fecha,areas:[]};dias.unshift(dia)}
- if(!Array.isArray(dia.areas))dia.areas=[];
- let area=dia.areas.find(a=>a?.nombre===nombre);
- if(!area||!area.grupos||typeof area.grupos!=='object'){area={nombre,grupos:{},detalle:''};dia.areas.push(area)}
- else if(!tipo)return;
- if(tipo){
-  if(!Array.isArray(area.grupos[tipo]))area.grupos[tipo]=[];
-  const conjunto=area.grupos[tipo];
-  if(!conjunto.includes(id))conjunto.push(id);
-  else if(area.detalle===detalle)return;
-  area.detalle=detalle
+function logActivity(name,type,id,detail=''){
+ if(!journalEnabled())return;
+ const record=readSession(activityLogKey,[]);
+ const days=Array.isArray(record)?record:[];
+ const date=localDate();
+ let day=days.find(d=>d?.fecha===date);
+ if(!day){day={fecha:date,areas:[]};days.unshift(day)}
+ if(!Array.isArray(day.areas))day.areas=[];
+ let area=day.areas.find(a=>a?.nombre===name);
+ if(!area||!area.grupos||typeof area.grupos!=='object'){area={nombre:name,grupos:{},detalle:''};day.areas.push(area)}
+ else if(!type)return;
+ if(type){
+  if(!Array.isArray(area.grupos[type]))area.grupos[type]=[];
+  const setOfItems=area.grupos[type];
+  if(!setOfItems.includes(id))setOfItems.push(id);
+  else if(area.detalle===detail)return;
+  area.detalle=detail
  }
- saveSession(claveBitacora,dias)
+ saveSession(activityLogKey,days)
 }
-function anotarExperimento(nombre,opcion){
- anotarActividad('Experimentos','prueba',nombre+' '+opcion,'Probaste «'+nombre+'» con la opción «'+opcion+'».')
+function logExperiment(name,option){
+ logActivity('Experimentos','prueba',name+' '+option,'Probaste «'+name+'» con la opción «'+option+'».')
 }
-function bitacoraDiaria(){
- if(!diarioActivo())return [];
- const dias=readSession(claveBitacora,[]);
- const etiquetas={misión:'misiones',reto:'retos',etapa:'etapas',caso:'casos',capítulo:'capítulos',prueba:'pruebas',foto:'fotos',diseño:'diseños',estreno:'estrenos'};
- return (Array.isArray(dias)?dias:[]).filter(d=>typeof d?.fecha==='string'&&Array.isArray(d.areas)).map(d=>({
+function dailyActivityLog(){
+ if(!journalEnabled())return [];
+ const days=readSession(activityLogKey,[]);
+ const labels={misión:'misiones',reto:'retos',etapa:'etapas',caso:'casos',capítulo:'capítulos',prueba:'pruebas',foto:'fotos',diseño:'diseños',estreno:'estrenos'};
+ return (Array.isArray(days)?days:[]).filter(d=>typeof d?.fecha==='string'&&Array.isArray(d.areas)).map(d=>({
   fecha:d.fecha,acciones:d.areas.filter(a=>a&&typeof a.nombre==='string').map(a=>{
-   const resumen=[];let cantidad=0;
-   for(const [tipo,plural] of Object.entries(etiquetas)){
-    const lista=a.grupos?.[tipo];
-    if(!Array.isArray(lista)||!lista.length)continue;
-    cantidad+=lista.length;resumen.push(lista.length+' '+(lista.length===1?tipo:plural))
+   const summary=[];let amount=0;
+   for(const [type,plural] of Object.entries(labels)){
+    const itemList=a.grupos?.[type];
+    if(!Array.isArray(itemList)||!itemList.length)continue;
+    amount+=itemList.length;summary.push(itemList.length+' '+(itemList.length===1?type:plural))
    }
-   if(resumen.length===1&&a.grupos.misión?.length&&cantidad<=5){
-    const numeros=new Intl.ListFormat('es').format(a.grupos.misión.map(String));
-    return {nombre:a.nombre,cantidad,detalle:'Completaste '+(cantidad===1?'la misión ':'las misiones ')+numeros+'.'}
+   if(summary.length===1&&a.grupos.misión?.length&&amount<=5){
+    const numbers=new Intl.ListFormat('es').format(a.grupos.misión.map(String));
+    return {nombre:a.nombre,cantidad:amount,detalle:'Completaste '+(amount===1?'la misión ':'las misiones ')+numbers+'.'}
    }
-   const descripcion=cantidad>1?resumen.join(' y ')+' · ':'';
-   return {nombre:a.nombre,cantidad,detalle:descripcion+(a.detalle||(!cantidad?'Exploraste esta sección.':''))}
+   const description=amount>1?summary.join(' y ')+' · ':'';
+   return {nombre:a.nombre,cantidad:amount,detalle:description+(a.detalle||(!amount?'Exploraste esta sección.':''))}
   })
  }))
 }
-function progress(j){return ids[j]?.map(id=>logros.has(id))||[]}
+function progress(j){return ids[j]?.map(id=>achievements.has(id))||[]}
 function award(j,i){
  if(window.misionesExtra?.activa())return;
  if(j!==cur||!Number.isInteger(j)||!Number.isInteger(i)||!ids[j]?.[i])return;
- recuperar();
- if(j>0&&j<5&&typeof efecto==='function')efecto('logro');
- logros.add(ids[j][i]);
- anotarActividad(modulosDiario[j],'misión',i+1,'Completaste la misión '+(i+1)+'.');
- if(anteriores.includes(ids[j][i]))saveLocal(key,anteriores.map(id=>logros.has(id)));
- else saveLocal(newKey,nuevos.filter(id=>logros.has(id)));
+ recover();
+ if(j>0&&j<5&&typeof effect==='function')effect('logro');
+ achievements.add(ids[j][i]);
+ logActivity(modulesJournal[j],'misión',i+1,'Completaste la misión '+(i+1)+'.');
+ if(earlier.includes(ids[j][i]))saveLocal(key,earlier.map(id=>achievements.has(id)));
+ else saveLocal(newKey,newItems.filter(id=>achievements.has(id)));
 }
-window.addEventListener('storage',e=>{if(e.key===key||e.key===newKey){recuperar();if(cur===-1)draw()}});
+window.addEventListener('storage',e=>{if(e.key===key||e.key===newKey){recover();if(cur===-1)draw()}});
 
 const memory=Object.create(null);
 window.addEventListener('storage',e=>{
  const k=e.key;
  if(!k?.startsWith('tallerInventosRemake.sala.'))return;
- if(!pendientesDeGuardado.has(k))delete memory[k.slice('tallerInventosRemake.'.length)];
- if(k===ajusteDiario&&cur===9)game.contentWindow?.cambioDiario?.()
+ if(!pendingWrites.has(k))delete memory[k.slice('tallerInventosRemake.'.length)];
+ if(k===journalSetting&&cur===9)game.contentWindow?.cambioDiario?.()
 });
 function readSession(k,def){
- if(k==='sala.diario.v1'&&!pendientesDeGuardado.has(claveDiario))return readLocal(claveDiario,def);
+ if(k==='sala.diario.v1'&&!pendingWrites.has(journalKey))return readLocal(journalKey,def);
   if(!Object.hasOwn(memory,k)){
   const raw=readLocal('tallerInventosRemake.'+k,null);
   if(raw==null)return def;
@@ -218,124 +218,124 @@ function readSession(k,def){
  return memory[k]
 }
 function saveSession(k,value){
- if(/^sala\.(diario|bitacora)\.v1$/.test(k)&&!diarioActivo())return false;
+ if(/^sala\.(diario|bitacora)\.v1$/.test(k)&&!journalEnabled())return false;
  memory[k]=value;
  return saveLocal('tallerInventosRemake.'+k,value)
 }
-// Los primeros cinco retos de cada vehículo conservan sus códigos de partida.
-const totalRetos=todos.length+2*(50-5);
-function ganadasExtra(j){
+// Keep the original save codes for each vehicle's first five challenges.
+const totalChallenges=all.length+2*(50-5);
+function wonExtra(j){
  const k=j===0?'garaje':j===5?'hangar':'';
  if(!k)return 0;
- const guardadas=readSession('misiones-'+k+'.v1',[]);
- return Array.isArray(guardadas)?new Set(guardadas.filter(i=>Number.isInteger(i)&&i>=6&&i<=50)).size:0
+ const savedEntries=readSession('misiones-'+k+'.v1',[]);
+ return Array.isArray(savedEntries)?new Set(savedEntries.filter(i=>Number.isInteger(i)&&i>=6&&i<=50)).size:0
 }
-function totalGanados(){return logros.size+ganadasExtra(0)+ganadasExtra(5)}
+function totalWon(){return achievements.size+wonExtra(0)+wonExtra(5)}
 function album(){
  const a=readSession('album.v1',[]);
  return Array.isArray(a)?a.filter(x=>typeof x?.title==='string'&&typeof x.img==='string'&&/^data:image\/(?:png|svg\+xml);base64,[a-z0-9+/=]+$/i.test(x.img)).slice(0,12):[]
 }
-function fotoTemporal(){return pendientesDeGuardado.has('tallerInventosRemake.album.v1')}
+function photoTemporary(){return pendingWrites.has('tallerInventosRemake.album.v1')}
 function photo(title,src){
  const a=album();
  if(a.length>=12||typeof src!=='string'||src.length>170000)return false;
  const img=src.startsWith('data:image/png;base64,')?src:
    'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(src)));
  a.unshift({title:String(title).slice(0,64),img});
- const guardada=saveSession('album.v1',a);
- anotarActividad('Álbum','foto',a[0].title,guardada?'Guardaste una foto de tu invento.':'Tomaste una foto de tu invento.');
- return guardada?true:'temporal'
+ const savedValue=saveSession('album.v1',a);
+ logActivity('Álbum','foto',a[0].title,savedValue?'Guardaste una foto de tu invento.':'Tomaste una foto de tu invento.');
+ return savedValue?true:'temporal'
 }
 
-function fit(){taller.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')';if($('lab'))$('lab').style.transform=taller.style.transform}
+function fit(){workshop.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1366,innerHeight/768)+')';if($('lab'))$('lab').style.transform=workshop.style.transform}
 window.addEventListener('resize',fit);fit();
-const cuenta=j=>(progress(j).filter(Boolean).length+ganadasExtra(j))+' / '+(j===0||j===5?50:ids[j].length);
-for(const [id,tipo] of Object.entries({mapaTren:'tren',mapaTinta:'tinta',cielo:'cielo',mapaLibre:'libre',sala:'sala'})){
- const boton=$(id);
- if(boton)boton.innerHTML=insignia(tipo)+boton.textContent
+const count=j=>(progress(j).filter(Boolean).length+wonExtra(j))+' / '+(j===0||j===5?50:ids[j].length);
+for(const [id,type] of Object.entries({mapaTren:'tren',mapaTinta:'tinta',cielo:'cielo',mapaLibre:'libre',sala:'sala'})){
+ const button=$(id);
+ if(button)button.innerHTML=badge(type)+button.textContent
 }
 function draw(){
- const n=totalGanados();
- $('bar').style.width=(n/totalRetos*100)+'%';$('total').textContent=n+' / '+totalRetos;
- $('save').textContent=!canSave?'Guardado temporal. Mantén esta ventana abierta.':n===totalRetos?'¡Completaste todos los retos del taller!':'Tu progreso se guarda automáticamente.';
- $('cards').innerHTML=info.map(([title,desc,j,k,extra,detalle])=>
-  juegoMapa(j,title,desc,insignia(j))+juegoMapa(k,extra,detalle,insignia(k))
+ const n=totalWon();
+ $('bar').style.width=(n/totalChallenges*100)+'%';$('total').textContent=n+' / '+totalChallenges;
+ $('save').textContent=!canSave?'Guardado temporal. Mantén esta ventana abierta.':n===totalChallenges?'¡Completaste todos los retos del taller!':'Tu progreso se guarda automáticamente.';
+ $('cards').innerHTML=info.map(([title,detailText,j,k,extra,detail])=>
+  gameMap(j,title,detailText,badge(j))+gameMap(k,extra,detail,badge(k))
  ).join('');
  $('cards').querySelectorAll('button').forEach(e=>e.onclick=()=>openGame(+e.dataset.open));
- $('cielo').onclick=()=>{configurarHistoria('cielo');openGame(8)};$('sala').onclick=()=>openGame(9);
+ $('cielo').onclick=()=>{configureStory('cielo');openGame(8)};$('sala').onclick=()=>openGame(9);
 }
 function openGame(j){
  if(window.actualizaciones?.ocupado)return;
  if(!Number.isInteger(j)||!modules[j])return;
  if(cur===0||j!==0)window.misionesExtra?.salir();
- if(typeof callar==='function')callar();if($('lab'))$('lab').hidden=true;cur=j;taller.hidden=true;game.hidden=false;
+ if(typeof muteVoice==='function')muteVoice();if($('lab'))$('lab').hidden=true;cur=j;workshop.hidden=true;game.hidden=false;
  const html=decodeURIComponent(escape(atob(modules[j])));
- game.title=modulosDiario[j];
- if(j!==9&&!window.misionesExtra?.activa())anotarActividad(j===11&&typeof activaLibro==='function'?titulosHistoria[activaLibro()]:game.title);
+ game.title=modulesJournal[j];
+ if(j!==9&&!window.misionesExtra?.activa())logActivity(j===11&&typeof activeBook==='function'?titlesStory[activeBook()]:game.title);
  game.srcdoc=html;game.focus()
 }
 function home(){
  if(window.actualizaciones?.ocupado)return;
  if(cur===4){openGame(0);return}
  window.misionesExtra?.salir();
- if(typeof callar==='function')callar();game.onload=null;
+ if(typeof muteVoice==='function')muteVoice();game.onload=null;
  const prev=cur;
- // Quitar srcdoc navega a about:blank y añade una página al historial.
- // Vaciarlo conserva la misma URL interna y permite cerrar la ventana desde la sala.
- cur=-1;game.hidden=true;game.srcdoc='';taller.hidden=false;draw();
+ // Removing srcdoc navigates to about:blank and adds a history entry.
+ // Clearing its value keeps the same internal URL and lets the control room close the window.
+ cur=-1;game.hidden=true;game.srcdoc='';workshop.hidden=false;draw();
  (prev===8?$('cielo'):prev===9?$('sala'):$('cards').querySelector('[data-open="'+prev+'"]'))?.focus();
- if(typeof volverAlLab==='function')volverAlLab();
+ if(typeof backToLab==='function')backToLab();
 }
 
-const claveIntro='tallerInventosRemake.intro.v2';
-let estreno=false;
-// Decodificar solo el video solicitado. En Edge antiguo se usan bloques
-// múltiplos de cuatro para evitar otra cadena del tamaño de la película.
+const introKey='tallerInventosRemake.intro.v2';
+let premiere=false;
+// Decode only the requested video. Older Edge versions use chunks
+// whose length is a multiple of four to avoid a second string as large as the movie.
 function urlVideo(id){
- const base64=$(id).textContent.trim(),partes=[];
- if(Uint8Array.fromBase64)partes.push(Uint8Array.fromBase64(base64));
+ const base64=$(id).textContent.trim(),parts=[];
+ if(Uint8Array.fromBase64)parts.push(Uint8Array.fromBase64(base64));
  else for(let pos=0;pos<base64.length;pos+=262144){
-  const texto=atob(base64.slice(pos,pos+262144)),bytes=new Uint8Array(texto.length);
-  for(let i=0;i<texto.length;i++)bytes[i]=texto.charCodeAt(i);
-  partes.push(bytes)
+  const text=atob(base64.slice(pos,pos+262144)),bytes=new Uint8Array(text.length);
+  for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
+  parts.push(bytes)
  }
- return URL.createObjectURL(new Blob(partes,{type:'video/mp4'}))
+ return URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))
 }
-async function reproducirIntro(inicial){
- estreno=inicial;
- callar();
- if(!media.getAttribute('src'))media.src=urlVideo('mp4');
- $('intro').hidden=false;taller.hidden=true;$('lab').inert=true;
- media.currentTime=0;media.volume=.7;media.muted=false;
+async function playIntro(initial){
+ premiere=initial;
+ muteVoice();
+ if(!average.getAttribute('src'))average.src=urlVideo('mp4');
+ $('intro').hidden=false;workshop.hidden=true;$('lab').inert=true;
+ average.currentTime=0;average.volume=.7;average.muted=false;
  $('skip').focus();
- try{await media.play()}catch{
+ try{await average.play()}catch{
   if($('intro').hidden)return;
-  media.muted=true;
-  try{await media.play()}catch{if(media.error)salir()}
+  average.muted=true;
+  try{await average.play()}catch{if(average.error)leave()}
  }
 }
-function introDeSesion(){
+function sessionIntro(){
  try{
-  if(sessionStorage.getItem(claveIntro)==='1')return;
-  sessionStorage.setItem(claveIntro,'1')
+  if(sessionStorage.getItem(introKey)==='1')return;
+  sessionStorage.setItem(introKey,'1')
  }catch{}
- reproducirIntro(true)
+ playIntro(true)
 }
-$('ver').onclick=()=>reproducirIntro(false);
-$('oirIntro').onclick=()=>{media.muted=false;media.volume=.7;media.play().catch(()=>{})};
-media.onvolumechange=()=>{$('oirIntro').hidden=!media.muted&&media.volume>0};
-function salir(){
+$('ver').onclick=()=>playIntro(false);
+$('oirIntro').onclick=()=>{average.muted=false;average.volume=.7;average.play().catch(()=>{})};
+average.onvolumechange=()=>{$('oirIntro').hidden=!average.muted&&average.volume>0};
+function leave(){
  if($('intro').hidden)return;
- media.pause();$('intro').hidden=true;
- const anterior=media.getAttribute('src');
- if(anterior){media.removeAttribute('src');media.load();URL.revokeObjectURL(anterior)}
- $('lab').inert=!estreno;taller.hidden=estreno;
- if(estreno)bienvenidaHoward();else $('ver').focus();
+ average.pause();$('intro').hidden=true;
+ const previous=average.getAttribute('src');
+ if(previous){average.removeAttribute('src');average.load();URL.revokeObjectURL(previous)}
+ $('lab').inert=!premiere;workshop.hidden=premiere;
+ if(premiere)welcomeHoward();else $('ver').focus();
 }
-media.onended=salir;media.onerror=salir;$('skip').onclick=salir;
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('intro').hidden){e.stopImmediatePropagation();salir()}else if(cur>=0)home()}});
+average.onended=leave;average.onerror=leave;$('skip').onclick=leave;
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('intro').hidden){e.stopImmediatePropagation();leave()}else if(cur>=0)home()}});
 draw()
 </script><script>
 @@LAB@@
-iniciarLab();introDeSesion();window.actualizaciones.listo()
+startLab();sessionIntro();window.actualizaciones.listo()
 </script></body></html>
