@@ -74,7 +74,7 @@ Once the projector works, Santiago discovers that Carmen can only see one corner
 
 ### Compatibility and installation
 
-Tested on **Windows PCs with Microsoft Edge**, using a keyboard and mouse. We checked the layout in **1366 × 600** and **1366 × 768** windows. Other operating systems, browsers and touch-only devices have not been verified.
+Tested on **Windows PCs with Microsoft Edge**, using a keyboard and mouse. We checked the layout in **1366 × 600** and **1366 × 768** windows. These downloads are for desktop use. See the tablet preview below for touch support.
 
 | Choose | Best for | Getting started |
 | :--- | :--- | :--- |
@@ -94,34 +94,74 @@ For updates, open **Sala de control → Actualizar juego**. See the [portable up
 
 </details>
 
+### Tablet preview · v2.2.0
+
+This branch adds an installable web app for Android tablets, iPad and Windows. The download buttons above still point to the public desktop release. You can try the preview locally using the developer guide below.
+
+<table>
+<tr>
+<td width="35%"><a href="docs/screenshots/tablet.png"><img src="docs/screenshots/tablet.png" alt="Portrait view with walking, jumping and station controls below Santiago"></a></td>
+<td>
+
+**Choose your language** on the loading screen. Keep the app open and online until it says you can play offline. The first download is about 124 MiB and includes all three languages, movies and 1,992 recordings.
+
+**Android** · In Chrome, choose **Install** or use **Add to Home screen** in the browser menu.
+
+**iPad** · In [Safari](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados), choose **Share → Add to Home Screen** and enable **Open as Web App** if shown. Launch the icon online once and wait for the offline confirmation. [Safari and the installed app can have separate storage](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/).
+
+**Explore** · Tap a station or move with the arrows, then tap **Enter**. Hold the accelerator to drive. Rotate the tablet to change the layout. Use **Save and quit** before closing the window.
+
+</td>
+</tr>
+</table>
+
+#### Take your workshop with you
+
+1. On the original device, open **Control room → Family panel → Move a saved game** in 2.2.0. If upgrading a desktop copy, use the same Windows account, browser profile and file path first. Verify that your progress is visible.
+2. Tap **Prepare file → Save file**. Keep the JSON private. It includes the journal and photos in plain text form, even when the journal is disabled.
+3. Open the installed icon on the destination. In the same panel, choose **Choose save file**, check the prompt and confirm. **Undo the last import** restores the previous local game. Extra missions and their achievements are combined.
+
+There is no account or cloud sync. Keep a copy outside the app before uninstalling, changing browsers or clearing site data. A browser may also reclaim storage when space runs low.
+
 <details>
-<summary><strong>Developer guide · multilingual preview</strong></summary>
+<summary><strong>Developer guide · desktop, tablets and Microsoft Store</strong></summary>
 
 ## Summary / Context
 
-Build this branch to try the **2.1.0 preview**. Howard is now a floating workshop robot who blinks and talks you through each step. During the opening movie or in the lab, use the globe menu to switch between Latin American Spanish, US English and Brazilian Portuguese. Howard’s tour, character voices and movies follow the selection. The workshop remembers your language on this device and keeps the same saved game. The downloads above still point to stable v2.0.0.
+The desktop and web editions share game logic, progress keys, Latin American Spanish, US English and Brazilian Portuguese. The standalone desktop file keeps the original desktop updater. The web app serves each movie and voice locally after a verified download.
 
 ## Changes
 
-| Area | What changed in this branch |
+| Area | Behavior |
 |---|---|
-| [Build and content](scripts/build.cjs#L21) | [Spanish source content](locales/es-419) provides stable game values. The [English](locales/en-US) and [Portuguese](locales/pt-BR) dictionaries translate visible content and spoken lines. The build embeds all languages in the standalone HTML. |
-| [Dialogue](src/laboratory/voice-catalog.cjs#L8) | Each language has 664 offline voice clips. The [Howard renderer](scripts/render-howard.py) produces 141 lines per additional language with different delivery for hints, celebrations and discoveries. The [guest renderer](scripts/render-voices.py) preserves Howard’s files. Development builds use the checked-in audio. |
-| [Additional missions](missions/catalog.json) | English catalog fields are converted to the existing signed format so older clients keep working. |
-| [Saved games](src/menu.html#L220) and [compatibility test](tests/save-compatibility.cjs#L116) | The game keeps the original storage keys. A new offline test checks progress both before and after switching back to v2.0.0. |
+| [Web build](scripts/build-pwa.cjs) and [worker](src/pwa/worker.js) | Verify resources before activation, resume interrupted downloads, reuse unchanged audio and serve byte ranges for playback. A new version waits until the previous one has closed. |
+| [Tablet navigation](src/laboratory/navigation.css) | Touch controls and portrait layouts work alongside keyboard and mouse controls. |
+| [Family transfer](src/laboratory/transfer.js) | Validate the local file, ask for confirmation and keep an undo point. Automatic backups still exclude personal writing. |
+| [Store package check](scripts/store-check.cjs) | Validate the Store variant, icons, test manifest and unsigned bundle with the Windows SDK. |
 
 ## Validation
 
-Use **Node.js 24 or later** from the repository root. The game includes its media. The basic build and tests require no API keys or dependency installation.
-
-- [ ] Run `npm run build`. Open `dist/El taller de los inventos de Santiago.html` in Edge offline and play the introduction.
-- [ ] Run `npm test` to check game rules, saves and recovery. On Windows, run `npm run test:installer` for a temporary test installation. The public installer requires a trusted code signing certificate and a timestamp.
-- [ ] For browser tests, install Playwright separately and set `PW_PATH` to its module directory. Run `npm run test:languages` for a quick check of the selector, story introductions and offline voices. For all three languages, `npm run test:languages:full` also plays through the 1,800 story challenges, 400 workshop missions and 12 mysteries per language and decodes every voice clip. Run `npm run test:edge`, `npm run test:missions`, `npm run test:portable` and `npm run test:extras`. Mission reports go to `dist/evidencia/`.
-- [ ] Download the [official v2.0.0 HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html) into `dist/`. Run the command below. It uses a disposable Edge profile and checks the diary, activity log, photo, story choice, mission progress and manual backup across **2.0.0 → 2.1.0 → 2.0.0**.
+Use Node.js 24 or later. From the repository root, run the following for a loopback preview.
 
 ```sh
-node tests/save-compatibility.cjs "dist/Taller-Santiago-v2.0.0.html" "dist/El taller de los inventos de Santiago.html"
+npm run build:pwa
+npm run preview:pwa
 ```
+
+Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
+
+- [ ] Run `npm run build` and `npm test`. Open the standalone HTML in `dist/` without a connection. Test the Windows installer with `npm run test:installer`.
+- [ ] For browser tests, provide Playwright with WebKit and Chromium or set `EDGE_PATH` to Microsoft Edge. Set `PW_PATH` if Playwright is outside the module search path. Run `npm run test:pwa`, `npm run test:tablets` and `npm run test:transfer`. These tests use disposable profiles.
+- [ ] Run `npm run test:languages:full` for 400 missions, 1,800 story challenges, 12 mysteries and 664 recordings per language. For upgrade and rollback, run `node tests/save-compatibility.cjs "<previous.html>" "dist/El taller de los inventos de Santiago.html"` with the 2.0.0 or 2.1.0 desktop file.
+- [ ] On a physical tablet, open the installed icon in airplane mode, seek in the introduction, listen to Howard, complete a mission, rotate the screen, close the app and reopen it. Check progress and journal text.
+
+### Microsoft Store
+
+Build with `npm run build:store`. Run `npm run test:store` on Windows with the Windows SDK. The smoke test uses a temporary identity, never signs or installs a package and never submits to Microsoft.
+
+Host `dist/store/` on a separate, permanent HTTPS origin controlled by the publisher, with an immutable subdirectory per release such as `/store/2.2.0/`. Keep the manifest ID and origin stable. Retain previous URLs for installed packages. The Store channel directs updates to Microsoft Store. Submit a new package pointing at each new version under the [game update policy](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies).
+
+In Partner Center, reserve an [MSIX or PWA game](https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-game-publishing). Use [PWABuilder and the reserved product identity](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/microsoft-store) to generate the submission packages. Declare the initial network requirement, offline play, supported languages, intended age group and local data handling. Verify a Store flight with the previous save before public release.
 
 ### Maintainer notes
 
@@ -131,11 +171,13 @@ To regenerate the videos, use Edge, Playwright and FFmpeg with H.264 and AAC. Ru
 
 ## Rollback
 
+For the web preview, restore the complete previous build at the same origin and path. Close every game window and reopen the game. For Store editions, use a new Store submission with a higher package version.
+
 Close the game and back up the player’s profile before changing versions. For the installed edition, keep `%LOCALAPPDATA%\TallerSantiago\Partida` and reinstall [stable v2.0.0](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.0.0). For portable play, follow the [recovery instructions](docs/portable-updates.md#signatures-saves-and-recovery). Restoring an older executable cannot recover deleted saves.
 
 ## Pending
 
-Verify a publicly trusted signature and timestamp on the final Windows installer before distribution.
+Test on physical Android tablets and iPads, provision the release origins and verify a Store flight. Verify a publicly trusted signature and timestamp on the final Windows installer before distribution.
 
 </details>
 

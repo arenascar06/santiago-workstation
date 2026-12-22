@@ -23,7 +23,8 @@ window.backup=(()=>{
 
  // Open on demand to avoid initializing the database during portable startup.
  // Wait for oncomplete on every transaction. A successful put alone is insufficient.
- async function record(newValue){
+ const transferSlot=base+'.transfer'+(location.protocol==='file:'?location.pathname:'');
+ async function record(newValue,slot=location.pathname){
   const db=await new Promise((accept,reject)=>{
    const req=indexedDB.open(base,1);
    let blocked=false;
@@ -35,7 +36,7 @@ window.backup=(()=>{
    return await new Promise((accept,reject)=>{
     const tx=db.transaction('copias',newValue===undefined?'readonly':'readwrite',{durability:'strict'});
     const store=tx.objectStore('copias');
-    const request=newValue===null?store.delete(location.pathname):newValue?store.put(newValue,location.pathname):store.get(location.pathname);
+    const request=newValue===null?store.delete(slot):newValue?store.put(newValue,slot):store.get(slot);
     tx.onabort=()=>reject(Error(failure));
     tx.oncomplete=()=>accept(request.result)
    })
@@ -103,9 +104,9 @@ window.backup=(()=>{
   validate(r.punto.datos);
   return r
  }
- async function write(r){
-  await record(r);
-  const saved=await record();
+ async function write(r,slot){
+  await record(r,slot);
+  const saved=await record(undefined,slot);
   if(JSON.stringify(saved)!==JSON.stringify(r))throw Error(failure)
  }
  function mark(id){
@@ -174,9 +175,9 @@ window.backup=(()=>{
    return {disponible:!!r,fecha:r?.punto.fecha??null}
   }catch{throw Error(failure)}
  }
- function apply(data){
+ function apply(data,itemList=keys){
   // Free up space first by writing the keys whose values shrink.
-  const changes=keys.map(k=>[k,localStorage.getItem(k),data[k]??null]).filter(([,a,b])=>a!==b);
+  const changes=itemList.map(k=>[k,localStorage.getItem(k),data[k]??null]).filter(([,a,b])=>a!==b);
   const increment=([k,a,b])=>(b===null?0:k.length+b.length)-(a===null?0:k.length+a.length);
   for(const [k,,v] of changes.sort((a,b)=>increment(a)-increment(b))){
    if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
@@ -217,7 +218,7 @@ window.backup=(()=>{
   try{apply(data)}catch(e){apply(previous);throw e}
  }
  // An open tab keeps the save in memory and may write it back on exit.
- // Only delete data when this is the sole workshop window.
+ // Only replace or delete data when this is the sole workshop window.
  const lock='TallerSantiago.partida';
  let release,recordWindowData;
  function registerWindowData(){
@@ -226,25 +227,9 @@ window.backup=(()=>{
   recordWindowData=navigator.locks.request(lock,{mode:'shared'},()=>openState)
  }
  registerWindowData();
- async function erase(){
+ async function exclusive(clear){
   if(window.actualizaciones?.ocupado||recovering)throw Error('Espera a que termine la actualización.');
   recovering=true;
-  async function clear(){
-   try{
-    const ownItems=keysOwn();
-    await record(null);
-    if(await record()!==undefined)throw Error(failure);
-    await window.misionesExtra.borrarLogros();
-    mark(null);
-    for(const k of ownItems){
-     localStorage.removeItem(k);
-     if(localStorage.getItem(k)!==null)throw Error(failure)
-    }
-    pendingWrites.clear();
-    sessionStorage.removeItem(introKey);
-    location.reload()
-   }catch{throw Error('El borrado quedó incompleto. Revisa el acceso al almacenamiento y vuelve a borrar la partida.')}
-  }
   try{
    if(!window.navigator?.locks)return await clear();
    release();
@@ -255,5 +240,29 @@ window.backup=(()=>{
    })
   }catch(e){recovering=false;registerWindowData();throw e}
  }
+ function erase(){
+  return exclusive(async()=>{
+   try{
+    const ownItems=keysOwn();
+    await record(null);
+    await record(null,transferSlot);
+    if(await record()!==undefined||await record(undefined,transferSlot)!==undefined)throw Error(failure);
+    await window.misionesExtra.borrarLogros();
+    mark(null);
+    for(const k of ownItems){
+     localStorage.removeItem(k);
+     if(localStorage.getItem(k)!==null)throw Error(failure)
+    }
+    pendingWrites.clear();
+    sessionStorage.removeItem(introKey);
+    location.reload()
+   }catch{throw Error('El borrado quedó incompleto. Revisa el acceso al almacenamiento y vuelve a borrar la partida.')}
+  })
+ }
+ if(typeof installSaveTransfer==='function')window.saveTransfer=installSaveTransfer({
+  prefix,keys,privateKeys,marker,read,apply,exclusive,create,stamp,
+  previous:()=>record(undefined,transferSlot),
+  remember:point=>point===undefined?record(null,transferSlot):write(point,transferSlot)
+ });
  return Object.freeze({preparar:prepare,comprobar:check,cerrar:dismiss,estado:state,recuperar:recover,leerManual:()=>read(),recuperarManual:recoverManual,borrar:erase,get ocupado(){return recovering}})
 })();

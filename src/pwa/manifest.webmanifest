@@ -1,0 +1,19 @@
+{
+  "id": "/santiago-workstation",
+  "name": "El taller de los inventos de Santiago",
+  "short_name": "Taller Santi",
+  "description": "Inventa autos, aviones y máquinas con Santiago. Resuelve misterios y juega en español, inglés o portugués.",
+  "lang": "es-419",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d2332",
+  "theme_color": "#103447",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "./icons/maskable-192.png", "type": "image/png", "sizes": "192x192", "purpose": "maskable" },
+    { "src": "./icons/maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

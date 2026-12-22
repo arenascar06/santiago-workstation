@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..');
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const variables=text=>(text.match(/\{\d+\}/g)||[]).sort();
 
-module.exports=function languagePacks(recordings,chapters){
+module.exports=function languagePacks(recordings,chapters,embedAudio=true){
  const spoken=[...recordings.map(([id,clip])=>[id,clip.text]),
   ...chapters.map(([,text],index)=>['howard.'+index,text])];
  return ['en-US','pt-BR'].map(locale=>{
@@ -22,6 +22,7 @@ module.exports=function languagePacks(recordings,chapters){
   const clips=spoken.map(([id,text])=>{
    assert(lines[id],id);
    dictionary[text]=lines[id];
+   if(!embedAudio)return '';
    const audio=fs.readFileSync(path.join(folder,id+'.mp3')).toString('base64');
    return '<script type="application/octet-stream" id="clip-'+locale+'-'+id+'">'+audio+'</script>';
   });

@@ -50,3 +50,147 @@ header.barraTaller select{border-radius:10px}
  #panel .mline[data-ruta]{padding:4px 7px!important;min-height:54px!important}
  .selloEntrega{width:40px;height:40px}
 }
+
+/* Touch targets in shared menus. Keep native scrolling for long stories. */
+@media(any-pointer:coarse){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ button,a,select,summary{touch-action:manipulation}
+ input,select,textarea{font-size:max(16px,1em)}
+ body>header.barraTaller :is(button,a),.wrapper header.barraTaller :is(button,a){min-height:42px}
+ #app header.barraTaller :is(button,a),#cabina header.barraTaller :is(button,a),#desk header.barraTaller :is(button,a){min-height:48px;font-size:16px!important}
+ #lab #jumpTouch svg[data-icono]{rotate:-90deg}
+}
+@media(any-pointer:coarse) and (max-aspect-ratio: 1/1){
+ /* The six fixed drawing boards use a shared width. Stack their panels instead
+    of shrinking the whole game into a narrow horizontal strip. */
+ body>:is(#app,#cabina,#desk){
+  height:var(--stage-height,768px)!important;overflow:auto;overscroll-behavior:contain
+ }
+ :is(#app,#cabina,#desk)>header.barraTaller{min-height:108px;gap:10px;padding-inline:20px}
+ :is(#app,#cabina,#desk) header.barraTaller :is(button,a,select){min-height:66px;font-size:20px!important}
+ :is(#app,#cabina,#desk) header.barraTaller h1{font-size:30px}
+
+ /* Garage assembly and driving */
+ #app .garage{flex-direction:column}
+ #app #bench{zoom:1.45;align-self:center;flex:none}
+ #app #info{height:auto;min-height:300px;width:100%;font-size:23px;gap:10px}
+ #app #info :is(button,.require),#app #tip span{font-size:22px;line-height:1.25}
+ #app #info .actions button,#app .tools button,#app #switch{min-height:58px}
+ #app #info .actions{justify-content:flex-end}
+ #app #requirements{grid-template-columns:repeat(2,1fr)}
+ #app #rack{height:auto;padding-bottom:20px}
+ #app .racktop{height:auto;flex-wrap:wrap;padding:10px 0}
+ #app .tab{font-size:23px;height:68px;padding-inline:16px}
+ #app #items{height:200px}
+ #app .item b{font-size:25px}
+ #app .item span{font-size:21px}
+ #app #race{display:flex;flex-direction:column;justify-content:center;gap:25px}
+ #app #race>header{height:115px}
+ #app #race .feet{flex-wrap:wrap;gap:22px}
+ #app #race #message{width:100%;max-width:none;font-size:26px;text-align:center}
+ #app #race .feet button{min-height:112px;font-size:33px;flex:1}
+ #app #panel{width:1240px;max-height:calc(var(--stage-height) - 70px);font-size:24px}
+ #app #panel button{min-height:64px;font-size:22px}
+
+ /* Driving and flying trials */
+ #cabina main>.row{flex-direction:column}
+ #cabina #escena{zoom:1.45;align-self:center;flex:none}
+ #cabina main>.row aside{font-size:23px;min-height:317px;gap:8px}
+ #cabina main>.row aside :is(button,p,#hint,.stats div){font-size:23px}
+ #cabina main>.panel{height:auto;min-height:285px}
+ #cabina .panel section h3{font-size:24px}
+ #cabina .panel section span{font-size:20px}
+ #cabina .options button{height:auto;min-height:185px;font-size:22px}
+ #cabina .panel .actions button{min-height:80px;font-size:24px}
+
+ /* Delivery board */
+ #app:has(#robot) main{grid-template-columns:1fr}
+ #app:has(#robot) article{width:904px;justify-self:center;zoom:1.42}
+ #app:has(#robot) aside{
+  height:auto;display:grid;grid-template-columns:1fr 340px;align-items:center;
+  gap:14px;padding:22px;font-size:25px
+ }
+ #app:has(#robot) aside>:is(div:first-child,h2,#goal){grid-column:1/-1;margin:0}
+ #app:has(#robot) aside small,#app:has(#robot) aside button,#app:has(#robot) #tip,#app:has(#robot) #tip strong{font-size:24px}
+ #app:has(#robot) aside button{min-height:68px}
+ #app #tools,#app #tools.extra{grid-template-columns:repeat(4,1fr)}
+ #app #tools button{height:auto;min-height:100px}
+ #app #edit{flex-direction:column;align-items:stretch}
+ #app:has(#robot) #tip{height:100%;display:flex;flex-direction:column;justify-content:center}
+ #app #play{min-height:108px}
+ #app #reset{grid-column:2}
+
+ /* Logic gates */
+ #cabina #coach{height:auto;min-height:80px;font-size:23px}
+ #cabina main.row{flex-direction:column;height:auto;align-items:stretch}
+ #cabina main.row #board{zoom:1.4;align-self:center}
+ #cabina main.row aside{min-height:342px;font-size:24px}
+ #cabina main.row aside :is(p,h3,.tools,button){font-size:22px}
+ #cabina main.row .actions button{min-height:65px}
+ #cabina .bar:has(.pieces){height:auto;min-height:235px}
+ #cabina .pieces button{height:auto;min-height:149px}
+ #cabina .pieces button span{font-size:20px}
+ #cabina .actionBox button{min-height:76px}
+
+ /* Gadgets */
+ #desk main{grid-template-columns:292px 1fr}
+ #desk #levels button span,#desk #levels select{font-size:22px}
+ #desk #levels select{height:68px}
+ #desk section{grid-template-rows:auto minmax(0,1fr) auto auto}
+ #desk #bench{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+ #desk #panel{grid-template-rows:77px auto minmax(0,1fr)}
+ #desk #panel :is(button,p,small),#desk #tip,#desk #task{font-size:22px}
+ #desk #pruebas{display:grid;grid-template-columns:1fr auto}
+ #desk #sequence{grid-column:1/-1;grid-row:1}
+ #desk #sequence button{min-height:80px;font-size:22px}
+ #desk #controls button,#desk footer button{min-height:68px;font-size:22px}
+ #desk #guideTitle{width:auto;font-size:22px}
+ #desk footer{min-height:110px}
+}
+
+@media(any-pointer:coarse){
+ .wrapper :is(#parts button,.tools button,#angle){min-height:42px}
+ .wrapper #view{touch-action:none}
+ #app .hold,#app .item,#app #vehicle,.wrapper .mandos button,#board:has([data-slot]){touch-action:none;-webkit-touch-callout:none}
+}
+@media(any-pointer:coarse) and (max-aspect-ratio: 1/1){
+ /* The reusable plans canvas and the mouse board get their own row. */
+ body:has(#tray),body:has(#bank){
+  zoom:1!important;height:100dvh!important;grid-template-rows:auto minmax(0,1fr)
+ }
+ body:has(:is(#tray,#bank))>header.barraTaller{
+  flex-wrap:wrap;height:auto;padding:8px 10px;gap:6px;justify-content:center
+ }
+ body:has(:is(#tray,#bank))>header.barraTaller :is(button,select){min-height:42px}
+ body:has(:is(#tray,#bank)) main{gap:9px;padding:8px}
+ body:has(:is(#tray,#bank)) :is(.bar,.toolbar,.controls,.zoom,footer) button{min-height:40px;min-width:42px}
+ body:has(#tray) main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) min(32vh,360px)}
+ body:has(#tray) main>section{grid-row:1}
+ body:has(#tray) aside{
+  grid-template-columns:clamp(170px,29%,260px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);
+  padding:9px;gap:6px;overflow:auto
+ }
+ body:has(#tray) aside h2{font-size:16px}
+ body:has(#tray) #inventory{display:none}
+ #tray{grid-column:2;grid-row:1/-1;grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+ #categories{grid-template-columns:repeat(2,1fr);max-height:105px;overflow:auto}
+ #categories button{min-height:40px}
+ #colors{grid-template-columns:repeat(4,1fr);min-height:0;overflow:auto;padding:3px}
+ #colors button{min-height:36px}
+ body:has(#bank) main{grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}
+ body:has(#bank) main .center{grid-column:1/-1;grid-row:1;min-height:0}
+ body:has(#bank) :is(.controls,.toolbar){flex-wrap:wrap}
+ body:has(#bank) .palette{min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
+ body:has(#bank) #parts{overflow:auto;grid-template-rows:repeat(6,minmax(72px,1fr))}
+ body:has(#bank) main>aside{overflow:auto}
+ body:has(#bank) :is(.task,.power){flex:none}
+ #bank .adjust button{min-height:40px}
+ #insertOptions{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+}
+
+@media(any-pointer:coarse) and (orientation:landscape) and (max-width:1120px){
+ .wrapper.pilotando main{grid-template-columns:minmax(0,1fr) minmax(310px,34%)}
+ .wrapper.pilotando #bench{height:auto;min-height:365px}
+ .wrapper.pilotando #piloto{gap:6px}
+ .wrapper.pilotando .stats strong{font-size:15px}
+}
