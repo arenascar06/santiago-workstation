@@ -1053,7 +1053,7 @@ function drawFree(){
  $('badge').textContent=kg(vel)+' km/h · '+kg(h)+' m de altura';
  $('lectura').textContent=kg(h)+' m';$('altura').value=h;
  const notice=takingOff?'El avión despega solo. Luego usa ↑ y ↓ o los botones para pilotear.':h?'Suelta las flechas para mantener la altura.':vel?'El avión está frenando.':'Recorriste '+kg(km*1000)+' m. Pulsa Repetir para despegar otra vez.';
- if($('status').textContent!==notice)setStatus(notice)
+ if((window.sourceText?.($('status'))??$('status').textContent)!==notice)setStatus(notice)
 }
 function flyPlane(now){
  const r=run;

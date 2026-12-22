@@ -24,11 +24,11 @@ async function render(){
     sceneIntro(ctx,{lab},t);
     return cinema.toDataURL('image/jpeg',.97).split(',')[1]
    }
-  },'data:image/png;base64,'+read('../../assets/imagenes/laboratorio/fondo.png','base64'));
+  },'data:image/png;base64,'+read('../../assets/images/laboratory/background.png','base64'));
   const musicScore='flight-of-the-spark.cjs';
   fs.copyFileSync(path.resolve(__dirname,musicScore),path.join(tmp,musicScore));
   execFileSync(process.execPath,[musicScore],{cwd:tmp,windowsHide:true});
-  encoder=spawn(process.env.FFMPEG||'ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-i',path.join(tmp,'El_vuelo_de_la_chispa.wav'),'-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','16','-preset','veryfast','-threads','4','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48','-c:a','aac','-ar','48000','-b:a','192k','-movflags','+faststart','-metadata','title=El taller de los inventos de Santiago',route],{windowsHide:true,stdio:['pipe','ignore','inherit']});
+  encoder=spawn(process.env.FFMPEG||'ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-i',path.join(tmp,'flight-of-the-spark.wav'),'-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','16','-preset','veryfast','-threads','4','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','48','-c:a','aac','-ar','48000','-b:a','192k','-movflags','+faststart','-metadata','title=El taller de los inventos de Santiago',route],{windowsHide:true,stdio:['pipe','ignore','inherit']});
   const end=once(encoder,'close');
   let error;
   encoder.stdin.on('error',e=>error=e);
@@ -39,7 +39,7 @@ async function render(){
   }
   encoder.stdin.end();
   const [state]=await end;
-  if(state)throw Error('Error de video '+state);
+  if(state)throw Error('Video encoder exited with status '+state);
   console.log(route,fs.statSync(route).size,'bytes')
  }finally{
   if(encoder&&encoder.exitCode===null)encoder.kill();

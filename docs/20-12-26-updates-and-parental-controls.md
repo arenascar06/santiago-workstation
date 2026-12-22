@@ -1,0 +1,63 @@
+# Updates and parental controls
+
+## Keep the saved game when updating
+
+These steps use the Spanish button labels shown in earlier versions of the game.
+
+**Windows versions 1.3 and 1.4.** Select **Guardar** and close the workshop. Version 1.4 rejects the redirect that GitHub uses after the repository name changed. In the same Windows account, open the [latest stable installer](https://github.com/arenascar06/santiago-workstation/releases/latest/download/Instalar-Taller-Santiago.exe) and select **Actualizar**. This adds the launcher and preserves the Edge profile in `%LOCALAPPDATA%\TallerSantiago\Partida`. Open **Taller de Santiago** from the Start menu or desktop.
+
+**Launcher protection introduced in 1.9.0.** If the installation predates 1.9.0, close the game, run the 1.9.0 installer or a newer one in the same Windows account and select **Actualizar**. Updates in the control room replace only the HTML and keep the existing launcher. To check the launcher version, open the file properties of `TallerSantiago.exe` in the folder listed below. The control room displays the game version.
+
+**Installed edition from version 1.5 onward**
+
+1. Check that the journal and cards have been saved. Select **Guardar** in the lab.
+2. Open **Sala de control → Actualizar juego → Buscar novedades**. Compare versions. You can close the dialog and keep playing.
+3. To proceed, select **Instalar actualización → Sí, instalar**. Keep the workshop open while the launcher verifies and replaces the HTML. After the game reloads, check the version in the control room and review your progress.
+
+**Portable edition from 1.8.0 onward.** In an edition with the public key configured, select **Sala de control → Actualizar juego → Buscar y actualizar**. The download starts when the game finds a newer compatible version. For the first update from 1.7.0 or earlier, an adult should close the game, back up both the HTML and the Edge profile, and replace the HTML under the same name in the same folder. The portable and installed editions keep separate saves. See the [portable update guide](portable-updates.md).
+
+## Family permissions
+
+The game works offline. It checks GitHub on request. **Sí, instalar** requires no PIN or identity check. Use parental controls on the computer to set time limits and filters.
+
+| Process | Required HTTPS destinations on port 443 |
+| --- | --- |
+| `msedge.exe` | Checks `api.github.com/repos/arenascar06/santiago-workstation/releases` with pagination. The signed portable edition also uses [six specific channel paths](portable-updates.md#connection-rules) in that repository. Players do not need to open a GitHub tab. |
+| `TallerSantiago.exe` | Checks `api.github.com/repos/arenascar06/santiago-workstation/releases/tags/vX.Y.Z` and, from launcher 1.9.0 onward, `api.github.com/repos/arenascar06/santiago-workstation/contents/indice.json?ref=taller-portatil-vX.Y.Z`. Downloads from `github.com/arenascar06/santiago-workstation/releases/download/` and accepts one redirect to `release-assets.githubusercontent.com`. |
+
+The launcher and `Santiago.html` are in `%LOCALAPPDATA%\TallerSantiago\Juego`. Edge reports startup and sends update requests to the launcher over `127.0.0.1` on a temporary port. Keep external inbound ports closed.
+
+Allowing all of `github.com` also grants access to other repositories. If the filter cannot distinguish paths, an adult can leave the block in place and use an official installer downloaded on an authorized device.
+
+A child can still update the game without a PIN. The new launcher checks the index signature and verifies that the download matches the index. A blocked or mismatched index stops installation and leaves the current version in place.
+
+## Troubleshooting
+
+- If GitHub limits requests, try again later. If installation fails, reopen the game using the shortcut or run the installer.
+- If the new HTML fails to confirm startup, the launcher restores the previous file on exit, on the next launch or after two minutes.
+- To return to an earlier installed version, close the workshop and back up `Partida`. Select **Desinstalar** in the current installer and run the older installer. The profile stays on disk. The older version might not recognize newer progress.
+- The portable edition keeps the base copy and one previous version. If the first launch after an update fails, reopen the workshop. Back up the entire Edge profile before following the [manual recovery instructions](portable-updates.md#signatures-saves-and-recovery).
+
+## Signing Windows executables
+
+To identify the publisher to Windows, use a valid, trusted code signing certificate with a private key in `Cert:\CurrentUser\My`. Before building, set `TALLER_CERTIFICADO` to its 40-digit hexadecimal thumbprint. Optionally set `TALLER_SELLO_TIEMPO` to the timestamp service URL. The [Windows PowerShell script](../installer/sign.ps1) signs the launcher first and the installer second, then checks the signature, identity and requested timestamp. Stop distribution if it fails. Without these variables, the executables lack an Authenticode signature and Windows may display an unknown publisher warning. The signed HTML index is independent of Authenticode.
+
+## Preparing the next release
+
+Use Windows with Node.js 24 or later, .NET Framework 4.8, Edge and Playwright available via `PW_PATH`. Configure the [publishing keys](portable-updates.md#on-the-development-computer). Change the version only in `package.json`. Run these commands from the repository root and stop if any test fails.
+
+```sh
+npm test
+npm run test:edge
+npm run test:missions
+npm run test:installer
+npm run test:portable
+npm run test:extras
+npm run release:prepare
+```
+
+The last command prepares `dist/Taller-Santiago-vX.Y.Z.html`, `dist/Instalar-Taller-Santiago.exe` and the signed channel in `dist/canal-portatil` on the development machine. Publish the channel first with `npm run portable:publish`. Then attach that exact HTML and the installer to a [public GitHub release](https://docs.github.com/en/rest/releases/releases) tagged `vX.Y.Z`. The game selects the highest stable release newer than the installed version. It ignores standalone tags, drafts and prereleases.
+
+Check the [release asset metadata](https://docs.github.com/en/rest/releases/assets). In-game installation requires a single HTML file with the exact name, matching internal version, `uploaded` status, a size between 1 KiB and 200 MiB and a valid SHA-256 `digest`.
+
+From launcher 1.9.0 onward, the game’s public key also verifies the ECDSA P-256 signature on the channel index before the launcher downloads the HTML. Keep the private key off GitHub. Always publish the signed channel first. New releases use [GitHub release immutability](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases). Prepare the assets in a draft, verify checksums, then publish. If you find a mistake later, publish a newer version. The signed channel branch is separate from the release tag.

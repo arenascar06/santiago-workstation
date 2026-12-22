@@ -57,7 +57,7 @@
  <footer><span id="save"></span><button id="recorrer">Guía de Howard</button><button id="ver">▷ Ver introducción</button></footer>
 </section></div>
 <iframe id="game" hidden title="Zona de juego"></iframe>
-<div id="intro" hidden><video id="pelicula" controls playsinline preload="none"></video><button class="skip" id="skip">Saltar intro</button><button class="skip" id="oirIntro" hidden>Activar sonido</button></div>
+<div id="intro" hidden>@@LANGUAGE@@<video id="pelicula" controls playsinline preload="none"></video><button class="skip" id="skip">Saltar intro</button><button class="skip" id="oirIntro" hidden>Activar sonido</button></div>
 <script id="videoCielo" type="application/octet-stream">@@VIDEO_CIELO@@</script>
 <script id="videoTren" type="application/octet-stream">@@VIDEO_TREN@@</script>
 <script id="videoTinta" type="application/octet-stream">@@VIDEO_TINTA@@</script>
@@ -288,7 +288,7 @@ function home(){
 }
 
 const introKey='tallerInventosRemake.intro.v2';
-let premiere=false;
+let premiere=false,localizedIntro=null;
 // Decode only the requested video. Older Edge versions use chunks
 // whose length is a multiple of four to avoid a second string as large as the movie.
 function urlVideo(id){
@@ -304,8 +304,13 @@ function urlVideo(id){
 async function playIntro(initial){
  premiere=initial;
  muteVoice();
- if(!average.getAttribute('src'))average.src=urlVideo('mp4');
  $('intro').hidden=false;workshop.hidden=true;$('lab').inert=true;
+ if(window.workshopLocale&&window.workshopLocale!=='es-419'){
+  $('skip').focus();
+  localizedIntro=window.playLocalizedIntro({locale:window.workshopLocale,id:'intro',video:average,onEnd:leave});
+  return
+ }
+ if(!average.getAttribute('src'))average.src=urlVideo('mp4');
  average.currentTime=0;average.volume=.7;average.muted=false;
  $('skip').focus();
  try{await average.play()}catch{
@@ -324,11 +329,15 @@ function sessionIntro(){
 $('ver').onclick=()=>playIntro(false);
 $('oirIntro').onclick=()=>{average.muted=false;average.volume=.7;average.play().catch(()=>{})};
 average.onvolumechange=()=>{$('oirIntro').hidden=!average.muted&&average.volume>0};
-function leave(){
- if($('intro').hidden)return;
- average.pause();$('intro').hidden=true;
+function stopIntro(){
+ localizedIntro?.destroy();localizedIntro=null;
+ average.pause();$('oirIntro').hidden=true;
  const previous=average.getAttribute('src');
  if(previous){average.removeAttribute('src');average.load();URL.revokeObjectURL(previous)}
+}
+function leave(){
+ if($('intro').hidden)return;
+ $('intro').hidden=true;stopIntro();
  $('lab').inert=!premiere;workshop.hidden=premiere;
  if(premiere)welcomeHoward();else $('ver').focus();
 }
@@ -337,5 +346,8 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('intro').hidden
 draw()
 </script><script>
 @@LAB@@
+;
+@@MEDIA@@
+@@LOCALE@@
 startLab();sessionIntro();window.actualizaciones.listo()
 </script></body></html>

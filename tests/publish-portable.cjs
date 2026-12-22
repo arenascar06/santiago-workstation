@@ -17,7 +17,7 @@ function testAnchor(){
  });
  try{
   assert.equal(readPublicKey(),null);
-  assert.throws(()=>readPublicKey(true),/Inicializa/);
+  assert.throws(()=>readPublicKey(true),/Initialize/);
   simulated={y:jwk.y,x:jwk.x,kty:jwk.kty,crv:jwk.crv};
   assert.deepEqual(readPublicKey(),jwk);
   assert.deepEqual(Object.keys(readPublicKey(true)),['kty','crv','x','y']);

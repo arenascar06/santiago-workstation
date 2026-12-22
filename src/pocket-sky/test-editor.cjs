@@ -98,7 +98,7 @@ ctx.parent.playDialogue=(cue,end)=>{
  assert.equal(isActive,null,'Dos diálogos a la vez');
  const clip=clips.get(cue);
  assert.ok(clip,'Missing voice cue '+cue);
- isActive={nombre:clip.speaker,texto:clip.texto,fin:end};return true
+ isActive={nombre:clip.speaker,texto:clip.text,fin:end};return true
 };
 const hear=(name,text)=>{
  assert.equal(isActive?.nombre,name);

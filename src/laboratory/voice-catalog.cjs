@@ -6,9 +6,9 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const cases=vm.runInNewContext(read('mysteries.js')+'\nmysteries');
 const cues=Object.create(null);
 function add(fieldKey,text){
- if(!/^[a-z0-9-]+$/.test(fieldKey)||cues[fieldKey]||!text?.trim())throw Error('Revisar pista '+fieldKey);
+ if(!/^[a-z0-9-]+$/.test(fieldKey)||cues[fieldKey]||!text?.trim())throw Error('Invalid voice cue '+fieldKey);
  const marker=createHash('sha256').update(text).digest('hex').slice(0,10);
- cues[fieldKey]={texto:text,archivo:path.join(__dirname,'../../assets/audio/voces/pistas',fieldKey+'-'+marker+'.mp3')};
+ cues[fieldKey]={text,file:path.join(__dirname,'../../assets/audio/es-419/cues',fieldKey+'-'+marker+'.mp3')};
 }
 cases.forEach(({ayuda:localHelp,final},i)=>{
  add('pista-'+i,localHelp);
@@ -30,7 +30,7 @@ function bind(cue,speaker,text,recording){
  const key=shared[cue]||actor+'-voz-'+recording.toLowerCase();
  if(!shared[cue])add(key,text);
  const clip=cues[key];
- if(boundCues.has(cue)||clip?.cue||clip?.texto!==text||key.split('-')[0]!==actor)throw Error('Invalid dialogue cue '+cue);
+ if(boundCues.has(cue)||clip?.cue||clip?.text!==text||key.split('-')[0]!==actor)throw Error('Invalid dialogue cue '+cue);
  boundCues.add(cue);
  Object.assign(clip,{cue,speaker})
 }

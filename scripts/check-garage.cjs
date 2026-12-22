@@ -17,8 +17,8 @@ module.exports = function check(missions) {
     // The garage first looks for a solution using the starting car, then
     // tests every assembly compatible with the three required parts.
     if (!prepare(m).ejemplo) {
-      throw new Error('La misión «' + m.id + '» no tiene un montaje que supere la zona ' +
-        m.zona + ' en automático dentro de los límites de tiempo y combustible.');
+      throw new Error('Mission “' + m.id + '” has no vehicle configuration that can complete zone ' +
+        m.zona + ' in automatic mode within the time and fuel limits.');
     }
   }
   return true;

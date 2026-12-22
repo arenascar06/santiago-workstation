@@ -62,6 +62,30 @@ for(const e of cases){
   actions+=localPlay(e);
   assert.equal(JSON.stringify(e),original,e.id+' mutado');
 }
+// Localized words and rhymes must still produce exactly the original edits.
+for(const e of cases.filter(e=>e.id.startsWith('L'))){
+  const original=options(boardTrain(e).html);
+  for(const locale of ['en-US','pt-BR']){
+    ctx.parent={workshopLocale:locale};
+    const {html}=boardTrain(e);
+    assert.deepEqual(options(html),original,e.id+' '+locale);
+    assert.doesNotMatch(html,/\bundefined\b|\bNaN\b|\[object Object\]/);
+    assert.ok(localPlay(e)>0,e.id+' '+locale);
+    const lesson=ctx.trWordplay(e);
+    if(lesson?.example)assert.ok(lesson.example(e.solucion));
+    if(e.id.startsWith('L01'))assert.equal(new Set(e.datos.fichas.map(lesson.part)).size,e.datos.fichas.length);
+    if(e.id.startsWith('L02'))assert.match(html,/translate="no" lang="es"/);
+    if(e.id.startsWith('L07'))for(const stop of e.datos.pines){
+      assert.ok(e.datos.diario.map(lesson.clue).join(' ').includes(lesson.part(stop)),e.id+' '+stop);
+    }
+    if(e.id==='L09-01')assert.ok(lesson.example(e.solucion).includes(locale==='en-US'?'I stretch my root.':'Eu estico minha raiz.'));
+    if(e.id.startsWith('L03'))for(const verse of e.datos.tiras){
+      assert.notEqual(ctx.trVerse(verse),verse);
+      assert.ok(html.includes(esc(ctx.trVerse(verse))));
+    }
+    delete ctx.parent;
+  }
+}
 function tryOut(id,state,ok=true){
   const e=cases.find(z=>z.id===id);
   if(ok)assert.notDeepEqual(state,e.solucion,id+' alternativa igual al ejemplo');
@@ -110,4 +134,4 @@ assert.deepEqual(cursor,[0,1,2,3,2]);
 trHear(btn,0);
 stopTrain();
 assert.ok(lowItems>notes);
-console.log('Tren de papel · 20 tableros, 400 ejemplos y recorridos, '+actions+' acciones, 1200 respuestas rechazadas, alternativas y audio simulado.');
+console.log('Tren de papel · 20 tableros, 400 ejemplos y recorridos, '+actions+' acciones, 1200 respuestas rechazadas, 400 recorridos EN/PT, alternativas y audio simulado.');

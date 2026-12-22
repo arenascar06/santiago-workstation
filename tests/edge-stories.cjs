@@ -12,7 +12,7 @@ async function testStories(browser,dir){
  const back=async()=>{await click('.barraLibro button');await p.waitForSelector('#lab:visible')};
  const cues=require('../src/laboratory/voice-catalog.cjs');
  async function farewell(id,actor,theme){
-  const fieldKey=(actor+'-voz-'+id).toLowerCase(),{texto:text,archivo:sourceFile}=cues[fieldKey];
+  const fieldKey=(actor+'-voz-'+id).toLowerCase(),{text,file:sourceFile}=cues[fieldKey];
   assert.match(text,/gracias/i);assert.match(text,/Santiago/);assert.match(text,theme);
   const checkVoice=()=>p.waitForFunction(([name,k])=>identityVoice===name&&
    !recording.paused&&recording.currentTime>0&&recording.src.endsWith(howardHints[k][1]),[actor,fieldKey]);
@@ -62,7 +62,7 @@ async function testStories(browser,dir){
    }else if(i)await click('#dialogoLibro button:has-text("Siguiente")');
    const phrase=await f.locator('#dialogoLibro p').innerText();
    const clip=['vanessa','german','carlos','vanessa-voz-tr01-4'][i];
-   assert.equal(phrase,cues[clip].texto);
+   assert.equal(phrase,cues[clip].text);
    await p.waitForFunction(([actor,key])=>identityVoice===actor&&!recording.paused&&
     recording.currentTime>0&&recording.src.endsWith(howardHints[key][1]),[name,clip]);
   }

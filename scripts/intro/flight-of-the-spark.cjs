@@ -1,5 +1,5 @@
 'use strict';
-// EL VUELO DE LA CHISPA · Original music and effects for the opening.
+// FLIGHT OF THE SPARK · Original music and effects for the opening.
 // 120 quarter notes per minute, 10 bars of 4/4 in D major. No external samples or modules.
 // Run with Node.js. The WAV file is saved next to the source file.
 function compose() {
@@ -290,7 +290,7 @@ function wav(samples,sr,ch){
 }
 
 const fs=require('node:fs'),path=require('node:path');
-const output=path.join(__dirname,'El_vuelo_de_la_chispa.wav');
+const output=path.join(__dirname,'flight-of-the-spark.wav');
 const {frames,info}=compose();
 const bytes=wav(frames,info.sampleRate,2);
 fs.writeFileSync(output,bytes);
@@ -299,12 +299,12 @@ if (reread.toString('ascii',0,4)!=='RIFF'||reread.toString('ascii',8,12)!=='WAVE
     reread.length!==3840044||reread.readUInt32LE(40)!==3840000||
     reread.readUInt16LE(20)!==1||reread.readUInt16LE(22)!==2||
     reread.readUInt32LE(24)!==48000||reread.readUInt16LE(34)!==16)
-  throw Error('Formato WAV incorrecto');
+  throw Error('Invalid WAV format.');
 let peakInt=0,energy=0;
 for(let pos=44;pos<reread.length;pos+=2){
   const v=reread.readInt16LE(pos);
   energy+=v*v;
   peakInt=Math.max(peakInt,Math.abs(v));
 }
-if (peakInt>=32767||peakInt<=1000||!Number.isFinite(info.rmsDBFS))throw Error('Nivel incorrecto');
+if (peakInt>=32767||peakInt<=1000||!Number.isFinite(info.rmsDBFS))throw Error('Invalid audio level.');
 console.log(JSON.stringify({...info,validated:true,bytes:reread.length,peakInt,rmsReadback:20*Math.log10(Math.sqrt(energy/1920000)/32768)}));

@@ -12,10 +12,10 @@ function build(html,icon,output,testKey=null){
  const {version}=require('../package.json');
  const testing=testKey!==null,game=fs.readFileSync(html);
  const key=JSON.stringify(testing?testKey:require('../scripts/publish-portable.cjs').publicKey(true));
- if(!/^\d+\.\d+\.\d+$/.test(version)||!game.subarray(0,1024).includes('<meta name="taller-version" content="'+version+'">'))throw Error('Compila el HTML de la versión '+version+' antes del instalador.');
- if(!testing&&!game.includes('const clavePortatil='+key+';'))throw Error('Vuelve a compilar el HTML con la clave pública del editor.');
+ if(!/^\d+\.\d+\.\d+$/.test(version)||!game.subarray(0,1024).includes('<meta name="taller-version" content="'+version+'">'))throw Error('Build the HTML for version '+version+' before building the installer.');
+ if(!testing&&!game.includes('const clavePortatil='+key+';'))throw Error('Rebuild the HTML with the public signing key.');
  const signExecutables=!testing&&(process.env.TALLER_CERTIFICADO!==undefined||process.env.TALLER_SELLO_TIEMPO!==undefined);
- if(signExecutables&&!/^[a-f0-9]{40}$/i.test(process.env.TALLER_CERTIFICADO))throw Error('Configura TALLER_CERTIFICADO con la huella de firma de código de Windows.');
+ if(signExecutables&&!/^[a-f0-9]{40}$/i.test(process.env.TALLER_CERTIFICADO))throw Error('Set TALLER_CERTIFICADO to the thumbprint of the Windows code signing certificate.');
  fs.mkdirSync(path.dirname(output),{recursive:true});
  const temp=fs.mkdtempSync(path.join(path.dirname(output),'taller-csc-'));
  const gz=path.join(temp,'juego.gz'),launcher=path.join(temp,'TallerSantiago.exe'),marker=path.join(temp,'Version.cs');
@@ -31,12 +31,12 @@ function build(html,icon,output,testKey=null){
   compile(installer,['Installer','WindowsEnvironment'],['/resource:'+icon+',icono','/resource:'+gz+',juego','/resource:'+launcher+',arranque']);
   if(signExecutables)sign(installer);
   fs.renameSync(installer,output);
-  console.log('Instalador de Windows',version,path.basename(output),fs.statSync(output).size,'bytes',signExecutables?'con Authenticode':'sin Authenticode');
+  console.log('Windows installer',version,path.basename(output),fs.statSync(output).size,'bytes',signExecutables?'signed with Authenticode':'without Authenticode');
  }finally{
   for(const f of [gz,marker,publisher,launcher,installer])fs.rmSync(f,{force:true});
   fs.rmdirSync(temp)
  }
 }
-const html=path.join(root,'dist',name),icon=path.join(root,'assets/imagenes/Taller.ico');
+const html=path.join(root,'dist',name),icon=path.join(root,'assets/images/Workshop.ico');
 if(require.main===module)build(html,icon,path.resolve(root,'dist/Instalar-Taller-Santiago.exe'));
 module.exports={build,html,icon};
