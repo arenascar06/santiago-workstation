@@ -27,7 +27,7 @@ That’s the problem Amanda brings to Santiago. Her grandmother, Carmen, will be
 
 You play as **Santiago**, a young inventor with brass goggles and a habit of taking his friends’ questions back to the workbench. **Howard**, his workshop guide, lights up the stations, explains the tools and offers a hint when you get stuck. You get to decide what to try next.
 
-![Santiago and Howard in the workshop, with a car, a plane, a mechanical arm and an electronics bench](docs/screenshots/workshop.png)
+![Santiago and Howard the robot in the 2.1.0 preview, with the English guide to A Pocketful of Sky](docs/screenshots/workshop.png)
 
 ### How the game turns practice into play
 
@@ -81,6 +81,8 @@ Tested on **Windows PCs with Microsoft Edge**, using a keyboard and mouse. We ch
 | [Windows installer](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Instalar-Taller-Santiago.exe) · 82 MB | A regular player on a home or school PC | Open the installer in the player’s Windows account, choose **Instalar**, then open the desktop shortcut. The launcher uses Edge and .NET Framework. |
 | [Portable HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html) · 113 MB | Trying the game without installing it | Save the file in a permanent folder and open it in Edge. Keep its name, location and browser profile when updating. |
 
+**Windows safety.** The stable 2.0.0 installer is unsigned. If SmartScreen warns about an unknown publisher, keep protection enabled and use the portable HTML from the official release. [How Microsoft checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+
 **Play offline.** Both downloads include the stories, music, videos and voices. The stable v2.0.0 downloads use Latin American Spanish. After downloading, you only need a connection to check for updates or fetch additional content. You can play without developer tools or a game account.
 
 <details>
@@ -97,28 +99,28 @@ For updates, open **Sala de control → Actualizar juego**. See the [portable up
 
 ## Summary / Context
 
-Build this branch to try the language selector. During the opening movie or in the lab, use the globe menu to switch between Latin American Spanish, US English and Brazilian Portuguese. Howard’s tour, character voices and movies follow the selection. The workshop remembers your language on this device and keeps the same saved game. The downloads above still point to stable v2.0.0.
+Build this branch to try the **2.1.0 preview**. Howard is now a floating workshop robot who blinks and talks you through each step. During the opening movie or in the lab, use the globe menu to switch between Latin American Spanish, US English and Brazilian Portuguese. Howard’s tour, character voices and movies follow the selection. The workshop remembers your language on this device and keeps the same saved game. The downloads above still point to stable v2.0.0.
 
 ## Changes
 
 | Area | What changed in this branch |
 |---|---|
 | [Build and content](scripts/build.cjs#L21) | [Spanish source content](locales/es-419) provides stable game values. The [English](locales/en-US) and [Portuguese](locales/pt-BR) dictionaries translate visible content and spoken lines. The build embeds all languages in the standalone HTML. |
-| [Dialogue](src/laboratory/voice-catalog.cjs#L8) | Each language has 664 offline voice clips. The [local renderer](scripts/render-voices.py) produces the two additional tracks. Development builds use the checked-in audio. |
+| [Dialogue](src/laboratory/voice-catalog.cjs#L8) | Each language has 664 offline voice clips. The [Howard renderer](scripts/render-howard.py) produces 141 lines per additional language with different delivery for hints, celebrations and discoveries. The [guest renderer](scripts/render-voices.py) preserves Howard’s files. Development builds use the checked-in audio. |
 | [Additional missions](missions/catalog.json) | English catalog fields are converted to the existing signed format so older clients keep working. |
-| [Saved games](src/menu.html#L220) and [compatibility test](tests/save-compatibility.cjs#L116) | The game keeps the original storage keys. A new offline test checks progress both before and after switching back to v1.9.0. |
+| [Saved games](src/menu.html#L220) and [compatibility test](tests/save-compatibility.cjs#L116) | The game keeps the original storage keys. A new offline test checks progress both before and after switching back to v2.0.0. |
 
 ## Validation
 
 Use **Node.js 24 or later** from the repository root. The game includes its media. The basic build and tests require no API keys or dependency installation.
 
 - [ ] Run `npm run build`. Open `dist/El taller de los inventos de Santiago.html` in Edge offline and play the introduction.
-- [ ] Run `npm test` to check game rules, saves and recovery. On Windows, run `npm run installer` to build `dist/Instalar-Taller-Santiago.exe`.
-- [ ] For browser tests, install Playwright separately and set `PW_PATH` to its module directory. Run `npm run test:languages` for the selector, story introductions and offline voices. Run `npm run test:edge`, `npm run test:missions`, `npm run test:installer`, `npm run test:portable` and `npm run test:extras`. Mission reports go to `dist/evidencia/`.
-- [ ] Download the [official v1.9.0 HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v1.9.0/Taller-Santiago-v1.9.0.html) into `dist/`. Run the command below. It uses a disposable Edge profile and checks the diary, activity log, photo, story choice, mission progress and manual backup across **1.9.0 → 2.0.0 → 1.9.0**.
+- [ ] Run `npm test` to check game rules, saves and recovery. On Windows, run `npm run test:installer` for a temporary test installation. The public installer requires a trusted code signing certificate and a timestamp.
+- [ ] For browser tests, install Playwright separately and set `PW_PATH` to its module directory. Run `npm run test:languages` for the selector, story introductions and offline voices. Run `npm run test:edge`, `npm run test:missions`, `node tests/edge-languages.cjs --full`, `node tests/edge-workshop-locales.cjs`, `npm run test:portable` and `npm run test:extras`. Mission reports go to `dist/evidencia/`.
+- [ ] Download the [official v2.0.0 HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html) into `dist/`. Run the command below. It uses a disposable Edge profile and checks the diary, activity log, photo, story choice, mission progress and manual backup across **2.0.0 → 2.1.0 → 2.0.0**.
 
 ```sh
-node tests/save-compatibility.cjs "dist/Taller-Santiago-v1.9.0.html" "dist/El taller de los inventos de Santiago.html"
+node tests/save-compatibility.cjs "dist/Taller-Santiago-v2.0.0.html" "dist/El taller de los inventos de Santiago.html"
 ```
 
 ### Maintainer notes
@@ -133,12 +135,12 @@ Close the game and back up the player’s profile before changing versions. For 
 
 ## Pending
 
-Review the translated clues and narration in context before the first multilingual release.
+Verify a publicly trusted signature and timestamp on the final Windows installer before distribution.
 
 </details>
 
 ---
 
-[Family and educational license](LICENSE.md) · [Release notes](https://github.com/arenascar06/santiago-workstation/releases) · Spanish voices by [ElevenLabs](https://elevenlabs.io) · English and Portuguese voices generated with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)
+[Family and educational license](LICENSE.md) · [Release notes](https://github.com/arenascar06/santiago-workstation/releases) · Spanish voices and Howard in all languages by [ElevenLabs](https://elevenlabs.io) · Other English and Portuguese voices generated with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)
 
-Howard’s original artwork remains subject to its owners’ rights. Review the license before sharing a copy.
+The [robot artwork](scripts/render-howard.cjs) supplies the portrait, speech frames and app icons. Review the license before sharing a copy.

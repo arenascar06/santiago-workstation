@@ -29,6 +29,11 @@ for (const locale of ['en-US','pt-BR']) {
   assert.deepEqual(Object.keys(lines).sort(),expected);
   assert.deepEqual(Object.keys(manifest.clips).sort(),expected);
   assert.deepEqual(fs.readdirSync(folder).filter(n=>n.endsWith('.mp3')).map(n=>n.slice(0,-4)).sort(),expected);
+  assert.equal(manifest.cast.Howard.provider,'ElevenLabs');
+  const howard = Object.values(manifest.clips).filter(clip=>clip.speaker==='Howard');
+  assert.equal(howard.length,141);
+  assert.ok(howard.every(clip=>clip.emotion));
+  assert.ok(new Set(howard.map(clip=>clip.emotion)).size>=5);
   const cast = Object.values(manifest.cast);
   assert.equal(new Set(cast.map(profile=>JSON.stringify(profile))).size,cast.length);
   for (const key of expected) {

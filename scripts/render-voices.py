@@ -1,4 +1,4 @@
-"""Render translated voice packs locally. Only the resulting MP3s are needed to play.
+"""Render guest voice packs locally. Run render-howard.py for Howard. Only the resulting MP3s are needed to play.
 
 Producer environment: Python 3.12, kokoro-onnx==0.6.1, lameenc==1.9.0 and scipy.
 Download the two files in MODELS from RELEASE to a separate directory first.
@@ -30,7 +30,6 @@ MODELS = {
 # dominant in each blend and use the pt-br phonemizer for the entire script.
 CAST = {
     "en-US": {
-        "Howard": ("am_puck", "am_fenrir", .18, 110, .99),
         "Amanda": ("af_bella", "af_heart", .32, 119, 1.01),
         "Carmen": ("af_sarah", "af_heart", .25, 95, .92),
         "Vanessa": ("af_heart", "af_sarah", .15, 99, .97),
@@ -41,7 +40,6 @@ CAST = {
         "Gabriela": ("af_aoede", "af_bella", .27, 105, 1.00),
     },
     "pt-BR": {
-        "Howard": ("pm_alex", "am_puck", .20, 110, .99),
         "Amanda": ("pf_dora", "af_bella", .25, 121, 1.02),
         "Carmen": ("pf_dora", "af_sarah", .32, 92, .93),
         "Vanessa": ("pf_dora", "af_heart", .16, 100, .98),
@@ -120,33 +118,25 @@ def render(model, locale, jobs):
         "synthesis": "Local speech synthesis using kokoro-onnx 0.6.1. No model weights included.",
         "format": {"codec": "mp3", "channels": 1, "sampleRate": RATE, "kbps": BITRATE},
         "castFields": ["voice", "blend", "blendWeight", "pitchPercent", "pace"],
-        "cast": CAST[locale],
+        "cast": CAST[locale].copy(),
         "clips": {},
     }
     index = folder / "manifest.json"
     previous = json.loads(index.read_text("utf-8")) if index.exists() else {}
     previous_cast = previous.get("cast", {})
+    if not isinstance(previous_cast.get("Howard"), dict) or previous_cast["Howard"].get("provider") != "ElevenLabs":
+        raise ValueError("Run render-howard.py before rendering guest dialogue")
+    manifest["cast"]["Howard"] = previous_cast["Howard"]
+    manifest["synthesis"] = previous["synthesis"]
     manifest["guideStarts"] = previous.get("guideStarts", [])
 
     def speak(item):
-        key, segments = item
+        key, phonemes = item
         actor = actors[key]
         _, _, _, pitch, pace = CAST[locale][actor]
         speed = pace * 100 / pitch
-        if key == "bienvenida-inicio":
-            # Let the player find each button before Howard introduces another.
-            samples = []
-            starts = []
-            for segment in segments:
-                if samples:
-                    samples.append(np.zeros(round(.52 * RATE * pitch / 100), dtype=np.float32))
-                starts.append(round(sum(map(len, samples)) / RATE * 100 / pitch, 3))
-                line, _ = model.create(segment, voice=styles[actor], speed=speed * .88, is_phonemes=True)
-                samples.append(line)
-            return key, encode(np.concatenate(samples), pitch), starts
-
         for attempt in range(4):
-            samples, rate = model.create(segments[0], voice=styles[actor], speed=speed, is_phonemes=True)
+            samples, rate = model.create(phonemes, voice=styles[actor], speed=speed, is_phonemes=True)
             if rate != RATE:
                 raise ValueError(f"Unexpected sample rate {rate}")
             duration = len(samples) * 100 / (RATE * pitch)
@@ -156,9 +146,9 @@ def render(model, locale, jobs):
                 if attempt == 0 and duration < .94 * target:
                     speed *= max(.76, duration / target)
                     continue
-                return key, encode(samples, pitch), None
+                return key, encode(samples, pitch)
             if duration <= WINDOWS[key] - .14:
-                return key, encode(samples, pitch), None
+                return key, encode(samples, pitch)
             speed *= duration / (WINDOWS[key] - .25)
         raise ValueError(f"Line too long for intro: {locale}/{key}")
 
@@ -173,26 +163,23 @@ def render(model, locale, jobs):
         manifest["clips"][key] = clip
         old = previous.get("clips", {}).get(key, {})
         target = folder / f"{key}.mp3"
+        if actor == "Howard":
+            if (old.get("textHash") != clip["textHash"] or not target.is_file()
+                    or old.get("audioHash") != sha256(target.read_bytes()).hexdigest()):
+                raise ValueError(f"Run render-howard.py for {locale}/{key}")
+            clip.update(old)
+            continue
         if (previous.get("format") == manifest["format"]
                 and previous_cast.get(actor) == list(CAST[locale][actor])
-                and (key != "bienvenida-inicio" or len(manifest["guideStarts"]) == 11)
                 and all(old.get(k) == v for k, v in clip.items())
                 and target.exists() and sha256(target.read_bytes()).hexdigest() == old.get("audioHash")):
             clip.update(old)
             continue
         text = re.sub(r"[«»“”]", '"', text).replace("…", "...")
-        segments = [text]
-        if key == "bienvenida-inicio":
-            phrases = re.split(r"(?<=[.!?])\s+", text)
-            if len(phrases) != 13:
-                raise ValueError("Use three greeting sentences, then one instruction per guide step")
-            segments = [" ".join(phrases[:3]), *phrases[3:]]
-        tasks.append((key, [model.tokenizer.phonemize(s, locale.lower()) for s in segments]))
+        tasks.append((key, model.tokenizer.phonemize(text, locale.lower())))
 
     with ThreadPoolExecutor(jobs) as pool:
-        for number, (key, audio, starts) in enumerate(pool.map(speak, tasks), 1):
-            if starts:
-                manifest["guideStarts"] = starts
+        for number, (key, audio) in enumerate(pool.map(speak, tasks), 1):
             (folder / f"{key}.mp3").write_bytes(audio)
             clip = manifest["clips"][key]
             clip.update(audioHash=sha256(audio).hexdigest(), milliseconds=round(len(audio) * 8 / BITRATE))

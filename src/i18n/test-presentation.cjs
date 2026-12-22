@@ -11,7 +11,13 @@ const dictionary = {
  'Paso {0}':'Step {0}', 'Paso {0} de {1}':'Step {0} of {1}',
  'Elige una misión · Hoy':'Choose today’s mission', 'Tu nombre':'Your name',
  'Dibujo':'Drawing', 'Guardar y salir':'Save and exit', 'Guardado en Mis autos':'Saved in My cars',
- '{0} de {1}':'{0} of {1}', 'Ronda {0}':'Round', 'Claro {0}':'Clear {1}',
+ '{0} de {1}':'{0} of {1}', '{0} DE {1}':'{0} OF {1}',
+ '{0} en {1}':'{0} in {1}', 'Luces en el mural':'Lights on the mural',
+ 'EL CIELO DE BOLSILLO':'A POCKETFUL OF SKY', 'UNA CARTA PARA TI':'A LETTER FOR YOU',
+ 'EL TREN DE PAPEL':'THE PAPER TRAIN', 'LA CIUDAD DE TINTA':'THE INK CITY',
+ 'Escuela en el bosque':'School in the woods', '{0} · Pista {1}':'{0} · Hint {1}',
+ 'Pista de pruebas':'Test track', 'Sigue.':'Continue.', 'Estás en el bosque.':'You’re in the woods.',
+ 'Ronda {0}':'Round', 'Claro {0}':'Clear {1}',
  'A02-01':'Never translate an identifier', 'Pista (A) + {0}':'Track (A) + {0}'
 };
 
@@ -36,6 +42,16 @@ function unit() {
   ['Has ganado 21 puntos. ¡Hola!','You earned 21 points. Hello!'],
   ['✓ Atrás · 2 / 3','✓ Back · 2 / 3'],['Pista (A) + 3','Track (A) + 3'],
   ['Hoy · lunes, 21 de diciembre de 2026','Today · Monday, December 21, 2026'],
+  ['Dibujo · Luces en el mural · A10-01','Drawing · Lights on the mural · A10-01'],
+  ['M08-07 · Pista de pruebas','M08-07 · Test track'],
+  ['7. Escuela en el bosque','7. School in the woods'],
+  ['✓ Escuela en el bosque','✓ School in the woods'],
+  ['«Escuela en el bosque»','“School in the woods”'],
+  ['Estás en el bosque. Sigue.','You’re in the woods. Continue.'],
+  ['3 DE 5','3 OF 5'],
+  ['EL CIELO DE BOLSILLO　·　UNA CARTA PARA TI','A POCKETFUL OF SKY　·　A LETTER FOR YOU'],
+  ['VANESSA · EL TREN DE PAPEL','VANESSA · THE PAPER TRAIN'],
+  ['GABRIELA · LA CIUDAD DE TINTA','GABRIELA · THE INK CITY'],
   ['3 de 5','3 of 5'],['Ronda 10','Ronda 10'],['Claro 95','Claro 95'],
   ['A02-01','A02-01'],['https://example.org/Guardar','https://example.org/Guardar'],
   ['Texto desconocido','Texto desconocido'],['toString','toString'],[17,17],[null,null]

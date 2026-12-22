@@ -4,7 +4,7 @@
   "modelSource": "https://huggingface.co/hexgrad/Kokoro-82M",
   "modelLicense": "Apache-2.0",
   "modelFiles": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
-  "synthesis": "Local speech synthesis using kokoro-onnx 0.6.1. No model weights included.",
+  "synthesis": "Howard by ElevenLabs. Guest dialogue rendered locally using kokoro-onnx 0.6.1.",
   "format": {
     "codec": "mp3",
     "channels": 1,
@@ -19,13 +19,13 @@
     "pace"
   ],
   "cast": {
-    "Howard": [
-      "pm_alex",
-      "am_puck",
-      0.2,
-      110,
-      0.99
-    ],
+    "Howard": {
+      "provider": "ElevenLabs",
+      "voice": "Liam",
+      "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+      "model": "eleven_v4",
+      "pitchPercent": 108
+    },
     "Amanda": [
       "pf_dora",
       "af_bella",
@@ -141,500 +141,583 @@
     "pista-0": {
       "speaker": "Howard",
       "textHash": "d455f044bf6390cb45847dba8e31aafb1dcb7da786e891f369bbe951596d383e",
-      "audioHash": "7da4695ca16d7c2cf60bf91447bb747f0b37aca228734fcf2c2ab92573921625",
-      "milliseconds": 3096
+      "audioHash": "f26a592cdd29bfc807734576e03e997d808cb991cd460e6b9532fb98cd2480da",
+      "milliseconds": 3168,
+      "emotion": "encouraging"
     },
     "final-0": {
       "speaker": "Howard",
       "textHash": "3b4420ff768b5312ed1c67eafa69fd4629f3dbd757527eb9d9c862be7aa1c763",
-      "audioHash": "c90bc6d72334ec71922c4e35271198e1425b41df50561aa1d5a148639c361fa5",
-      "milliseconds": 3960
+      "audioHash": "57dfad6d2203d8f99622bcb199a620c39c2ed5730641ad19bf9258c4b5ffcb92",
+      "milliseconds": 4176,
+      "emotion": "excited"
     },
     "pista-1": {
       "speaker": "Howard",
       "textHash": "66b59a0ee593591c395db377c25681e7118453774c2fe0cf11469daf56bdcc42",
-      "audioHash": "d44191ddbbc2dbecc4f7b00ce14c60e2b0200a1575b63f27d34f5f4bc7cd5355",
-      "milliseconds": 4320
+      "audioHash": "d5f9918b6ece963f5aef514f3c7143de65e2c853ae9f42f7fd64b23d3e86456b",
+      "milliseconds": 4728,
+      "emotion": "encouraging"
     },
     "final-1": {
       "speaker": "Howard",
       "textHash": "0f57876594678d806f8d7c123db4a71e41bab991108b601c94a1111e0a76999a",
-      "audioHash": "f513c111f8e9ddb5e6dad510798db91193ad656687116ee9967324048b71d42e",
-      "milliseconds": 4800
+      "audioHash": "369b69c2be0c866e8a1651ce156209d906450c800ae582f68c7c80604372e90e",
+      "milliseconds": 5280,
+      "emotion": "excited"
     },
     "pista-2": {
       "speaker": "Howard",
-      "textHash": "62005c1e9d5a33fa99d1cbbae059213a3d3c66ae878acc8538542a3543255157",
-      "audioHash": "a9407f5404857ff677fab984c8b4294532cb98b05eb0b3e8dd2a33f0cb9d9126",
-      "milliseconds": 3864
+      "textHash": "48b9de4992264020dec85992606174a3b52619416e148809e50152774efd9591",
+      "audioHash": "bc81f776df5f50c862bc6e88063aae5382b49b44595b7660bb92442f95cf864b",
+      "milliseconds": 6360,
+      "emotion": "curious"
     },
     "final-2": {
       "speaker": "Howard",
-      "textHash": "e2d3fbeca45b16d5028044dd9dae7b615dbf896c744f0296de31169d22ed36f5",
-      "audioHash": "d6059606817710a5edc0bdc8d6c88182fd780b5031c5239007cb8d5c1ea230b9",
-      "milliseconds": 3456
+      "textHash": "95aa30345b18eb011852fe122ff127a655dea6df43a46bf8cf665fc3af20af36",
+      "audioHash": "654074e083fbb6243c19dbe539e0d4e04e984e0de6be49725d80832470473d14",
+      "milliseconds": 3024,
+      "emotion": "excited"
     },
     "pista-3": {
       "speaker": "Howard",
-      "textHash": "fcb8f5104ebc8c783608be2a4d9e0eeeb7b4c33b5ed27df7128c2adfddf08be9",
-      "audioHash": "e39fa71e15a8a68b69f9c3d315bee7e9803549b8f1c0090a260809b49d14f1c8",
-      "milliseconds": 4296
+      "textHash": "41c63f234c410ed3a4f483fa600cbf0872ed70e1bac39f35b80ced55757b57fb",
+      "audioHash": "139eb04521e939b620903438af9cdecb726ffa92b461293409f0e4dcc8ba4685",
+      "milliseconds": 4968,
+      "emotion": "curious"
     },
     "final-3": {
       "speaker": "Howard",
-      "textHash": "50bdfee4ae680e571b9c73b0ed6ed6b4d79a23eec570fc7c39a583e306363ead",
-      "audioHash": "c4b6aeb381fa4f970ce6d8ef9070e67b19d97de82e560fae80d052a9786f528e",
-      "milliseconds": 4080
+      "textHash": "1a12ecf3c672a4de690bce54b81263fa6037bdc4a5804f113612a086cb2a442e",
+      "audioHash": "e0de0230f1ab2f29f992a9c1e95716318af4e651db11cc157516f265a72b0704",
+      "milliseconds": 4032,
+      "emotion": "excited"
     },
     "pista-4": {
       "speaker": "Howard",
-      "textHash": "5e0275c8f2847d089e06986471896ab802a6636762fe9a48319879c83f3481fd",
-      "audioHash": "8bc7ade8cd2d81fed508463044e87ed2889ad387dec89732fac333e2ce896b0f",
-      "milliseconds": 4608
+      "textHash": "60bf408badf17998c1d11b441305da4f2ff83de4fbd2b131d8bb4d903299e20f",
+      "audioHash": "d5982691394702b2f16ed40ccee123459ee5d46d35869f1787925359e2394ba2",
+      "milliseconds": 4512,
+      "emotion": "curious"
     },
     "final-4": {
       "speaker": "Howard",
-      "textHash": "7ea59b30ff05bb28fadacf6a86f7277c2aa5614f7924aad0e3973ddb508e422b",
-      "audioHash": "d682324c9cf57a898eb8b0f68c0ee94e67576fee3e12da21d366ebc4bba02958",
-      "milliseconds": 3648
+      "textHash": "c0c38d6d4745e204fd426ec48d2a69655054b7fd763e6db1c2e18ea9189355d4",
+      "audioHash": "ea47bbc530d6b31b005f9db1d3661b91fb1ce7b1ac7ef6ff59c99cdf6d92fce8",
+      "milliseconds": 5664,
+      "emotion": "excited"
     },
     "pista-5": {
       "speaker": "Howard",
-      "textHash": "97239aac4d1bdedb98f3e7b95394a45f3070d111a1ca8ef620d0a81e9c6a2999",
-      "audioHash": "53c03ef19f0f90f832af05db845374633f7f095fbc55b1e4cdd50e3918aac6c9",
-      "milliseconds": 5016
+      "textHash": "ef54155040de942279db40f17a183ac49077f0a7158b4348336e42b21719e99a",
+      "audioHash": "b35966b098143a20dbbc26d33b24ab2a8ee988bc0c501ed29b6d5a8146ee5802",
+      "milliseconds": 4824,
+      "emotion": "encouraging"
     },
     "final-5": {
       "speaker": "Howard",
-      "textHash": "cfa75c6b0701a84b24d81f7a3a7e44dd73b132099a4ecf561410ab85ed013068",
-      "audioHash": "8982ae049e2b9309e32d4b2d7baac7f754c29876db90b45d4082a632f4a30fce",
-      "milliseconds": 4560
+      "textHash": "69f6277a7550a08d980e1c44ccb0c8039ea94d72c4b4d5ac16a7ac9c0c4dba89",
+      "audioHash": "ae8ec6a133f788719cbe1185ada94f9707fb51a7d64bf049bc49f354003acf07",
+      "milliseconds": 4416,
+      "emotion": "excited"
     },
     "pista-6": {
       "speaker": "Howard",
-      "textHash": "644e40706e8dbf4936b75d9b565265450355ad7b753e6c57091436b37d304809",
-      "audioHash": "840b4e2d21c92376c2fc0a271a973d6598c63cf4b962c4e2a64f42845d39000f",
-      "milliseconds": 5208
+      "textHash": "3950f8c7739e83c88992fb6f99f8d7f5e2ca8b331a108742e8be9c7dd34f199a",
+      "audioHash": "27bd8022711bca6a0e613878dd003457534f87d6e9a3c6634efd30bf09f0ea9c",
+      "milliseconds": 4656,
+      "emotion": "curious"
     },
     "final-6": {
       "speaker": "Howard",
-      "textHash": "5ce551bce268b6736a38c2aecc69697419ed35268dacfd2410af842674b26773",
-      "audioHash": "c8c2ea5d829a3dd61b26dce7b1527da570b093a1abe6112372eaf4e7329ec357",
-      "milliseconds": 4584
+      "textHash": "1809f9a2499647de409b9e61719acf3907d46898618fdd1590b11862aa9b34b7",
+      "audioHash": "3ce73710d4d53ecda5fbc9bced6c711e9e09574e8a04f53f4d13f504a9e5ec61",
+      "milliseconds": 5280,
+      "emotion": "excited"
     },
     "pista-7": {
       "speaker": "Howard",
-      "textHash": "46dc6b0f1e27063da73b46deffa979c9ac7fec9a07e2b568d3185c24bcfc0e60",
-      "audioHash": "956ea581648f0bdb6ca5fd05262d77dfbd97aff6a01b6aac665384bee2ef4814",
-      "milliseconds": 4440
+      "textHash": "341761b72fc60dd5817d9a75ccf699fe5f35ed8cbd9abf43d1809b6a5a6fbc0a",
+      "audioHash": "5b4cf74b5edbcd996a2ccf18819bf9ba29aeca28ddf0a389a59dc2a5eeb8744a",
+      "milliseconds": 6360,
+      "emotion": "encouraging"
     },
     "final-7": {
       "speaker": "Howard",
-      "textHash": "0b1bfbea041a49a1aadec6fd8f236288682fa7ad9929b097ccd2fd782ec0809a",
-      "audioHash": "615ab6ba3feb67dad5e21c18384065443524be8a18b8680b5c8dd47ddfbb2766",
-      "milliseconds": 3648
+      "textHash": "c85ffc65e97c2f90416b6b78d23ccb5f42a0c65701bf378e63bdc827dfc95664",
+      "audioHash": "094b5b2059d696b315dd95dddbd54eb94c3fce5afad3d330d0d63f96cfc78564",
+      "milliseconds": 4344,
+      "emotion": "excited"
     },
     "pista-8": {
       "speaker": "Howard",
-      "textHash": "6e3635fc3c6196ff3b8c23fde75b1d5a0c9ee1cab592b35bc645d4aa5cb45bb2",
-      "audioHash": "07193509ea13e12797d1e800495d6c4213645f9036cacff4a0725768e09f7352",
-      "milliseconds": 6864
+      "textHash": "dfd05d886c21117f237c60936fdb6780faa196814ce6208a19bff087cc5714b9",
+      "audioHash": "f3695240862a0b5e1389b7b16e9631b5d2eda55bd48814beaaf51811b2c5ac1f",
+      "milliseconds": 6600,
+      "emotion": "curious"
     },
     "final-8": {
       "speaker": "Howard",
-      "textHash": "6249ed20bf14d355993f1960d250a7e526258fc7562d8c57baf9e2c8969fed8e",
-      "audioHash": "e214bb03ec0fba61c8f6861899a30d84b4cb32f569efbd2fe739d639eb878273",
-      "milliseconds": 4128
+      "textHash": "e08a26ce4869283b1ab0332cb9271b5fd3faa9e189a95237d137c056273cd70d",
+      "audioHash": "4ab51023da7b69be8743cc60ec324c227812bcfafa9088b18d65f25a7e94c4a0",
+      "milliseconds": 4176,
+      "emotion": "excited"
     },
     "pista-9": {
       "speaker": "Howard",
-      "textHash": "7530582a89be66d51c492ea93aa64f31c5be1acc76281356025531ce943a5b09",
-      "audioHash": "786a4442748286ac9c24ab013dc42e4d77cf7cce7eb6212a98a15f2aaec47269",
-      "milliseconds": 4416
+      "textHash": "246e2dd820b538fc4902daa161fcf99da37a4c7b004c38f4aba0f05fa4685745",
+      "audioHash": "98067bf0fadf1f69f3f08d797b27f7a658beabcf3b4441d957b08541a9559755",
+      "milliseconds": 4344,
+      "emotion": "curious"
     },
     "final-9": {
       "speaker": "Howard",
-      "textHash": "1d266bf6fe2a4cd340affbdb43fb5fe646e06c0937df2370e3c18c2959a6ec74",
-      "audioHash": "827b35627825b3ac651d9602b1cff995fbdebddc962ce19f48c5859627d85cd1",
-      "milliseconds": 4176
+      "textHash": "8e2a222fb7552b653d2dbc3be2f5b47bbf1227fe09a9d226645a3a1273c963d1",
+      "audioHash": "89e6f449fc76a6153b93a8a19745bac13580f77636dff25c9fcb6bb1585f937d",
+      "milliseconds": 3792,
+      "emotion": "excited"
     },
     "pista-10": {
       "speaker": "Howard",
-      "textHash": "250dac26a5f3c30c822369fb10d46de40ac9e2ad3b551a2fb5090e5d9cbda77e",
-      "audioHash": "f59343e9382d7ceb19d996c0846dfeeedde9df8cde8a866ae2554c00b42b9c22",
-      "milliseconds": 5376
+      "textHash": "117ff60c15f8a3f003bd97aea2c6454c6224cd1c56477e1cc9176b4d541f2cb6",
+      "audioHash": "ef6a5086efc79cb3697e08f954be203a5ea12f1dc79123713a97ceb2f6b96114",
+      "milliseconds": 5040,
+      "emotion": "encouraging"
     },
     "final-10": {
       "speaker": "Howard",
-      "textHash": "ea301274132ef7577d20ddc2b297599da80bbed7d6ba9c48bac34c3703835cc1",
-      "audioHash": "adc1214ff6b2c7ee5bfca3aa654f4db1ba86c45d832669f3eef5f14f1f91073c",
-      "milliseconds": 3864
+      "textHash": "cd267791c698c618d0a95fa85fae7cd416a7628999c9a34b0f282dadeb0b3d72",
+      "audioHash": "a1ce3d37a98015b2aecde41081ef068ad82a1103c7cb9a9d54a538cccf2975bd",
+      "milliseconds": 4344,
+      "emotion": "excited"
     },
     "pista-11": {
       "speaker": "Howard",
-      "textHash": "de4269f7b6cbb7879b5a5e73d6b0a7b8d543908e40fbe868d3802bd68508f4a9",
-      "audioHash": "3674a57b0663cfdf51fd448256ebfb5d1364f500fd36936655fd8593f8928294",
-      "milliseconds": 3912
+      "textHash": "beea230765e8b3fd54f7502840fe15b70c35de38f939d82101c04ba42e92b9b5",
+      "audioHash": "6b0208b16b6fdd84beb199eafc648edade4e6e8ea844f0cd1966c4ff705367b8",
+      "milliseconds": 4896,
+      "emotion": "curious"
     },
     "final-11": {
       "speaker": "Howard",
-      "textHash": "0ee93e9527dc29a15b43e3c7c432f393b71981e7dc5c175d3dd804f9d5deba33",
-      "audioHash": "2e15c448c78e51752e6e4650e3f0544e69d05d27b55c8c2cb3ba222084d84901",
-      "milliseconds": 5352
+      "textHash": "208572a4a2d3a6be952d11fd10af201a4a69c4bb781f701e9d38ab05659d0f8a",
+      "audioHash": "6a2024a8bd3257375aa7e49ca9ab40c5d5a6fc8f6221c417186243f0373fd728",
+      "milliseconds": 5136,
+      "emotion": "excited"
     },
     "ap-elegir": {
       "speaker": "Howard",
       "textHash": "2ee75bee021638c0cf6ca4f309bc5fc99953bd72f0f04eb64550ca63e0bd6585",
-      "audioHash": "f5bcd2d8f6325ff8e62d908a11e107e2f6b8dc604e250eb2efc76abb6df6cc58",
-      "milliseconds": 4512
+      "audioHash": "09c914aa199671a59bc25729f1aa03859756b91471b44aef7c833e427b0f59c8",
+      "milliseconds": 4272,
+      "emotion": "encouraging"
     },
     "ap-colocar": {
       "speaker": "Howard",
       "textHash": "2504b3c99c007ec1bcb7e49d09770aab6f2da2e8c510eeb5321d38f946d9e951",
-      "audioHash": "c9efb4df51c0079dd3788a8ceb097424f7ce084bb91e568c5497d05d1a1eec77",
-      "milliseconds": 3288
+      "audioHash": "6febb76e2e9b573550cc881583cc5002d740c4bd5fffb39309f6a751fc7cdf24",
+      "milliseconds": 3336,
+      "emotion": "encouraging"
     },
     "ap-amarillo": {
       "speaker": "Howard",
       "textHash": "1029a64e2e93300db5220e8f87b46977fd011986f4643209d2d3188efed88311",
-      "audioHash": "ad20bd72ca5c5bb3a1793f099d52506cf9c9946f11431591c695a8cdc6619170",
-      "milliseconds": 3240
+      "audioHash": "e6e4ad02f05f63e421926eede74ca9bf6a89b9be8a1ca8c9e518e8b76c4e95f3",
+      "milliseconds": 3264,
+      "emotion": "encouraging"
     },
     "ap-verde": {
       "speaker": "Howard",
       "textHash": "2a649e24af43a0287d68e618e651696a2a0f661b0d977f2f2dc1091c644513f9",
-      "audioHash": "6ad81f3ef14f93105d61d346b3f3684b44b5ef4e77ef17b34534e46858b43434",
-      "milliseconds": 2904
+      "audioHash": "2af3e4049f0727885ecff39f2ae571d77f2dd1c27d50e0f21fa9f5628afa86ee",
+      "milliseconds": 2856,
+      "emotion": "encouraging"
     },
     "ap-extensor": {
       "speaker": "Howard",
       "textHash": "b883602bf042095e162ee2abd8c59225d52cbcc986f272f6c566bfba9a4d0f85",
-      "audioHash": "5f57d389eef1ec78b80d70bbcee9e1012a79dcf223c7aa6bf5bfe47b53c702ab",
-      "milliseconds": 3624
+      "audioHash": "3e3db734d5499189e465dad541aba61aeaa5aeea8ea3c9123fdc373bc2db6e3d",
+      "milliseconds": 3648,
+      "emotion": "encouraging"
     },
     "ap-probar": {
       "speaker": "Howard",
       "textHash": "ba36b46a2c71e4991c0314458511891357267f5c547f1c9289d4e9d52317c1de",
-      "audioHash": "3ee3280e2f4617a07b11d5ee549d14568525473242be87d8f5e9ec3fa6ddf1ed",
-      "milliseconds": 3744
+      "audioHash": "f2ae95b62ec587f6eab1853bb1028786b4e884a3cb772d08ba0ce5ff0852ff77",
+      "milliseconds": 3480,
+      "emotion": "encouraging"
     },
     "ap-mirar": {
       "speaker": "Howard",
       "textHash": "893248df1d5851381e123b7626839bc4bdf03a7ac6c231e1a8d0a10f9ce4017c",
-      "audioHash": "77c1aaea9d01fa0dd0086c54c09e2fd4a58e046d5a88b0af3399601cf34ea6d5",
-      "milliseconds": 3600
+      "audioHash": "c81a866ecd0c90e3e11ec7029a2d9c899d3cb48402d98c14f1b644bf373fd7e6",
+      "milliseconds": 3648,
+      "emotion": "curious"
     },
     "ap-seguir": {
       "speaker": "Howard",
       "textHash": "123d2c9aae7ceb2eea2ea6dcfd84132340a15ec357b69ce0f8f21503b3b846dd",
-      "audioHash": "5e2f32caa47e47319da522fe5e900a9fc380df28204affa251400c3b1755aa58",
-      "milliseconds": 2856
+      "audioHash": "dbf727670faf77aa8e599c2fd44ad0923f683614e49c4843b1b9734814fd481f",
+      "milliseconds": 2784,
+      "emotion": "encouraging"
     },
     "ap-fallo": {
       "speaker": "Howard",
       "textHash": "2853883bd3989a52b2db6db32ffb5792b2e481de62d1c5f3df24b47e3ef28df6",
-      "audioHash": "f9cdb78ee7d816869dd1529d90a4c631353598c1f03e147a60c794e25bf8df24",
-      "milliseconds": 3600
+      "audioHash": "076b86114e80b1d6da4832d03c6c1ef7e50e1328ec583196a6c44aeef18cd65b",
+      "milliseconds": 3864,
+      "emotion": "reassuring"
     },
     "ap-bien": {
       "speaker": "Howard",
       "textHash": "91a97f4b3dc77ea947200bbef55531a7184ea7f3c4fb8b6d0d2eaf13bc0a5c5c",
-      "audioHash": "becb0e228503a39a75e953d143e277dfbe60057c9f14cbe11a227867b1170b07",
-      "milliseconds": 3192
+      "audioHash": "e703306883d9d8ed7491e5dcf99fa315f7e445d9d0b9112fac5ab281bf40b779",
+      "milliseconds": 3408,
+      "emotion": "excited"
     },
     "ap-pila": {
       "speaker": "Howard",
       "textHash": "0ce03354a4dd1adea328ec7268fcab50a02dffa83abed5fd94d2efef143e58ff",
-      "audioHash": "3aaa149bb0d963c54a1c3e7b78fc66163cbe6116700a4fe2f8a2ca17cd802074",
-      "milliseconds": 2688
+      "audioHash": "b61d67b9aa0f2ff5e8cb714d2eaa424b6fc1fab0f20409156b0591fdfe121347",
+      "milliseconds": 2784,
+      "emotion": "encouraging"
     },
     "ap-frio": {
       "speaker": "Howard",
       "textHash": "ca216e49ed30953e733681f4f6da1e965690539c67513fcc18a595814cc69e08",
-      "audioHash": "ded12d0e66009ea609519b9891caf021c08d95cb75f71bc2a78ef1989fe12b72",
-      "milliseconds": 3144
+      "audioHash": "540594441fee838e7e045b6bf27457c852f62f43514f4308ff9b087d9a046f77",
+      "milliseconds": 3408,
+      "emotion": "encouraging"
     },
     "ap-luz": {
       "speaker": "Howard",
       "textHash": "cfc231411f274fe2ba7b0961446ba4026b81a946c3d9888ab1e75ce1f5fcc47d",
-      "audioHash": "d58f29851a43273eacd2dbf40d072d2e02da62d49e33dcd0c5fcd927b17dd6d5",
-      "milliseconds": 3000
+      "audioHash": "3ff75ce2952d9c3fc01617be7680f9e187b21dc57714cecd4bbfce8a5ecda77e",
+      "milliseconds": 3312,
+      "emotion": "encouraging"
     },
     "ap-ruta": {
       "speaker": "Howard",
       "textHash": "029cee8f45d58c2d8b6b058048b0e9fcbfa9b6f69eaa5a4eb2745c351b94ed4d",
-      "audioHash": "931cbff148864b94158f1e51d66881634b0194b0fd2c6532b07aa1117d9cf5bb",
-      "milliseconds": 2688
+      "audioHash": "65a5ec50d56f20b35410b5fca9d775f95d6f908585c757ef7b7c9c07fe8b965d",
+      "milliseconds": 3024,
+      "emotion": "encouraging"
     },
     "ap-zona": {
       "speaker": "Howard",
       "textHash": "15b512c3b83de4fd4d326f5d379249183c1d30ea829474aa36afac03bb3c0105",
-      "audioHash": "a2609d7f27e6102df02486bdd50097881dc7d8e8995120caef37d766586efc1a",
-      "milliseconds": 3432
+      "audioHash": "dc94ce636b3dc282e5c6df17f8eae338883fa37b0795766470c3e84aa6fcfbd5",
+      "milliseconds": 3720,
+      "emotion": "encouraging"
     },
     "ap-distinto": {
       "speaker": "Howard",
       "textHash": "cc1c10b9244a0b7acca917475582ad8efbf0b9ab9a92f759b4bd0a14f9a171cd",
-      "audioHash": "991c8c77e1ea9cc29fa45d163ec6924b1f4d4db6e0fe214aa9c1285f98974fdf",
-      "milliseconds": 3408
+      "audioHash": "2a90cceaf725e7519b173f9f6e0f56624ed1f46ccb810f8fb22fce115b6b5a7f",
+      "milliseconds": 3480,
+      "emotion": "encouraging"
     },
     "ap-mismo": {
       "speaker": "Howard",
       "textHash": "7260adf8c6725d35f063b967045be52c7aa2bcebb6e9055780d945deb47d2dbd",
-      "audioHash": "49d1e0b1b3030a9f44ba36cf9922de0e0c9a4c70bdee19c0d55c08691baec33a",
-      "milliseconds": 4152
+      "audioHash": "bf65b1eeb6084ab06ffb990af7656c45e07eb88ce671be81ffa20ce36068c7af",
+      "milliseconds": 3960,
+      "emotion": "encouraging"
     },
     "ap-ajuste": {
       "speaker": "Howard",
       "textHash": "88d82924f77cfeb4b2aac5f5fb3e6dc3b959896099e3638891a155c06bfc452d",
-      "audioHash": "87fe605ac58e31035895eb886f682a088a6dea96649394a02ff4425f62edb155",
-      "milliseconds": 4296
+      "audioHash": "4a5b6dcd2ad3727330dd1c28ee2cee6beebad6b86a9b852372c67f0bb637264b",
+      "milliseconds": 3648,
+      "emotion": "encouraging"
     },
     "tren-1": {
       "speaker": "Howard",
-      "textHash": "58efb3e0400f75d2d7e9f070fe4f3a7e5459c84287f959f953dee74169d9934b",
-      "audioHash": "66044a781b0941ddec78a3adbab29fe3226fdd569d4606a2f1526d5fa34c07f3",
-      "milliseconds": 6432
+      "textHash": "81cfc9d202d0755fe49afce364ebbb2e58415f8c2a5ce6a824c9684c130150e6",
+      "audioHash": "37fcd9c9832ed4563751f3ba12e4a53261b7de3ed676587e3be1e7aa0cf06624",
+      "milliseconds": 6216,
+      "emotion": "curious"
     },
     "tren-2": {
       "speaker": "Howard",
-      "textHash": "d76c872cab0273da934ce463b767ea60e537031cdc7411c8d7bbe3a65b14bfa4",
-      "audioHash": "794a8d5fc2578f29e18b5f672fcdff9b2ce880dc2c663f55e863740522ee3698",
-      "milliseconds": 7032
+      "textHash": "1100c234f440fc0751728ef51c3ba26a3b7c52dbabbcb37d84801872912418c1",
+      "audioHash": "b6710b3eb82d1571198c7e6d98b0b743693f62f7afc74dcdb8befc8bd45eb93d",
+      "milliseconds": 5760,
+      "emotion": "encouraging"
     },
     "tren-3": {
       "speaker": "Howard",
-      "textHash": "0c13f5b140bfcdda434eb821969c4e70ba56d7783836edf21d561f149f532f56",
-      "audioHash": "50504aaa4932ff4b43a1651a8324490bcd63614b7a2a0363aa4bc224ed02d64b",
-      "milliseconds": 6624
+      "textHash": "9e08b4b3ac5fe63b5689e23c5567c79fc1ee8f47eabe24819dbfe310f0d9f01f",
+      "audioHash": "ba94bdde103e9abf44cdd5b5266bc333769980bc6b2fe1eb367f83a2e0946477",
+      "milliseconds": 8232,
+      "emotion": "curious"
     },
     "tren-4": {
       "speaker": "Howard",
-      "textHash": "dec5e18fa744a32e66f93415bfd38c7b8fe89de86a98a0fbdf55290dd13ff0d1",
-      "audioHash": "2bb2958741a93646875ad215b26f4baffead8eb876f9ce0d386400fa292cfd1e",
-      "milliseconds": 5832
+      "textHash": "ec074f5e536ed5fe1182e60c752daa0f69e8cb2ea63563b1857629cc56cea9ab",
+      "audioHash": "dad37ade3ba34013f2b1eea29cebae1bbd40462051d46b1d424b454b70641c21",
+      "milliseconds": 5832,
+      "emotion": "encouraging"
     },
     "tren-5": {
       "speaker": "Howard",
-      "textHash": "7096847efe0ea1906f8ef0b95a112f56110c1d285dbd3d3791874fe4bca66b32",
-      "audioHash": "7c301ae2f42de091f2550d3110549a43498e87e1e492b00f22e98b9502f8e43e",
-      "milliseconds": 5568
+      "textHash": "21898a68bf9224578514d1574a8410acfbaf9a1b7744513eeb8a3c534b09a597",
+      "audioHash": "9035d69d54766677d09a396f0b5fde5c1ce656a76021cdaece9728fd2b34cd49",
+      "milliseconds": 6840,
+      "emotion": "curious"
     },
     "tren-6": {
       "speaker": "Howard",
-      "textHash": "5878d357a348aff73c3aa896ff7f9233bc04e5454761ffdb6115da1c039703b0",
-      "audioHash": "7b1f976a66c198a1b9c5b2e1c487fbd2d0c42124b56b785f5023ea66b6272c71",
-      "milliseconds": 6024
+      "textHash": "2006ec4d327bda220f53fade6878e5830d76a93fabde5a545fb95d4ce5f15f6a",
+      "audioHash": "23b891b274ed6769f6bfa1ddb4d1f3d56ab7cba6e7a4eaecc58f5ca08b668184",
+      "milliseconds": 6456,
+      "emotion": "encouraging"
     },
     "tren-7": {
       "speaker": "Howard",
-      "textHash": "4f95e5007c4bfede5ae6e9f14317bac520440c4e015d78275420fe9f7834a0c7",
-      "audioHash": "e398e35a9e70e38ae381296105ba0bb1484709454e46b4024094835d9ded45d8",
-      "milliseconds": 6720
+      "textHash": "906e2d1383016d31ea6df183c9ad3e720d858f7b1ac7c0b7756565488bc8b9fb",
+      "audioHash": "5e2e86d3e24cb2c85bc5a1864a09903b093fa94ba4f35cc7f61b63a3a21fa0e5",
+      "milliseconds": 6144,
+      "emotion": "curious"
     },
     "tren-8": {
       "speaker": "Howard",
-      "textHash": "b3322f876f537ac46fd999d184edac88b17a4c144c6d13aa85e6526eaaafb80d",
-      "audioHash": "8bf73b4f1ea8b396edfd0e7c8f6d6392b7110a2c57754c0724550c562dd15ad9",
-      "milliseconds": 5688
+      "textHash": "ebf5f0fc264569f2c85148f657e2cedd7a0abd10f40cde8fe5e53e52b1c110aa",
+      "audioHash": "e647f4b89bfcde294d98d09c20b618152f2b718312e6b5c98219273dd63961d3",
+      "milliseconds": 5760,
+      "emotion": "curious"
     },
     "tren-9": {
       "speaker": "Howard",
-      "textHash": "339f7b50f7b11e6963b03fe1585c503f579fe600e0e60990c53a02c6eb6688d2",
-      "audioHash": "0cf5f89f9c0869b9ca3aa84af15b0c8b91034b529f28cf5747c7adf27ac0dd5f",
-      "milliseconds": 5592
+      "textHash": "0214b9578590162059e381380935f90d4c72f0a5427f06021c25593ffb98f283",
+      "audioHash": "b03a7c718628df0a8703ab856c24511dad8bf8aac7180b2141927d44b7c94808",
+      "milliseconds": 6456,
+      "emotion": "encouraging"
     },
     "tren-10": {
       "speaker": "Howard",
-      "textHash": "a0cc460cf8f5c792be7be8a7dcf8855eeabccd9d1dbc3cdb0253b4621ceac60d",
-      "audioHash": "f15de78ab43cdb3faf2e8edb333a731cf8b48b6878432c464cce18104283df7d",
-      "milliseconds": 7032
+      "textHash": "55df343b0b2c4f3019950df4dfd5fb4fb0961771b3b80833a65ecf73c2e36567",
+      "audioHash": "fef602cd168d1a73f6b4403813cedf9df9d3c30a5f9c2e532633c0fd8b0f36e3",
+      "milliseconds": 6768,
+      "emotion": "curious"
     },
     "tren-11": {
       "speaker": "Howard",
-      "textHash": "0ae1093b2eb53420cb02570c4dce097fa65e59ef12f1370f348cee9746fe050f",
-      "audioHash": "4614e0d90b02356e6dfc1281d5f4663c09e679f073504b0e1e3eba47797cc0e3",
-      "milliseconds": 5616
+      "textHash": "bd981059353ca92e2b85461c47e59b4322bf55bb2a409bb4e294589ddc2f4e8f",
+      "audioHash": "661d6ebc3ac6df3640a2ca361ed84a66b75bc5a0a27a6b0bc8455fcdc0be1175",
+      "milliseconds": 5976,
+      "emotion": "encouraging"
     },
     "tren-12": {
       "speaker": "Howard",
-      "textHash": "dd97e5b732ab5a1e528f0121919a90faf8295ed3e9043439fe53519c4b3f3e2e",
-      "audioHash": "a9b71b58d924a7887694d89e782430effd6f62cb78f44bbe16ae007ad04852fa",
-      "milliseconds": 2400
+      "textHash": "84638e2d24c4b172c620c5ccf5a4d014cf54b23883f5450a533a5d143248b505",
+      "audioHash": "6a3382cee758e67bad2a111d4b8cc41ae5616c72f9f8a68f171da63af56d0e0d",
+      "milliseconds": 3648,
+      "emotion": "excited"
     },
     "tinta-1": {
       "speaker": "Howard",
-      "textHash": "c59c7608bc1f55d561bdfb1e30e47176c1c3d34c350645a5663135f0d4345d11",
-      "audioHash": "4f615986f9ca61d5f798e04baa28d369bb7d91bd0de3df059e780168751518b4",
-      "milliseconds": 1680
+      "textHash": "5a7e77d954609f76a31cef6686cc5bdd771df274c61f5b1338a5941b669fcc4b",
+      "audioHash": "b5cfb1eb3c4b8a149359a4ee3c1e5701aaa04fa93bc4674cdacd4f5b5497bee4",
+      "milliseconds": 2712,
+      "emotion": "encouraging"
     },
     "tinta-2": {
       "speaker": "Howard",
-      "textHash": "2486fb0b13e32e68bf9669f46f35f7995a1393f5fda7be1d27d624158214f348",
-      "audioHash": "02fbe80300ed613a85993a557af7154920fc84b6e08dc9f550efc8838c2f8752",
-      "milliseconds": 5616
+      "textHash": "7066d79c623c5a824d0dc900cab8de04b949f3beb0f2a3ad85bb69bdcaf4eff9",
+      "audioHash": "3a7581f9bde030eeea54b3dfc47511b542919425feec0f63257b4833328496ba",
+      "milliseconds": 5832,
+      "emotion": "encouraging"
     },
     "tinta-3": {
       "speaker": "Howard",
-      "textHash": "b0083af916b8580b3aa7e9c0087458b800754c9803178b20549de2538484362f",
-      "audioHash": "354f65f19cdb1594fa1e6a7a1abe01ce44ebf3a359a3aaf1c11b78ba078e6d3e",
-      "milliseconds": 7416
+      "textHash": "19caa531e6ad21c33be1c3fe7323f529629432475e1a9ac011e22c6d03947e98",
+      "audioHash": "0c989d0a1455644fae9b812638db6eed8aa7d2dca2802a1f3ca8422a2b7bd2b4",
+      "milliseconds": 6600,
+      "emotion": "encouraging"
     },
     "tinta-4": {
       "speaker": "Howard",
-      "textHash": "2f6aac89b7de9fa4cfcf62e82d32fbfb0adadd548650ed6a2ae75257c66c3f45",
-      "audioHash": "5ab92c163c9d0a1d5cc51031e52cd97705c4c79fdeac755a4e16ccd5c72aab79",
-      "milliseconds": 5016
+      "textHash": "64665704ca51c065e40ffbf3a618c1ad35b5f20f21f97efab7fe4f7e7bd51b84",
+      "audioHash": "d13c8b5fd1595e1b545687da05db072a04df7d9f6726900ba859331b1131b139",
+      "milliseconds": 4800,
+      "emotion": "encouraging"
     },
     "tinta-5": {
       "speaker": "Howard",
-      "textHash": "ca10bce12cbc6a0a930d21efae1a8eef1eb790b7b35695c760f80e855c3f161c",
-      "audioHash": "14d9185f17904994d5fd8eff1b0edab66cfa8c970839a270e51c31ad399b4cd6",
-      "milliseconds": 5352
+      "textHash": "b144d8ede506af1d32fbe7e5f1915d5ddbfbfb3bc2e1cd1024737338a03c02e1",
+      "audioHash": "43bc3a680b58ab56e9347b0dbe0adca62f6ac005de39fbfe5f1963d7daa8c142",
+      "milliseconds": 5208,
+      "emotion": "encouraging"
     },
     "tinta-6": {
       "speaker": "Howard",
-      "textHash": "f9bb2e53ca0a68e5b9ad86e8294e0b6409d7ea7d3c76bc3380900778f6f7f85c",
-      "audioHash": "01c8e72e826b708cb56008dda5d084ae9b64881f35d7a547f44745164f033e52",
-      "milliseconds": 5664
+      "textHash": "07a838a8bba5d30a02ad9dddca6698d704c0029f934c596ae5c2a693b131fd7d",
+      "audioHash": "35e8bcacef065a8041a19ea731164659327927f2d21ba83e4e8106eb05b07b56",
+      "milliseconds": 6144,
+      "emotion": "encouraging"
     },
     "tinta-7": {
       "speaker": "Howard",
-      "textHash": "e7dd27b460556fc33527f7d75cf857454001d11cd2cf07b3cd1f11250017bdf1",
-      "audioHash": "c56222bb013d67a6ebb35268f1b83cc3a440f60b28941cdacd03f28afb7350db",
-      "milliseconds": 6648
+      "textHash": "46730419b832d78373cec7a0d20fc3273dd7242a5cf731595392b7a8f0c51d8b",
+      "audioHash": "c38b0ca58053ef23dff624a22e094351769514a03407a9c8ee3d5dd8c580f142",
+      "milliseconds": 6288,
+      "emotion": "encouraging"
     },
     "tinta-8": {
       "speaker": "Howard",
-      "textHash": "2afa9c3c6f9170638a3eab27f76fc8f43cc446380361bca30986949d5f0f50d9",
-      "audioHash": "f7597214c84fb85f75ec12566b4167b7ed2720990426622e29deb60000166b9b",
-      "milliseconds": 5616
+      "textHash": "2340c88a441a978df326e93ff34d40947c9224a442b812ed85f7e427bdfcfa27",
+      "audioHash": "b340424518d84391b7296d43846955f22288a3aa463884938448f9afa578ce3b",
+      "milliseconds": 4896,
+      "emotion": "curious"
     },
     "tinta-9": {
       "speaker": "Howard",
-      "textHash": "d28350053e7a30ca1d2722e90062f7df4ad28730d74c145ddcfb343b8cf9e9c4",
-      "audioHash": "127127bbbc0eeaaa209457efd77df4a0bd2821633ccfcc254161b28ced4f94ec",
-      "milliseconds": 4800
+      "textHash": "0e26b2d1a0f9468be9c61ddc4fc6474c6de72e5ba6057bee563275e315b124fa",
+      "audioHash": "c626f23cdecf2b5e4f440e811d7707782837cb3d5b844b277acfe23de6f868c9",
+      "milliseconds": 5040,
+      "emotion": "encouraging"
     },
     "tinta-10": {
       "speaker": "Howard",
-      "textHash": "2ba7596f268106310e00bfc4db599a176f56477fe3d694092ca511c3fd35948b",
-      "audioHash": "5dc4d161ebf8bc93ac9ced8a81259132dd1d77ac48ba82a0523e7f3f726f204e",
-      "milliseconds": 5616
+      "textHash": "9492dcdc6a3ea4d6923080331185f2c97a2801d408e4e3498b7e3ce8119e3184",
+      "audioHash": "aeddaa66c73b893b20b6ab2551dfcfd3fa5a55f6d1f6878e5ee5783d4210fee7",
+      "milliseconds": 4656,
+      "emotion": "encouraging"
     },
     "tinta-11": {
       "speaker": "Howard",
-      "textHash": "7bbadb956742b11f02567411c3317b07fafc99cf7491fbf8e06685faa81fbfb6",
-      "audioHash": "aeae40ecf08a34660f775d5dec7d78bbba7e005c98c1a6b25c39e8b208a48ff6",
-      "milliseconds": 6408
+      "textHash": "25fd2075a405f95107d6c4d28b15c75151e8422a57c1569587428792414c6b4e",
+      "audioHash": "c19bd9f359228d47ca24dedef611c99c8f8b7e9cf1a2d82d39f85a4f5d488fb3",
+      "milliseconds": 6768,
+      "emotion": "encouraging"
     },
     "tinta-12": {
       "speaker": "Howard",
-      "textHash": "c2fddf4fe24f22151ccef54679e19c9b03ad86b54c8bc49d21bfbb7f582363d4",
-      "audioHash": "91fd78b082f78d711331a97f6dcc3b1359b11510c13d16d12c517618db5a69b7",
-      "milliseconds": 6768
+      "textHash": "ba3cdf92673d17b935277be71970fca8f05f635f60e9c82f7b1f9bcb7e11604a",
+      "audioHash": "01d7ffff167c5cafb89e422102b04606266a5111ad896e7f85df491c08ba2b2a",
+      "milliseconds": 8088,
+      "emotion": "encouraging"
     },
     "cielo-piezas": {
       "speaker": "Howard",
-      "textHash": "4c95ddeec305369e918a684a4fd0c7be2b59df12371c75234e618700cd8b6acc",
-      "audioHash": "61af48237a5c057c0b5544fc357c4e87011f95d8f859c70be74e3be352e75afe",
-      "milliseconds": 2256
+      "textHash": "fb60619d8206b5066bd1b74cd98ab26d902753108478925d44bfee3325b13a51",
+      "audioHash": "53dfde7cbd35e16207ba192a8602c80c3cbdca398102273d518350733e2a668a",
+      "milliseconds": 2304,
+      "emotion": "encouraging"
     },
     "cielo-encender": {
       "speaker": "Howard",
-      "textHash": "f23d9db0a8f643a637f6008ce154ea6309110d5c7d57b3d2e21094abef950da6",
-      "audioHash": "6b966db5804b5cc718d9b65381a23b0597240c26af29296342837313c7e8cd9e",
-      "milliseconds": 5184
+      "textHash": "438f0e287ee997fb972ccb28ba8bd8361d311f082f731a631573fb21f11ef9f7",
+      "audioHash": "273127478f6320ddf7635a6c8580049a9cc092230669ad6e2fb71f6c3ecbf611",
+      "milliseconds": 5832,
+      "emotion": "excited"
     },
     "feria-luz": {
       "speaker": "Howard",
       "textHash": "e0d65762d664afbbdaf471b2517d522b4359f1cb1c6dec31ec584b219ce8ee12",
-      "audioHash": "1cca6cc7040b2dcfe9c1e5f73f74a4588768c6b1c23996eb6a68d7cfe22ce47b",
-      "milliseconds": 1920
+      "audioHash": "8706c6af6f7a371d6bab99207bdd2b51ddea5f18f94d0c95c4186a5d183bb140",
+      "milliseconds": 2544,
+      "emotion": "reassuring"
     },
     "feria-cajas": {
       "speaker": "Howard",
-      "textHash": "87fb85ad6496728394186c48560d51efa1802c593371553784ab93bbe72a2848",
-      "audioHash": "13e6e0e0bd057c8b2278fdf112fb896b7871cf3204384a3fedce35bd9a69a545",
-      "milliseconds": 3096
+      "textHash": "69eec7b0d2806518cf27edf97303e409932c5cf20f39965df15aaf2d951418f5",
+      "audioHash": "ccd49263c3c49c650163e2ff8daacd462582bbaadd49244bdfda541d7b6da99e",
+      "milliseconds": 4800,
+      "emotion": "encouraging"
     },
     "feria-ensayo": {
       "speaker": "Howard",
       "textHash": "a61a63e402eb564425917f1f27fabf194d9c45dd9b34a90056a6364520c27313",
-      "audioHash": "3fbb4b120f0b890015cbb59f1051bea1401bf3eac3af73d2aef954fd03ce6acf",
-      "milliseconds": 3528
+      "audioHash": "ec499882d2de0be66fc85e32c560b93f0e2f07f17b73f22c6b972848e5d0ec57",
+      "milliseconds": 3792,
+      "emotion": "encouraging"
     },
     "bienvenida-inicio": {
       "speaker": "Howard",
       "textHash": "767db16f0b6006c4d2c6644ffbbe0e79efbb9f4de247d90bf5c4beb85b1e49a5",
-      "audioHash": "49051c2b6faf5a45133629fb14cd492e2eb6b2f0f27714a9acdccc7a01560644",
-      "milliseconds": 38640
+      "audioHash": "bbdfafb08487d17c65f45bd0b058366292c8eba70303ed7055d757be178bb709",
+      "milliseconds": 35496,
+      "emotion": "cheerful"
     },
     "bienvenida-regreso": {
       "speaker": "Howard",
       "textHash": "378bf6593833c95451045f4cfd4b5c27ba10030fc7d8e646504dc8383d1b950f",
-      "audioHash": "24f31f19425fe9de5965834e72bf3564d4a74bc66c3691e0174afba098784b3f",
-      "milliseconds": 3456
+      "audioHash": "203d1b8dd9721402ed216ba3c91788c16c21b1d62d1c4bdd2ab349c884818ca6",
+      "milliseconds": 3408,
+      "emotion": "cheerful"
     },
     "observatorio": {
       "speaker": "Howard",
       "textHash": "97aa813174069919b49456e1f9a631d9a69611d4dc95b754bb1efaf9dcab4de0",
-      "audioHash": "adc5599310d5741657e8861c5127760276b4f859dd316eabe22c73f0c426f5e1",
-      "milliseconds": 6648
+      "audioHash": "a17e4dbef329dce5d96c03146518007410ba3a8ead43afe4e882739b37ae2643",
+      "milliseconds": 7848,
+      "emotion": "cheerful"
     },
     "av-falta": {
       "speaker": "Howard",
       "textHash": "6d7afabb4e06893f368aac6328e378fa9a72525901f141db8f35e754426b3385",
-      "audioHash": "f2f1958a87ec40fbd1182230078772b38a25f7039cdceaa45a933f051f71174e",
-      "milliseconds": 2976
+      "audioHash": "d79c41d484963513528854e04ad7b8d5721dc4b9c3d3b6f9b7c1dba9eae952f0",
+      "milliseconds": 2784,
+      "emotion": "reassuring"
     },
     "av-helice": {
       "speaker": "Howard",
       "textHash": "e86542550952e2d50a6e4266079b5eabbe1598fa611b0e71f851adce1dc97db8",
-      "audioHash": "e87a7779bbb1c3c5b16903393cab1425e94cc7d35635a5f170b63c881c434508",
-      "milliseconds": 3120
+      "audioHash": "2cbccf4813d7f838ee3308b3d3b323def410007fb67600d815611233f01e5b18",
+      "milliseconds": 3792,
+      "emotion": "encouraging"
     },
     "av-peso": {
       "speaker": "Howard",
       "textHash": "06da9be8c02c9413cbe72d9fde24fa147e2c1781bca150986d8d397c3742dcc1",
-      "audioHash": "05979af55c8f8e67b10b5c60a210da6063cc82276f626dce9ecb92b202139b2f",
-      "milliseconds": 2424
+      "audioHash": "800a4858ed8470a750bf6bad1851b2fac07511991cbf1871a095eca9b00b0e1e",
+      "milliseconds": 2712,
+      "emotion": "reassuring"
     },
     "av-cola": {
       "speaker": "Howard",
       "textHash": "8e99dae03f6a25867a02d1e4d61f1e829a87bfe4cd1c752ed91b43eeebcf4be9",
-      "audioHash": "f7ce35718ddc2955da236e76cc3a043c1c12ed8c338c8cd1cc362f93c2ddcbf8",
-      "milliseconds": 2424
+      "audioHash": "7bd055b48243ad7cb7be8ce0b0781e1c373b5c3349dbb6f695c6359c64b7456b",
+      "milliseconds": 2088,
+      "emotion": "encouraging"
     },
     "av-alas": {
       "speaker": "Howard",
       "textHash": "e7509f0c2814ac34ac128cdae213629fbe263e8365e52708ff5984ede9be1028",
-      "audioHash": "9558cdcb42df2d3b13e94dc3c440d774e768c2f730460314e72b562e6797484b",
-      "milliseconds": 3552
+      "audioHash": "133cdb3b54a438243bcbfb3cb6530b37b763ac2c318c746bbcb0287012bb9fbd",
+      "milliseconds": 3864,
+      "emotion": "encouraging"
     },
     "av-fuel": {
       "speaker": "Howard",
       "textHash": "5331733debd8804f8158e9ccd163e6172187f6b3f1b2fa418df532349f50037d",
-      "audioHash": "698e6e533e5bf95b207667cbd308c4e34a0a5e8f6e5eef3f049f29095ad034ec",
-      "milliseconds": 2400
+      "audioHash": "a7c13df52c07b01b086b4181ccf5d4382d6cf4d02345267f9cf3fa296cb09c72",
+      "milliseconds": 3024,
+      "emotion": "encouraging"
     },
     "av-tren": {
       "speaker": "Howard",
       "textHash": "5a95e7a6f3ba51c477a05b0daaecf71668762c7ab1c20eac26d3256d93d04622",
-      "audioHash": "8b83b86e2091997c593cc511b655d8dff04a6a2d12c682badf8212b1e2e3067f",
-      "milliseconds": 2832
+      "audioHash": "e8c1fbc59ae21a980b79b2ced20d82cafccdeb7e4664bc1fe334e939075fc1fd",
+      "milliseconds": 2784,
+      "emotion": "encouraging"
     },
     "av-pedido": {
       "speaker": "Howard",
       "textHash": "9f143d1974c4f1add8b824467a2b08919450016608dc6457f7801f345863a72e",
-      "audioHash": "f22670060a3ee9ab8327337907b8fb0da003be2d546b58eed42a93f86778d77f",
-      "milliseconds": 2448
+      "audioHash": "9dd5c88d83c0408c06a33c0502d6d00365aef5c5279c9befe65437b7e042c0a2",
+      "milliseconds": 2400,
+      "emotion": "encouraging"
     },
     "av-vuelo": {
       "speaker": "Howard",
       "textHash": "170bcd8eb4bdd81cc3398f028fae2ddebbce63578a056596d96083296e51ad27",
-      "audioHash": "f9f54fe72af709cfe7aac73ca998212854ea7321a930279fd23a3546cc0461dd",
-      "milliseconds": 3384
+      "audioHash": "7001db47f3611c3efd4f1110d8af40da3130ce20ec24acac9a38e8cee8268e47",
+      "milliseconds": 2640,
+      "emotion": "encouraging"
     },
     "carmen-final": {
       "speaker": "Carmen",
@@ -651,86 +734,100 @@
     "mq-inicio": {
       "speaker": "Howard",
       "textHash": "bd213612bf2c9eec86a55c0c8337514f848109455e4d600398689aade68d0e4e",
-      "audioHash": "88e95eaf976087ecf44ff75c6acf6a54dbef04659cd7ad220f61348d3ae01391",
-      "milliseconds": 2808
+      "audioHash": "0d4556514576c248629eede3e6607debbd4c0403824ed0b0afa6b3d57d1f40a5",
+      "milliseconds": 2952,
+      "emotion": "encouraging"
     },
     "mq-motor": {
       "speaker": "Howard",
       "textHash": "91b311c344e3a3e753e84dfa02a41d7bc620e91248fab4ff56293c66acbfa050",
-      "audioHash": "4ddc0b36727dc7cb1ea32e1f45986185b70f34a9024ebfbed6a99ac3c2f6753e",
-      "milliseconds": 2976
+      "audioHash": "86d06989313a1d3290ddecdf3f525ddc21c4edc3872b1f994baf5e4d79045ac2",
+      "milliseconds": 3168,
+      "emotion": "encouraging"
     },
     "mq-bateria": {
       "speaker": "Howard",
       "textHash": "0f237105d172b4a8ba28cd1f427a1afd7b99c0214043810943b27494936c3dbe",
-      "audioHash": "fce9bf96f92d2cb169bfa67b43c0f9eec13112dffa36b266ffd5d59a07ce276b",
-      "milliseconds": 3744
+      "audioHash": "267611daedc9b30ff36334a4f1ec96c7d96d30c80dbd7d1f42c4578d09a55a12",
+      "milliseconds": 3648,
+      "emotion": "encouraging"
     },
     "mq-ahorro": {
       "speaker": "Howard",
       "textHash": "6c35f4b866c4672b9d7874abb597457b0c4ef13a1fa0c594727054af38407ec1",
-      "audioHash": "0e1bb50399b8acb8b7c7910c38c870423de8e60d899c1999c5c5ecb03f9888eb",
-      "milliseconds": 4728
+      "audioHash": "cb58bc02a91821fc11679691821ea0ef8682690bf0f45534ada6cbdc339627d5",
+      "milliseconds": 4896,
+      "emotion": "reassuring"
     },
     "mq-orden": {
       "speaker": "Howard",
       "textHash": "a035f61cacba6ee0d8c07ecf28a8496c0d2af590b09df140f5de6d25e3b7400e",
-      "audioHash": "65466e3d813dccd912f7bf9730d54b392db258582dae3d841b7e5c6b76bf9f00",
-      "milliseconds": 3120
+      "audioHash": "b30adaf65b58dc572968c989c0c66df65f2dbd971d3356cf0dadc96bdc702902",
+      "milliseconds": 3096,
+      "emotion": "encouraging"
     },
     "mq-pasos": {
       "speaker": "Howard",
       "textHash": "09bef37dd86d3359bd1f0f5e4cb8e1786fecabd7227fe143a20ba84d44a892fb",
-      "audioHash": "a34fedfd078aa559583ec546dfb8dcc4ecb20a1df34a309f66969bdeada4c014",
-      "milliseconds": 3768
+      "audioHash": "12e9a14b755f8ba8923038e5bc3a270d821c09c11b97ce9cd0776828624612df",
+      "milliseconds": 3096,
+      "emotion": "encouraging"
     },
     "mq-pausa": {
       "speaker": "Howard",
       "textHash": "133d4aadd48a3afbdf44602ddd846b6cc5741856cfe8fd86bfebffda075f51f9",
-      "audioHash": "7cfd42cf899d1ebc913b471201a45bba9887d1278e5a42357154d0ae472bec06",
-      "milliseconds": 2928
+      "audioHash": "925ba6bf851945dd7b0b5432e037ee88261dc52578f20bd05a9d3f3ccf9d72e0",
+      "milliseconds": 3648,
+      "emotion": "encouraging"
     },
     "mq-seguir": {
       "speaker": "Howard",
       "textHash": "d1ff1be6eac9f204d9c31364f9d181527ea9fd87bf3eae86e26905dfb1dd60ac",
-      "audioHash": "5d8ce63f7365c19e324a310cd774afaf457c4c1797d8c6b6a4b6a959b4196b12",
-      "milliseconds": 3600
+      "audioHash": "8b5b3ca6b5716067a039be25ffcc51f15e260f22963824abc5774fbff5ecd053",
+      "milliseconds": 3960,
+      "emotion": "encouraging"
     },
     "mq-meta": {
       "speaker": "Howard",
       "textHash": "503bc52e48a4f68a952e13618549c765036e2bdb3f64c6ff07ceade587836870",
-      "audioHash": "a54f484467576476eace451020465390584d9e306f151fb0c0e2014cbb4091e4",
-      "milliseconds": 2760
+      "audioHash": "585bc8e4e110e52f1729c8e389c421742e2b59e0a13a4ff50c0ea87e84d671e4",
+      "milliseconds": 2712,
+      "emotion": "encouraging"
     },
     "mq-plano": {
       "speaker": "Howard",
       "textHash": "b68cd4e23bdbd2852e7459415eb46f5df9e97d2f7722bf6a2aa5ce5445b40dc5",
-      "audioHash": "5629bf44e9e13f92f7f7919a3933744733e26d24dde9721016abacea5e591869",
-      "milliseconds": 3192
+      "audioHash": "356e327ee4f1d537ba6ef46ffb0d3657ddcfe833947f816348b7375d6eb84852",
+      "milliseconds": 3720,
+      "emotion": "encouraging"
     },
     "mq-encaje": {
       "speaker": "Howard",
       "textHash": "a2a2ab541ebe0d3bc24993ee41b94af871808213ce42d0e67e4c88095e27f086",
-      "audioHash": "cfd04f7cb123175f1e99722986833666efd321efc57ead679651260ccb674f9b",
-      "milliseconds": 4200
+      "audioHash": "67cf41438607fc9cd8138b6481af5b1ca868b0d7ab42787b405cd4fc4a6bf218",
+      "milliseconds": 4728,
+      "emotion": "encouraging"
     },
     "mq-mover": {
       "speaker": "Howard",
       "textHash": "300d0f6a4c78e2773ef4b3068c85148b3c0427807572b6a1e5617559b3f5cffd",
-      "audioHash": "a9246f8c0805ad53bbc533d3d7d18ea2bb9bec61dd83ef4b6f07e8363cc4f5fc",
-      "milliseconds": 3240
+      "audioHash": "4942b9b78a42a58b6fc9529b27e2a5ebd624f38c9236f053f4d5b69ecd7031c8",
+      "milliseconds": 3720,
+      "emotion": "encouraging"
     },
     "mq-vista": {
       "speaker": "Howard",
       "textHash": "2638ba6ba415b705ecc9922254d03bbc49ce53d796292ac24d87b4ba5b5c0767",
-      "audioHash": "72c8914e3620547a62729a69a10a8311ebde60b83c4b43fbf6a5930db5ae3cf6",
-      "milliseconds": 3744
+      "audioHash": "4bd34332920ec6b527ce80d97b2e4f4be6d5d5a9add6896b1a2a38a5e0c38d79",
+      "milliseconds": 4104,
+      "emotion": "encouraging"
     },
     "mq-prueba": {
       "speaker": "Howard",
       "textHash": "35aa579d51f6dcd7d5b8c299e86a146995a1db10d77c896f33e23e94e21ecb48",
-      "audioHash": "495e010cf6b4f7a0e3943183ec93c0efa77455eaf8f7afb25ebdea4f01bafa7a",
-      "milliseconds": 3216
+      "audioHash": "0bde68e4d40fc38452297e276c217346c1abd825833a51babf3105d0f197abfe",
+      "milliseconds": 3648,
+      "emotion": "encouraging"
     },
     "carlos-voz-tr01-a": {
       "speaker": "Carlos",
@@ -1598,9 +1695,10 @@
     },
     "howard-voz-carta-4-9": {
       "speaker": "Howard",
-      "textHash": "22ea6dbc5d66f61a25341b0a52e76c4341c68c32166165b4e5f1879ea51d7e2e",
-      "audioHash": "36cbef3742f46c1c14e2f589c2553151b90fdfebfe6d9d3693c40a6ff2b91572",
-      "milliseconds": 4152
+      "textHash": "e3613e8572b12c775234395bf9b8b64a6a9e01a2aa7d06be5a0370409a6044f8",
+      "audioHash": "6b0b53d753af71046a685376428a3e9397867fc8f7c6e467236a7f285640b4cb",
+      "milliseconds": 4968,
+      "emotion": "excited"
     },
     "amanda-voz-carta-4-12": {
       "speaker": "Amanda",
@@ -1616,9 +1714,10 @@
     },
     "howard-voz-bitacora": {
       "speaker": "Howard",
-      "textHash": "440e64df4402d5f53109f8a8c1f77aeecb266256d0abf71b58dfcf60f86518bb",
-      "audioHash": "e463335d8501ebe467bbf47f4cab7115992816316b1ce1b5044a3ede55c1a6e7",
-      "milliseconds": 4536
+      "textHash": "8b190ecddfcd79f2705e079ef3b080dd34a197f124de587e286b64b59a2eccb4",
+      "audioHash": "ab7f9f25746935540faa46fa7a2ef05744440c4bbe2822376963b901aba88bb1",
+      "milliseconds": 3960,
+      "emotion": "encouraging"
     },
     "german-voz-radio": {
       "speaker": "Germán",
@@ -3818,268 +3917,310 @@
     },
     "howard-voz-inicio-tr01": {
       "speaker": "Howard",
-      "textHash": "6c714109a054e74aa5aa529f70d4db891f8aaba7a3a887e5f8005a70b14d46f2",
-      "audioHash": "a9629078cc87764627f4010f0f9dba916d72628b986aee15e20025bf4e6ab686",
-      "milliseconds": 5664
+      "textHash": "4a418cd97c33ddf3617a970c5f5705453563680dab05c540718dcde9756d0483",
+      "audioHash": "cb2f3732857fa1fe4e341aabfd7caa1135520c5575dbb53a03572a04b3ba7e7d",
+      "milliseconds": 5832,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr02": {
       "speaker": "Howard",
-      "textHash": "6858f9b78f940953477a00e0ee595033741955e1d4cbe7a1d937a55e5bec8e7c",
-      "audioHash": "e13623cbbfdad95a5aeb0b81644e81d4da0608a727b1f053922a3d7d33640a27",
-      "milliseconds": 6120
+      "textHash": "c0291a98fe9f69d04093603eb7c994bad8d0d31005901c6870e5be0d4d8a3a90",
+      "audioHash": "61e8ab5f92e4d80cf9da5e2aa0038e78bbcd50ee5655821b003e542749f76f53",
+      "milliseconds": 5520,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr03": {
       "speaker": "Howard",
-      "textHash": "2c08e9617be27a266a496780699c175260a7ebdbd7c6dfd37e962fcdea0788c3",
-      "audioHash": "8f2d697fcc1b079993d0bb322b0ba2dc923824c2f0c098bda035684b17beeb09",
-      "milliseconds": 6672
+      "textHash": "b8daba0b79ddd298be96c578f6e670f8037de1d216a8bac78ca88b6eab869f20",
+      "audioHash": "438011dad3e8191436f2254ccc4d10d8b72f9285b8c2fd71ae6688b6f9c16a01",
+      "milliseconds": 6768,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr04": {
       "speaker": "Howard",
-      "textHash": "60d363281121d680d3e2bbab0ff686480937a6d297f455668adaa14a9a00fbde",
-      "audioHash": "33b81d52d544e384dedd937f3d85a718eca03d9c2cbc802bc18df6dc7c9f735c",
-      "milliseconds": 4752
+      "textHash": "5e082f3813c9c2d92507dd8f78de16f659fa89a1dd175054669e4df689263eb2",
+      "audioHash": "baefb79a12eaffa205f80bebea950294b0c37e4dbfbe476a4b82ab029d6a771c",
+      "milliseconds": 5592,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr05": {
       "speaker": "Howard",
-      "textHash": "7ff3dd988b11858dcbebf81d770578a563e0c7b64ae34101b38d947c31bc0794",
-      "audioHash": "713a94eaa3456ba6c0c91c181192f09e6ddde19e6f570191d5dab621a74c31c5",
-      "milliseconds": 6720
+      "textHash": "30b1e7be9c92c772ec846704c487645eef6f54bc14b09a046e90ba3b3c982a26",
+      "audioHash": "6354c7fbbe952f26370bd9958cc0683568a2814f49508af625bc6cdb5ea45a00",
+      "milliseconds": 6696,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr06": {
       "speaker": "Howard",
-      "textHash": "2ac4f489594f88662ab584cc8e90e580e69b87d71440229ce0e809d7a5d3fa7a",
-      "audioHash": "7993dd5ffd33222deafd263cc08e6df5665f6529bac6f1362b72524b0f098725",
-      "milliseconds": 7560
+      "textHash": "488e28a2681725888ae425f797f0d539121a859e2e7d7cb9f711f5e69c8e224f",
+      "audioHash": "81b2203f3c35fc476dbeaa383d7b46d6e94152366367157d57d6fbe4c91bc20b",
+      "milliseconds": 7920,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr07": {
       "speaker": "Howard",
-      "textHash": "c20883121ab1dbca86acb80ef0119f3c707a6871e6011e8fb2c50ec401ac0839",
-      "audioHash": "e810e342fb79d07e527d33fcb37b5a929e0bbcecc1482704faeffe35180ec8ea",
-      "milliseconds": 7344
+      "textHash": "d0ea8c12c1a9d1714015300470d195c5e9fdafa590487cdb41cec4c4e9ce76a9",
+      "audioHash": "2a62fcdac0521ff3539f937cba7b3e27a5eb24ce9b0fc1392999c4d7dec66ac2",
+      "milliseconds": 7296,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr08": {
       "speaker": "Howard",
-      "textHash": "3309ceb3c690c66de6889b7cfcbacbd069f75fd1b43184d18ca4b646fe043ecc",
-      "audioHash": "9b63f64eab756c0c6061ec47b5b4329c0a09b33df88096f58f9498597d2de017",
-      "milliseconds": 7152
+      "textHash": "42a869772a34b64b9583b7be91c53211ba9710c7a4d5754161ff31bca59f863a",
+      "audioHash": "48c8c776138a7e72483e236cee31c495b170aeebb5b98b59ab204bac13e7582e",
+      "milliseconds": 6912,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr09": {
       "speaker": "Howard",
-      "textHash": "44bd037018c1b0d3f6ca4668ff64ed763616400859b5a93d7953c985ccb71b4d",
-      "audioHash": "15dd90b479125690fd96b7bf0f20bf164180f9b4dd51f3d63c74f951c863c2a0",
-      "milliseconds": 6216
+      "textHash": "7225b29fda9e04b20b9fb00ca39383137e6c9ade26186982e98e31c3feed69a1",
+      "audioHash": "02cd9eec4f7a8a9c3706abb321286b1d353c109c323f5b3f56ed6134d191dc0a",
+      "milliseconds": 6288,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr10": {
       "speaker": "Howard",
-      "textHash": "37378e114faba19be0df3cdd0e68e19d84225bfce11a29374f16bd09ae44f21e",
-      "audioHash": "8e30ea3a8a2189613a69a27a8e93936d942ef5691d57eae2e6e4bbd712256242",
-      "milliseconds": 6432
+      "textHash": "fe9018289846e8f9d98cc21ffe1ae3daeaa889f29e86360f9bc706a3a1e50cfb",
+      "audioHash": "503219c12054f9e609df6a1c09bd14c6cce65b298bd952797283ccccf1d46f99",
+      "milliseconds": 6528,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr11": {
       "speaker": "Howard",
-      "textHash": "323becf8075cb1029a2a73f8b53dcac2da132a6ff4970a4ec693d84237375c47",
-      "audioHash": "90a33f773dd8634310bec88356d148ab13c1093aa8a10dcb629136c1910fa9a1",
-      "milliseconds": 5328
+      "textHash": "83c68b84f0d930e3fdfe1003a6fa0e22c82f1d91bbf66d2f274aaf40c42124eb",
+      "audioHash": "1ac7d3099f523374e6b1dbcf4e77e4306a8029ff713a2f22bde9bc6f4a1a5b44",
+      "milliseconds": 6360,
+      "emotion": "curious"
     },
     "howard-voz-inicio-tr12": {
       "speaker": "Howard",
-      "textHash": "48bac2b9f1b7f4b4c18822e0c737c10dcd0504f47a6adfb6a915c458efe6179c",
-      "audioHash": "e8aed21d4026da74495935c6be503ab3b54beca26b3215d491baa9531b7728fb",
-      "milliseconds": 5280
+      "textHash": "d57e0a06cbc0504c54e89a61cc19869714a2418859f414c2191dc26b3c7b145a",
+      "audioHash": "9aef6c74542ecba6cd46ce9b48e5811303a1311454da296266868a2f5c043e5a",
+      "milliseconds": 5280,
+      "emotion": "excited"
     },
     "howard-voz-inicio-ci01": {
       "speaker": "Howard",
-      "textHash": "003f5d8b6f9f0afe728663b7a9551887a89c3fcb74a72355f151aebb9b2c5377",
-      "audioHash": "8e647953f89e811a0d45e6a4abc5ca2194cdfe9714a86fe89395f1f1d76ff863",
-      "milliseconds": 7104
+      "textHash": "b991e8b1fdcf10e215d0fbf0d199779e467d214062a2b448391701ced9230890",
+      "audioHash": "f4a953a0ee920b6951976f83016fd6a7032f94c10cb94eaf64a6bc21cbacfaea",
+      "milliseconds": 5520,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci02": {
       "speaker": "Howard",
-      "textHash": "4c06fe434e82f649357eec8eed6572e58b5edf118768d75a9aa23bd23f7e47cf",
-      "audioHash": "bc8f215ed7c066f513d9561717c4a551ab10c0d8c9d1ad8ac16894de37731b82",
-      "milliseconds": 6456
+      "textHash": "99ffffaed0e8d9a611304eb3ae63debaad397aa018ac3373e3bef98db0e96f29",
+      "audioHash": "ec5025ad9c98e1e6af32fb731be5a3cb685fccc7b05f473d9c2f8bfac4d87c8a",
+      "milliseconds": 6768,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci03": {
       "speaker": "Howard",
-      "textHash": "7f7d5f39d13f65d949c8d32d6e1fa1e9e5fc2a742a4d040a7e7e4a46c3dd583a",
-      "audioHash": "989dde1424ff4e3e219dff320e71d4d1050e06fd0cd9b6e09ac69dee60e6ddef",
-      "milliseconds": 6816
+      "textHash": "9bcf0f9c0b3fd948f412e0810ead9cdece8b20b95e6c43ca808c6dc6b4c68724",
+      "audioHash": "b2ff789ea959450e076f77b9ca70672d3b00a9a3f8341b4d7a6e8706eb415eef",
+      "milliseconds": 5760,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci04": {
       "speaker": "Howard",
-      "textHash": "9852a23e0cc4538759e856f7364f1bc2e84d2f6c98b3b9e7e2e411ff9765003a",
-      "audioHash": "9a24bcb0f745187438799cac72dc67d4fe72b1e8939618a756df826e49880d43",
-      "milliseconds": 7512
+      "textHash": "c4252734eacc4854167ab7caa8a5f66db33bb5b56f944b27fb2b0867cb6fda6d",
+      "audioHash": "9b8c15bf329af7cc901f55c9f9de6e297e2f00cf0bafa1bc20f0ce78bdef6d53",
+      "milliseconds": 6600,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci05": {
       "speaker": "Howard",
-      "textHash": "6a3b9e17c357465cd4d904084236d2a08d15aeec4ef867498a504de410c90437",
-      "audioHash": "b0274b5d0ea0ccb2ea7ced087e2e3361c0a36e3fc8ecaa3b4206dc3fa60269d4",
-      "milliseconds": 5688
+      "textHash": "c734996b4916639d8ff94889d1dfe92a02f38adc1c9a01043d548ef2dcf6eaa5",
+      "audioHash": "a3ab9a41aec64b84b048a67bdd23b089cc09a4c2aadcfb59c0b3580e9455c172",
+      "milliseconds": 5112,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci06": {
       "speaker": "Howard",
       "textHash": "0e576a04e6a8f0c0a49d6af187aef720c6c80f49e476dde8a4b58a5aa3f98d15",
-      "audioHash": "362a9b7a9f3a3789f2a87372214b02bd4c5b5f180bd4aa1238db8f9d9dd76e68",
-      "milliseconds": 4704
+      "audioHash": "0693318af8a4b066c9c5ce26f15f0eb16b6c26e7eaabfabb2efea994294f0532",
+      "milliseconds": 5112,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci07": {
       "speaker": "Howard",
-      "textHash": "a13ff8efd2086742adcb4352791d3850330751d2147e6bcfe81ce46b9edad55b",
-      "audioHash": "eff4786b80a8bba435493c5671d3e2fcaa318baac811877932b1f4a329f44bd7",
-      "milliseconds": 6936
+      "textHash": "61d0990138e2b431c9f1bd328de567956009e906f0388fac9d43bf8d9cc16354",
+      "audioHash": "6a74c83a525788737317b6a051d9cd6bac580bad5dfc7b9b018ce5985462b300",
+      "milliseconds": 6360,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci08": {
       "speaker": "Howard",
-      "textHash": "1c2fc2c64eaa3c6133f0c23c21eee0320edb804f19aed7f888f04a361686f037",
-      "audioHash": "ee92b426ebb500fff7e9aa587fca93e6d732c8f65fdd04783b9f31930546794e",
-      "milliseconds": 5424
+      "textHash": "3cfa3c057f87c0578179269f33e4f3992b817e724aea602ab92f6664f07affde",
+      "audioHash": "5e19f1cfd9c280c5cb6857b30febf1cd9a3ad0f895e720db1c39140081dfe4e8",
+      "milliseconds": 5832,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci09": {
       "speaker": "Howard",
-      "textHash": "c902183c2b5e6e64ef0ca041402c19a101cd6c9cce58bc8398a5471f35d977d5",
-      "audioHash": "3d525c5bfde16ee2488e1fd62afa643dc29cafb83d79c65fc02af3a4b7301459",
-      "milliseconds": 6456
+      "textHash": "b798f39199e07cc848504bdb907af9e8fdc27f9df50e4f9ab59bee8be5a0b7f0",
+      "audioHash": "126617e7693cdad33033cb9d378d27149c666c8f522daf2d05ff0dc8007c5ab9",
+      "milliseconds": 5424,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci10": {
       "speaker": "Howard",
-      "textHash": "51656b5184322f8ed68d15af2bca686649e289fe0178930cb0357df8f837f695",
-      "audioHash": "9abacb1b54e332053b9ddeb91ba58991924ca8784e0ee90ec2732c9fc09d9010",
-      "milliseconds": 6336
+      "textHash": "52e9b97d24acb94ac3ab77f271578dfd5ecc44c9146bd6f482c65277b596d70b",
+      "audioHash": "92e816cba8061d4cec94ec02639a4b017bb4691260e4d1984ec02b9d32d927d6",
+      "milliseconds": 6456,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci11": {
       "speaker": "Howard",
-      "textHash": "841415cb9bcf15d1e706d035688976cead958261b8e26a4b7c0d73a7e6ada145",
-      "audioHash": "ee3a823a6452e2051b3701072e7aaa7f0b08aeba48092a5714111ae21620d037",
-      "milliseconds": 6336
+      "textHash": "606d05738226ef4829159fbe2cb8165083e6ced3b67ff8149713c0951db21c2a",
+      "audioHash": "2258bd3c7484510736dee73a6689ec72464f27f1139290dbcc0fc7318ab5209b",
+      "milliseconds": 7008,
+      "emotion": "curious"
     },
     "howard-voz-inicio-ci12": {
       "speaker": "Howard",
-      "textHash": "c42c28e5d4c8556a556934f1dbeea2edd4e7927f1540c5d5b0578a48d21991cf",
-      "audioHash": "d07640931a93b7b8a4043707d65b696dc5dbcccf84a8c21a54837d5e868703be",
-      "milliseconds": 6840
+      "textHash": "ca8c7b1a00936c8f2392ecf738624997c8bbe481f17b378c00a8a78783a38caa",
+      "audioHash": "4b98165125f9dab82e23afda0c5fbb9ccf3b65cf9d554cd7c7b3ab683bb18150",
+      "milliseconds": 6528,
+      "emotion": "curious"
     },
     "howard-voz-portal-m": {
       "speaker": "Howard",
-      "textHash": "918aa0d1ef9bc94b4583fa7d4e498a5f18f93cedc6f0b70d7df0c5cde38658cc",
-      "audioHash": "5ef561469edcf431092411f99e80d067bd239b2e3f7e54b4a69011f28ab8d5ff",
-      "milliseconds": 6120
+      "textHash": "07cb9962e5026c77180ffcb2aa864f1a7249920f9925d0ba8e57dfb4b4b521d8",
+      "audioHash": "a32d13f791a57b34c291275e966a67d656e82d40c8b7aa8779cc10e32fd193f2",
+      "milliseconds": 4896,
+      "emotion": "encouraging"
     },
     "howard-voz-portal-f": {
       "speaker": "Howard",
-      "textHash": "5d1e9186aa21f6da1ee61bbd32c158ee27f3eaa16133b1d27d54e542313617d3",
-      "audioHash": "d01a087fe9842237015d6f6cf8dd0e37c1dd8887eb6b78f7b0f82906b1ae059b",
-      "milliseconds": 4488
+      "textHash": "95165fb8137fd6c032f85f1c392b8afb3d1d4c2070bcee8f91cb8677fe96b9ab",
+      "audioHash": "5f6307343df582113978f3b92893a8dec8cd95b42ae9d0de1f497c377717eac0",
+      "milliseconds": 4896,
+      "emotion": "curious"
     },
     "howard-voz-portal-q": {
       "speaker": "Howard",
-      "textHash": "c5d29cc0349164674ae1d542edf362d1770bce52da8e859f231563da1b3a643d",
-      "audioHash": "064b5ef81b710a7235af8297efa149aafeb564afcc8fa6983e4565e22547d450",
-      "milliseconds": 3984
+      "textHash": "15ac423918288ca12f464d8fe87626469833afc845324de4ab885058efd46de4",
+      "audioHash": "bf9628cbe9d4c4681e1fcab8db223b1025bef13690f035e30f9a14b87d8ad161",
+      "milliseconds": 4416,
+      "emotion": "curious"
     },
     "howard-voz-portal-p": {
       "speaker": "Howard",
-      "textHash": "fdfb3010b932ac415638e36373fadb023d39f0a63cf571035b9a5366f1584cd6",
-      "audioHash": "215ca024045555b3002fadba6335bab039391cd9e2be490e9d95ae1544756f67",
-      "milliseconds": 4008
+      "textHash": "e63bab53d4a244aa0aa7c259777155b696b7d5435c6cabfa13bf56124854f793",
+      "audioHash": "83d52afeca168a881265f43b25a613aef4157cef5136ae8259bd49f699945d43",
+      "milliseconds": 5136,
+      "emotion": "encouraging"
     },
     "howard-voz-portal-i": {
       "speaker": "Howard",
-      "textHash": "f6c0fa1b7698f283d023f6dcc18887167699843b7dad1230af86aa954a1ab248",
-      "audioHash": "a27ef49a0f1b0dbc40abc4d2cbfc3c90b785edadac5d132e8a3a672230429e99",
-      "milliseconds": 5472
+      "textHash": "1501969b9b2017925977296bc17d00d9c9ee70c20c04d61b86e6af0a7efd184a",
+      "audioHash": "8428c5b14ea5fa9c4ef9f6e6ac488c0443186a7f5cb6aa8e698caa8cf556af71",
+      "milliseconds": 6144,
+      "emotion": "curious"
     },
     "howard.0": {
       "speaker": "Howard",
       "textHash": "4d53038f499ba1b00e99183632967471ae23b620c8b327e01e931007c815f8d2",
-      "audioHash": "a4e1f61ebcf310ad1d65f0cb7d60813887b29f7758f1146427e7d107f13b66db",
-      "milliseconds": 6888
+      "audioHash": "d009497345dd3e4772771b90938a6dedd83e0e75c8bfb09438b873e85cc5de4a",
+      "milliseconds": 7392,
+      "emotion": "cheerful"
     },
     "howard.1": {
       "speaker": "Howard",
       "textHash": "a97fa927b8d2a691c8f41799e1ab3f73575f3f5c09933d03760a7a0b0451cc50",
-      "audioHash": "994f38988e865f1a7aec0c05a556f1dd2e03d952688b4c8f8df2179e8d95e003",
-      "milliseconds": 7032
+      "audioHash": "4e4fda1e490cca2cb208ec533bfd07513ff0d0e8d5df817edccaed8994058631",
+      "milliseconds": 7152,
+      "emotion": "cheerful"
     },
     "howard.2": {
       "speaker": "Howard",
       "textHash": "4c52bfb4ecd3fc76ebfc0a23be4d3074f1d40f38eb8a2693de3c6871cc6f8ef4",
-      "audioHash": "983c826fbbf362de222bcb82a4d0b358585d783f7f7c7e923b5710dbfd6149de",
-      "milliseconds": 6144
+      "audioHash": "a80f8488fc667386c258fe968c241d082be1df5a125d9fb19acb74f131c6be43",
+      "milliseconds": 6456,
+      "emotion": "reassuring"
     },
     "howard.3": {
       "speaker": "Howard",
       "textHash": "ccfe7364c38e49c367db782287667bc4787756a93bb6e9742d85e88851969f96",
-      "audioHash": "1913044bbbd129d0c02d472dc1777ca9cd9e27ffb9a9f5db2bb14383340b8fb9",
-      "milliseconds": 6960
+      "audioHash": "4e732b31685fd86d7b0e3971f0bd9a0d046fbc6b852dfb550f385e7c33105bd0",
+      "milliseconds": 6912,
+      "emotion": "encouraging"
     },
     "howard.4": {
       "speaker": "Howard",
       "textHash": "0b865c7d7cf07692237a916d6eb200873c193015fee0cb41448e61cb6ed00bca",
-      "audioHash": "0470903444004b3884e0be792db56620f62b8706a345c1442647221d6ff1ab25",
-      "milliseconds": 6888
+      "audioHash": "45feb852f411408364a3ccd603bbee11fbf7db5f4dec06719e542ef8722a1c51",
+      "milliseconds": 7224,
+      "emotion": "encouraging"
     },
     "howard.5": {
       "speaker": "Howard",
       "textHash": "76c3c09ac564e994fb89ea99e594f170e144e5a8bc29b6adfeab7a58e76f3831",
-      "audioHash": "d0b61f02fa9daa2f25b05cf727e8b07f2bd583c8efe6027b2cf180beace15c30",
-      "milliseconds": 8256
+      "audioHash": "c7958d5636b71d6c829d08527c9e7cf6f72ee478b8cd4508c1dbe8341b4a7ac6",
+      "milliseconds": 7776,
+      "emotion": "encouraging"
     },
     "howard.6": {
       "speaker": "Howard",
       "textHash": "99a5a59288d1f0bfdb712419ba8abac2e51a02b0444b6a971b8cad2b4d97d63e",
-      "audioHash": "15df70bee003c73eccc9be2eaad5863a27f579cea836d58c7415f56c9e037eba",
-      "milliseconds": 5040
+      "audioHash": "21617138afe8da191a77ed1e37b25143b94d3a7146ea16ea7568f8d26f768f5a",
+      "milliseconds": 5184,
+      "emotion": "curious"
     },
     "howard.7": {
       "speaker": "Howard",
       "textHash": "f8a8c51403a4cd53ab3191f7a7abb8d2ac613ce78d590c69e8779feddb737471",
-      "audioHash": "a37c0efecf16799eb3d0b1f831c48ec45ec0b9c80f1b47c917acedb34069180b",
-      "milliseconds": 6528
+      "audioHash": "b0b2843a4c6ab74cd7a00ed68b7b01531e628214305c62e9d503adbcc34d2523",
+      "milliseconds": 6600,
+      "emotion": "encouraging"
     },
     "howard.8": {
       "speaker": "Howard",
       "textHash": "088fac6059c6cd45b2118a88915f5574c8775b2ddfd1943eb41f629fe6755f62",
-      "audioHash": "a04bc2b6fceb1d0606e07f2db890ebd4497cd8057a1c97e9b56322c5a8cbb8b0",
-      "milliseconds": 6672
+      "audioHash": "f5fa1740c2d0552756770a19bbc25b2220fdc0b29b1d88c6adb20d46a059df58",
+      "milliseconds": 6600,
+      "emotion": "encouraging"
     },
     "howard.9": {
       "speaker": "Howard",
       "textHash": "80c4e91cf4d5f39e9173c8852d18b8481cbc7a8d706c819c0793580ea93956ff",
-      "audioHash": "57c0f0d9bddfd54268914f503b910c07b33b7bff6d52b05185d8bfe0fb9283c4",
-      "milliseconds": 7632
+      "audioHash": "952d2a90485fce55da9a4e501a35d54dd78905a56460210d9a69bba87dee655b",
+      "milliseconds": 7704,
+      "emotion": "encouraging"
     },
     "howard.10": {
       "speaker": "Howard",
       "textHash": "85bb2551501a2e51259fd61bde3fe87a2285c1b30b0e7c5c5ca5b06571ad8970",
-      "audioHash": "a1ad9079006e2221abaa2b4f4fddc948bd61073885ccf42ccf27a0243707cd0b",
-      "milliseconds": 5928
+      "audioHash": "7648d84484cde1a231620192e761d280dea0368e4d5b6267759be4eaa1a0e0b9",
+      "milliseconds": 6072,
+      "emotion": "encouraging"
     },
     "howard.11": {
       "speaker": "Howard",
       "textHash": "699be3be8deb6baa1956ea1dd6e26bd793a4eac6ff261a0b9eb501a97664743d",
-      "audioHash": "c05c6858bb74e23e96b8e0d4527cf610d3912d1f84e75f18aa9daf7d4cc1737d",
-      "milliseconds": 6624
+      "audioHash": "a17d45280cda02aa0f19713f8ebef728cf63c2ea51850300ff1f7ada926e5d7e",
+      "milliseconds": 7152,
+      "emotion": "encouraging"
     },
     "howard.12": {
       "speaker": "Howard",
       "textHash": "66868a2db01f9db63236912bb34070d5be3ab193fce369f781697684296a3a02",
-      "audioHash": "6624be6adf527e2788e0050b994c531b4df86866884fba1c3efd54026ee2dee9",
-      "milliseconds": 7248
+      "audioHash": "6911fcd099f6b43b9ba57ec0f5c067c528ff4adc646df1e70bf3813c4dda002d",
+      "milliseconds": 7152,
+      "emotion": "excited"
     }
   },
   "guideStarts": [
     0.0,
-    5.388,
-    8.196,
-    11.916,
-    14.958,
-    17.941,
-    21.505,
-    24.838,
-    27.646,
-    31.463,
-    35.319
+    4.942,
+    7.699,
+    11.001,
+    13.836,
+    16.98,
+    20.197,
+    23.414,
+    25.938,
+    29.242,
+    32.468
   ]
 }

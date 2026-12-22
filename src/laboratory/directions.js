@@ -44,11 +44,12 @@ game.addEventListener('load',()=>{
  button.querySelector('svg[data-icono]')?.remove();
  button.prepend(portrait);tableGuide=portrait
 });
-function gesture(n){
+function gesture(n,blink=false){
+ const frame=n+(blink?4:0);
  if(!identityVoice&&cur>=0&&tableGuide?.isConnected){
   const img=tableGuide;
-  if(img.dataset.gesto!==String(n)){
-   img.dataset.gesto=String(n);img.src='data:image/png;base64,'+howardFaces[n];
+  if(img.dataset.gesto!==String(frame)){
+   img.dataset.gesto=String(frame);img.src='data:image/png;base64,'+howardFaces[frame];
    img.style.boxShadow=n?'0 0 10px #ffbb42':'none'
   }
  }
@@ -59,7 +60,7 @@ function gesture(n){
   portrait.classList.toggle('diciendo',!!n);
  }
  if(cur===-1){
-  const src='data:image/png;base64,'+howardFaces[n];
+  const src='data:image/png;base64,'+howardFaces[frame];
   for(const img of lab.querySelectorAll('#guia img,.miniHoward'))if(img.src!==src)img.src=src;
   $('guia').classList.toggle('dice',!!n)
  }
@@ -77,7 +78,9 @@ async function animateSpeech(){
   if(t-lastGesture>78){
    const i=Math.floor(recording.currentTime*12);
    const volume=levels?.[i];
-   gesture(volume==null?[0,2,1,3,1,2,0][i%7]:volume<.011?0:volume<.055?1:volume<.119?2:3);
+   const mouth=volume==null?[0,2,1,3,1,2,0][i%7]:volume<.011?0:volume<.055?1:volume<.119?2:3;
+   // Blink for two speech frames without interrupting the mouth movement.
+   gesture(mouth,!identityVoice&&(i+16)%41<2);
    lastGesture=t
   }
   mouthRaf=requestAnimationFrame(move)

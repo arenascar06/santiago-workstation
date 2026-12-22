@@ -88,6 +88,7 @@ const drawings=[read('garage/vehicles.js'),fragment('flight/index.html','const c
  fragment('mouse-circuit/index.html','const icon={','function miniature(')].join('\n;\n');
 const resources={
  LOCALE:presentation+'\n'+read('i18n/selector.js'),MEDIA:require('../src/media/build.cjs')(),
+ FAVICON:b64('images/icons/icon-192.png'),APPLEICON:b64('images/icons/apple-touch-icon.png'),
  VERSION:require('../package.json').version,VIDEO_CIELO:b64('video/pocket-sky.mp4'),
  VIDEO_TREN:b64('video/paper-train.mp4'),VIDEO_TINTA:b64('video/ink-city.mp4'),
 

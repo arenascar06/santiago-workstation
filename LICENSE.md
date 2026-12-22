@@ -18,7 +18,7 @@ You may read, copy, build, test and adapt the code for noncommercial study or te
 
 ## 4. Third-party materials and player creations
 
-Third-party components retain their own terms. This license grants no rights to trademarks, earlier games, third-party voices or other resources whose owners have not authorized their use. It does not restrict permissions under the original licenses for those components or GitHub’s terms. Spanish voices were generated with **elevenlabs.io**. See the [ElevenLabs publishing terms](https://elevenlabs.io/docs/es/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform). English and Portuguese speech was generated locally using **Kokoro-82M**.
+Third-party components retain their own terms. This license grants no rights to trademarks, earlier games, third-party voices or other resources whose owners have not authorized their use. It does not restrict permissions under the original licenses for those components or GitHub’s terms. Spanish dialogue and Howard’s English and Portuguese lines were generated with **elevenlabs.io**. See the [ElevenLabs publishing terms](https://elevenlabs.io/docs/es/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform). Other English and Portuguese speech was generated locally using **Kokoro-82M**.
 
 Players retain their rights to their writing, designs and other creations. Playing the game does not authorize the project to publish them.
 
@@ -46,7 +46,7 @@ Puedes leer, copiar, compilar, probar y adaptar el código para estudiar o ense�
 
 ## 4. Materiales ajenos y creaciones de los jugadores
 
-Los componentes de terceros conservan sus propias condiciones. Esta licencia no concede derechos sobre marcas, juegos anteriores, voces de terceros ni otros recursos que sus titulares no hayan autorizado. Tampoco limita los permisos de las licencias originales de esos componentes ni los que resulten de las condiciones de GitHub. Las voces en español se generaron con **elevenlabs.io**. Las voces en inglés y portugués se generaron localmente con **Kokoro-82M**. Consulta las [condiciones de publicación de ElevenLabs](https://elevenlabs.io/docs/es/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
+Los componentes de terceros conservan sus propias condiciones. Esta licencia no concede derechos sobre marcas, juegos anteriores, voces de terceros ni otros recursos que sus titulares no hayan autorizado. Tampoco limita los permisos de las licencias originales de esos componentes ni los que resulten de las condiciones de GitHub. Las voces en español y los diálogos de Howard en inglés y portugués se generaron con **elevenlabs.io**. Las demás voces en inglés y portugués se generaron localmente con **Kokoro-82M**. Consulta las [condiciones de publicación de ElevenLabs](https://elevenlabs.io/docs/es/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform).
 
 Los jugadores conservan los derechos que les correspondan sobre sus textos, diseños y otras creaciones. El uso del juego no autoriza al proyecto a publicarlos.
 

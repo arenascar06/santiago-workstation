@@ -35,13 +35,13 @@
    const anchor = (literal.match(words) || []).sort((a,b) => b.length-a.length)[0];
    if (!anchor) continue;
    if (!templates.has(anchor)) templates.set(anchor, []);
-   const counter = !parts[0] && !parts.at(-1) && literal.trim() === 'de';
+   const counter = /\{\d+\} de \{\d+\}/i.test(key);
    templates.get(anchor).push({parts,counter,target:dictionary[key],score:literal.trim().length});
   }
   return templates;
  }
 
- function capture(text, parts) {
+ function capture(text, parts, lookup) {
   if (!text.startsWith(parts[0]) || !text.endsWith(parts.at(-1))) return;
   const values = Object.create(null);
   let start = parts[0].length;
@@ -50,6 +50,8 @@
    const end = i+2 === parts.length ? text.length-gap.length : text.indexOf(gap, start+1);
    if (end <= start) return;
    const value = text.slice(start,end);
+   // A value belongs to one label. Never swallow a neighboring title or mission ID.
+   if (/[·•|]/.test(value) || (/[.!?…]\s/.test(value) && !lookup(value))) return;
    const key = parts[i];
    if (Object.hasOwn(values,key) && values[key] !== value) return;
    values[key] = value;
@@ -72,8 +74,8 @@
     for (const candidate of candidates) {
      if (best && best.score >= candidate.score) continue;
      // A generic counter must not match dates or titles like «El tren de papel».
-     if (candidate.counter && !/\d de \d/.test(text)) continue;
-     const values = capture(text, candidate.parts);
+     if (candidate.counter && !/\d de \d/i.test(text)) continue;
+     const values = capture(text, candidate.parts, lookup);
      if (!values) continue;
      best = candidate;
      args = values;
@@ -91,6 +93,17 @@
    if (text.includes(' de ')) {
     const date = formatDate(normalized,locale);
     if (date) return date;
+   }
+   // Preserve authored labels after a number, challenge ID or checklist symbol.
+   const label = /^((?:[A-Z]\d+-\d+|\d+) · |\d+\. |[○✓★▷→←] )(.+)$/.exec(normalized);
+   if (label && lookup(label[2]) !== undefined) return label[1] + lookup(label[2]);
+   // Keep quoted narration and complete catalog sentences together, even when
+   // a screen appends a separate button instruction to the same text node.
+   if (text.startsWith('«') && text.endsWith('»')) return '“' + translate(text.slice(1,-1),depth+1) + '”';
+   for (const boundary of normalized.matchAll(/[.!?…] /g)) {
+    const end = boundary.index+1;
+    const last = lookup(normalized.slice(end+1));
+    if (last !== undefined) return translate(normalized.slice(0,end),depth+1) + ' ' + last;
    }
    if (templates.size) {
     const message = interpolate(normalized,depth);
