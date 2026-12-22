@@ -65,6 +65,17 @@ function unit() {
  const pt = window.installTranslations({locale:'pt-BR',dictionary:{'Guardar':'Salvar'}});
  assert.equal(pt('lunes, 21 de diciembre de 2026'),'segunda-feira, 21 de dezembro de 2026');
  assert.equal(canvas.measureText('Guardar').width,6);
+ // Test composed instructions against the same catalogs that ship with the game.
+ for (const [locale,less,more,restore,dater] of [
+  ['en-US','Pull a little less rope.','Pull a little more rope.','Restore your previous saved game?','Restore your saved game from December 22, 2026'],
+  ['pt-BR','Puxe um pouco menos a corda.','Puxe um pouco mais a corda.','Restaurar a partida anterior?','Restaurar a partida salva em 22 de dezembro de 2026']
+ ]) {
+  const tr = window.installTranslations({locale,dictionary:require('../../locales/'+locale+'/messages.json')});
+  assert.ok(tr('La caja subió 5 cm. Se pasó por 2 cm. Tira menos de la cuerda.').endsWith(less));
+  assert.ok(tr('La caja subió 4 cm. Le faltaron 2 cm. Tira más de la cuerda.').endsWith(more));
+  assert.equal(tr('¿Recuperar tu partida anterior?'),restore);
+  assert.ok(tr('¿Recuperar tu partida del 22 de diciembre de 2026, 16:30?').startsWith(dater));
+ }
  const es = window.installTranslations({locale:'es-419',dictionary});
  assert.equal(es('Guardar'),'Guardar');
  assert.equal(canvas.measureText('Guardar').width,7);

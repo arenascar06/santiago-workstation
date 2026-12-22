@@ -19,6 +19,7 @@
     "portable:publish": "node scripts/publish-portable.cjs publish",
     "installer": "npm run build && node installer/build.cjs",
     "test:languages": "npm run build && node src/i18n/test-presentation.cjs --edge && node src/media/test-player.cjs && node tests/edge-languages.cjs",
+    "test:languages:full": "npm run build && node src/i18n/test-presentation.cjs --edge && node src/media/test-player.cjs && node tests/edge-languages.cjs --full && node tests/edge-workshop-locales.cjs --full && node tests/edge-guide-locales.cjs",
     "test:edge": "npm run build && node scripts/integration-edge.cjs && node tests/edge.cjs && node tests/accessibility-edge.cjs",
     "test:installer": "npm run build && node installer/test-package.cjs && node installer/test-installer.cjs",
     "test:missions": "npm run build && node tests/missions.cjs",

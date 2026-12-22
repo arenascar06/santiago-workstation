@@ -2,8 +2,7 @@
 // node verify-missions-train.cjs <bundle.html> <report.json>
 // Build each answer through UI buttons and lists. The example only guides
 // the test driver when multiple actions are available. Never pass it to the game.
-async function traverseTrain(){
-  const results=[];
+function installTrainDriver(){
   function distance(a,b,fieldKey=''){
     if(a===b)return 0;
     if(Array.isArray(b)){
@@ -16,6 +15,25 @@ async function traverseTrain(){
     if(['forma','fila','pañuelo','gorra'].includes(fieldKey))return [...b].filter((z,k)=>z!==a?.[k]).length;
     return a&&b.startsWith(a)?0.5:1;
   }
+  window.trainStep=(e,seen)=>{
+    seen.add(JSON.stringify(currentGame()));
+    let best,cost=Infinity;
+    for(const el of document.querySelectorAll('#mesaHistoria button[onclick^="trEdit("]:enabled,#mesaHistoria select option:enabled')){
+      const raw=el.value||el.getAttribute('onclick').slice('trEdit('.length,-1);
+      if(seen.has(raw))continue;
+      const newValue=distance(JSON.parse(raw),e.solucion);
+      if(newValue<cost){best=el;cost=newValue}
+    }
+    if(!best)throw Error('No move available for '+e.id);
+    if(best.tagName==='OPTION'){
+      const sel=best.parentElement;
+      sel.value=best.value;sel.dispatchEvent(new Event('change',{bubbles:true}))
+    }else best.click();
+  };
+}
+
+async function traverseTrain(){
+  const results=[];
   const check=(v,m)=>{if(!v)throw Error(m)};
   const equal=(a,b)=>check(JSON.stringify(a)===JSON.stringify(b),JSON.stringify(a)+' ≠ '+JSON.stringify(b));
   function visible(n){
@@ -157,19 +175,7 @@ async function traverseTrain(){
       for(let i=0;i<36;i++){
         review(e,c);
         if(victory)break;
-        seen.add(JSON.stringify(currentGame()));
-        let best,cost=Infinity;
-        for(const el of document.querySelectorAll('#mesaHistoria button[onclick^="trEdit("]:enabled,#mesaHistoria select option:enabled')){
-          const raw=el.value||el.getAttribute('onclick').slice('trEdit('.length,-1);
-          if(seen.has(raw))continue;
-          const newValue=distance(JSON.parse(raw),e.solucion);
-          if(newValue<cost){best=el;cost=newValue}
-        }
-        check(best,'Sin movimientos');
-        if(best.tagName==='OPTION'){
-          const sel=best.parentElement;
-          sel.value=best.value;sel.dispatchEvent(new Event('change',{bubbles:true}))
-        }else best.click();
+        window.trainStep(e,seen);
         c.acciones++;
       }
       check(c.maxY<=innerHeight&&c.pie<=innerHeight,'Hace falta desplazar la mesa');
@@ -200,6 +206,7 @@ async function run(trialRun=traverseTrain,stories=['tren'],amount=800){
       const f=await p.locator('#game').elementHandle().then(n=>n.contentFrame());
       await f.waitForSelector('#nombreLibro');
       if(await f.locator('#saltarPresentacion').isVisible())await f.click('#saltarPresentacion');
+      await f.evaluate(installTrainDriver);
       const records=await f.evaluate(trialRun);
       for(const c of records)results.push({alto:height,...c});
       await p.context().close()
@@ -210,5 +217,5 @@ async function run(trialRun=traverseTrain,stories=['tren'],amount=800){
     if(faults.length||errors.length||results.length!==amount){console.error(faults.slice(0,3),errors.slice(0,3));process.exitCode=1}
   }finally{await browser.close()}
 }
-module.exports={recorrerTren:traverseTrain,ejecutar:run};
+module.exports={installTrainDriver,recorrerTren:traverseTrain,ejecutar:run};
 if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});

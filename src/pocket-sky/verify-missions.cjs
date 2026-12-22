@@ -6,13 +6,62 @@ const {pathToFileURL}=require('node:url');
 const fs=require('node:fs'),path=require('node:path');
 const html=path.resolve(process.argv[2]||path.join(__dirname,'../El taller de los inventos de Santiago.html'));
 const output=path.resolve(process.argv[3]||path.join(__dirname,'../../work/evidencia-remake/cielo.json'));
-if(!/\.json$/i.test(output))throw Error('El informe debe terminar en .json');
+if(require.main===module&&!/\.json$/i.test(output))throw Error('El informe debe terminar en .json');
+
+function installSkyDriver(){
+ const localField=(route,obj)=>route.reduce((a,k)=>a?.[k],obj);
+ // The reference solution only guides gestures. Never pass it to the editor.
+ window.skyAction=function(){
+  const targetValue=current.solucion,before=trial.a;
+  const d=current.datos;
+  const buttons=[...el('montaje').querySelectorAll('button:enabled')],buttonText=s=>buttons.find(b=>(window.sourceText?.(b)??b.textContent).trim().startsWith(s));
+  if(current.id.startsWith('F07')){
+   const state=before.cerradas||d.cerrados_iniciales||[];
+   const k=d.palancas.find(k=>state.includes(k)!==targetValue.cerradas.includes(k));
+   if(k)return ()=>buttonText(k).click()
+  }
+  if(current.id.startsWith('F08')&&d.inicial){
+   const row=(before.montaje||d.inicial).find(a=>!targetValue.montaje.some(b=>a.join()===b.join()));
+   if(row)return ()=>buttonText('('+row.slice(0,2).join(',')+')').click()
+  }
+  const weight=(a,b)=>{
+   if(Array.isArray(b)&&!b.length)return Array.isArray(a)&&!a.length?1:0;
+   if(typeof b==='string'&&typeof a==='string')return [...b].reduce((s,c,i)=>s+(c===a[i]?1:0),0)+(a===b?1:0);
+   if(b&&typeof b==='object')return Object.keys(b).reduce((s,k)=>s+weight(a?.[k],b[k]),0);
+   return a===b?1:0
+  };
+  let best=weight(before,targetValue),make=null;
+  for(const b of el('montaje').querySelectorAll('input:enabled,button:enabled,select:enabled')){
+   const h=b.getAttribute('onchange')||b.getAttribute('onclick')||'';
+   if(h.startsWith('adjust(this,')){
+    const route=JSON.parse(h.slice('adjust(this,'.length,-1)),v=localField(route,targetValue);
+    if(v===undefined||v===localField(route,before))continue;
+    return ()=>{b.value=b.type==='number'?v:JSON.stringify(v);b.dispatchEvent(new Event('change',{bubbles:true}))}
+   }
+   let opts=[];
+   if(b.tagName==='BUTTON'&&h.startsWith('edit({'))opts.push([JSON.parse(h.slice('edit('.length,-1)),()=>b.click()]);
+   if(b.tagName==='SELECT'){
+    const itemList=h.startsWith('edit([')?JSON.parse(h.slice('edit('.length,h.lastIndexOf('[this.'))):null;
+    for(const [i,o] of Array.from(b.options).entries()){
+     if(o.disabled||!o.value&&!itemList)continue;
+     let v=itemList?itemList[i-1]:JSON.parse(o.value);
+     if(v)opts.push([v,()=>{b.selectedIndex=i;b.dispatchEvent(new Event('change',{bubbles:true}))}]);
+    }
+   }
+   for(const [v,fn] of opts){
+    if(v.montaje&&current.id.startsWith('F08')&&v.montaje.length===before.montaje?.length&&v.montaje.length&&v.montaje.at(-1).join()===targetValue.montaje?.[v.montaje.length-1]?.join()&&v.montaje.at(-1).join()!==before.montaje.at(-1).join())return fn;
+    const n=weight(v,targetValue);
+    if(n>best){best=n;make=fn}
+   }
+  }
+  return make
+ };
+}
 
 function verify(){
  const q=x=>document.querySelector(x);
  const requireThat=(ok,detail)=>{if(!ok)throw Error(detail)};
  const press=x=>{const b=q(x);requireThat(b&&!b.disabled&&!b.hidden,'Control inactivo '+x);b.click()};
- const localField=(route,obj)=>route.reduce((a,k)=>a?.[k],obj);
  const visible=n=>n&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0&&getComputedStyle(n).visibility==='visible';
  const clean=s=>String(s).replace(/\s+/g,' ').trim();
 
@@ -107,53 +156,6 @@ function verify(){
   t.scrollTop=0
  }
 
- // The reference solution only guides gestures. Never pass it to the editor.
- function action(){
-  const targetValue=current.solucion,before=trial.a;
-  const d=current.datos;
-  const buttons=[...el('montaje').querySelectorAll('button:enabled')],buttonText=s=>buttons.find(b=>b.textContent.trim().startsWith(s));
-  if(current.id.startsWith('F07')){
-   const state=before.cerradas||d.cerrados_iniciales||[];
-   const k=d.palancas.find(k=>state.includes(k)!==targetValue.cerradas.includes(k));
-   if(k)return ()=>buttonText(k).click()
-  }
-  if(current.id.startsWith('F08')&&d.inicial){
-   const row=(before.montaje||d.inicial).find(a=>!targetValue.montaje.some(b=>a.join()===b.join()));
-   if(row)return ()=>buttonText('('+row.slice(0,2).join(',')+')').click()
-  }
-  const weight=(a,b)=>{
-   if(Array.isArray(b)&&!b.length)return Array.isArray(a)&&!a.length?1:0;
-   if(typeof b==='string'&&typeof a==='string')return [...b].reduce((s,c,i)=>s+(c===a[i]?1:0),0)+(a===b?1:0);
-   if(b&&typeof b==='object')return Object.keys(b).reduce((s,k)=>s+weight(a?.[k],b[k]),0);
-   return a===b?1:0
-  };
-  let best=weight(before,targetValue),make=null;
-  for(const b of el('montaje').querySelectorAll('input:enabled,button:enabled,select:enabled')){
-   const h=b.getAttribute('onchange')||b.getAttribute('onclick')||'';
-   if(h.startsWith('adjust(this,')){
-    const route=JSON.parse(h.slice('adjust(this,'.length,-1)),v=localField(route,targetValue);
-    if(v===undefined||v===localField(route,before))continue;
-    return ()=>{b.value=b.type==='number'?v:JSON.stringify(v);b.dispatchEvent(new Event('change',{bubbles:true}))}
-   }
-   let opts=[];
-   if(b.tagName==='BUTTON'&&h.startsWith('edit({'))opts.push([JSON.parse(h.slice('edit('.length,-1)),()=>b.click()]);
-   if(b.tagName==='SELECT'){
-    const itemList=h.startsWith('edit([')?JSON.parse(h.slice('edit('.length,h.lastIndexOf('[this.'))):null;
-    for(const [i,o] of Array.from(b.options).entries()){
-     if(o.disabled||!o.value&&!itemList)continue;
-     let v=itemList?itemList[i-1]:JSON.parse(o.value);
-     if(v)opts.push([v,()=>{b.selectedIndex=i;b.dispatchEvent(new Event('change',{bubbles:true}))}]);
-    }
-   }
-   for(const [v,fn] of opts){
-    if(v.montaje&&current.id.startsWith('F08')&&v.montaje.length===before.montaje?.length&&v.montaje.length&&v.montaje.at(-1).join()===targetValue.montaje?.[v.montaje.length-1]?.join()&&v.montaje.at(-1).join()!==before.montaje.at(-1).join())return fn;
-    const n=weight(v,targetValue);
-    if(n>best){best=n;make=fn}
-   }
-  }
-  return make
- }
-
  function checkView(phase){
   const m=el('montaje'),texts=m.innerText+' '+el('nota').innerText+' '+el('consigna').innerText+' '+el('gesto').innerText;
   requireThat(!/undefined|NaN|null|\[object Object\]|Infinity|@@/.test(texts),'Texto incompleto en '+phase);
@@ -231,7 +233,7 @@ function verify(){
     r.demostracion=true;
     const before=parent.testSoundCount;
     while(!trial.cerrado&&r.gestos<32){
-     const fn=action();requireThat(fn,'No se encontró el próximo control');fn();r.gestos++
+     const fn=window.skyAction();requireThat(fn,'No se encontró el próximo control');fn();r.gestos++
     }
     checkView('victoria');
     requireThat(r.gestos>0&&trial.cerrado&&player.resueltos.includes(e.id)&&state!==el('estado').textContent&&el('nota').innerText,'Falta victoria');
@@ -278,6 +280,7 @@ async function tryOut(){
     await f.locator('#saltarIntroCielo').click();
     await f.locator('#carta').waitFor();
     await page.mouse.move(0,0);
+    await f.evaluate(installSkyDriver);
     const {lista:itemList,tarjetas:cards}=await f.evaluate(verify);
     const types={};
     for(const type of ['juego','mision','reto']){
@@ -309,4 +312,5 @@ async function tryOut(){
  }
  if(report.errores.length)throw Error(report.errores.slice(0,6).join('\n'))
 }
-tryOut().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={installSkyDriver};
+if(require.main===module)tryOut().catch(e=>{console.error(e);process.exitCode=1});

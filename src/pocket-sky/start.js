@@ -4,10 +4,10 @@ const equal=(a,b)=>json(a)===json(b), series=n=>Array.from({length:n},(_,i)=>i);
 function button(text,obj,cl='',attr=''){
  return '<button class="'+cl+'" '+attr+' onclick="edit('+esc(json(obj))+')">'+esc(text)+'</button>'
 }
-function control(caption,route,v,min=0,max=9999,options=null){
+function control(caption,route,v,min=0,max=9999,options=null,displayOption=null){
  let attr='aria-label="'+esc(caption)+'" onchange="adjust(this,'+esc(json(route))+')"';
  if(!options)attr+=' oninput="adjust(this,'+esc(json(route))+',true)"';
- return '<label>'+esc(caption)+' '+(options?'<select '+attr+'><option value="">—</option>'+options.map(x=>'<option value="'+esc(json(x))+'" '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input type="number" step="any" min="'+min+'" max="'+max+'" value="'+(Number.isFinite(v)?v:'')+'" '+attr+'>')+'</label>'
+ return '<label>'+esc(caption)+' '+(options?'<select '+attr+'><option value="">—</option>'+options.map(x=>'<option '+(displayOption?'translate="no" ':'')+'value="'+esc(json(x))+'" '+(v===x?'selected':'')+'>'+esc(displayOption?displayOption(x):x)+'</option>').join('')+'</select>':'<input type="number" step="any" min="'+min+'" max="'+max+'" value="'+(Number.isFinite(v)?v:'')+'" '+attr+'>')+'</label>'
 }
 function chart(v,w=740,h=144){return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="max-height:'+h+'px" aria-hidden="true">'+v+'</svg>'}
 function model(e,a){

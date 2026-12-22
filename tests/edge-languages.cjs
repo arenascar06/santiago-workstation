@@ -9,8 +9,8 @@ const labels=['Misiones','Missions','Missões'];
 const journal='Garaje · El tren de papel · Mi misión →';
 const setting='tallerInventosRemake.language.v1';
 
-// --full renders every challenge and both hints, then solves it using the
-// authoring data. Keep these saves separate from the language-switch tests.
+// --full opens both hints and an example, then uses the controls to solve each
+// challenge in all three languages. Keep these saves separate from the language-switch tests.
 async function exerciseCatalog(browser,locale){
  const context=await browser.newContext({viewport:{width:1366,height:680},offline:true,reducedMotion:'reduce'});
  try{
@@ -20,8 +20,8 @@ async function exerciseCatalog(browser,locale){
   await page.locator('#intro [data-language]').selectOption(locale);
   await page.locator('#skip').click();
   await page.evaluate(()=>{muteVoice();refreshLab()});
-  const pt=locale==='pt-BR';
-  const names=pt?['O CÉU DE BOLSO','O TREM DE PAPEL','A CIDADE DE TINTA']:
+  const pt=locale==='pt-BR',es=locale==='es-419';
+  const names=es?['EL CIELO DE BOLSILLO','EL TREN DE PAPEL','LA CIUDAD DE TINTA']:pt?['O CÉU DE BOLSO','O TREM DE PAPEL','A CIDADE DE TINTA']:
    ['A POCKETFUL OF SKY','THE PAPER TRAIN','THE INK CITY'];
   const caption=async expected=>{
    const actual=await page.locator('#capitulo').textContent();
@@ -30,7 +30,7 @@ async function exerciseCatalog(browser,locale){
   await page.locator('[data-viaje="cielo"]').click();
   await page.waitForFunction(()=>cur===8);
   await page.evaluate(()=>home());
-  await caption(names[0]+' · '+(pt?'UMA CARTA PARA VOCÊ':'A LETTER FOR YOU'));
+  await caption(names[0]+' · '+(es?'UNA CARTA PARA TI':pt?'UMA CARTA PARA VOCÊ':'A LETTER FOR YOU'));
   for(const id of [0,1,2,3,4,5,6,7,9,10,'tren','tinta',8]){
    await page.evaluate(id=>typeof id==='string'?openBook(id,'inicio'):openGame(id),id);
    await page.waitForFunction(()=>{
@@ -41,8 +41,13 @@ async function exerciseCatalog(browser,locale){
    if(id===8||typeof id==='string'){
     const skip=frame.locator('#saltarIntroCielo,#saltarPresentacion').first();
     if(await skip.count())await skip.click();
-    const total=await frame.evaluate(verifyStory,id===8);
-    assert.equal(total,id===8?1000:400)
+    if(id===8)await frame.evaluate(require('../src/pocket-sky/verify-missions.cjs').installSkyDriver);
+    if(id==='tren')await frame.evaluate(require('../src/stories/verify-missions-train.cjs').installTrainDriver);
+    const ink=id==='tinta'?Object.fromEntries(require('../src/stories/test-ink.cjs').map(x=>[x.id,x.traza])):null;
+    const {count,actions}=await frame.evaluate(verifyStory,{id,ink});
+    assert.equal(count,id===8?1000:400);
+    await frame.evaluate(finishStory,id);
+    console.log(locale,id===8?'cielo':id,count,'wins through',actions,'board actions')
    }else if(id<8){
     assert.equal(await frame.evaluate(verifyWorkshop,id),50)
    }else if(id===9){
@@ -57,18 +62,73 @@ async function exerciseCatalog(browser,locale){
    }
    await page.evaluate(()=>{home();if(cur===0)home()});
   }
-  await page.evaluate(()=>{saveSession('cielo.v1',{abierto:true,estreno:true});configureStory('cielo');refreshLab()});
-  await caption(names[0]+' · '+(pt?'PRESENTE ENTREGUE':'GIFT DELIVERED'));
-  for(const [story,key,who,title] of [['tren','TR12','VANESSA',names[1]],['tinta','CI12','GABRIELA',names[2]]]){
-   await page.evaluate(([story,key])=>{
-    saveSession(story+'.v1',{decisiones:{[key]:key+'-A'}});
-    configureStory(story);refreshLab()
-   },[story,key]);
-   await caption(who+' · '+title)
+  for(const [story,expected] of [
+   ['cielo',names[0]+' · '+(es?'REGALO ENTREGADO':pt?'PRESENTE ENTREGUE':'GIFT DELIVERED')],
+   ['tren','VANESSA · '+names[1]],['tinta','GABRIELA · '+names[2]]
+  ]){
+   await page.evaluate(story=>{configureStory(story);refreshLab()},story);
+   await caption(expected)
   }
   assert.deepEqual(failures,[]);
-  console.log(locale,'· 400 workshop missions, 1,800 challenges, 3,600 hints and 1,800 solutions')
+  console.log(locale,'· 400 workshop missions, 1,800 challenges, 3,600 hints, 1,800 examples, 48 choices and 3 finales')
  }finally{await context.close()}
+}
+
+// Start from all boards solved, but with the story decisions still untouched.
+async function finishStory(id){
+ const q=selector=>document.querySelector(selector);
+ const press=async selector=>{
+  const b=q(selector);
+  if(!b||b.disabled||!b.checkVisibility()||b.closest('[inert]'))throw Error('Unavailable control '+selector);
+  b.click();await Promise.resolve()
+ };
+ if(id===8){
+  benchView();
+  await press('#esquinaCarmen');await press('#ritmoCarmen');
+  await press('#proyectar');
+  for(let i=1;i<12;i++){
+   if(points!==i)throw Error('Missing star '+i);
+   await press('#pasoLuz')
+  }
+  if(!player.estreno||!q('.camaCarmen .luzNueva')||!q('#historia .metaCumplida')?.textContent.includes('Santiago'))
+   throw Error('Carmen did not receive her gift');
+  return
+ }
+ chapterView(0);
+ await Promise.resolve();
+ for(const cap of chaptersBook){
+  if(q('.portadaLibro h1')?.textContent!==translateText(cap.titulo))throw Error('Wrong chapter '+cap.id);
+  if(cap.id==='CI12'){
+   await press('#rumboLibro .primario');
+   await press('[data-mural="tipo"][data-v="flor"]');
+   const sheet=q('#muralHoja'),rect=sheet.getBoundingClientRect();
+   for(const type of ['pointerdown','pointerup'])sheet.dispatchEvent(new PointerEvent(type,{
+    clientX:rect.left+80,clientY:rect.top+80,button:0,pointerId:1,bubbles:true
+   }));
+   if(!muralReady())throw Error('Drawing not saved');
+   await press('[data-mural="cerrar"]')
+  }
+  const decisions=book.elecciones[cap.id].opciones;
+  if(decisions.length!==2)throw Error('Missing choices '+cap.id);
+  for(const [i,op] of decisions.entries()){
+   await press('[data-eleccion="'+op.id+'"]');
+   if(gameSave.decisiones[cap.id]!==op.id||q('.escenaCapitulo').dataset.opcion!==op.id)
+    throw Error('Missing choice '+op.id);
+   if(q('#dialogoLibro p').textContent!==translateText(op.replica)||q('#dialogoLibro [data-personaje]').dataset.personaje!==op.voz)
+    throw Error('Wrong speaker or text '+op.id);
+   if(!q('#respuestaLibro').textContent.includes(translateText(op.efecto)))
+    throw Error('Missing outcome '+op.id+' '+q('#respuestaLibro').textContent+' expected '+translateText(op.efecto));
+   await press(i?'#avanzarHistoria':'.resultadoDecision .linea button:last-child')
+  }
+ }
+ if(summaryBook().capitulos!==12||summaryBook().retos!==400)throw Error('Incomplete story '+id);
+ if(id==='tren'){
+  await press('#radioDesenlace');
+  const end=performance.now()+16000;
+  while(!q('.radioLibroAbierto')&&performance.now()<end)await new Promise(resolve=>setTimeout(resolve,100));
+  if(!q('.radioFirma')?.textContent.includes('Santiago'))throw Error('Radio did not finish')
+ }else if(q('.muralRegreso .muralCarrera .perroHistoria')===null||!q('.muralGaleria'))
+  throw Error('Missing mural')
 }
 
 async function verifyWorkshop(index){
@@ -89,12 +149,18 @@ async function verifyWorkshop(index){
  return selected.size
 }
 
-async function verifyStory(sky){
+async function verifyStory({id,ink}){
+ const sky=id===8;
+ const press=selector=>{
+  const button=document.querySelector(selector);
+  if(!button||button.disabled||button.hidden||button.closest('[inert],[hidden]'))throw Error('Unavailable control '+selector);
+  button.click()
+ };
  const check=(selector,expected,key)=>{
   const text=document.querySelector(selector)?.textContent.trim().replace(/\s+/g,' ');
   if(!text||text!==expected.trim().replace(/\s+/g,' '))throw Error(key+' · '+selector+' · '+text+' != '+expected)
  };
- let count=0;
+ let count=0,actions=0;
  for(const [key,item] of (sky?levels:challengeCatalog)){
   if(sky)localPlay(key,true);else playChallenge(key);
   await Promise.resolve();
@@ -105,6 +171,19 @@ async function verifyStory(sky){
    if(notes.length!==melody.length||melody.some((note,i)=>
     notes[i]!==String(Array.isArray(note)?note.join('+'):note||'·')))
     throw Error('Note mismatch in '+key)
+  }
+  if(sky&&key.startsWith('I07-')&&document.documentElement.lang!=='es-419'){
+   const pt=document.documentElement.lang==='pt-BR';
+   const expected=pt?['nuvem pinta ondas','gato segue pegadas','rio leva folhas ao amanhecer','monte guarda segredos azuis','farol descobre ilhas de papel no verão']:
+    ['cloud paints waves','cat follows tracks','river carries leaves at dawn','hill keeps secrets safe','lighthouse discovers islands of paper in summer'];
+   const line=expected[Number(key.slice(-2))-16];
+   if(line){
+    const answer=item.solucion.verso.map((word,index)=>{
+     const list=document.querySelectorAll('#montaje select')[index];
+     return Array.from(list.options).find(o=>o.value===JSON.stringify(word))?.textContent
+    });
+    if(answer.join(' ')!==line)throw Error(key+' · mismatched verse choices '+answer.join(' '))
+   }
   }
   if(sky){
    check('.barra h3',key+' · '+translateText(item.nombre),key)
@@ -117,16 +196,55 @@ async function verifyStory(sky){
    lesson?.instruction||item.consigna;
   check(sky?'#consigna':'.consigna',translateText(instruction),key);
   for(const n of [1,2]){
-   if(sky)localHint();else requestHint();
+   press(sky?'#pista':'#pistaReto');
    await Promise.resolve();
    const hint=(n===1?lesson?.hint:lesson?.hint2)||item['pista'+n];
    check(sky?'#nota':'#pistaTexto',translateText(hint),key)
   }
-  if(sky)edit(structuredClone(item.solucion));else setValue(item.solucion);
-  if(!(sky?trial.cerrado:victory))throw Error('Unsolved challenge '+key);
+  const demo=sky?'#demo':'#muestraReto',board=sky?'#montaje':'#mesaHistoria';
+  press(demo);
+  await Promise.resolve();
+  if(!document.querySelector(board).inert||!(sky?practiceMode:exampleBook))
+   throw Error(key+' · example did not open');
+  if(sky){
+   press('#pausa');press('#avanzar');
+   if(!document.querySelector('#traza').textContent.trim())throw Error(key+' · no example steps')
+  }else if(!document.querySelector('#pistaTexto').textContent.trim())throw Error(key+' · no example');
+  press(demo);
+  if(document.querySelector(board).inert||(sky?trial.cerrado:victory))
+   throw Error(key+' · example changed the result');
+  const seen=new Set();
+  let moves=0;
+  while(!(sky?trial.cerrado:victory)){
+   if(moves>=40)throw Error(key+' · no solution within 40 actions');
+   if(sky){
+    const act=window.skyAction();
+    if(!act)throw Error('No move available for '+key);
+    act()
+   }else if(id==='tren')window.trainStep(item,seen);
+   else{
+    const inputs=Array.from(document.querySelectorAll('#mesaHistoria .tintaTab [onclick],#mesaHistoria .tintaTab select:enabled option[value]'))
+     .filter(el=>el.tagName==='OPTION'||/^(?:setValue|tiStep)\(/.test(el.getAttribute('onclick')));
+    const next=inputs[ink[key][moves]];
+    if(!next||next.disabled||next.closest('[inert]'))throw Error(key+' · unavailable move '+moves);
+    if(next.tagName==='OPTION'){
+     const field=next.parentElement;
+     field.value=next.value;field.dispatchEvent(new Event('change',{bubbles:true}))
+    }else if(next.namespaceURI==='http://www.w3.org/2000/svg')
+     next.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    else next.click()
+   }
+   moves++;
+   await Promise.resolve()
+  }
+  if(!moves||!(sky?player.resueltos:gameSave.ganados).includes(key))
+   throw Error(key+' · missing win');
+  const next=document.querySelector(sky?'#sig':'#avanzarReto');
+  if(!next||next.hidden||next.disabled||!next.textContent.trim())throw Error(key+' · missing next button');
+  actions+=moves;
   if(++count%25===0)await new Promise(resolve=>setTimeout(resolve,0))
  }
- return count
+ return {count,actions}
 }
 
 async function checkTabletLayout(browser){
@@ -271,7 +389,7 @@ async function run(){
   console.log('Offline language switching, reload and invalid preference passed.');
   if(process.argv.includes('--full')){
    await checkTabletLayout(browser);
-   for(const locale of ids.slice(1))await exerciseCatalog(browser,locale)
+   for(const locale of ids)await exerciseCatalog(browser,locale)
   }
  }finally{await context.close();await browser.close()}
 }

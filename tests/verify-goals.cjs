@@ -2,8 +2,6 @@
 // Run the local game controls with a fresh save and check rewards after reloading.
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PW_PATH||'playwright');
-const html=pathToFileURL(path.resolve(process.argv[2])).href,output=path.resolve(process.argv[3]);
-if(!/\.json$/i.test(output))throw Error('Indica el archivo JSON de resultados.');
 async function localPlay(j){
  const q=s=>document.querySelector(s),click=s=>{
   const b=q(s);
@@ -132,7 +130,10 @@ async function localPlay(j){
  }
  return missionResults
 }
-(async()=>{
+module.exports={localPlay};
+if(require.main===module)(async()=>{
+ const html=pathToFileURL(path.resolve(process.argv[2])).href,output=path.resolve(process.argv[3]);
+ if(!/\.json$/i.test(output))throw Error('Indica el archivo JSON de resultados.');
  const b=await chromium.launch({channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true}),report=[];
  try{
   for(const height of [600,768]){

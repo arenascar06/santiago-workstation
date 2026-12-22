@@ -4,7 +4,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {pathToFileURL}=require('node:url'),{chromium}=require(process.env.PW_PATH||'playwright');
 const html=path.resolve(process.argv[2]||path.join(__dirname,'../../dist/El taller de los inventos de Santiago.html'));
 const output=path.resolve(process.argv[3]||path.join(__dirname,'../../dist/evidencia/reparto.json'));
-if(!/\.json$/i.test(output))throw Error('El informe debe terminar en .json');
 const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,name),'utf8'));
 const pieces='RLUDJP';
 const report={juego:path.basename(html),version:'',motor:'',resoluciones:[],casos:[],errores:[],
@@ -273,6 +272,7 @@ async function traverse(browser,height,solutions){
  }finally{await ctx.close()}
 }
 async function tryOut(){
+ if(!/\.json$/i.test(output))throw Error('El informe debe terminar en .json');
  const solutions=examples();
  const browser=await chromium.launch({channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,args:['--disable-background-networking','--disable-component-update']});
  try{
@@ -286,4 +286,5 @@ async function tryOut(){
  }
  if(report.errores.length)throw Error(report.errores.length+' fallos de reparto')
 }
-tryOut().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={examples,simulate,tracePath};
+if(require.main===module)tryOut().catch(e=>{console.error(e);process.exitCode=1});

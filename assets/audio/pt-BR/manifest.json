@@ -2039,9 +2039,9 @@
     },
     "german-voz-postal-l02-s4": {
       "speaker": "Germán",
-      "textHash": "706b680aa7500bf7be4a889ccd1e2b0f415dfca0f0b03648665edf9e466f0404",
-      "audioHash": "adec419d147a769c2429ccb1b5aab469b7c5f15abf2414d49a05bb67cfb7e2c6",
-      "milliseconds": 4992
+      "textHash": "5c03963116a8d4b08b48e7f0dd3f7274642311fd1c99b90adca50add7c4cae73",
+      "audioHash": "e2cd6770fe8ae0c513b1a6bcbd7c83ef14997eaddd8de630770da5efac3198ea",
+      "milliseconds": 6360
     },
     "german-voz-postal-l03-s1": {
       "speaker": "Germán",
@@ -3245,9 +3245,9 @@
     },
     "amanda-voz-recuerdo-q03-r1": {
       "speaker": "Amanda",
-      "textHash": "2868e9fb430ebf25fb35fdc0b5683bbb5c2624be45986c6f49fe27437f235e40",
-      "audioHash": "fc9ebf8e60776a399947cb9c66be94058857f05e1d66c4d90c9c40915df7f387",
-      "milliseconds": 5184
+      "textHash": "e4de3637d40a7ffef4f059cc1e7320b95f9e734a5dea4cb0789b26009d4dbc7f",
+      "audioHash": "6594a15d5de241990f5f5b79d897e58532b27379b8774a0e198a366e383c1a93",
+      "milliseconds": 5976
     },
     "amanda-voz-recuerdo-q03-r2": {
       "speaker": "Amanda",
@@ -3299,15 +3299,15 @@
     },
     "amanda-voz-recuerdo-q05-r2": {
       "speaker": "Amanda",
-      "textHash": "f59aa2912103ade7e29f1ec0b4cd8273d1c73e5e89c5caa23e8a853fe7b9c2ed",
-      "audioHash": "4cba2252f92648400e0b5155073815fbbb8d7783d88dfd32dab4dcc7fa679fd9",
-      "milliseconds": 5256
+      "textHash": "7afb1375a8a2857eae3eee673dc70556fdfcecaf43cde4e48666bca46d1bd6df",
+      "audioHash": "757dc400ce8cecc8bbb9a57e9262a525e54e23eb256638c36cabc7852d13a466",
+      "milliseconds": 5112
     },
     "amanda-voz-recuerdo-q05-r3": {
       "speaker": "Amanda",
-      "textHash": "5cb23626033c0c243a5086d0ecbb1bd3fb8998f0bc8aeff2c6323710775ff386",
-      "audioHash": "e4369fbc30f872498f2f9881cd57bf25e9dca6b8e8577ead3215528bc047f510",
-      "milliseconds": 5712
+      "textHash": "2f1c1e2fffb7472646f475430d3676db4fcf0cdee6e3d080e74444a581c2089a",
+      "audioHash": "5962641bc5eef9aa00123273b5d09d77ab15eae0cfe1a56c41dcce1f93cb0b7a",
+      "milliseconds": 6048
     },
     "amanda-voz-recuerdo-q05-r4": {
       "speaker": "Amanda",
@@ -3359,9 +3359,9 @@
     },
     "amanda-voz-recuerdo-q07-r4": {
       "speaker": "Amanda",
-      "textHash": "17f95d7b94c79254fb45db7760f93d81694a5d16e9008b34529f2f265f749fea",
-      "audioHash": "af004f1923473772ecf2af1cac7dcee33389700ec3cb062f68a1561114c2fe53",
-      "milliseconds": 5400
+      "textHash": "5299403a3444f3d5e5bbbc189ee9136155973ef82d81b28b54760b4662a36144",
+      "audioHash": "ed476d1f42c01737c9c65b126dfbedbd62808c42905dc1253b9be282c85bf772",
+      "milliseconds": 5448
     },
     "amanda-voz-recuerdo-q08-r1": {
       "speaker": "Amanda",
@@ -3833,15 +3833,15 @@
     },
     "amanda-voz-recuerdo-i07-r3": {
       "speaker": "Amanda",
-      "textHash": "2da52325a9e711b9e46a144866b0a2a7ffbd4622e1bc0a8a96d51ba21e755841",
-      "audioHash": "150da591117a50f107afa5f14de3fc19adc6235ba165407fac323f11d6f611de",
-      "milliseconds": 6000
+      "textHash": "224b4c4ff7670ec9987cd3f858b66490b383566e948c5f2eab79f02d91b6b823",
+      "audioHash": "1d1f70db43361234500e1011bfc1b1a4583bc3b35908b2a37ebf1da6214c6d9a",
+      "milliseconds": 7392
     },
     "amanda-voz-recuerdo-i07-r4": {
       "speaker": "Amanda",
-      "textHash": "ea45b9f7e5b8ee5b2bf3c528bffe3951bc30498827f5b6b121781c6c616eb4f2",
-      "audioHash": "807ba0ec67b3735f2708b2cb7339686d41bd9e3d472d9fb5b8b31b641a56c4dd",
-      "milliseconds": 5712
+      "textHash": "42247fb05dbf2f79455363d4a6972ca07867e6b733f9ef157e9bf78c9d07735b",
+      "audioHash": "2cc73bb0aaa78909775066aa7aee970365b7b86c536be25cf10b24b25311478f",
+      "milliseconds": 5520
     },
     "amanda-voz-recuerdo-i08-r1": {
       "speaker": "Amanda",

@@ -116,7 +116,7 @@ Use **Node.js 24 or later** from the repository root. The game includes its medi
 
 - [ ] Run `npm run build`. Open `dist/El taller de los inventos de Santiago.html` in Edge offline and play the introduction.
 - [ ] Run `npm test` to check game rules, saves and recovery. On Windows, run `npm run test:installer` for a temporary test installation. The public installer requires a trusted code signing certificate and a timestamp.
-- [ ] For browser tests, install Playwright separately and set `PW_PATH` to its module directory. Run `npm run test:languages` for the selector, story introductions and offline voices. Run `npm run test:edge`, `npm run test:missions`, `node tests/edge-languages.cjs --full`, `node tests/edge-workshop-locales.cjs`, `npm run test:portable` and `npm run test:extras`. Mission reports go to `dist/evidencia/`.
+- [ ] For browser tests, install Playwright separately and set `PW_PATH` to its module directory. Run `npm run test:languages` for a quick check of the selector, story introductions and offline voices. For all three languages, `npm run test:languages:full` also plays through the 1,800 story challenges, 400 workshop missions and 12 mysteries per language and decodes every voice clip. Run `npm run test:edge`, `npm run test:missions`, `npm run test:portable` and `npm run test:extras`. Mission reports go to `dist/evidencia/`.
 - [ ] Download the [official v2.0.0 HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html) into `dist/`. Run the command below. It uses a disposable Edge profile and checks the diary, activity log, photo, story choice, mission progress and manual backup across **2.0.0 → 2.1.0 → 2.0.0**.
 
 ```sh
