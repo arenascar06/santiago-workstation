@@ -179,7 +179,7 @@
   "volverMision": "volver"
 };
  function type(b){
-  const t=b.textContent.trim();
+  const t=(window.sourceText?.(b)??b.textContent).trim();
   if(!t||t.length>70||/^[♫✦✎▦↻↺↶↷⏸▶▷◀Ⅱ]/.test(t)||b.closest(excluded)||b.querySelector('img,canvas,picture,svg:not([data-icono]),[role="img"]'))return;
   if(Object.hasOwn(byId,b.id))return byId[b.id];
   const name=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[^a-z0-9]+/,'');
@@ -198,7 +198,7 @@
   header.classList.add('barraTaller');back.classList.add('regresoTaller');
   if(back.tagName==='A'){
    back.querySelector('svg')?.remove();
-   back.prepend(create(back.textContent.includes('laboratorio')?'inicio':'volver'))
+   back.prepend(create((window.sourceText?.(back)??back.textContent).includes('laboratorio')?'inicio':'volver'))
   }
  }
  function overflows(n){return n.scrollWidth>n.clientWidth+2||n.scrollHeight>n.clientHeight+2}

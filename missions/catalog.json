@@ -1,0 +1,15 @@
+{
+  "revision": 1,
+  "missions": [
+    {
+      "id": "faro-nevado",
+      "title": "The snowy pass lighthouse",
+      "zone": 4,
+      "seconds": 25,
+      "centiliters": 40,
+      "cabin": 1,
+      "wheels": 2,
+      "extra": 3
+    }
+  ]
+}

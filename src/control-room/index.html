@@ -343,6 +343,7 @@ function familySettings(){
  <div><button id="ajusteDiario" class="teal">${localActive?'Desactivar':'Activar'} diario y actividad</button></div></section>
  <details><summary>Créditos y privacidad</summary>
  <p>El taller de los inventos de Santiago · Voces con elevenlabs.io</p>
+ <p>Howard habla en los tres idiomas con ElevenLabs. Las demás voces en inglés y portugués se generaron con Kokoro-82M.</p>
  <p>Uso familiar y educativo sin fines comerciales. Puedes compartir la versión completa sin modificar.</p>
  <p>Internet solo se necesita para buscar misiones o actualizar el juego en GitHub.</p>
  <p>Las copias nuevas excluyen el diario, la actividad y el borrador de tu ficha. Las antiguas pueden contenerlos. Recuperar una copia conserva esos datos actuales.</p></details>
@@ -367,10 +368,11 @@ function confirmDeletion(){
  <div class="row"><button id="cancelarBorrado">Cancelar</button><button class="warn" disabled id="confirmarBorrado">Borrar definitivamente</button></div>
  <p role="status" id="estadoBorrado"></p>`;
  const cancel=$('cancelarBorrado'),confirmAction=$('confirmarBorrado'),word=$('palabraBorrado');
+ const confirmation=window.translateText?.('BORRAR')||'BORRAR';
  cancel.focus();cancel.onclick=familySettings;
- word.oninput=()=>{confirmAction.disabled=word.value!=='BORRAR'};
+ word.oninput=()=>{confirmAction.disabled=word.value!==confirmation};
  confirmAction.onclick=async()=>{
-  if(confirmAction.disabled||word.value!=='BORRAR')return;
+  if(confirmAction.disabled||word.value!==confirmation)return;
   confirmAction.disabled=cancel.disabled=word.disabled=true;
   d.oncancel=e=>e.preventDefault();
   $('estadoBorrado').textContent='Borrando la partida. El taller se reiniciará.';
@@ -793,7 +795,9 @@ const dictionary=[
 ];
 const normalized=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function terms(q){
- return dictionary.filter(a=>normalized(a.join(' ')).includes(normalized(q.trim()))).map(([term,definition])=>`<article class="paper stack strip"><h3>${term}</h3><p>${definition}</p></article>`).join('')||'<p>Prueba otra palabra o borra la búsqueda.</p>';
+ const query=normalized(q.trim());
+ return dictionary.filter(entry=>!query||entry.some(text=>normalized(globalThis.translateText?.(text)??text).includes(query)))
+  .map(([term,definition])=>`<article class="paper stack strip"><h3>${term}</h3><p>${definition}</p></article>`).join('')||'<p>Prueba otra palabra o borra la búsqueda.</p>';
 }
 function glossary(){
  return heading('Glosario','Busca una palabra en los nombres y las explicaciones.')+

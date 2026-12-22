@@ -156,7 +156,7 @@ async function tryOut(browser,dir){
   const report=await result.textContent();
   fs.writeFileSync(path.join(dir,'verificar.txt'),report);
   await page.screenshot({path:path.join(dir,'verificar.png')});
-  assert.match(report,/^CORRECTO/,report);
+  assert.match(report,/^PASS/,report);
  });
  assert.deepEqual(failures,[]);
  console.log('Edge · menú, módulos 0 a 7, tres victorias, fotos, recarga y verificar.html en contextos independientes');

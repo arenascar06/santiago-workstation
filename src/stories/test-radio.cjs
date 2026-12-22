@@ -109,7 +109,7 @@ const clips=new Map(Object.values(require('../laboratory/voice-catalog.cjs')).fi
 ctx.parent.playDialogue=(cue,end)=>{
   const clip=clips.get(cue);
   assert.ok(clip,'Missing voice cue '+cue);
-  const {speaker:name,texto:text}=clip;
+  const {speaker:name,text}=clip;
   assert.equal(endVoice,null,'Dos voces a la vez');
   assert.ok(text&&typeof end==='function');
   recorded.push(fieldKey(name,text));endVoice=end;return true;

@@ -14,7 +14,7 @@ ${fragment(intro,' function pilot(){',' function badge(')}
  c.save();c.lineCap='round';c.lineJoin='round';pilot();c.restore()
 }`;
 const assemble=()=>{
- let css=read('garage/garage.css').replace('@@TALLER@@',b64('imagenes/garaje/taller.svg'));
+ let css=read('garage/garage.css').replace('@@TALLER@@',b64('images/garage/workshop.svg'));
  let logic=['garage/engine.js','garage/vehicles.js','garage/scenery.js','garage/racetrack.js','garage/interface.js','garage/track.js','laboratory/expedition.js'].map(read).join('\n;\n');
  return read('garage/garage.html').replace('@@CSS@@',()=>css).replace('@@LOGICA@@',()=>logic+'\n;\n'+pilot)
 };
@@ -30,17 +30,19 @@ function stories(){
  const route='stories/';
  const css=['book','train','ink','radio','mural','music','presentation','timeline','intro'].map(f=>read(route+f+'.css')).join('\n');
  const js=['scenes','book','challenges','train','ink','radio','mural','music','presentation','timeline','intro'].map(f=>read(route+f+'.js')).join('\n;\n');
- const audio=Object.fromEntries(['boleto','semilla','anden'].map(n=>[n,b64('audio/musica/'+n+'.mp3')]));
+ const audio=Object.fromEntries(Object.entries({boleto:'ticket',semilla:'seed',anden:'platform'}).map(([id,file])=>[id,b64('audio/music/'+file+'.mp3')]));
  return read(route+'index.html').replace('@@CANCIONES@@',()=>JSON.stringify(audio)).replace('@@CSS@@',()=>css).replace('@@DATOS@@',()=>data('stories/catalog.json')).replace('@@JS@@',()=>js)
 }
 const extras=['','hangar/index.html','delivery/index.html','devices/index.html','racetrack/index.html','flight/index.html','mouse-circuit/index.html','circuits/index.html','pocket-sky/index.html','control-room/index.html','blueprints/index.html','stories/index.html'];
 const pictograms=read('laboratory/icons.js');
 const navigation=read('laboratory/navigation.css');
-const withIcons=s=>s.replace('</head>',()=>'<style>'+navigation+'</style></head>').replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictograms+'</script></body></html>');
+const presentation=read('i18n/presentation.js');
+const frameLanguage='<script>'+presentation+'\nif(parent.workshopLocale)window.installTranslations({locale:parent.workshopLocale,translate:parent.translateText});</script>';
+const withIcons=(s,frame=false)=>s.replace('</head>',()=>'<style>'+navigation+'</style>'+(frame?frameLanguage:'')+'</head>').replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictograms+'</script></body></html>');
 const modules=extras.map((f,j)=>{
  let s=j===11?stories():j===8?sky():j===9?read(f).replace('@@INVENTOS@@',()=>data('control-room/inventions.json')):j?read(f):assemble();
- if(j===5)s=s.replace('@@TALLER@@',()=>b64('imagenes/garaje/taller.svg')).replace('/*@@PILOTO@@*/',()=>pilot);
- assert(!s.includes('@@'),f+' tiene marcadores pendientes');
+ if(j===5)s=s.replace('@@TALLER@@',()=>b64('images/garage/workshop.svg')).replace('/*@@PILOTO@@*/',()=>pilot);
+ assert(!s.includes('@@'),f+' has unresolved placeholders');
  if(j===2)s=s.replace('<script src="deliveries.js"></script>',()=>'<script>'+read('delivery/deliveries.js')+'</script>');
  if(j===7)s=s.replace('<script src="sensors.js"></script>',()=>'<script>'+read('circuits/sensors.js')+'</script>');
  if(j===1)s=s.replace('</style>','.options svg{width:60px;height:49px;overflow:hidden}.options button{overflow:hidden}</style>');
@@ -55,8 +57,8 @@ const modules=extras.map((f,j)=>{
   s=s.replace('</body>','<script>window.addEventListener("keydown",e=>{if(e.key==="Escape")parent.home()})</script></body>');
   assert(s.includes('parent.award('+j+','));assert(s.includes(saved));assert(!s.includes('../Inicio.html'))
  }
- assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(s),'Hay una voz del sistema en '+f);
- s=withIcons(s);
+ assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(s),'System speech detected in '+f);
+ s=withIcons(s,true);
  for(let m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1],{filename:f||'Garaje'});
  assert(!/<(?:img|script|link|audio|video)[^>]+(?:src|href)=["'](?:http|\/\/)/i.test(s));
  if(j!==11&&j!==9)assert(!s.includes('20'+'26')); // The library includes inventions from 2026.
@@ -67,17 +69,17 @@ let src=withIcons(read('menu.html')).replace('__MODULES__',()=>JSON.stringify(mo
 const chapterList=JSON.parse(locale('laboratory/chapters.json'));
 const recordings=Object.entries(require('../src/laboratory/voice-catalog.cjs'));
 const voiceCues=Object.fromEntries(recordings.filter(([,clip])=>clip.cue).map(([id,clip])=>[clip.cue,id]));
-const cues=recordings.map(([id,{texto:text,archivo:sourceFile}])=>{
- assert(fs.existsSync(sourceFile),'Falta grabar '+id+' con narrate-elevenlabs.cjs --pistas');
+const cues=recordings.map(([id,{text,file:sourceFile}])=>{
+ assert(fs.existsSync(sourceFile),'Record '+id+' with narrate-elevenlabs.cjs --pistas');
  return [id,[text,b64(sourceFile)]]
 });
 // The browser treats MP3 files as data. The startup script contains only the index.
 const audios=cues.map(([, [,audio]],i)=>'<script type="application/octet-stream" id="pista-'+i+'">'+audio+'</script>').join('');
-src=src.replace('<script id="mp4"',()=>audios+'<script id="mp4"');
+src=src.replace('<script id="mp4"',()=>audios+require('./localization.cjs')(recordings,chapterList)+'<script id="mp4"');
 // Reuse the workshop drawings to show the invention the player actually tested.
 function fragment(f,from,until){
  const text=read(f),startPoint=text.indexOf(from),end=text.indexOf(until,startPoint+1);
- assert(startPoint>=0&&end>startPoint,'No se encontró '+from+' en '+f);
+ assert(startPoint>=0&&end>startPoint,'Missing '+from+' in '+f);
  return text.slice(startPoint,end)
 }
 const drawings=[read('garage/vehicles.js'),fragment('flight/index.html','const colors=',';')+';',
@@ -85,20 +87,22 @@ const drawings=[read('garage/vehicles.js'),fragment('flight/index.html','const c
  fragment('mouse-circuit/index.html','const pieces=','const tasks='),
  fragment('mouse-circuit/index.html','const icon={','function miniature(')].join('\n;\n');
 const resources={
- VERSION:require('../package.json').version,VIDEO_CIELO:b64('video/cielo.mp4'),
- VIDEO_TREN:b64('video/tren.mp4'),VIDEO_TINTA:b64('video/tinta.mp4'),
+ LOCALE:presentation+'\n'+read('i18n/selector.js'),MEDIA:require('../src/media/build.cjs')(),
+ FAVICON:b64('images/icons/icon-192.png'),APPLEICON:b64('images/icons/apple-touch-icon.png'),
+ VERSION:require('../package.json').version,VIDEO_CIELO:b64('video/pocket-sky.mp4'),
+ VIDEO_TREN:b64('video/paper-train.mp4'),VIDEO_TINTA:b64('video/ink-city.mp4'),
 
- ESCENA:read('laboratory/lab.html'),ESTILOS:read('laboratory/lab.css')+'\n'+read('laboratory/atmosphere.css')+'\n'+read('laboratory/fair.css'),LAB:read('stories/progress.js')+'\n;\n'+['lab','sounds','mysteries','lights','inventions','fair-challenges','platforms','characters','directions','observatory','tour','extra-reader','extra-missions','backup','updates'].map(f=>read('laboratory/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratory/movement.wasm'),ATLAS:b64('imagenes/laboratorio/misterios.png'),DIBUJOS:drawings,
+ ESCENA:read('laboratory/lab.html'),LANGUAGE:read('i18n/selector.html'),ESTILOS:read('laboratory/lab.css')+'\n'+read('laboratory/atmosphere.css')+'\n'+read('laboratory/fair.css')+'\n'+read('i18n/selector.css'),LAB:read('stories/progress.js')+'\n;\n'+['lab','sounds','mysteries','lights','inventions','fair-challenges','platforms','characters','directions','observatory','tour','extra-reader','extra-missions','backup','updates'].map(f=>read('laboratory/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratory/movement.wasm'),ATLAS:b64('images/laboratory/mysteries.png'),DIBUJOS:drawings,
  VOICE_CUES:JSON.stringify(voiceCues),
  CLAVEMISIONES:JSON.stringify(require('./public-key.cjs')()),
- GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'imagenes/laboratorio/gesto-'+i+'.png':'imagenes/laboratorio/howard.png'))),
+ GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'images/laboratory/gesture-'+i+'.png':'images/laboratory/howard.png'))),
  PORTADAS:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(locale('stories/catalog.json')).capitulos).map(([k,c])=>[k,c.map(t=>t.titulo)]))),
- PISTAS:JSON.stringify(Object.fromEntries(cues.map(([id,[text]],i)=>[id,[text,i]]))),HISTORIA:JSON.stringify(chapterList),VOZ:JSON.stringify(chapterList.map((_,i)=>b64('audio/voces/'+i+'.mp3'))),
- HOWARD:b64('imagenes/laboratorio/howard.png'),FONDO:b64('imagenes/laboratorio/fondo.png'),CUPULA:b64('imagenes/laboratorio/observatorio.webp'),DESPACHO:b64('imagenes/laboratorio/despacho.png')
+ PISTAS:JSON.stringify(Object.fromEntries(cues.map(([id,[text]],i)=>[id,[text,i]]))),HISTORIA:JSON.stringify(chapterList),VOZ:JSON.stringify(chapterList.map((_,i)=>b64('audio/es-419/'+i+'.mp3'))),
+ HOWARD:b64('images/laboratory/howard.png'),FONDO:b64('images/laboratory/background.png'),CUPULA:b64('images/laboratory/observatory.webp'),DESPACHO:b64('images/laboratory/dispatch.png')
 };
 for(const [k,v] of Object.entries(resources))src=src.replaceAll('@@'+k+'@@',()=>v);
 assert(!src.includes('@@'));
-assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(src),'El laboratorio contiene síntesis de voz del sistema');
+assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(src),'System speech detected in the laboratory');
 for(const m of src.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 let body=src.split('<script>')[1].split('</script>')[0];new vm.Script(body);
 const file='El taller de los inventos de Santiago.html';
@@ -127,7 +131,7 @@ if(test){
  fs.writeFileSync(file,page);
  let m=fs.readFileSync(file,'utf8').match(/id="mp4"[^>]+>([^<]+)/)[1];
  assert(fs.readFileSync('../assets/video/intro.mp4').equals(Buffer.from(m,'base64')));
- console.log('Vídeo incrustado idéntico',page.length)
+ console.log('Embedded movie matches the source',page.length)
 }
 let v={},store={'tallerInventosRemake.logros.v1':JSON.stringify(Array.from({length:17},(_,i)=>i===14))};
 for(let k of ['taller','game','pelicula','cards','ver','skip','oirIntro','save','bar','total','intro','cielo','sala']){
@@ -154,6 +158,6 @@ for(const type of ['garaje','hangar'])ctx.saveSession('misiones-'+type+'.v1',[6,
 ctx.draw();assert.equal(v.total.textContent,'400 / 400');
 const reload={...ctx};vm.runInNewContext(body,reload);
 assert.equal(v.total.textContent,'400 / 400');
-const denied={...ctx,localStorage:{getItem(){throw Error('sin lectura')},setItem(){throw Error('sin escritura')}}};
+const denied={...ctx,localStorage:{getItem(){throw Error('Read denied')},setItem(){throw Error('Write denied')}}};
 vm.runInNewContext(body,denied);denied.openGame(6);denied.award(6,8);denied.home();assert.equal(v.total.textContent,'1 / 400');
-console.log('Menú, navegación, persistencia y almacenamiento bloqueado comprobados para 400 objetivos')
+console.log('Menu, navigation, persistence and blocked storage passed for all 400 goals')

@@ -1,0 +1,9 @@
+.languageChoice{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;padding:0 7px 0 10px;height:45px;background:#103345;color:#ffdb92;border:2px solid #88bdb6;border-radius:13px;box-shadow:0 3px 0 #091a28}
+.languageChoice select{color:inherit;cursor:pointer;border:0;background:#103345;font:bold 16px 'Trebuchet MS',sans-serif;height:100%}
+.languageChoice:focus-within{outline:3px solid #ffce7e;outline-offset:3px}
+#intro .languageChoice{position:absolute;top:20px;right:200px;z-index:1}
+#intro .skip{z-index:1}
+#lab .cabecera{gap:8px;padding-inline:17px}
+#lab .cabecera button{font-size:17px;padding-inline:10px}
+#lab .cabecera strong{font-size:26px}
+@media(max-width:680px){#intro .languageChoice{top:78px;right:22px}}

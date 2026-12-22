@@ -1,9 +1,14 @@
 const chapterList=@@HISTORIA@@,voiceovers=@@VOZ@@,howardHints=@@PISTAS@@;
 // Avoid passing full voice recordings to the JavaScript compiler at startup.
-for(const localHint of Object.values(howardHints)){
- const index=localHint[1];
- Object.defineProperty(localHint,1,{get:()=>$('pista-'+index).textContent})
+function localizedClip(id,original){
+ const locale=window.workshopLocale;
+ return locale&&locale!=='es-419'?$('clip-'+locale+'-'+id).textContent:original()
 }
+for(const [id,localHint] of Object.entries(howardHints)){
+ const index=localHint[1];
+ Object.defineProperty(localHint,1,{get:()=>localizedClip(id,()=>$('pista-'+index).textContent)})
+}
+window.workshopAudio=id=>'data:audio/mpeg;base64,'+howardHints[id][1];
 
 function drawSantiago(x,step,walking,heading,bend=0){
  const canvas=$('santiago'),c=canvas.getContext('2d');
@@ -124,7 +129,7 @@ function playHoward(mp3,actor="",resume){
  return true
 }
 function playChapter(index){
- return playHoward(voiceovers[index])
+ return playHoward(localizedClip('howard.'+index,()=>voiceovers[index]))
 }
 function howardHint(fieldKey){
  const localHint=howardHints[fieldKey];

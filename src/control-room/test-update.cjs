@@ -16,6 +16,66 @@ function room(api,backup){
  press('actualizarJuego');
  return {el,pulsar:press,esc}
 }
+async function verifyLauncherDelay(){
+ const code=fs.readFileSync(require.resolve('../laboratory/updates.js'),'utf8');
+ // Model the local launcher's first disk read, without waiting in real time.
+ for(const [elapsed,expected] of [[16500,true],[120000,false]]){
+  const events=[],token='a'.repeat(64);
+  const window={backup:{comprobar:async()=>42,cerrar:id=>events.push(id)}};
+  let timer;
+  vm.runInNewContext(code,{window,document:{querySelector:()=>({content:'2.1.0'})},
+   location:{protocol:'file:',hash:'#taller=4040.'+token},retrySaved:()=>true,canSave:true,cur:0,
+   setTimeout:(abort,limit)=>timer={abort,limit},clearTimeout:()=>{},AbortController,
+   fetch:async(url,{signal})=>{
+    events.push(url);
+    if(elapsed>=timer.limit)timer.abort();
+    signal.throwIfAborted();
+    return {ok:true,json:async()=>({ok:true})}
+   }});
+  assert.equal(await window.actualizaciones.listo(),expected,'Launcher response after '+elapsed+' ms');
+  assert.deepEqual(events,['http://127.0.0.1:4040/'+token+'/listo/2.1.0',...(expected?[42]:[])])
+ }
+}
+async function verifyConnection(){
+ const updates=fs.readFileSync(require.resolve('../laboratory/updates.js'),'utf8');
+ let reply,requests=0;
+ const window={navigator:{onLine:false}};
+ vm.runInNewContext(updates,{window,document:{querySelector:()=>({content:'2.0.0'})},location:{protocol:'file:',hash:''},
+  AbortController,setTimeout,clearTimeout,fetch:async(url,options)=>{
+   requests++;
+   assert.equal(url,'https://api.github.com/repos/arenascar06/santiago-workstation/releases?per_page=100&page=1');
+   assert.equal(options.credentials,'omit');
+   assert.equal(options.referrerPolicy,'no-referrer');
+   assert.equal(options.redirect,'error');
+   if(!reply)throw TypeError('Private network details');
+   return reply
+  }});
+ const {el,pulsar:press}=room(window.actualizaciones);
+ assert.equal(requests,0);
+ async function check(expected){
+  await press('buscarActualizacion');
+  assert.match(el('textoActualizacion').textContent,expected);
+  assert.doesNotMatch(el('textoActualizacion').textContent,/Private network details/);
+  assert(!el('buscarActualizacion').hidden&&!el('cerrarActualizacion').disabled);
+  assert(el('instalarActualizacion').hidden)
+ }
+ await check(/No hay conexión a internet/);
+ window.navigator.onLine=true;
+ await check(/revise los permisos/);
+ reply={status:403};
+ await check(/revise los permisos/);
+ reply={status:403,headers:new Headers({'X-RateLimit-Remaining':'0'})};
+ await check(/no permite más consultas/);
+ reply={status:429};
+ await check(/no permite más consultas/);
+ reply={status:503};
+ await check(/GitHub no está disponible/);
+ // The browser's offline flag is only a hint. A successful response takes priority.
+ window.navigator.onLine=false;
+ reply={ok:true,json:async()=>[]};
+ await check(/versión más reciente/);
+ assert.equal(requests,7)
+}
 async function verifyPortable(offer){
  const events=[];
  let respond,progress,finish;
@@ -146,6 +206,8 @@ async function verify(){
   if(!installed)assert.doesNotMatch(s.el('textoActualizacion').textContent,/https?:|github/i);
   s.esc();assert(!s.el('actualizacion').open);
  }
+ await verifyLauncherDelay();
+ await verifyConnection();
  await verifyPortable(offer);
  console.log('Sala · búsqueda, cierre, instalación, ayuda, descarga portátil, progreso, firma rechazada y reinicio simulados.');
 }

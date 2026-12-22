@@ -37,7 +37,7 @@ module.exports={
    });
    friction(s,d,v)
   }
-  // Radio receiver, sheets of paper, flashes, jumps and the package's «ras, ras» sound.
+  // Radio receiver, sheets of paper, flashes, jumps and the rustling package.
   friction(2.35,.24,.22,.47);
   for(const s of [7.63,8.06,9.78,11.81,34.12]){
    const v=s>34?2.3:.65;

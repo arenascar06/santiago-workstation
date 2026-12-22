@@ -1,9 +1,9 @@
 {
   "name": "santiago-s-workstation",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "SEE LICENSE IN LICENSE.md",
   "private": true,
-  "description": "El taller de los inventos de Santiago",
+  "description": "Santiago’s Invention Workshop, an offline educational game in Spanish, English and Portuguese",
   "engines": {
     "node": ">=24"
   },
@@ -18,6 +18,8 @@
     "portable:prepare": "node scripts/publish-portable.cjs prepare",
     "portable:publish": "node scripts/publish-portable.cjs publish",
     "installer": "npm run build && node installer/build.cjs",
+    "test:languages": "npm run build && node src/i18n/test-presentation.cjs --edge && node src/media/test-player.cjs && node tests/edge-languages.cjs",
+    "test:languages:full": "npm run build && node src/i18n/test-presentation.cjs --edge && node src/media/test-player.cjs && node tests/edge-languages.cjs --full && node tests/edge-workshop-locales.cjs --full && node tests/edge-guide-locales.cjs",
     "test:edge": "npm run build && node scripts/integration-edge.cjs && node tests/edge.cjs && node tests/accessibility-edge.cjs",
     "test:installer": "npm run build && node installer/test-package.cjs && node installer/test-installer.cjs",
     "test:missions": "npm run build && node tests/missions.cjs",

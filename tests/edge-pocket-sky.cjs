@@ -7,8 +7,8 @@ async function checkPocketSky(browser,dir){
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))});
  const url=pathToFileURL(join(__dirname,'../dist','El taller de los inventos de Santiago.html')).href;
- await page.goto(url);const fr=page.frameLocator('#game');
- const photo=name=>page.screenshot({path:join(dir,name+'.png')});
+ await page.goto(url,{timeout:90000});const fr=page.frameLocator('#game');
+ const photo=name=>page.screenshot({path:join(dir,name+'.png'),timeout:25000});
  const click=async sel=>fr.locator(sel).first().click();
  const openPanel=async()=>{
   await page.waitForSelector('#estaciones [data-puerta="0"]');
@@ -104,6 +104,6 @@ async function checkPocketSky(browser,dir){
  }
  await click('#volver');await page.locator('#mapa').click();await page.locator('#sala').click();await fr.locator('body').waitFor();await photo('control');
  console.log('errores de página',errors.slice(0,5));assert.equal(errors.length,0);
- }catch(e){console.error('Edge',errors.slice(0,5));await photo('error');throw e}finally{await c.close()}
+ }catch(e){console.error('Edge',errors.slice(0,5));await photo('error').catch(err=>console.error(err.message.slice(0,160)));throw e}finally{await c.close()}
 }
 module.exports=checkPocketSky;

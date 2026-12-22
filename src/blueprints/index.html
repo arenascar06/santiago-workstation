@@ -521,7 +521,7 @@ function palette(){
 function update(){
  $('count').textContent=plan.parts.size.toLocaleString('es-CL')+' / 16.000 piezas';
  const active=selection||(mode==='build'?[brush,0,0,color,rot]:null);
- let info=plan.name;
+ let info=presets.some(p=>p.name===plan.name)?(window.translateText?.(plan.name)??plan.name):plan.name;
  if(active){
   const def=catalog[active[0]];
   info+=` · ${def.name} · ${size(active).join('×')} · ${def.z?'Encima':'Base'} · ${90*active[4]}°`;

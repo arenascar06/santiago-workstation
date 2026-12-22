@@ -8,8 +8,9 @@ const root=path.resolve(__dirname,'../..'),sourceFile=n=>path.resolve(root,n);
 const read=(n,mode='utf8')=>fs.readFileSync(sourceFile(n),mode);
 const titles={cielo:'El cielo de bolsillo',tren:'El tren de papel',tinta:'La ciudad de tinta'};
 const id=process.argv[2];
-if(!Object.hasOwn(titles,id))throw Error('Indica cielo, tren o tinta');
-const output=process.argv[3]?path.resolve(process.argv[3]):sourceFile('assets/video/'+id+'.mp4');
+if(!Object.hasOwn(titles,id))throw Error('Specify cielo, tren or tinta.');
+const videoName={cielo:'pocket-sky',tren:'paper-train',tinta:'ink-city'}[id];
+const output=process.argv[3]?path.resolve(process.argv[3]):sourceFile('assets/video/'+videoName+'.mp4');
 const sceneName={tren:'train',cielo:'pocket-sky',tinta:'ink'}[id];
 const {musica:music,personajes:characters,voces:voices,duracion:duration}=require('./audio-'+sceneName+'.cjs');
 const ffmpeg=process.env.FFMPEG||'ffmpeg',fps=24,frequency=44100;
@@ -28,10 +29,10 @@ function mixSoundtrack(){
   })
  }
  music({agregar:add,nota:note,frecuencia:frequency,duracion:duration});
- const folder=sourceFile('assets/audio/voces/pistas');
+ const folder=sourceFile('assets/audio/es-419/cues');
  for(const [startPoint,id] of voices){
   const names=fs.readdirSync(folder).filter(f=>f.replace(/-[a-f0-9]{10}\.mp3$/,'')===id);
-  if(names.length!==1)throw Error('Revisar la grabación de '+id);
+  if(names.length!==1)throw Error('Check the recording for '+id);
   const sound=execFileSync(ffmpeg,['-v','error','-i',path.join(folder,names[0]),'-ac','1','-ar',String(frequency),'-f','s16le','pipe:1'],{windowsHide:true,maxBuffer:2**22});
   add(startPoint,sound.length/(2*frequency),(_,i)=>sound.readInt16LE(2*i)/32768)
  }
@@ -56,14 +57,14 @@ async function produce(){
    async function image(id,src){const img=new Image();img.src=src;await img.decode();resources[id]=img}
    await image('lab','data:image/png;base64,'+background);
    for(const id of characters)for(const eyes of [0,1])for(const mouth of [0,1]){
-    if(!Object.hasOwn(workshopCast,id))throw Error('Revisa el nombre de '+id);
+    if(!Object.hasOwn(workshopCast,id))throw Error('Check the character name for '+id);
     let svg=portraitGuest(id).replace('width="100%"','width="540" height="600"');
     if(eyes)svg=svg.replaceAll('class="ojoInv"','class="ojoInv" transform="translate(0 82) scale(1 .07)"');
     if(mouth)svg=svg.replace('class="bocaCerrada"','class="bocaCerrada" visibility="hidden"').replace('display:none','display:inline');
     await image(id+eyes+mouth,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))
    }
    window.renderFrame=t=>{drawStoryFrame(ctx,resources,t);return cinema.toDataURL('image/jpeg',.97).split(',')[1]}
-  },{characters,background:read('assets/imagenes/laboratorio/fondo.png','base64')});
+  },{characters,background:read('assets/images/laboratory/background.png','base64')});
   fs.writeFileSync(pcm,mixSoundtrack());
   encoder=spawn(ffmpeg,['-nostdin','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0',
    '-f','s16le','-ar',String(frequency),'-ac','1','-i',pcm,'-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
@@ -79,7 +80,7 @@ async function produce(){
   }
   encoder.stdin.end();
   const [codeValue]=await end;
-  if(codeValue)throw Error('Error de FFmpeg '+codeValue);
+  if(codeValue)throw Error('FFmpeg exited with status '+codeValue);
   console.log(output,fs.statSync(output).size,'bytes')
  }finally{
   if(encoder&&encoder.exitCode===null)encoder.kill();

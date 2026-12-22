@@ -103,15 +103,20 @@ function boardTrain(e,a={}){
   const value=(x,n,ini=[])=>range(n,0).map(k=>itemList(x)[k]??ini[k]??'');
   const setAt=(x,k,z)=>x.map((v,j)=>j===k?z:v);
   const json=x=>JSON.stringify(x).replaceAll('&','&amp;').replaceAll("'",'&#39;').replaceAll('<','&lt;');
-  const button=(txt,obj,on,localHelp=txt,off=false,marker='')=>`<button type="button" aria-label="${esc(String(localHelp))}"${on==null?'':' aria-pressed="'+!!on+'"'}${off?' disabled':''} onclick='trEdit(${json(obj)})'>${marker}${esc(txt)}</button>`;
-  const sel=(title,op,v,changeTo,fixed=false,marker='')=>`<label class="trEl">${marker}<small>${esc(title)}</small>${fixed?`<strong>${esc(v)} · fijo</strong>`:`<select aria-label="${esc(title)}" onchange="trEdit(JSON.parse(this.value))"><option disabled${op.includes(v)?'':' selected'}>Elegir</option>${op.map(x=>`<option value='${json(changeTo(x))}'${v===x?' selected':''}>${esc(x)}</option>`).join('')}</select>`}</label>`;
+  const lesson=trWordplay(e),part=x=>lesson?.part?lesson.part(x):x;
+  const keep=' translate="no"',spanish=keep+' lang="es"';
+  const card=lesson?(id==='L02'||id==='L05'||id==='L06'?spanish:keep):'';
+  const choice=id==='L04'?'':card;
+  const notes=typeof parent!=='undefined'&&['en-US','pt-BR'].includes(parent.workshopLocale)&&id.startsWith('R')?keep:'';
+  const button=(txt,obj,on,localHelp=txt,off=false,marker='')=>`<button type="button"${card} aria-label="${esc(String(localHelp))}"${on==null?'':' aria-pressed="'+!!on+'"'}${off?' disabled':''} onclick='trEdit(${json(obj)})'>${marker}${esc(part(txt))}</button>`;
+  const sel=(title,op,v,changeTo,fixed=false,marker='')=>`<label class="trEl">${marker}<small>${esc(title)}</small>${fixed?`<strong${choice}>${esc(part(v))} · ${lesson?(parent.workshopLocale==='pt-BR'?'fixo':'fixed'):'fijo'}</strong>`:`<select aria-label="${esc(title)}" onchange="trEdit(JSON.parse(this.value))"><option disabled${op.includes(v)?'':' selected'}>Elegir</option>${op.map(x=>`<option value='${json(changeTo(x))}'${choice||(trScale.includes(x)?notes:'')}${v===x?' selected':''}>${esc(part(x))}</option>`).join('')}</select>`}</label>`;
   const row=(...x)=>`<div class="trFila">${x.flat().join('')}</div>`;
-  const benchVisible=items=>`<div class="trTarjetas">${items.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
-  const belt=(txt)=>`<div class="trCinta">${esc(txt)}</div>`;
-  const audio=(title,notes,ms=380)=>!notes.length?'':`<div class="trAudio" role="group" aria-label="${esc(title)}" data-tira='${json(notes)}' data-tiempo="${ms}"><button type="button" onclick="trHear(this,false)">▶ ${esc(title)}</button><button type="button" onclick="trHear(this,-1)" aria-label="Paso anterior">‹</button><button type="button" onclick="trHear(this,1)" aria-label="Paso siguiente">Paso ›</button><button type="button" aria-label="Detener" onclick="stopTrain();this.closest('.trAudio').dataset.indice=0">■</button><output></output><div>${notes.map(x=>`<span class="trNota">${esc((Array.isArray(x)?x.join('+'):x)===''?'·':Array.isArray(x)?x.join('+'):x)}</span>`).join('')}</div></div>`;
+  const benchVisible=items=>`<div class="trTarjetas">${items.map(x=>`<span${card}>${esc(part(x))}</span>`).join('')}</div>`;
+  const belt=(txt)=>`<div class="trCinta"${card}>${esc(txt)}</div>`;
+  const audio=(title,notes,ms=380)=>!notes.length?'':`<div class="trAudio" role="group" aria-label="${esc(title)}" data-tira='${json(notes)}' data-tiempo="${ms}"><button type="button" onclick="trHear(this,false)">▶ ${esc(title)}</button><button type="button" onclick="trHear(this,-1)" aria-label="Paso anterior">‹</button><button type="button" onclick="trHear(this,1)" aria-label="Paso siguiente">Paso ›</button><button type="button" aria-label="Detener" onclick="stopTrain();this.closest('.trAudio').dataset.indice=0">■</button><output></output><div>${notes.map(x=>`<span class="trNota"${keep}>${esc((Array.isArray(x)?x.join('+'):x)===''?'·':Array.isArray(x)?x.join('+'):x)}</span>`).join('')}</div></div>`;
   function end(keys,guide,board,valid,error){
     const ok=!!valid&&bag(Object.keys(a),keys.split(' '));
-    return {html:`<div class="trenTab" data-mesa="${id}"><div class="trGuia"><svg viewBox="0 0 104 50" aria-hidden="true"><g stroke="#183e45" stroke-width="2.4" stroke-linejoin="round"><path fill="#c94a3b" d="M6 36l8-12h46V9h26v27Z"/><path fill="#fabd60" d="M20 24V13l-4-5h17l-4 5v11M56 10l4-6h27l4 6Z"/><path fill="#fbf2d9" d="M66 15h14v10H66Z"/><path d="M2 46h98M38 27v6m6-6v6m6-6v6" fill="none"/><g fill="#448889"><circle cx="24" cy="38" r="7"/><circle cx="45" cy="38" r="7"/><circle cx="73" cy="36" r="9"/></g><path d="M24 38h21l28-2" stroke="#fff1bf"/></g></svg><span>${esc(guide)}</span></div>${board}</div>`,ok,mensaje:ok?'¡Listo para viajar!':error};
+    return {html:`<div class="trenTab" data-mesa="${id}"><div class="trGuia"><svg viewBox="0 0 104 50" aria-hidden="true"><g stroke="#183e45" stroke-width="2.4" stroke-linejoin="round"><path fill="#c94a3b" d="M6 36l8-12h46V9h26v27Z"/><path fill="#fabd60" d="M20 24V13l-4-5h17l-4 5v11M56 10l4-6h27l4 6Z"/><path fill="#fbf2d9" d="M66 15h14v10H66Z"/><path d="M2 46h98M38 27v6m6-6v6m6-6v6" fill="none"/><g fill="#448889"><circle cx="24" cy="38" r="7"/><circle cx="45" cy="38" r="7"/><circle cx="73" cy="36" r="9"/></g><path d="M24 38h21l28-2" stroke="#fff1bf"/></g></svg><span>${esc(lesson?.guide||guide)}</span></div>${board}</div>`,ok,mensaje:ok?'¡Listo para viajar!':error};
   }
   const squares=(name,n,op,et,marker=()=>'',ini=[],fixedItems=[])=>{
     const v=value(a[name],n,ini);
@@ -289,9 +294,9 @@ function boardTrain(e,a={}){
     const molds=trLexicon.MENSAJES[index].slice(0,n).map(x=>x.split('/'));
     const failure=v.findIndex((x,k)=>!molds[k].includes(x));
     const ok=itemList(a.grupos).length===n&&failure<0&&fits(words,d.fichas);
-    const tab=v.map((x,k)=>row(`<b>${esc(d.bandejas[k])}</b>`,d.fichas.map(w=>button(w,{grupos:setAt(v,k,(x+' '+w).trim())},null,w+' en '+d.bandejas[k],count(words,w)>=count(d.fichas,w))),
+    const tab=v.map((x,k)=>row(`<b>${esc(d.bandejas[k])}</b>`,d.fichas.map(w=>button(w,{grupos:setAt(v,k,(x+' '+w).trim())},null,lesson?part(w):w+' en '+d.bandejas[k],count(words,w)>=count(d.fichas,w))),
       button('↶',{grupos:setAt(v,k,String(x).split(' ').slice(0,-1).join(' '))},null,'Quitar la última de '+d.bandejas[k],!x))).join('');
-    return end('grupos','Añade palabras en cada fila y lee el sobre. Con ↶ recuperas la última palabra de una fila.',belt(phrase(v))+tab,ok,'Revisa la fila «'+d.bandejas[Math.max(failure,0)]+'» y el orden de sus palabras.');
+    return end('grupos','Añade palabras en cada fila y lee el sobre. Con ↶ recuperas la última palabra de una fila.',belt(lesson?lesson.sentence(v):phrase(v))+tab,ok,'Revisa la fila «'+d.bandejas[Math.max(failure,0)]+'» y el orden de sus palabras.');
   }
   if(id==='L02'){
     const n=d.tiras.length,g=value(a.golpes,n,[d.marca_inicial]),p=value(a.impresion,n);
@@ -314,7 +319,7 @@ function boardTrain(e,a={}){
     const rhymes=v.map(x=>trLexicon.VERSOS.find(([r,...phrases])=>phrases.includes(x)&&x.endsWith(r))?.[0]);
     const ok=d.moldes.includes(a.molde)&&itemList(a.versos).length===4&&unique(v).length===4&&v.every(x=>d.tiras.includes(x))&&
       rhymes.every((x,k)=>x&&rhymes.every((y,j)=>(x===y)===(mold[k]===mold[j])))&&(phase!==2||changes(v,d.tiras)===2);
-    const tab=benchVisible(d.tiras)+row('Molde',d.moldes.map(x=>button(x,{molde:x,versos:v},mold===x)))+
+    const tab=benchVisible(d.tiras)+row(lesson?parent.workshopLocale==='pt-BR'?'Esquema':'Pattern':'Molde',d.moldes.map(x=>button(x,{molde:x,versos:v},mold===x)))+
       `<div class="trPoema">${v.map((x,k)=>sel((k+1)+' · '+mold[k],d.tiras,x,z=>({molde:mold,versos:changeTo(v,k,z)}))).join('')}</div>`;
     return end('molde versos','Elige versos en las cuatro listas. Las letras iguales piden la misma rima. '+(phase===2?'Intercambia solo dos versos.':'Si eliges un verso usado, los dos cambian de lugar.'),tab,ok,'Lee las últimas palabras de A y luego las de B. Cada pareja debe sonar distinta de la otra.');
   }
@@ -327,7 +332,7 @@ function boardTrain(e,a={}){
       pageData.every(([z,k])=>phrases.includes(z)&&dictionary.get(z)?.[1]===k)&&fits(stamps,d.sellos)&&
       (d.pegados?d.pegados.filter(([z,k])=>label(z)!==k).length===2:unique(pageData.map(([z])=>dictionary.get(z)?.[0])).length===1&&unique(stamps).length===2);
     const type=d.tipos?row('Completa ambos huecos',d.tipos.map(x=>button(x,{tipo:x,pagina:d.frases.map((z,k)=>[z.replace('___',x),label(phrases[k])])},a.tipo===x))):'';
-    const tab=phrases.map(z=>row(`<span class="trSentido">${esc(z)}</span>`,sel('Sentido',phase===3?['Apartar',...d.sellos]:d.sellos,label(z),x=>({
+    const tab=phrases.map(z=>row(`<span class="trSentido">${lesson&&dictionary.has(z)?`<b${spanish}>${esc(dictionary.get(z)[0])}</b> `:''}${esc(z)}</span>`,sel('Sentido',phase===3?['Apartar',...d.sellos]:d.sellos,label(z),x=>({
       ...(d.tipos?{tipo:a.tipo}:{}),pagina:[...pageData.filter(t=>t?.[0]!==z),...(x==='Apartar'?[]:[[z,x]])]
     })))).join('');
     return end(d.tipos?'tipo pagina':'pagina',['Elige un sentido para cada frase.','Busca una palabra que sirva en ambas frases. Luego elige sus sentidos.','Corrige los dos sellos cambiados.','Pon sello solo a dos frases con una palabra en común y sentidos distintos.'][phase],
@@ -348,7 +353,7 @@ function boardTrain(e,a={}){
     const settings=d.nombre?row('Nombre',Object.keys(greeting).map(x=>button(greeting[x],buildItem([greeting[x]],tones),greeting[x]===parts[0]))):
       dialogue?row('Parte aquí',words.slice(1).map((x,k)=>button('│ '+x,buildItem([words.slice(0,k+1).join(' '),words.slice(k+1).join(' ')],tones),parts[1]?.startsWith(x+' '),'Cortar antes de '+x))):'';
     const tab=tones.map((t,k)=>row(`<b>${phase===3?'Voz '+(k+1):d.encargo[k]}</b>`,op.map(z=>button(signs[z][0]+'…'+signs[z][1],buildItem(base,setAt(tones,k,z)),z===t,signs[z].join(' '))),
-      `<span class="trSentido">${esc(lines[k]||'___')}</span>`)).join('');
+      `<span class="trSentido"${card}>${esc(lines[k]||'___')}</span>`)).join('');
     return end('tonos lineas',['Elige los signos para leer con el tono que se pide.',`Pon a ${d.nombre} al ${d.lugar} y elige los signos del aviso.`,'Separa los dos turnos y elige los signos de cada uno.','Lee la misma frase con dos tonos distintos.'][phase],
       belt(d.texto)+settings+tab,ok,'Revisa dónde empieza y termina cada frase y cómo suena.');
   }
@@ -373,7 +378,7 @@ function boardTrain(e,a={}){
       (phase===3||!voiceOwn&&phase!==1?shapes.some(f=>equal(f,r)):equal(r,shapes[goal]))&&(phase!==2||changes(r,ini)===2))&&(n===1||!equal(...arr));
     const guide=voiceOwn?`${d.personaje} es quien actúa. ${['Habla en primera persona.','Cuenta desde fuera.','Corrige dos palabras. Voz '+(goal?'externa.':'propia.'),'Cuenta una vez desde dentro y otra desde fuera.'][phase]}`:
       ['Ajusta las palabras a las dos que están fijas.',`Transforma la frase a ${d.meta}.`,'Corrige dos palabras para que todas concuerden.','Haz una frase en singular y otra en plural.'][phase];
-    return end(localField,guide,lanes(localField,op,voiceOwn?['Quién','Acción','De quién','Objeto']:['Artículo','Nombre','Cualidad','Acción'],ini,fixedItems,false,phrase),
+    return end(localField,guide,lanes(localField,op,voiceOwn?['Quién','Acción','De quién','Objeto']:['Artículo','Nombre','Cualidad','Acción'],ini,fixedItems,false,lesson?.sentence||phrase),
       ok,voiceOwn?'Revisa quién habla, qué hace y a quién pertenece el objeto.':'Comprueba si todas las palabras hablan de uno o de varios.');
   }
   if(id==='L07'){
@@ -388,8 +393,8 @@ function boardTrain(e,a={}){
     const ok=rows(routes,n,p.length)&&routes.every(r=>bag(r,p)&&!errorState(r)&&(phase!==2||changes(r,d.inicio)===2))&&(n===1||!equal(...routes));
     const error=routes.map(r=>bag(itemList(r),p)&&errorState(r)).find(Boolean);
     return end('rutas',['Ordena las paradas según el diario.','Justo después significa que no hay paradas en medio.','Intercambia dos paradas para que el recorrido siga el diario.','Traza dos rutas distintas que cumplan todas las pistas.'][phase],
-      benchVisible(d.pines)+belt(d.diario.join('   '))+lanes('rutas',p.map(()=>p),p.map((_,k)=>'Parada '+(k+1)),d.inicio,[],true),ok,
-      error?'Vuelve a leer esta pista. '+error:n===2?'Revisa que las rutas estén completas y sean distintas.':'Cada parada se visita una vez.');
+      benchVisible(d.pines)+belt((lesson?d.diario.map(lesson.clue):d.diario).join('   '))+lanes('rutas',p.map(()=>p),p.map((_,k)=>'Parada '+(k+1)),d.inicio,[],true),ok,
+      error?lesson?lesson.clue(error):'Vuelve a leer esta pista. '+error:n===2?'Revisa que las rutas estén completas y sean distintas.':'Cada parada se visita una vez.');
   }
   if(id==='L08'){
     const [done,cause,surprise]=trLexicon.PUENTES[index],joints=itemList(a.uniones);
@@ -588,3 +593,154 @@ const trLexicon={
   ],
   SIGNOS:{"aviso":["","."],"pregunta":["¿","?"],"asombro":["¡","!"]}
 };
+
+// Keep control values in Spanish. Each row follows the same pieces, in the
+// same order, as MENSAJES, PERSPECTIVAS or VERSOS above.
+const trMessages=[
+ ['the letter flies','a carta voa'],
+ ['the train whistles','o trem apita'],
+ ['a dog jumps','um cachorro pula'],
+ ['Vanessa sings','Vanessa canta'],
+ ['my biplane shakes','meu biplano treme'],
+ ['Germán guards a package','Germán protege um pacote'],
+ ['the drop wets my map','a gota molha meu mapa'],
+ ['Santiago draws two tracks','Santiago desenha duas ferrovias'],
+ ['a kite brushes the roof','a pipa roça o telhado'],
+ ['a hound sniffs your letters','um cão fareja suas cartas'],
+ ['the girl opens a window open','a menina abre uma janela abrem'],
+ ['the dogs hear three notes hears','os cães ouvem três notas ouve'],
+ ['the lamp lights two rails light','o lampião ilumina dois trilhos iluminam'],
+ ['the clouds cover my hangar covers','as nuvens cobrem meu hangar cobre'],
+ ['my friend starts the radio start','minha amiga liga o rádio ligam'],
+ ['Vanessa Germán signs stamps a ticket at dawn','Vanessa Germán assina carimba um bilhete ao amanhecer'],
+ ['Carlos Santiago carries brings my backpack in the afternoon','Carlos Santiago leva traz minha mochila durante a tarde'],
+ ['Vanessa Germán sends receives a postcard every Monday','Vanessa Germán manda recebe um cartão toda segunda-feira'],
+ ['Santiago Carlos paints draws a wing at home','Santiago Carlos pinta desenha uma asa em casa'],
+ ['Vanessa Germán hides finds two caps in the workshop','Vanessa Germán esconde encontra dois bonés dentro da oficina']
+];
+const trViewpoints=[
+ ['stretch|stretches|root','estico|estica|raiz'],
+ ['read|reads|letter','leio|lê|carta'],
+ ['tune|tunes|guitar','afino|afina|guitarra'],
+ ['open|opens|bag','abro|abre|bolsa'],
+ ['draw|draws|plane','desenho|desenha|avião'],
+ ['turn on|turns on|radio','ligo|liga|rádio'],
+ ['play|plays|drum','toco|toca|tambor'],
+ ['carry|carries|mail','levo|leva|correio'],
+ ['look at|looks at|ticket','olho|olha|bilhete'],
+ ['fly|flies|kite','solto|solta|pipa'],
+ ['listen to|listens to|song','escuto|escuta|canção'],
+ ['check|checks|engine','verifico|verifica|motor'],
+ ['look for|looks for|cap','procuro|procura|boné'],
+ ['close|closes|script','fecho|fecha|roteiro'],
+ ['fold|folds|paper','dobro|dobra|papel'],
+ ['set up|sets up|microphone','preparo|prepara|microfone'],
+ ['shake|shakes|scarf','sacudo|sacode|lenço'],
+ ['write|writes|melody','escrevo|escreve|melodia'],
+ ['paint|paints|train car','pinto|pinta|vagão'],
+ ['tell|tells|story','conto|conta|história']
+];
+// Every triplet has a distinct rhyme. Word-for-word translations would
+// make the AABB, ABAB and ABBA solutions impossible to hear.
+const trPoems=[
+ ['The train rolls through the night|A button catches the light|The mailbox shines so bright','Faz frio no vagão|Pula um botão|Dorme o meu cão'],
+ ['A wing flies my way|A frog comes out to play|The sky greets the day','Uma asa toca a janela|O sapo pula na panela|A manhã chega tão bela'],
+ ['The mailman pets my cat|The wind steals his hat|A bat lands on the mat','Chega o carteiro|Voa o chapéu do padeiro|Assobia o vento ligeiro'],
+ ['Paper tracks cross the sea|The air smells like sweet tea|A cloud sits on my knee','Os trilhos são de papel|A noite cheira a mel|Guardo uma nuvem no céu'],
+ ['A kite flies to the moon|A bike sings a tune|My suitcase leaves at noon','A pipa segue a borboleta|Canta uma bicicleta|Viaja a maleta'],
+ ['A lamp glows in the grass|A dog licks the glass|I watch the letters pass','Brilha a luz de metal|O cão lambe o cristal|Voa um cartão postal'],
+ ['The rails ring like a bell|The day slips down a well|A tram rolls past my hotel','Ri a velha ferrovia|Acorda o dia|O sino toca com alegria'],
+ ['A voice floats in the air|The sea drums on a chair|A plane swims past a bear','Uma voz sai para passear|O mar começa a tocar|Um avião aprende a nadar'],
+ ['The road bends in the snow|The mill spins down below|A dog barks at the show','A estrada cruza o moinho|O vento dança sozinho|Um cão late no caminho'],
+ ['A rope curls like a snake|Ink flows into a lake|A lamp lands on a cake','Um nó prende a minha bola|A tinta corre na escola|A luz voa na sacola'],
+ ['The roof glitters like gold|A paper starts to fold|The air grows cold','Pisca o telhado|Voa um papel dobrado|Cai um silêncio azulado'],
+ ['An engine starts to roar|A whisper fills the store|A drop falls on the floor','Canta o motor|Surge um rumor|Uma gota perde a cor'],
+ ['The moon lights up a stream|A feather starts to dream|The clouds glow in a beam','A lua acende o farol|Uma pena cobre o sol|A nuvem vira um lençol'],
+ ['The bridge shines at the bend|The pilot sees a friend|The storm comes to an end','Brilha a ponte de repente|O piloto olha para a frente|A noite traz ar quente'],
+ ['The train sleeps on the plain|A note taps on my cane|My cheeks feel the rain','O trem dorme na ilha|Uma nota brilha|A chuva molha a trilha']
+];
+
+function trWordplay(e){
+  const locale=typeof parent!=='undefined'&&parent.workshopLocale;
+  if((locale!=='en-US'&&locale!=='pt-BR')||!e.id.startsWith('L'))return;
+  const pt=locale==='pt-BR',column=Number(pt),id=e.id.slice(0,3),index=Number(e.id.slice(-2))-1,d=e.datos,phase=Math.floor(index/5);
+  const pick=(en,br)=>pt?br:en;
+  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  if(id==='L01'||id==='L09'){
+    const voice=id==='L09',[who,...verbs]=trLexicon.PERSPECTIVAS[index];
+    const noun=who==='La semilla'?pick('The seed','A semente'):who;
+    const feminine=[0,1,2,3,9,10,17,19].includes(index);
+    const source=voice?[who,...verbs,'Yo','mi','su']:trLexicon.MENSAJES[index].join(' ').split(/[ /]/);
+    const target=voice?[noun,...trViewpoints[index][column].split('|'),pick('I','Eu'),pick('my',feminine?'minha':'meu'),
+      pick(!index?'its':who==='Vanessa'?'her':'his',feminine?'sua':'seu')]:trMessages[index][column].split(' ');
+    const labels=new Map(source.map((word,i)=>[word,target[i]]));
+    const part=x=>labels.get(x)||String(x).split(' ').map(s=>labels.get(s)||s).join(' ');
+    const sentence=xs=>cap(xs.map(x=>x?part(x):'___').join(' '))+'.';
+    const guide=voice?pick('Match the verb and the owner to the speaker.','Combine o verbo e a palavra de posse com quem fala.'):
+      pick('Build one row at a time. ↶ takes back the last word.','Monte uma linha por vez. ↶ retira a última palavra.');
+    const instruction=voice?[
+      pick('Speak as '+noun+'. Start with “I”.','Fale como '+noun+'. Comece com “Eu”.'),
+      pick('Start with '+noun+' and tell us what that person does.','Comece com '+noun+' e conte o que essa pessoa faz.'),
+      pick('Fix two words. Start with ','Corrija duas palavras. Comece com ')+(d.asiento==='externo'?noun:target[4])+'.',
+      pick('Make two sentences. Start one with “I” and the other with ','Monte duas frases. Comece uma com “Eu” e a outra com ')+noun+'.'
+    ][phase]:null;
+    const hint=voice?pick('Use “I” with “my”. Use “'+noun+'” with “'+target[6]+'”.','Use “Eu” com “'+target[5]+'”. Use “'+noun+'” com “'+target[6]+'”.'):
+      pick('Start with the person or thing doing the action. Then choose the verb.','Comece com quem faz a ação. Depois escolha o verbo.');
+    const hint2=voice?target[4]+' '+target[1]+' … / '+noun+' '+target[2]+' …':cap(part(trLexicon.MENSAJES[index][0].split('/')[0]))+' …';
+    return {part,sentence,guide,instruction,hint,hint2,rule:hint,example:answer=>voice?[sentence(['Yo',verbs[0],'mi',verbs[2]]),sentence([who,verbs[1],'su',verbs[2]])].join(' '):sentence(answer.grupos)};
+  }
+  if(id==='L02'){
+    const words=d.tiras.map(t=>trLexicon.SILABAS.find(([w])=>w.normalize('NFD').replaceAll('\u0301','')===t.join('')));
+    const instruction=pick('Tap the strongest syllable in each Spanish word. ','Toque na sílaba mais forte de cada palavra em espanhol. ')+d.tiras.map(t=>t.join('-')).join(' / ')+'.';
+    const rule=pick('Count from the end. Aguda = last, llana = second to last, esdrújula = third to last.','Conte a partir do fim. Aguda = última, llana = penúltima, esdrújula = antepenúltima.');
+    const hint2=pick('Say the capital letters more strongly. ','Diga as letras maiúsculas com mais força. ')+words.map(([,s])=>s).join(' / ');
+    return {instruction,rule,guide:phase?pick('Choose the correct spelling too.','Escolha também a grafia correta.')+(d.cajas?' '+rule:''):pick('Say each syllable out loud.','Diga cada sílaba em voz alta.'),
+      hint:pick('Try stressing each syllable. For pronunciation, open the next hint.','Teste cada sílaba. A próxima dica mostra a pronúncia.'),hint2,example:()=>hint2};
+  }
+  if(id==='L03'){
+    const part=trVerse;
+    const guide=pick('Use each line once. Match the final sounds of the two A lines and the two B lines.','Use cada verso uma vez. Combine o som final dos versos A e faça outra rima com os versos B.');
+    const ending=v=>part(v).split(' ').at(-1);
+    const hint2=pick('Find a rhyme for ','Procure uma rima para ')+ending(d.tiras[0])+'.';
+    const example=answer=>answer.molde+' · '+answer.versos.map(ending).join(' / ');
+    return {part,guide,hint2,example,rule:guide,instruction:phase===2?pick('Swap just two lines to match the ABBA rhyme pattern.','Troque apenas dois versos para formar a rima ABBA.'):null};
+  }
+  if(id==='L04'){
+    const labels={estrella:['star','estrela'],carta:['letter','carta'],ratón:['mouse','rato'],planta:['plant','planta'],pie:['foot','pé'],
+      pico:['peak','pico'],ala:['wing','asa'],cabeza:['head','cabeça'],ojo:['eye','olho'],cabo:['end','ponta'],cinta:['ribbon','fita'],brazo:['arm','braço']};
+    const part=x=>d.tipos?.includes(x)?x+' · '+labels[x][column]:x;
+    const guide=pick('One Spanish word can mean different things. Read each sentence to decide.','Uma palavra em espanhol pode ter vários sentidos. Leia cada frase para decidir.');
+    return {part,guide,instruction:phase===0?pick('Choose what the Spanish word in bold means in each sentence.','Escolha o sentido da palavra em espanhol em negrito em cada frase.'):null};
+  }
+  if(id==='L07'){
+    const names='Puente Faro Luna Bruma Eco Río Miga Sal Tijera Tinta Nido Perla Lana Pluma Espejo Gota Brisa Nube Cobre Torre'.split(' ');
+    const local=pick('Bridge Lighthouse Moon Mist Echo River Crumb Salt Scissors Ink Nest Pearl Wool Feather Mirror Drop Breeze Cloud Copper Tower',
+      'Ponte Farol Lua Névoa Eco Rio Migalha Sal Tesoura Tinta Ninho Pérola Lã Pena Espelho Gota Brisa Nuvem Cobre Torre').split(' ');
+    const part=x=>local[names.indexOf(x)]||x;
+    const clue=s=>{
+      const words=s.slice(0,-1).split(' '),end=part(words.at(-1));
+      if(words[0]==='Salí')return pick('Start at ','Comece em ')+end+'.';
+      if(words[0]==='Terminé')return pick('Finish at ','Termine em ')+end+'.';
+      if(words[0]==='Visité')return part(words[1])+pick(' before ',' antes de ')+end+'.';
+      return part(words[2])+(words.includes('justo')?pick(' right after ',' logo depois de '):pick(' after ',' depois de '))+end+'.';
+    };
+    return {part,clue,hint2:clue(d.diario[0]),example:answer=>answer.rutas.map(r=>r.map(part).join(' → ')).join(' / ')};
+  }
+  if(id==='L05'){
+    const [noun,gender]=trLexicon.EQUIPOS[index],article=gender==='m'?'el':'la';
+    const guide=pick('Match the Spanish words. One uses el or la. More than one uses los or las and a verb ending in n.','Combine as palavras em espanhol. No singular use el ou la. No plural use los ou las e um verbo terminado em n.');
+    return {guide,rule:guide,hint:guide,hint2:pick('For one, use ','No singular, use ')+article+' '+noun+'.',
+      instruction:phase===2?pick('Change two words to match ','Mude duas palavras para combinar com ')+d.inicio[1]+'.':null,
+      example:answer=>answer.lineas.map(v=>cap(v.join(' '))+'.').join(' ')};
+  }
+  if(id==='L06'){
+    const rule=pick('Spanish punctuation. Use ¿…? to ask, ¡…! for surprise and a period for a statement.','Pontuação em espanhol. Use ¿…? para perguntar, ¡…! para mostrar surpresa e ponto final para informar.');
+    return {rule,guide:rule,hint2:phase===2?pick('Split before ','Separe antes de ')+d.texto.split(/ (?=[A-ZÁÉÍÓÚ])/)[1].split(' ')[0]+'.':rule,example:answer=>answer.lineas.join(' / ')};
+  }
+}
+function trVerse(line){
+  const locale=typeof parent!=='undefined'&&parent.workshopLocale;
+  if(locale!=='en-US'&&locale!=='pt-BR')return line;
+  const i=trLexicon.VERSOS.findIndex(row=>row.includes(line));
+  return i<0?line:trPoems[i][Number(locale==='pt-BR')].split('|')[trLexicon.VERSOS[i].indexOf(line)-1]||line;
+}

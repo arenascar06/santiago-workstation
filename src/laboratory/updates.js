@@ -13,7 +13,9 @@ window.actualizaciones=(()=>{
   const control=new AbortController(),clock=setTimeout(()=>control.abort(),elapsedTime);
   try{
    const r=await fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:control.signal,...options});
-   if(!r.ok)throw Error('HTTP '+r.status);
+   if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{
+    status:r.status,limited:r.status===429||r.status===403&&r.headers?.get('x-ratelimit-remaining')==='0'
+   });
    return await r.json()
   }finally{clearTimeout(clock)}
  }
@@ -42,7 +44,10 @@ window.actualizaciones=(()=>{
     if(i===10)throw Error('Catálogo incompleto')
    }
   }catch(e){
-   if(/HTTP (403|429)$/.test(e.message))throw Error('GitHub no permite más consultas por ahora. Prueba más tarde.');
+   if(e.limited)throw Error('GitHub no permite más consultas por ahora. Prueba más tarde.');
+   if(e.status>=500)throw Error('GitHub no está disponible en este momento. Puedes seguir jugando e intentarlo más tarde.');
+   // Only use the browser's offline hint after a failed request. It can be wrong.
+   if(!e.status&&window.navigator?.onLine===false)throw Error('No hay conexión a internet. Puedes seguir jugando. Cuando tengas conexión, vuelve a buscar actualizaciones.');
    throw Error('No pudimos consultar GitHub. Revisa la conexión o pide a un adulto que revise los permisos. Puedes seguir jugando.')
   }
   if(turn!==search)throw Error('Ya hay una búsqueda más reciente.');
@@ -108,7 +113,9 @@ window.actualizaciones=(()=>{
   try{
    if(!retrySaved()||!canSave)throw Error();
    const id=await window.backup.comprobar(version);
-   const r=await askFor(local+'listo/'+version,{method:'POST'},6000);
+   // A cold first read of the bundled game can take over 16 seconds on Windows.
+   // Leave the launcher time to verify it before the two-minute rollback window.
+   const r=await askFor(local+'listo/'+version,{method:'POST'},45000);
    if(!r.ok)return false;
    await window.backup.cerrar(id);
    if(r.ok&&r.actualizado&&cur<0)dialogue('<h2>¡Juego actualizado!</h2><p>Ya estás jugando la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>')

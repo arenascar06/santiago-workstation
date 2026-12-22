@@ -8,13 +8,23 @@ const exe=path.join(dir,'Instalar.exe');
 const pagePath=path.join(dir,'Juego','Santiago.html'),profile=path.join(dir,'Partida');
 const run=action=>execFileSync(exe,[dir,action],{windowsHide:true,stdio:'inherit',timeout:30000});
 function testWindowsSigning(){
- // A failed signing request must not replace the previous installer.
+ // An old file can remain after a failed build, but release preparation must reject it.
  fs.writeFileSync(exe,'previous');
- const script='const {build,html,icon}=require(process.argv[1]);build(html,icon,process.argv[2])';
- for(const [thumbprint,error] of [['invalid',/Configura TALLER_CERTIFICADO/],['0'.repeat(40),/Falta un certificado/]]){
-  const r=spawnSync(process.execPath,['-e',script,require.resolve('./build.cjs'),exe],{
+ const script=`const {build,html,icon,verifyInstaller}=require(process.argv[1]);
+ if(process.argv[3]==='verify')verifyInstaller(process.argv[2],Buffer.from('game'));
+ else build(html,icon,process.argv[2]);`;
+ const thumbprint='0'.repeat(40),service='http://timestamp.invalid';
+ for(const [cert,stamp,error,action='build'] of [
+  [undefined,undefined,/TALLER_CERTIFICADO.*TALLER_SELLO_TIEMPO/],
+  ['invalid',service,/TALLER_CERTIFICADO/],
+  [thumbprint,undefined,/TALLER_SELLO_TIEMPO/],
+  [thumbprint,'file:///clock',/TALLER_SELLO_TIEMPO/],
+  [thumbprint,service,/trusted code signing certificate/],
+  [thumbprint,service,/valid Authenticode signature/,'verify']
+ ]){
+  const r=spawnSync(process.execPath,['-e',script,require.resolve('./build.cjs'),exe,action],{
    cwd:dir,windowsHide:true,timeout:30000,encoding:'utf8',
-   env:{...process.env,TALLER_CERTIFICADO:thumbprint,TALLER_SELLO_TIEMPO:''}
+   env:{...process.env,TALLER_CERTIFICADO:cert,TALLER_SELLO_TIEMPO:stamp}
   });
   assert.ifError(r.error);
   assert.equal(r.status,1);
@@ -22,12 +32,18 @@ function testWindowsSigning(){
   assert.equal(fs.readFileSync(exe,'utf8'),'previous');
   assert.deepEqual(fs.readdirSync(dir),[path.basename(exe)])
  }
- console.log('Authenticode · invalid thumbprint or missing certificate preserves the previous installer.')
+ console.log('Authenticode · incomplete settings, missing certificate and unsigned release rejected.')
+}
+function testInstallerContents(){
+ const powershell=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
+ execFileSync(powershell,['-NoProfile','-NonInteractive','-File',path.join(__dirname,'test-signature.ps1'),
+  exe,html,require('../package.json').version+'.0'],{windowsHide:true,stdio:'inherit',timeout:30000});
 }
 async function testInstallation(){
  testWindowsSigning();
  const {publicKey,privateKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
  build(html,icon,exe,publicKey.export({format:'jwk'}));
+ testInstallerContents();
  run('install');
  assert(fs.readFileSync(html).equals(fs.readFileSync(pagePath)));
  assert(fs.readFileSync(icon).equals(fs.readFileSync(path.join(dir,'Juego','Taller.ico'))));

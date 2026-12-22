@@ -3,7 +3,8 @@ const path=require('node:path'),fs=require('node:fs');
 const destination=path.resolve(process.argv[2]||'dist/evidencia');
 fs.mkdirSync(destination,{recursive:true});
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true});
+ const browser=await chromium.launch({channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true,
+  args:['--disable-gpu','--disable-software-rasterizer','--disable-gpu-compositing','--mute-audio']});
  console.log('Edge',browser.version());
  try{
   const files={parade:'../src/laboratory/test-mysteries.cjs',devices:'../src/circuits/test.cjs'};

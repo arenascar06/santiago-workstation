@@ -1,6 +1,7 @@
 function currentChallenge(){return currentBook}
 function currentGame(){return gameSave.borradores[currentBook.id]||{}}
 function evaluateBook(a){return story==='tren'?boardTrain(currentBook,a):boardInk(currentBook,a)}
+function challengeWords(e){return story==='tren'&&typeof trWordplay==='function'?trWordplay(e):null}
 function playChallenge(id,review=false){
  const e=challengeCatalog.get(id);
  if(!e||!e.datos)return bookMap();
@@ -8,10 +9,10 @@ function playChallenge(id,review=false){
  if(!review||!hasDraftPending()){
   gameSave.ultimo=id;gameSave.vista='reto';saveStory()
  }
- const b=benchFor(id),cap=chaptersBook[Math.min(11,summaryBook().capitulos)];
+ const lesson=challengeWords(e),b=benchFor(id),cap=chaptersBook[Math.min(11,summaryBook().capitulos)];
  const slot=book.elecciones[cap.id].bancos.indexOf(b.id),task=slot<0||id!==challengeChapter(b.id)?'':routeBook[cap.id][2+slot];
  pageData(`<div class="retoLibro"><section class="papel"><div class="renglon"><span class="etiqueta">${stationFor(id).sitio}　·　${esc(b.nombre)}　·　${id}</span><button onclick="listChallenges('${b.id}')">Otros retos</button></div>
- <h2>${esc(e.nombre)}</h2><p class="consigna">${esc(e.consigna)}</p>
+ <h2>${esc(e.nombre)}</h2><p class="consigna">${esc(lesson?.instruction||e.consigna)}</p>
  <div id="mesaHistoria"></div>
  <div id="controlesReto" class="linea">
  <button id="atrasLibro" data-sonido="pieza" onclick="undoEdition()">↶ Deshacer</button>
@@ -19,7 +20,7 @@ function playChallenge(id,review=false){
  <button id="revisarLibro" onclick="orientChallenge()">¿Qué me falta?</button></div>
  </section>
  <aside class="panelLibro"><div id="guiaReto"><div id="arteReto"></div>${task?`<p class="encargoReto"><b>${story==='tren'?'Para la radio':'Para el mural'} · ${slot+1} de 2</b><br> ${esc(task)}</p>`:'' }<p class="accion">${esc(b.accion)}</p>
- <details><summary>Reglas y meta</summary><p>${esc(b.regla)}</p></details>
+ <details><summary>Reglas y meta</summary><p>${esc(lesson?.rule||b.regla)}</p></details>
  <div class="corte"></div><button id="pistaReto" data-sonido="pista" onclick="requestHint()">Ver pista</button>
  <button id="muestraReto" data-sonido="enlace" onclick="toggleExample()">Ver un ejemplo</button>
  <p id="pistaTexto" aria-live="polite"></p></div>
@@ -30,7 +31,8 @@ function playChallenge(id,review=false){
 }
 function fieldsBook(){
  const fields=elem('mesaHistoria').querySelectorAll?.('button[aria-pressed],select,[role=button][aria-pressed],.tiSello,.trFicha,.trNota')||[];
- return Array.from(fields,b=>[b,b.tagName==='SELECT'?b.selectedOptions[0]?.textContent:(b.getAttribute('aria-pressed')||'')+b.textContent])
+ const caption=node=>node&&(window.sourceText?.(node)??node.textContent);
+ return Array.from(fields,b=>[b,b.tagName==='SELECT'?caption(b.selectedOptions[0]):(b.getAttribute('aria-pressed')||'')+caption(b)])
 }
 function answerVisualBook(state,before){
  const area=elem('arteReto');
@@ -80,14 +82,15 @@ function orientChallenge(){
 function requestHint(){
  const e=currentBook,n=gameSave.ayudas[e.id]===1?2:1;
  gameSave.ayudas[e.id]=n;
- elem('pistaTexto').textContent=n===1?e.pista1:e.pista2;
+ const lesson=challengeWords(e);
+ elem('pistaTexto').textContent=n===1?lesson?.hint||e.pista1:lesson?.hint2||e.pista2;
  elem('pistaReto').textContent=n===1?'Otra pista':'Primera pista';
  saveStory()
 }
 function toggleExample(){
  exampleBook=!exampleBook;
  elem('muestraReto').textContent=exampleBook?'Volver a mi intento':'Ver un ejemplo';
- elem('pistaTexto').textContent=exampleBook?'Ejemplo de solución. '+currentBook.explica:'Tu intento sigue aquí.';
+ elem('pistaTexto').textContent=exampleBook?challengeWords(currentBook)?.example?.(currentBook.solucion)||'Ejemplo de solución. '+currentBook.explica:'Tu intento sigue aquí.';
  elem('pistaReto').disabled=exampleBook;
  drawEdition()
 }

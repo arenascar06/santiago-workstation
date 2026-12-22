@@ -4,24 +4,24 @@
 const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
 const dir=path.join(process.env.LOCALAPPDATA,'TallerSantiago','Howard');
 const cache=path.join(dir,'tomas-guion');
-const cues=require('../src/laboratory/voice-catalog.cjs'),{reparto:cast}=require('./narrate-elevenlabs.cjs');
+const cues=require('../src/laboratory/voice-catalog.cjs'),{cast}=require('./narrate-elevenlabs.cjs');
 const separator='\n[pause]\n';
 const groups=[];
 for(const [actor,[voice,semitones,guideActor]] of Object.entries(cast)){
- const phrases=Object.entries(cues).filter(([k])=>k.split('-')[0]===actor).map(([fieldKey,{texto:text,archivo:sourceFile}])=>({clave:fieldKey,texto:text,archivo:sourceFile}));
+ const phrases=Object.entries(cues).filter(([k])=>k.split('-')[0]===actor).map(([id,{text,file}])=>({id,text,file}));
  const marker='[neutral Latin American accent] ['+guideActor+'] ';
  for(let i=0;i<phrases.length;){
-  const itemList=[];let length=marker.length;
-  while(i<phrases.length&&length+phrases[i].texto.length<=765&&itemList.length<10){
-   const f=phrases[i++];itemList.push(f);length+=f.texto.length+separator.length;
+  const lines=[];let length=marker.length;
+  while(i<phrases.length&&length+phrases[i].text.length<=765&&lines.length<10){
+   const f=phrases[i++];lines.push(f);length+=f.text.length+separator.length;
   }
-  if(!itemList.length)throw Error('Demasiado texto');
-  const options={modelId:'eleven_v4',languageCode:'es',outputFormat:'mp3_44100_128',text:marker+itemList.map(f=>f.texto).join(separator),voiceSettings:{stability:.5,similarityBoost:.75}};
-  groups.push({actor,voz:voice,altura:semitones,lista:itemList,opciones:options})
+  if(!lines.length)throw Error('The dialogue exceeds the text limit.');
+  const options={modelId:'eleven_v4',languageCode:'es',outputFormat:'mp3_44100_128',text:marker+lines.map(f=>f.text).join(separator),voiceSettings:{stability:.5,similarityBoost:.75}};
+  groups.push({actor,voice,semitones,lines,options})
  }
 }
 
-const identify=({voz:voice,opciones:options})=>crypto.createHash('sha256').update(JSON.stringify([voice,options])).digest('hex');
+const identify=({voice,options})=>crypto.createHash('sha256').update(JSON.stringify([voice,options])).digest('hex');
 function sourceFile(g,ext){return path.join(cache,identify(g)+'.'+ext)}
 async function recordAudio(){
  fs.mkdirSync(cache,{recursive:true});
@@ -32,12 +32,12 @@ async function recordAudio(){
  const client=new ElevenLabsClient({maxRetries:0});
  const balance=await client.user.subscription.get();
  let available=balance.characterLimit-balance.characterCount;
- const costEstimated=l=>Math.ceil(l.opciones.text.length*.4);
- if(available<queue.reduce((t,g)=>t+costEstimated(g),0))throw Error('Saldo insuficiente para el reparto');
+ const costEstimated=l=>Math.ceil(l.options.text.length*.4);
+ if(available<queue.reduce((t,g)=>t+costEstimated(g),0))throw Error('Not enough credits to record the cast.');
  async function session(){
   while(queue.length){
-   const g=queue.shift(),{voz:voice,opciones:options}=g;
-   if(available<options.text.length)throw Error('Revisar saldo de ElevenLabs.');
+   const g=queue.shift(),{voice,options}=g;
+   if(available<options.text.length)throw Error('Check the ElevenLabs credit balance.');
    available-=costEstimated(g);
    let answer;
    for(let i=0;i<5;i++){
@@ -53,14 +53,15 @@ async function recordAudio(){
    const cost=Number(rawResponse.headers.get('character-cost'))||costEstimated(g);
    available+=costEstimated(g)-cost;
    fs.writeFileSync(sourceFile(g,'mp3'),Buffer.from(audioBase64,'base64'));
+   // Keep the existing recording metadata schema for previously cached sessions.
    fs.writeFileSync(sourceFile(g,'json'),JSON.stringify({id:identify(g),alignment,coste:cost}));
-   console.log(g.actor,g.lista.length,cost);
+   console.log(g.actor,g.lines.length,cost);
   }
  }
  const results=await Promise.allSettled(Array.from({length:3},session));
  for(const x of results)if(x.status==='rejected')throw x.reason;
 }
-module.exports={grupos:groups,archivo:sourceFile,grabar:recordAudio};
+module.exports={groups,sourceFile,recordAudio};
 if(require.main===module&&process.argv[2]==='--grabar')recordAudio().catch(e=>{
- console.error(e.statusCode||e.name,e.body?.detail?.status||'Revisar las sesiones incompletas');process.exitCode=1
+ console.error(e.statusCode||e.name,e.body?.detail?.status||'Check the incomplete recording sessions.');process.exitCode=1
 });

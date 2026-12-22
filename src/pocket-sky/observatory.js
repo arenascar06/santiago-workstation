@@ -1,5 +1,29 @@
+// Verse tiles are grammatical fragments. An isolated “guarda” means “keeps”
+// here, even though the same word on a menu means “save”. Keep answer IDs intact.
+// In I07-19, “hill keeps secrets safe” keeps the four tiles in English word order.
+const verseTiles={
+ 'en-US':{
+  luna:'moon',pinta:'paints',olas:'waves',nube:'cloud',luces:'lights',busca:'seeks',
+  gato:'cat',sigue:'follows',mapas:'maps',zorro:'fox',dibuja:'draws',huellas:'tracks',
+  viento:'wind',mueve:'moves',velas:'sails',lleva:'carries',hojas:'leaves',río:'river',
+  bosque:'forest',guarda:'keeps',caminos:'paths',secretos:'secrets',monte:'hill',esconde:'hides',
+  barco:'boat',descubre:'discovers',islas:'islands',faro:'lighthouse',puertos:'ports',ilumina:'lights',
+  al:'at',amanecer:'dawn',azules:'safe',de:'of',papel:'paper',en:'in',verano:'summer',FIN:'END'
+ },
+ 'pt-BR':{
+  luna:'lua',pinta:'pinta',olas:'ondas',nube:'nuvem',luces:'luzes',busca:'procura',
+  gato:'gato',sigue:'segue',mapas:'mapas',zorro:'raposa',dibuja:'desenha',huellas:'pegadas',
+  viento:'vento',mueve:'move',velas:'velas',lleva:'leva',hojas:'folhas',río:'rio',
+  bosque:'floresta',guarda:'guarda',caminos:'caminhos',secretos:'segredos',monte:'monte',esconde:'esconde',
+  barco:'barco',descubre:'descobre',islas:'ilhas',faro:'farol',puertos:'portos',ilumina:'ilumina',
+  al:'ao',amanecer:'amanhecer',azules:'azuis',de:'de',papel:'papel',en:'no',verano:'verão',FIN:'FIM'
+ }
+};
 function observatory(e,a){
  const d=e.datos,b=e.id.slice(0,3),mode=d.modo,keys=Object.keys,vs=Object.values,entries=Object.entries;
+ const locale=b==='I07'&&(globalThis.workshopLocale||globalThis.parent?.workshopLocale);
+ const verse=verseTiles[locale];
+ const tile=word=>verse?.[word]??word;
  let html='',stepList=[],ok=false;
  const itemList=x=>Array.isArray(x)?x:[],unique=v=>[...new Set(v)],sameItem=(x,y)=>equal([...itemList(x)].sort(),[...y].sort())&&Array.isArray(x);
  const caption=x=>Array.isArray(x)?x.join(' · '):entries(x).map(([k,v])=>k+' '+v).join(' · ');
@@ -13,7 +37,7 @@ function observatory(e,a){
    if(d.modelos)return entries(v).map(([x,[n,total]])=>'<div class="infoCielo">'+esc(x)+' '+stripe(n,total)+'</div>').join('');
    return Array.isArray(v)?stripe(...v):stripe(v,d['meta por grupo']);
   }
-  if(b==='I07')return v.split(' ').map(x=>label(x,x===d.palabra?'existe':'')).join(' → ');
+  if(b==='I07')return v.split(' ').map(x=>label(tile(x),x===d.palabra?'existe':'')).join(' → ');
   if(b==='I08'&&Array.isArray(v))return v.map(x=>label(x)).join(' + ');
   if(b==='I10'&&typeof v==='object')return '<b>'+esc(v.tipo)+'</b> '+(v.usos.length?v.usos.map(x=>label(x,x===d.uso?'existe':'')).join(''):label('Sin permiso','avisoI'))+
    (v.revisada==null?'':label(v.revisada?'✓ Revisada':'Falta revisar',v.revisada?'existe':'avisoI'));
@@ -25,7 +49,7 @@ function observatory(e,a){
   html+='<div class="fila"><b>'+esc(title)+'</b>'+op.map(x=>button(x,{...a,[k]:v.includes(x)?v.filter(y=>x!==y):[...v,x]},v.includes(x)?'activo':'')).join('')+'</div>'
  }
  function addControl(k,op,i=null,title=i??k){
-  html+=control(title,i===null?[k]:[k,i],i===null?a[k]:a[k]?.[i],-99,999,op)
+  html+=control(title,i===null?[k]:[k,i],i===null?a[k]:a[k]?.[i],-99,999,op,verse?tile:null)
  }
  if(b==='I02'){
   const ej={...d.ejemplos};
@@ -107,19 +131,21 @@ function observatory(e,a){
   }
  }
  if(b==='I07'){
-  html+=table(d.archivo);
+  html+=verse?'<div translate="no">'+table(d.archivo)+'</div>':table(d.archivo);
   const pairs=d.archivo.flatMap(f=>{const s=f.split(' ');return s.map((w,i)=>w+' '+(s[i+1]||'FIN'))});
   if(d.opciones){
    const n=w=>pairs.filter(p=>p===d.palabra+' '+w).length;
-   html+='Después de «'+d.palabra+'»　';stepList=d.opciones.map(k=>k+' · '+n(k));
-   if(mode==='contar'){d.opciones.forEach(k=>addControl('cuentas',null,k));ok=d.opciones.every(k=>a.cuentas?.[k]===n(k))}
+   html+=verse?(locale==='en-US'?'After “':'Depois de “')+tile(d.palabra)+'”　':'Después de «'+d.palabra+'»　';
+   stepList=d.opciones.map(k=>tile(k)+' · '+n(k));
+   if(mode==='contar'){d.opciones.forEach(k=>addControl('cuentas',null,k,tile(k)));ok=d.opciones.every(k=>a.cuentas?.[k]===n(k))}
    else{addControl('siguiente',d.opciones);ok=d.opciones.includes(a.siguiente)&&n(a.siguiente)===Math.max(...d.opciones.map(n))}
   }else{
    const n=d.largo||d.borrador.length,v=a.verso||[];
-   if(d.borrador)html+='Borrador · '+d.borrador.join(' ')+'<br>';
+   if(d.borrador)html+=(verse?(locale==='en-US'?'Draft':'Rascunho'):'Borrador')+' · '+d.borrador.map(tile).join(' ')+'<br>';
    series(n).forEach(i=>addControl('verso',d.fichas,i,'Ficha '+(i+1)));
    stepList=series(n).map(i=>(v[i]||'…')+' '+(i===n-1?'FIN':v[i+1]||'…'));
    ok=stepList.every(p=>pairs.includes(p))&&(d.borrador?d.borrador.filter((x,i)=>x!==v[i]).length===1:v[0]===d.inicio&&v.includes(d.incluir)&&!d.archivo.includes(v.join(' ')))
+   if(verse)stepList=stepList.map(pair=>pair.split(' ').map(tile).join(' '));
   }
  }
  if(b==='I08'){

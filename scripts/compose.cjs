@@ -1,26 +1,26 @@
 'use strict';
 // Run locally with node scripts/compose.cjs. No external samples or network access required.
 const {spawnSync}=require('node:child_process'),path=require('node:path'),fs=require('node:fs');
-const hz=44100,tau=2*Math.PI,dir=path.join(__dirname,'../assets/audio/musica');
+const hz=44100,tau=2*Math.PI,dir=path.join(__dirname,'../assets/audio/music');
 // Each bar contains MIDI:duration pairs in eighth notes. MIDI 0 indicates a rest.
 // Each chord starts with two bass options followed by the upper voices.
 const themes=[
   {
-    id:'boleto',titulo:'Boleto al viento',bpm:108,compas:4,
+    id:'ticket',titulo:'Boleto al viento',bpm:108,compas:4,
     melodia:'67:2 71:1 74:1 79:2 74:2|69:1 71:1 69:2 66:2 62:2|64:2 67:1 71:1 76:2 71:2|72:2 71:1 69:1 67:2 64:2|67:2 71:1 74:1 79:1 81:1 79:2|76:2 72:2 67:1 69:1 72:2|74:1 72:1 69:2 66:2 69:2|67:2 71:1 74:1 67:3 0:1',
     armonia:[
       [43,50,55,59,62],[38,45,54,57,62],[40,47,55,59,64],[36,43,55,60,64],
       [43,50,55,59,62],[36,43,55,60,64],[38,45,54,57,60,62],[43,50,55,59,62]
     ]
   },{
-    id:'semilla',titulo:'Una semilla despierta',bpm:96,compas:3,
+    id:'seed',titulo:'Una semilla despierta',bpm:96,compas:3,
     melodia:'69:3 65:1 62:2|67:2 70:1 69:1 67:2|64:3 67:1 70:2|69:4 65:2|65:3 70:1 74:2|70:2 69:1 67:1 62:2|64:2 67:1 65:1 61:2|62:6',
     armonia:[
       [38,45,53,57,62],[43,50,55,58,62],[36,43,52,55,58,60],[41,48,53,57,60],
       [46,41,53,58,62],[43,50,55,58,62],[45,40,55,57,61,64],[38,45,53,57,62]
     ]
   },{
-    id:'anden',titulo:'El andén florece',bpm:112,compas:4,
+    id:'platform',titulo:'El andén florece',bpm:112,compas:4,
     melodia:'0:1 64:2 67:2 71:1 72:2|69:1 0:1 64:1 67:3 64:2|0:1 65:2 69:2 72:1 74:2|71:1 69:1 67:1 65:3 62:2|0:1 67:2 71:2 74:1 76:2|72:1 69:2 65:1 67:1 69:3|71:1 74:2 72:1 71:1 69:2 67:1|64:1 67:2 72:4 0:1',
     armonia:[
       [36,43,52,55,59,64],[45,40,52,55,60,64],[38,45,53,57,60,65],[43,38,53,55,59,62],
@@ -101,8 +101,8 @@ function recordAudio({id,bpm,compas:barLength,melodia:melody,armonia:harmony}){
     });
   }
   const musicScore=melody.split('|').map(x=>x.split(' ').map(s=>s.split(':').map(Number)));
-  if(musicScore.length!==8||musicScore.some(c=>c.reduce((s,[,n])=>s+n,0)!==barLength*2))throw Error('Compás incompleto');
-  const inMotion=id==='boleto',vals=id==='semilla';
+  if(musicScore.length!==8||musicScore.some(c=>c.reduce((s,[,n])=>s+n,0)!==barLength*2))throw Error('Incomplete bar.');
+  const inMotion=id==='ticket',vals=id==='seed';
   for(let lap=0;lap<2;lap++)for(let k=0;k<8;k++){
     const startPoint=(8*lap+k)*barLength,last=k===7&&lap===1;
     const [root,fifth,...chord]=harmony[k];
@@ -217,8 +217,8 @@ function encode(theme){
     '-c:a','libmp3lame','-b:a','96k','-ar',String(hz),'-ac','2','-y',destination],buf);
   const {input_i,input_tp}=measure(['-i',destination]);
   const info=JSON.parse(processData('ffprobe',['-v','error','-show_entries','stream=duration,channels,sample_rate,bit_rate','-of','json',destination]).stdout).streams[0];
-  if(!(input_tp<=-1&&input_i>=-20&&input_i<=-16&&info.duration>=30&&info.duration<=40&&info.channels===2&&+info.bit_rate===96000))throw Error('Verificar '+destination);
-  console.log(theme.titulo,{bpm:theme.bpm,segundos:+info.duration,LUFS:+input_i,dBTP:+input_tp,canales:info.channels,bps:+info.bit_rate,bytes:fs.statSync(destination).size});
+  if(!(input_tp<=-1&&input_i>=-20&&input_i<=-16&&info.duration>=30&&info.duration<=40&&info.channels===2&&+info.bit_rate===96000))throw Error('Audio verification failed for '+destination);
+  console.log(theme.titulo,{bpm:theme.bpm,seconds:+info.duration,LUFS:+input_i,dBTP:+input_tp,channels:info.channels,bps:+info.bit_rate,bytes:fs.statSync(destination).size});
 }
 if(require.main===module){
   fs.mkdirSync(dir,{recursive:true});

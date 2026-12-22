@@ -3,8 +3,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PW_PATH||'playwright');
-const sourceFile=path.resolve(process.argv[2]),destination=path.resolve(process.argv[3]);
-if(!/\.json$/i.test(destination))throw Error('El informe debe terminar en .json');
 const src=path.resolve(__dirname,fs.existsSync(path.resolve(__dirname,'../flight'))?'..':'../src');
 const models=require(path.join(src,'flight/solutions.json'));
 assert.equal(models.length,50);
@@ -78,6 +76,8 @@ function traverse({avion:localPlane,modelos:models}){
 }
 
 async function tryOut(){
+ const sourceFile=path.resolve(process.argv[2]),destination=path.resolve(process.argv[3]);
+ if(!/\.json$/i.test(destination))throw Error('El informe debe terminar en .json');
  const b=await chromium.launch({channel:'msedge',executablePath:process.env.EDGE_PATH,headless:true});
  const report={motor:b.version(),pruebas:[],alcance:'Edge sin red. El garaje sigue las pistas y ejecuta los pasos del motor sin espera. El hangar arma cada diseño con los controles y adelanta el vuelo con el botón del juego.'};
  try{
@@ -117,4 +117,5 @@ async function tryOut(){
   fs.writeFileSync(destination,JSON.stringify(report,null,2)+'\n')
  }
 }
-tryOut().catch(e=>{console.error(e.stack);process.exitCode=1});
+module.exports={traverse,models};
+if(require.main===module)tryOut().catch(e=>{console.error(e.stack);process.exitCode=1});

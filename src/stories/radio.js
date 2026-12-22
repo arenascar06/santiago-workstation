@@ -234,7 +234,7 @@ function radioShow(t,p){
   radioCursor=p;
   const title=radioElement('radioVoz'),phrase=radioElement('radioLinea');
   title.textContent=t.propia?'Santiago · Lee en voz alta':t.voz||(t.z==='ras'?'El paquete':'Banda del tren');
-  phrase.textContent=t.linea||radioTextNote(t)+' · '+t.ms+' ms';
+  phrase.textContent=(typeof trVerse==='function'?trVerse(t.linea):t.linea)||radioTextNote(t)+' · '+t.ms+' ms';
   phrase.classList.toggle('radioEco',!!t.eco);
   const cursor=radioElement('radioPartitura');
   cursor.querySelectorAll('[aria-current]').forEach(x=>x.removeAttribute('aria-current'));
@@ -438,7 +438,7 @@ function radioTableAssembly(m,benches){
   }
   const options=m.motivo.map((x,k)=>`<select aria-label="Pulso ${k+1}" onchange="radioChange(${k},this.value)">${radioCards.map(z=>`<option${x===z?' selected':''}${z==='='&&(!k||m.motivo[k-1]==='o')?' disabled':''}>${z}</option>`).join('')}</select>`).join('');
   return `<div class="radioElegir">${radioOptions(m,'musica','Música',benches[0])}${radioOptions(m,'letra','Palabras',benches[1])}</div>
-    <div class="radioLetra"><b>Tu lectura</b><br>${m.texto.map(s=>esc(s)).join('<br>')}</div>
+    <div class="radioLetra"><b>Tu lectura</b><br>${m.texto.map(s=>esc(typeof trVerse==='function'?trVerse(s):s)).join('<br>')}</div>
     <div class="radioBtns"><button onclick="radioEmit('toma')">▶ Preescucha musical</button>
       <button onclick="radioEdit({musica:'libre'})" aria-pressed="${m.musica==='libre'}">Mi motivo</button></div>
     ${m.musica==='libre'?`<div class="radioMotivo">${options}</div><small>X golpe · o silencio · = sostener</small>
