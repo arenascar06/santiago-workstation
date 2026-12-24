@@ -120,7 +120,30 @@
    return true
   })
  }
+ // A save can add signed missions and their achievements, but never roll
+ // back this device's catalog or erase its completed bonus missions.
+ async function exportSave(){
+  const {registro,logros}=await read();
+  return registro?{catalog:registro,completed:logros}:null
+ }
+ async function prepareTransfer(value){
+  if(value===null)return null;
+  const {catalog,completed}=value;
+  if(Object.keys(value).sort().join(',')!=='catalog,completed'||
+     Object.keys(catalog).sort().join(',')!=='body,draft,prerelease,tag_name')throw Error();
+  const data=await reader.leer(catalog,await lookupKey());
+  const ids=new Set(data.misiones.map(item=>item.id));
+  if(!Array.isArray(completed)||completed.length>ids.size||completed.some(id=>!ids.has(id)))throw Error();
+  const before=await read();
+  const newer=!before.datos||data.revision>before.datos.revision;
+  if(newer)compare(before.datos,data);else compare(data,before.datos);
+  return ()=>operation('readwrite',(table,record,marks)=>{
+   if(record?.body!==before.registro?.body)throw Error();
+   if(newer)table.put(catalog,'catalogo');
+   table.put([...new Set([...marks,...completed])],'logros')
+  })
+ }
  const eraseAchievements=()=>operation('readwrite',null,true);
- window.misionesExtra=Object.freeze({estado:state,buscar:findItem,importar:importData,descargar:download,jugar:localPlay,completar:markComplete,borrarLogros:eraseAchievements,
+ window.misionesExtra=Object.freeze({exportSave,prepareTransfer,estado:state,buscar:findItem,importar:importData,descargar:download,jugar:localPlay,completar:markComplete,borrarLogros:eraseAchievements,
   activa:()=>isActive, salir:()=>{isActive=null;pending=null;turn++}});
 })();

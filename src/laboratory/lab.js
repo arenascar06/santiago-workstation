@@ -1,6 +1,7 @@
 const chapterList=@@HISTORIA@@,voiceovers=@@VOZ@@,howardHints=@@PISTAS@@;
 // Avoid passing full voice recordings to the JavaScript compiler at startup.
 function localizedClip(id,original){
+ if(window.workshopPWA)return window.workshopPWA.clip(id);
  const locale=window.workshopLocale;
  return locale&&locale!=='es-419'?$('clip-'+locale+'-'+id).textContent:original()
 }
@@ -8,7 +9,8 @@ for(const [id,localHint] of Object.entries(howardHints)){
  const index=localHint[1];
  Object.defineProperty(localHint,1,{get:()=>localizedClip(id,()=>$('pista-'+index).textContent)})
 }
-window.workshopAudio=id=>'data:audio/mpeg;base64,'+howardHints[id][1];
+const clipSource=value=>window.workshopPWA?value:'data:audio/mpeg;base64,'+value;
+window.workshopAudio=id=>clipSource(howardHints[id][1]);
 
 function drawSantiago(x,step,walking,heading,bend=0){
  const canvas=$('santiago'),c=canvas.getContext('2d');
@@ -120,7 +122,7 @@ function playHoward(mp3,actor="",resume){
  identityVoice=actor;
  if(!activeVoice||!mp3)return false;
  alFinish=resume;
- recording.src='data:audio/mpeg;base64,'+mp3;
+ recording.src=clipSource(mp3);
  recording.play().catch(error=>{
   if(error.name==='AbortError')return;
   if(welcome&&cur===-1)$('guia').querySelector('small').textContent='▶ Escuchar';
@@ -313,7 +315,7 @@ function saveAndExit(){
  if(cur!==9||window.actualizaciones?.ocupado)return false;
  saveJourney();
  if(!retrySaved())return false;
- window.close();
+ if(location.protocol==='file:')window.close();
  return true
 }
 function saveGame(){
@@ -358,8 +360,38 @@ function recoverManual(){
   dialogue('<h2>No se pudo recuperar</h2><p>Revisa la copia y el espacio disponible. Mantén el juego abierto.</p>')
  }
 }
+// Keep the artwork and the walking coordinates in the same 1366-unit space.
+// On touch screens, the extra height goes to controls above and below the scene.
+function touchLayout(){
+ if(!window.matchMedia?.('(any-pointer: coarse)').matches)return;
+ const fitTouch=()=>{
+  const {width,height}=document.documentElement.getBoundingClientRect();
+  if(!width||!height)return;
+  const margin=Math.min(660,Math.max(0,(height*1366/width-768)/2));
+  lab.style.setProperty('--extra',margin+'px');
+  const frame=game.contentDocument?.documentElement;
+  if(frame&&game.clientWidth){
+   frame.style.setProperty('--stage-height',Math.floor(1366*game.clientHeight/game.clientWidth)+'px')
+  }
+  if(stepGuide>=0&&!lab.hidden)illuminateStep(stepGuide)
+ };
+ game.addEventListener('load',fitTouch);
+ window.addEventListener('resize',fitTouch);
+ fitTouch();
+ for(const button of lab.querySelectorAll('[data-walk]'))button.onclick=()=>{
+  const d=Number(button.dataset.walk);
+  if(enDome)walk(Math.max(0,Math.min(windowsDome.length-1,placeDome+d)));
+  else stepStation(d)
+ };
+ $('jumpTouch').onclick=jumpLab;
+ $('enterTouch').onclick=()=>enDome?announceStory():walk(selection,true)
+}
+function stepStation(delta){
+ walk(selection===4?(delta<0?1:2):Math.max(0,Math.min(3,selection+delta)))
+}
 function startLab(){
  prepareObservatory();
+ touchLayout();
  $('estaciones').innerHTML=stations.map(([name,x,y],i)=>`<button aria-label="${name}" data-puerta="${i}" style="left:${x}px;top:${y}px;${i===4?'height:96px;':''}" onclick="walk(${i},true)"><span>${name}</span></button>`).join('');
  $('mapa').onclick=()=>seeMap(true);$('regreso').onclick=()=>seeMap(false);
  $('mapaTren').onclick=()=>openBook('tren','mapa');
@@ -383,7 +415,8 @@ function startLab(){
   if(lab.hidden||e.repeat)return;
   if(e.key==='Enter'&&document.activeElement?.tagName==='BUTTON')return;
   if(enDome){keysDome(e);return}
-  let d={ArrowLeft:selection===4?1:Math.max(0,selection-1),ArrowRight:selection===4?2:Math.min(3,selection+1),ArrowUp:4,ArrowDown:2,Enter:selection}[e.key];
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();document.activeElement?.blur();stepStation(e.key==='ArrowLeft'?-1:1);return}
+  let d={ArrowUp:4,ArrowDown:2,Enter:selection}[e.key];
   if(d!=null){e.preventDefault();document.activeElement?.blur();walk(d,e.key==='Enter'||e.key==='ArrowUp')}
  });
  workshop.hidden=true;lab.hidden=false;refreshLab()

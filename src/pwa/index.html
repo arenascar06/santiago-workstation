@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'">
+<!-- identity -->
+<title>El taller de los inventos de Santiago</title>
+<style>
+*{box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;margin:0;padding: max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;place-items:center;background-color:#0d2332;background-image:radial-gradient(#285569 1px,transparent 1.5px);background-size:22px 22px;color:#fff5d7;font:17px/1.45 system-ui,sans-serif}
+main{width:min(100%,530px);background:#103447;border:2px solid #508591;border-radius:26px;box-shadow:0 8px #071c2b;padding:clamp(16px,4vw,32px);text-align:center}
+header{display:flex;align-items:center;justify-content:space-between;color:#8ee7d8;font-weight:700;font-size:15px}
+select,button{font:inherit;min-height:46px;font-weight:700;border-radius:14px;padding:8px 14px;color:#fff5d7;background:#174959;border:2px solid #83b7bc;cursor:pointer}
+img{width:clamp(72px,17vh,116px);height:auto;border-radius:26%;margin:6px auto;display:block}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:10px 0 20px;text-wrap:balance}
+progress{accent-color:#60e2c7;width:94%;height:18px;display:block;margin:auto}
+p{margin:12px auto}
+#help{font-size:15px;color:#bee5e9;max-width:410px}
+#play,#retry{background:#ffc659;color:#102f42;border-color:#ffe299;box-shadow:0 3px #a76727}
+button{margin:5px}
+button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:4px}
+@media(max-height:520px){img{display:none}main{padding:14px}h1{margin:4px auto}}
+</style>
+<script src="./install.js" defer></script>
+</head>
+<body>
+<main>
+<header><span>v__VERSION__</span><select aria-label="Idioma" id="language"><option value="es-419">Español</option><option value="en-US">English</option><option value="pt-BR">Português</option></select></header>
+<img src="./icons/icon-192.png" alt="" width="116" height="116">
+<h1 id="title">El taller de los inventos de Santiago</h1>
+<progress id="meter" max="100" aria-labelledby="status"></progress>
+<p role="status" id="status">Preparando el taller…</p>
+<button hidden id="play">Jugar</button><button hidden id="install">Instalar</button><button hidden id="retry">Reintentar</button>
+<p id="help"></p>
+<noscript>Activa JavaScript para jugar. Enable JavaScript to play. Ative o JavaScript para jogar.</noscript>
+</main>
+</body></html>

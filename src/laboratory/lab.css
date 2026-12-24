@@ -85,3 +85,118 @@
 .hitosRegalo i.listo{color:#103d40;background:#8ce2c1;border-color:#b9f7db}
 .hitosRegalo i.ahora{color:#183045;background:#ffc251;border-color:#ffe795;box-shadow:0 0 0 4px #ffc25138}
 .hitosRegalo svg{width:19px;height:19px}
+
+#touchWalk{display:none}
+@media(any-pointer:coarse){
+ #game,#intro{
+  inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+  height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+ }
+ #lab:not(.investigando){height:calc(768px + 2 * var(--extra));background-size:1366px 768px}
+ #lab .instruccion,#lab.enCupula .touchEnter,#lab:not(.enCupula) .touchListen{display:none}
+ #lab:not(.investigando) #touchWalk{
+  display:flex;gap:15px;position:absolute;bottom:calc(133px + .52 * var(--extra));
+  left:50%;transform:translateX(-50%)
+ }
+ #lab #touchWalk button{
+  padding:5px 22px;min-width:77px;min-height:56px;border-radius:25px;font-size:23px;
+  touch-action:manipulation
+ }
+ #lab #touchWalk [data-walk]{font-size:32px;color:#82efda}
+ #lab #touchWalk button:active{box-shadow:none;transform:translateY(3px)}
+ #lab .cabecera{padding-top:max(12px,env(safe-area-inset-top))}
+ #lab .cabecera :is(button,.languageChoice){min-height:53px}
+ #lab:not(.investigando) #santiago{translate:0 calc(-1 * var(--extra))}
+ #lab #estaciones,.enCupula #observatorio,#lab #lucesTaller,#lab #feria{
+  position:absolute;inset:var(--extra) 0
+ }
+ #lab #estaciones{pointer-events:none}
+ #lab #pie{bottom:max(12px,env(safe-area-inset-bottom));min-height:108px;max-height:calc(111px + .5 * var(--extra))}
+ #lab #parlamento{max-height:calc(66px + .4 * var(--extra));overflow:auto}
+ #lab #pasosGuia button{min-width:50px;min-height:46px}
+ #lab #ventana{top:calc(87px + var(--extra) * .62)}
+ #lab #libre,#lab #casos{bottom:calc(194px + .56 * var(--extra))}
+ #lab #diario{max-width:95vw;max-height:92vh;overflow:auto}
+ #taller{
+  inset:0;transform:none!important;width:100%;height:100%;overflow:auto;overscroll-behavior:contain;
+  padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))
+ }
+ #listaJuegos{width:min(100%,1060px);padding:16px;min-width:0}
+ #listaJuegos header,#listaJuegos footer,#listaJuegos .hubs{flex-wrap:wrap;gap:8px}
+ #listaJuegos h1{font-size:clamp(21px,3.2vw,33px)}
+ #cards{gap:10px}
+ #cards button{height:auto;min-height:76px;gap:7px;padding:9px}
+ #cards button :is(img,.simbolo){width:53px;height:53px}
+ #cards strong{font-size:18px}
+ #cards small,#cards b{font-size:14px}
+ #listaJuegos button{min-height:44px}
+ #listaJuegos .hubs button{white-space:normal}
+}
+@media(any-pointer:coarse) and (max-aspect-ratio: 6/5){
+ #lab:not(.investigando) .cabecera{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+ #lab:not(.investigando) .cabecera>div{width:100%;text-align:center;margin:0}
+ #lab:not(.investigando) .cabecera strong{font-size:37px}
+ #lab:not(.investigando) .cabecera :is(button,.languageChoice){font-size:22px!important;height:68px}
+ #lab .languageChoice select{font-size:22px}
+ #lab #ventana button{font-size:26px;min-height:77px}
+ #lab #estaciones button span{font-size:27px;padding:10px 17px}
+ #lab:not(.investigando) #estaciones [data-puerta="4"]{width:340px;height:70px!important;top:112px!important}
+ #lab:not(.investigando) #estaciones [data-puerta="4"] span{font-size:24px}
+ #lab:not(.investigando) #pie{min-height:177px;bottom:30px}
+ #lab #pie #parlamento{font-size:26px}
+ #lab #capitulo{font-size:20px}
+ #lab #pie :is(#seguir,#pasosGuia button){min-height:66px;min-width:62px;font-size:24px}
+ #lab #touchWalk button{min-height:82px;min-width:95px;font-size:28px}
+ #lab #casos,#lab #libre{font-size:26px;min-height:78px;bottom:calc(133px + .52 * var(--extra))}
+ #lab #contadorCasos{font-size:19px}
+ #lab #observatorio button{min-height:99px}
+ #lab #observatorio button span{font-size:23px}
+}
+@media(any-pointer:coarse) and (max-width:850px){
+ #listaJuegos .progresoMapa{order:3;width:100%;justify-content:center}
+ #listaJuegos #regreso{margin-left:auto}
+ #listaJuegos .hubs{display:grid;grid-template-columns:1fr 1fr}
+ #cards button{display:grid;grid-template-columns:55px 1fr;min-height:97px}
+ #cards button :is(img,.simbolo){grid-row:span 2}
+ #cards b{justify-self:start;margin:0}
+}
+@media(any-pointer:coarse) and (max-width:565px){
+ #cards{grid-template-columns:1fr}
+ #lab #diario{padding:12px}
+ .modoTaller{grid-template-columns:1fr}
+}
+
+/* Portrait tablets have space for two clear rows of tools and a larger guide. */
+@media(any-pointer:coarse) and (max-aspect-ratio:9/10){
+ #lab:not(.investigando) .cabecera{
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;
+  gap:15px;padding:clamp(24px,calc((var(--extra) - 350px) * .34),97px) 43px 45px
+ }
+ #lab:not(.investigando) .cabecera>div{grid-column:1/-1;margin-bottom:10px}
+ #lab:not(.investigando) .cabecera small{font-size:23px}
+ #lab:not(.investigando) .cabecera strong{font-size:42px}
+ #lab:not(.investigando) .cabecera :is(button,.languageChoice){
+  grid-column:span 2;justify-content:center;height:96px;font-size:27px!important;border-radius:21px!important
+ }
+ #lab:not(.investigando) .cabecera .languageChoice{grid-column:2/span 2}
+ #lab .languageChoice select{font-size:27px}
+ #lab #ventana{top:max(377px,calc(var(--extra) - 125px));gap:20px}
+ #lab #ventana button{font-size:30px;min-height:96px;min-width:365px}
+ #lab #ventana button span{font-size:33px}
+ #lab #ventana small{font-size:23px}
+ #lab #touchWalk button,#lab #casos,#lab #libre{min-height:96px;font-size:30px}
+ #lab #touchWalk [data-walk]{font-size:39px;min-width:112px}
+ #lab:not(.investigando) #pie{
+  display:grid;grid-template-columns:154px 1fr auto;gap:17px 28px;min-height:265px;max-height:none;
+  padding:20px 30px;bottom:max(25px,calc((var(--extra) - 350px) * .32))
+ }
+ #lab #pie #guia{grid-row:span 2;align-self:center;width:150px;height:150px}
+ #lab #guia :is(img,[data-personaje]){width:146px;height:146px}
+ #lab #guia small{font-size:19px}
+ #lab #pie .encargo{grid-column:2/-1}
+ #lab #pie #parlamento{font-size:30px;max-height:112px}
+ #lab #capitulo{font-size:24px}
+ #lab #pie :is(#seguir,#pasosGuia button){min-height:91px;min-width:96px;font-size:28px}
+ #lab #pie #seguir{grid-column:3}
+}

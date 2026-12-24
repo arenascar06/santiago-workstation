@@ -100,6 +100,7 @@ dialog p{margin:12px 0}
 <section>
 <div class="bar">
 <button id="select" title="Elegir o arrastrar una pieza">↖ Elegir</button>
+<button id="basePart" hidden>Base</button>
 <button id="pan" title="Arrastrar el papel o mantener Espacio">✥ Mover vista</button>
 <button id="rotate" title="Girar un cuarto de vuelta (R)">↻ Girar</button>
 <button id="copy" title="Preparar otra pieza igual (C)">Copiar</button>
@@ -127,7 +128,7 @@ dialog p{margin:12px 0}
 <ol>
 <li>Elige un grupo, una pieza y un color. Pulsa en el plano. Puedes usar la misma pieza todas las veces que quieras. Arrastra para colocar una fila de piezas.</li>
 <li>El contorno verde indica que cabe. Las piezas de base encajan entre sí. Las piezas de encima, como ruedas o ventanas, se pueden montar sobre la base.</li>
-<li>Pulsa <b>Elegir</b> y arrastra una pieza para moverla. Mantén <b>Alt</b> para elegir la base si hay otra encima. Usa las flechas para ajustar su posición.</li>
+<li id="chooseHelp">Pulsa <b>Elegir</b> y arrastra una pieza para moverla. Mantén <b>Alt</b> para elegir la base si hay otra encima. Usa las flechas para ajustar su posición.</li>
 <li><b>Girar</b> da un cuarto de vuelta. <b>Copiar</b> prepara una pieza igual. Pulsa donde quieras colocarla. <b>Quitar</b> retira la pieza elegida.</li>
 <li>Acerca el plano con la rueda del ratón. Usa <b>Mover vista</b> o mantén pulsada la barra espaciadora y arrastra. <b>Ver todo</b> centra el diseño.</li>
 <li><b>Probar</b> enciende luces y mueve las piezas animadas. Es una prueba visual. En <b>Mis planos · Guardar</b> puedes guardar hasta cuatro diseños con nombre.</li>
@@ -489,7 +490,7 @@ function resize(){
  width=board.clientWidth;height=board.clientHeight;
  ratio=Math.min(devicePixelRatio||1,1.5);
  board.width=Math.round(width*ratio);board.height=Math.round(height*ratio);
- if(!view)fit();else requestDraw();
+ if(!view||touchPlan&&!drag)fit();else requestDraw();
 }
 function clamp(){
  view.x=Math.min(W,Math.max(0,view.x));view.y=Math.min(H,Math.max(0,view.y));
@@ -531,7 +532,7 @@ function update(){
  $('rotate').disabled=!active;$('copy').disabled=$('remove').disabled=!selection;
  $('undo').disabled=!plan.past.length;$('redo').disabled=!plan.future.length;
  $('clear').disabled=$('play').disabled=$('photo').disabled=!plan.parts.size;
- for(const type of ['pan','select'])$(type).setAttribute('aria-pressed',mode===type);
+ for(const type of ['pan','select','basePart'])$(type).setAttribute('aria-pressed',mode===type);
  for(const b of $('tray').querySelectorAll('button'))b.setAttribute('aria-pressed',mode==='build'&&brush===+b.dataset.piece);
  board.style.cursor=mode==='pan'||space?'grab':mode==='build'?'crosshair':'default';
  requestDraw();
@@ -576,7 +577,13 @@ $('colors').onclick=e=>{
  if(ghost)ghost[3]=color;
  palette();requestDraw();
 };
-$('select').onclick=()=>{setMode('select');say('Pulsa una pieza para elegirla o arrástrala. Con Alt eliges la base.')};
+const touchPlan=window.matchMedia?.('(any-pointer:coarse)').matches;
+if(touchPlan){
+ $('basePart').hidden=false;
+ $('chooseHelp').textContent='Toca Elegir y arrastra una pieza para moverla. Si hay otra encima, toca Base para elegir la de abajo.';
+ $('basePart').onclick=()=>{setMode('basePart');say('Toca la pieza de abajo para elegirla o arrástrala para moverla.')}
+}
+$('select').onclick=()=>{setMode('select');say(touchPlan?'Toca una pieza o arrástrala. Toca Base para elegir la pieza de abajo.':'Pulsa una pieza para elegirla o arrástrala. Con Alt eliges la base.')};
 $('pan').onclick=()=>{setMode(mode==='pan'?'select':'pan');say('Arrastra el papel para ver más espacio. Usa Ver todo para regresar.')};
 $('rotate').onclick=()=>{
  if(selection){const p=[...selection];p[4]=(p[4]+1)%4;transform(p)}
@@ -613,10 +620,10 @@ board.onpointerdown=e=>{
   drag={kind:'stamp',a,added:[]};
   if(!stamp(a.x,a.y))say(plan.parts.size>=LIMIT?'Has llegado a 16.000 piezas.':'No cabe aquí. Busca el contorno verde o cambia la orientación.',true);
  }else{
-  selection=plan.hit(a.x,a.y,e.altKey)||null;
+  selection=plan.hit(a.x,a.y,e.altKey||mode==='basePart')||null;
   if(selection){
    drag={kind:'move',a};
-   color=selection[3];palette();say('Arrastra o usa las flechas para mover. Elige un color para pintar.');
+   color=selection[3];palette();say(touchPlan?'Arrastra para mover la pieza. Elige un color para pintarla.':'Arrastra o usa las flechas para mover. Elige un color para pintar.');
   }else drag={kind:'pan',a,x:view.x,y:view.y};
  }
  drag.id=e.pointerId;update();
@@ -679,7 +686,7 @@ $('voice').onclick=()=>{
  const text=parent.howardHint?.(fieldKey);
  const detail=fieldKey==='mq-encaje'?' Elegiste '+catalog[brush].name+'.':
   fieldKey==='mq-mover'&&full?' La mesa ya tiene 16.000 piezas.':
-  selection?' Mueve '+catalog[selection[0]].name+' con las flechas.':'';
+  selection&&touchPlan?' Arrastra para mover la pieza. Elige un color para pintarla.':selection?' Mueve '+catalog[selection[0]].name+' con las flechas.':'';
  if(text)say(text+detail);
 };
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();

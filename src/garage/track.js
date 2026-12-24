@@ -39,7 +39,8 @@ function drawRoute(r){
  if(paused||(r.libre||manual)&&r.t===0&&!r.fin){
   const px=r.libre?777:397,py=r.libre?10:113;
   c.fillStyle='#082934d9';c.beginPath();c.roundRect(px,py,486,62,15);c.fill();c.fillStyle='#fff2cb';c.textAlign='center';c.font='bold 24px Trebuchet MS';
-  c.fillText(paused?'Pausa · Pulsa P para continuar':'Mantén ↑ o Acelerar para salir',px+243,py+40)
+  const pauseLabel=window.matchMedia?.('(any-pointer:coarse)').matches?'Pausa · Toca Continuar':'Pausa · Pulsa P para continuar';
+  c.fillText(paused?pauseLabel:'Mantén ↑ o Acelerar para salir',px+243,py+40)
  }
  const marker=$('marcaPista');
  if(marker){

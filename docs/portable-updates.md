@@ -1,8 +1,10 @@
 # Updating the portable edition from the control room
 
+Download [Taller-Santiago-v2.2.0.html](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html) (about 167 MB) for desktop play. The file contains Spanish, English and Portuguese voices, movies and games. The [release page](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.2.0) lists the file and its checksum. If you already play on this computer, update from inside the game to keep the existing save.
+
 ## For Santiago
 
-Open **Sala de control → Actualizar juego → Buscar y actualizar**. These are the Spanish button labels. The workshop checks for stable releases on GitHub. If it finds a compatible newer version, it downloads the signed package, verifies it, backs up your progress and restarts. Keep the workshop open until it finishes.
+Open **Control room → Update game → Check and update**. In Spanish, choose **Sala de control → Actualizar juego → Buscar y actualizar**. The workshop checks for stable releases on GitHub. If it finds a compatible newer version, it downloads the signed package, verifies it, backs up your progress and restarts. Keep the workshop open until it finishes.
 
 If the connection drops, keep playing the previous version and try again later. You can update directly in the game without opening GitHub, choosing a file, entering a password or running an installer. Your next session can start offline.
 
@@ -14,6 +16,14 @@ The portable updater comes with 1.8.0 and later. For an earlier version, an adul
 2. Keep the exact filename, folder, shortcut, account and browser profile. If a protected installation already exists, an adult should replace only the contents of `Santiago.html`. Leave the data folder intact. Keep write access restricted and stay on the portable edition.
 3. Open the shortcut from the child’s account. Check that an offline activity works and existing progress appears. The control room should show **Buscar y actualizar**. A development build without a key still offers local help.
 4. To test a subsequent release, publish a higher version following the steps below. Select the update button from the restricted account. Check the version, achievements and journal. Close the browser and reopen the game offline. Confirm that unauthorized browsing and unrelated downloads remain blocked.
+
+## Move a saved game
+
+Starting in 2.2.0, you can move progress between desktop editions, profiles and the installed web app. The game keeps a separate save in each one.
+
+1. Open the updated game in the original profile. Check the progress, then choose **Control room → Family panel → Move a saved game → Prepare file → Save file**. Keep the JSON file private. It includes photos and journal entries without encryption, even when the journal is disabled.
+2. On the destination, open the game from the icon you plan to keep using. In **Move a saved game**, select **Choose save file** and confirm the replacement.
+3. Check your progress offline. **Undo the last import** restores the previous local save. Extra mission catalogs and wins are merged.
 
 ## On the development computer
 
@@ -68,7 +78,7 @@ The portable updater sends requests only when someone presses the button. It use
 
 The HTML lists five exact part filenames. It grants no wildcard or directory access. The game builds parameters from validated numbers. It never takes download addresses from server links or release notes. There is no need to browse `github.com`, allow other repositories or follow redirects to a file host. Only the installed launcher communicates over `127.0.0.1`.
 
-The [GitHub contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content) supports raw requests for files between 1 and 100 MB. The workshop uses `Accept: application/vnd.github.raw+json` and splits each package to stay within this limit. Updates support up to 200 MiB. A 113 MB release takes three parts and typically five requests total. GitHub applies [public access rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). If the quota runs out, wait before trying again.
+The [GitHub contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content) supports raw requests for files between 1 and 100 MB. The workshop uses `Accept: application/vnd.github.raw+json` and splits each package to stay within this limit. Updates support up to 200 MiB. Version 2.2.0 uses four parts and typically six requests in total, including the release list and signed index. GitHub applies [public access rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). If the quota runs out, wait before trying again.
 
 If a filter requires allowing a whole domain, keep the block in place. An adult can transfer the verified HTML using the supervised procedure above. Keep wildcard access blocked and leave the general download policy in place. The [installed edition](20-12-26-updates-and-parental-controls.md) has separate launcher requirements.
 
@@ -84,6 +94,6 @@ Do not clear browser data to roll back an update. Clearing the profile can delet
 
 ## Test coverage
 
-`tests/edge-portable.cjs` uses a disposable profile, a temporary key, the compiled HTML and test progress. It simulates GitHub responses offline. The tests cover paths, invalid signatures or digests, redirects, interruptions, truncated packages, saved progress, cold starts and recovery from corruption. They leave installed files untouched. Test migration from an official copy separately with `node tests/migration-edge.cjs "path/to/Taller-Santiago-v1.8.0.html"`.
+`tests/edge-portable.cjs` uses a disposable profile, a temporary key, the compiled HTML and test progress. It simulates GitHub responses offline. The tests cover paths, invalid signatures or digests, redirects, interruptions, truncated packages, saved progress, cold starts and recovery from corruption. They leave installed files untouched. For upgrade and rollback tests from 2.0.0 or 2.1.0, run `node tests/save-compatibility.cjs "path/to/previous.html" "dist/Taller-Santiago-v2.2.0.html"` after preparing the release. Use `npm run test:transfer` to check movement between desktop and web profiles.
 
 To verify a real download from the child’s account, use the production key, deliver the trusted base first and publish a legitimate higher version. The local tests alone cannot establish that this account can download a release.

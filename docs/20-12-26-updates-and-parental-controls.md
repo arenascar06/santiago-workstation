@@ -2,11 +2,11 @@
 
 ## Keep the saved game when updating
 
-These steps use the Spanish button labels shown in earlier versions of the game.
+Version 2.2.0 is distributed as [portable HTML](portable-updates.md). This release includes no Windows installer. Existing installations with a compatible launcher can still update the game from the control room. The following steps use the Spanish button labels.
 
-**Windows versions 1.3 and 1.4.** Select **Guardar** and close the workshop. Version 1.4 rejects the redirect that GitHub uses after the repository name changed. In the same Windows account, open the [latest stable installer](https://github.com/arenascar06/santiago-workstation/releases/latest/download/Instalar-Taller-Santiago.exe) and select **Actualizar**. This adds the launcher and preserves the Edge profile in `%LOCALAPPDATA%\TallerSantiago\Partida`. Open **Taller de Santiago** from the Start menu or desktop.
+**Windows versions 1.3 and 1.4.** Select **Guardar** and close the workshop. Version 1.4 rejects the redirect that GitHub uses after the repository name changed. Back up `%LOCALAPPDATA%\TallerSantiago\Partida` and keep the original installation. When a trusted Windows installer becomes available in [GitHub Releases](https://github.com/arenascar06/santiago-workstation/releases), run it in the same Windows account and select **Actualizar**. A separate portable copy starts with its own save.
 
-**Launcher protection introduced in 1.9.0.** If the installation predates 1.9.0, close the game, run the 1.9.0 installer or a newer one in the same Windows account and select **Actualizar**. Updates in the control room replace only the HTML and keep the existing launcher. To check the launcher version, open the file properties of `TallerSantiago.exe` in the folder listed below. The control room displays the game version.
+**Launcher protection introduced in 1.9.0.** If the installation predates 1.9.0, a trusted Windows installer for 1.9.0 or later is required to upgrade the launcher. When one is available, close the game, run it in the same Windows account and select **Actualizar**. Updates in the control room replace only the HTML and keep the existing launcher. To check the launcher version, open the file properties of `TallerSantiago.exe` in the folder listed below. The control room displays the game version.
 
 **Installed edition from version 1.5 onward**
 
@@ -16,9 +16,11 @@ These steps use the Spanish button labels shown in earlier versions of the game.
 
 **Portable edition from 1.8.0 onward.** In an edition with the public key configured, select **Sala de control → Actualizar juego → Buscar y actualizar**. The download starts when the game finds a newer compatible version. For the first update from 1.7.0 or earlier, an adult should close the game, back up both the HTML and the Edge profile, and replace the HTML under the same name in the same folder. The portable and installed editions keep separate saves. See the [portable update guide](portable-updates.md).
 
+**Web app on tablets.** After the initial download, launch the installed icon online to check the web host for updates. Close all game windows and reopen the icon to activate a completed update. The Store build uses Microsoft Store for updates. Neither web edition needs the desktop GitHub rules below. To move a saved game between editions, use the [family transfer tool](portable-updates.md#move-a-saved-game).
+
 ## Family permissions
 
-The game works offline. It checks GitHub on request. **Sí, instalar** requires no PIN or identity check. Use parental controls on the computer to set time limits and filters.
+The desktop editions work offline and check GitHub on request. **Sí, instalar** requires no PIN or identity check. Use parental controls on the computer to set time limits and filters.
 
 | Process | Required HTTPS destinations on port 443 |
 | --- | --- |
@@ -55,10 +57,10 @@ npm run test:missions
 npm run test:installer
 npm run test:portable
 npm run test:extras
-npm run release:prepare
+npm run release:portable
 ```
 
-The last command prepares `dist/Taller-Santiago-vX.Y.Z.html`, `dist/Instalar-Taller-Santiago.exe` and the signed channel in `dist/canal-portatil` on the development machine. Publish the channel first with `npm run portable:publish`. Then attach that exact HTML and the installer to a [public GitHub release](https://docs.github.com/en/rest/releases/releases) tagged `vX.Y.Z`. The game selects the highest stable release newer than the installed version. It ignores standalone tags, drafts and prereleases.
+The last command prepares `dist/Taller-Santiago-vX.Y.Z.html` and the signed channel in `dist/canal-portatil` on the development machine. For a release that also includes a Windows installer, use `npm run release:prepare` instead with the [signing configuration](#signing-windows-executables). Publish the channel first with `npm run portable:publish`. Attach that exact HTML to a [public GitHub release](https://docs.github.com/en/rest/releases/releases) tagged `vX.Y.Z`. Include `dist/Instalar-Taller-Santiago.exe` only if the matching signed build passed verification. The game selects the highest stable release newer than the installed version. It ignores standalone tags, drafts and prereleases.
 
 Check the [release asset metadata](https://docs.github.com/en/rest/releases/assets). In-game installation requires a single HTML file with the exact name, matching internal version, `uploaded` status, a size between 1 KiB and 200 MiB and a valid SHA-256 `digest`.
 

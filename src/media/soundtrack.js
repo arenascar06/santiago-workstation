@@ -20,6 +20,11 @@ async function soundtrack({duracion:duration,musica:score,voces:cues}){
  const decoder=new OfflineAudioContext(1,1,sampleRate);
  const clips=await Promise.all(cues.map(async ([,key])=>{
   const uri=window.workshopAudio(key);
+  if(window.workshopPWA){
+   const response=await fetch(uri);
+   if(!response.ok)throw Error('Missing recording '+key);
+   return (await decoder.decodeAudioData(await response.arrayBuffer())).getChannelData(0)
+  }
   const data=uri.slice(uri.indexOf(',')+1);
   const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0));
   return (await decoder.decodeAudioData(bytes.buffer)).getChannelData(0)

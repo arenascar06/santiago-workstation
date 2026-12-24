@@ -5,6 +5,8 @@ const path=require('node:path'),root=path.resolve(__dirname,'..');
 fs.mkdirSync(path.join(root,'dist'),{recursive:true});
 process.chdir(path.join(root,'dist'));
 const read=f=>fs.readFileSync(path.join(root,'src',f),'utf8').replaceAll('\r\n','\n'),b64=f=>fs.readFileSync(path.resolve(root,'assets',f)).toString('base64');
+const pwa=process.argv.includes('--pwa')?require('./build-pwa.cjs'):null;
+const storeChannel=process.argv.includes('--store');
 const badges=read('laboratory/badges.js');
 // Reuse the original intro artwork in both workshops, excluding scenery and vehicles.
 const intro='../scripts/intro/driving.js';
@@ -71,11 +73,11 @@ const recordings=Object.entries(require('../src/laboratory/voice-catalog.cjs'));
 const voiceCues=Object.fromEntries(recordings.filter(([,clip])=>clip.cue).map(([id,clip])=>[clip.cue,id]));
 const cues=recordings.map(([id,{text,file:sourceFile}])=>{
  assert(fs.existsSync(sourceFile),'Record '+id+' with narrate-elevenlabs.cjs --pistas');
- return [id,[text,b64(sourceFile)]]
+ return [id,[text,pwa?'':b64(sourceFile)]]
 });
 // The browser treats MP3 files as data. The startup script contains only the index.
-const audios=cues.map(([, [,audio]],i)=>'<script type="application/octet-stream" id="pista-'+i+'">'+audio+'</script>').join('');
-src=src.replace('<script id="mp4"',()=>audios+require('./localization.cjs')(recordings,chapterList)+'<script id="mp4"');
+const audios=pwa?'':cues.map(([, [,audio]],i)=>'<script type="application/octet-stream" id="pista-'+i+'">'+audio+'</script>').join('');
+src=src.replace('<script id="mp4"',()=>audios+require('./localization.cjs')(recordings,chapterList,!pwa)+'<script id="mp4"');
 // Reuse the workshop drawings to show the invention the player actually tested.
 function fragment(f,from,until){
  const text=read(f),startPoint=text.indexOf(from),end=text.indexOf(until,startPoint+1);
@@ -89,15 +91,15 @@ const drawings=[read('garage/vehicles.js'),fragment('flight/index.html','const c
 const resources={
  LOCALE:presentation+'\n'+read('i18n/selector.js'),MEDIA:require('../src/media/build.cjs')(),
  FAVICON:b64('images/icons/icon-192.png'),APPLEICON:b64('images/icons/apple-touch-icon.png'),
- VERSION:require('../package.json').version,VIDEO_CIELO:b64('video/pocket-sky.mp4'),
- VIDEO_TREN:b64('video/paper-train.mp4'),VIDEO_TINTA:b64('video/ink-city.mp4'),
+ VERSION:require('../package.json').version,VIDEO_CIELO:pwa?'':b64('video/pocket-sky.mp4'),
+ VIDEO_TREN:pwa?'':b64('video/paper-train.mp4'),VIDEO_TINTA:pwa?'':b64('video/ink-city.mp4'),
 
- ESCENA:read('laboratory/lab.html'),LANGUAGE:read('i18n/selector.html'),ESTILOS:read('laboratory/lab.css')+'\n'+read('laboratory/atmosphere.css')+'\n'+read('laboratory/fair.css')+'\n'+read('i18n/selector.css'),LAB:read('stories/progress.js')+'\n;\n'+['lab','sounds','mysteries','lights','inventions','fair-challenges','platforms','characters','directions','observatory','tour','extra-reader','extra-missions','backup','updates'].map(f=>read('laboratory/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratory/movement.wasm'),ATLAS:b64('images/laboratory/mysteries.png'),DIBUJOS:drawings,
+ ESCENA:read('laboratory/lab.html'),LANGUAGE:read('i18n/selector.html'),ESTILOS:read('laboratory/lab.css')+'\n'+read('laboratory/atmosphere.css')+'\n'+read('laboratory/fair.css')+'\n'+read('i18n/selector.css'),LAB:read('stories/progress.js')+'\n;\n'+['lab','sounds','mysteries','lights','inventions','fair-challenges','platforms','characters','directions','observatory','tour','extra-reader','extra-missions','transfer','backup',...(pwa?[]:['updates'])].map(f=>read('laboratory/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratory/movement.wasm'),ATLAS:b64('images/laboratory/mysteries.png'),DIBUJOS:drawings,
  VOICE_CUES:JSON.stringify(voiceCues),
  CLAVEMISIONES:JSON.stringify(require('./public-key.cjs')()),
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'images/laboratory/gesture-'+i+'.png':'images/laboratory/howard.png'))),
  PORTADAS:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(locale('stories/catalog.json')).capitulos).map(([k,c])=>[k,c.map(t=>t.titulo)]))),
- PISTAS:JSON.stringify(Object.fromEntries(cues.map(([id,[text]],i)=>[id,[text,i]]))),HISTORIA:JSON.stringify(chapterList),VOZ:JSON.stringify(chapterList.map((_,i)=>b64('audio/es-419/'+i+'.mp3'))),
+ PISTAS:JSON.stringify(Object.fromEntries(cues.map(([id,[text]],i)=>[id,[text,i]]))),HISTORIA:JSON.stringify(chapterList),VOZ:JSON.stringify(pwa?[]:chapterList.map((_,i)=>b64('audio/es-419/'+i+'.mp3'))),
  HOWARD:b64('images/laboratory/howard.png'),FONDO:b64('images/laboratory/background.png'),CUPULA:b64('images/laboratory/observatory.webp'),DESPACHO:b64('images/laboratory/dispatch.png')
 };
 for(const [k,v] of Object.entries(resources))src=src.replaceAll('@@'+k+'@@',()=>v);
@@ -106,6 +108,10 @@ assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(src),'System speech dete
 for(const m of src.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 let body=src.split('<script>')[1].split('</script>')[0];new vm.Script(body);
 const file='El taller de los inventos de Santiago.html';
+if(pwa){
+ pwa({root,src,resources,recordings,chapterList,store:storeChannel});
+ return;
+}
 let test=process.argv.includes('prueba');
 if(test){
  let simple=src.replace('__VIDEO__','');

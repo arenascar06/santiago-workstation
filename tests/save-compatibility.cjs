@@ -1,4 +1,4 @@
-// node tests/save-compatibility.cjs path/to/v2.0.0.html path/to/v2.1.0.html
+// node tests/save-compatibility.cjs path/to/previous.html path/to/current.html
 // Exercise the same file URL and Edge profile through an update and a rollback.
 'use strict';
 const assert=require('node:assert/strict');
@@ -6,7 +6,12 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PW_PATH||'playwright');
 const [previous,current]=process.argv.slice(2);
-assert(previous&&current,'Pass the v2.0.0 and v2.1.0 HTML files in order.');
+assert(previous&&current,'Pass the previous desktop HTML and the current HTML in order.');
+const version=require('../package.json').version;
+const header=Buffer.alloc(1024),file=fs.openSync(previous,'r');
+try{fs.readSync(file,header)}finally{fs.closeSync(file)}
+const previousVersion=header.toString().match(/name="taller-version" content="([\d.]+)"/)?.[1];
+assert(['2.0.0','2.1.0'].includes(previousVersion),'Use a 2.0.0 or 2.1.0 save');
 const prefix='tallerInventosRemake.';
 const firstEntry='Armé una lámpara y escuché el tren. ¡Qué día!';
 const secondEntry=firstEntry+'\nTambién entregué mi primer paquete.';
@@ -118,12 +123,12 @@ async function run(){
  const folder=fs.mkdtempSync(path.join(temp,'taller-save-'));
  let before,after;
  try{
-  await session(folder,previous,'2.0.0',async page=>{
+  await session(folder,previous,previousVersion,async page=>{
    await createSave(page);
    before=await snapshot(page);
    assert.equal(before.journal[0].texto,firstEntry);
   });
-  await session(folder,current,'2.1.0',async page=>{
+  await session(folder,current,version,async page=>{
    await checkSave(page,before,1);
    await extendSave(page);
    after=await snapshot(page);
@@ -132,8 +137,8 @@ async function run(){
    assert.deepEqual(after.album,before.album);
    assert.deepEqual(after.train,before.train);
   });
-  await session(folder,previous,'2.0.0',page=>checkSave(page,after,2));
-  console.log('Pass: v2.0.0 → v2.1.0 → v2.0.0. Diary, activity, story, wins, photo and manual backup.');
+  await session(folder,previous,previousVersion,page=>checkSave(page,after,2));
+  console.log('Pass',previousVersion,'→',version,'→',previousVersion,'including diary, activity, story, wins, photo and manual backup.');
  }finally{
   assert.equal(path.dirname(fs.realpathSync(folder)),temp);
   fs.rmSync(folder,{recursive:true,force:true,maxRetries:8,retryDelay:250});

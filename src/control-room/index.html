@@ -127,6 +127,7 @@ nav button[aria-pressed=true]:hover:enabled{background:#ffda89;color:#153445}
 #familia:hover{background:#ecfff6}
 #familia svg{width:30px;flex:none}
 #dialog:has(#tituloFamilia){max-height:94dvh;overflow:auto;background:#fffdf4;border:3px solid #153445}
+#dialog [hidden]{display:none!important}
 #dialog summary{cursor:pointer;color:#146660}
 #dialog summary:focus-visible{outline:3px solid #ef922a}
 #dialog details p{font-size:15px;margin-top:6px}
@@ -341,12 +342,13 @@ function familySettings(){
  <h3>Diario y actividad · ${localActive?'activados':'desactivados'}</h3>
  <p>Al desactivarlos, el taller deja de registrar la actividad y oculta el diario. El historial volverá a aparecer al activarlos. Cualquier persona puede cambiar esta opción.</p>
  <div><button id="ajusteDiario" class="teal">${localActive?'Desactivar':'Activar'} diario y actividad</button></div></section>
+ <div><button class="sun" id="transferirPartida">Trasladar partida</button></div>
  <details><summary>Créditos y privacidad</summary>
  <p>El taller de los inventos de Santiago · Voces con elevenlabs.io</p>
  <p>Howard habla en los tres idiomas con ElevenLabs. Las demás voces en inglés y portugués se generaron con Kokoro-82M.</p>
  <p>Uso familiar y educativo sin fines comerciales. Puedes compartir la versión completa sin modificar.</p>
- <p>Internet solo se necesita para buscar misiones o actualizar el juego en GitHub.</p>
- <p>Las copias nuevas excluyen el diario, la actividad y el borrador de tu ficha. Las antiguas pueden contenerlos. Recuperar una copia conserva esos datos actuales.</p></details>
+ ${parent.workshopPWA?'':'<p>Internet solo se necesita para buscar misiones o actualizar el juego en GitHub.</p>'}
+ <p>Las copias de actualización excluyen el diario, la actividad y el borrador de tu ficha. Las antiguas pueden contenerlos. Recuperar una copia conserva esos datos actuales.</p></details>
  <div><button class="warn" id="borrarPartida">Borrar mi partida…</button></div><small role="status" id="estadoFamilia"></small>`;
  if(!$('dialog').open)$('dialog').showModal();
  $('ajusteDiario').onclick=()=>{
@@ -355,14 +357,82 @@ function familySettings(){
   }
   changeJournal();$('ajusteDiario').focus()
  };
+ $('transferirPartida').onclick=transferPanel;
  $('borrarPartida').onclick=confirmDeletion
 }
 $('familia').onclick=familySettings;
+function transferPanel(){
+ const transfer=parent.saveTransfer,d=$('dialog');
+ $('content').innerHTML=`<div class="row spread"><h2 id="tituloFamilia">Trasladar partida</h2><button id="volverFamilia">Panel familiar</button></div>
+ <section class="pad stack"><h3>1. En el equipo de origen</h3>
+ <p>El archivo incluye tu progreso, diseños, fotos, idioma y diario, aunque esté desactivado. Es privado. Guárdalo en un lugar seguro.</p>
+ <div><button id="prepararPartida" class="teal">Preparar archivo</button></div></section>
+ <section class="pad stack"><h3>2. En el equipo de destino</h3>
+ <p>Abre el juego desde su ícono y elige tu archivo de partida. El juego no envía tus datos a internet.</p>
+ <input type="file" accept=".json,application/json" id="archivoPartida" hidden>
+ <div><button id="elegirPartida" class="sun">Elegir archivo de partida</button></div></section>
+ <div><button id="deshacerImportacion" hidden>Deshacer la última importación</button></div>
+ <small role="status" id="estadoPartida"></small>`;
+ const back=$('volverFamilia'),file=$('archivoPartida'),prepare=$('prepararPartida'),choose=$('elegirPartida');
+ const undo=$('deshacerImportacion'),status=$('estadoPartida');
+ back.onclick=familySettings;back.focus();
+ transfer.hasPrevious().then(found=>undo.hidden=!found).catch(()=>{});
+ function busy(on){
+  back.disabled=prepare.disabled=choose.disabled=undo.disabled=on;
+  status.textContent=on?'Espera un momento…':''
+ }
+ prepare.onclick=async()=>{
+  busy(true);
+  try{
+   const blob=await transfer.prepareFile();
+   busy(false);
+   prepare.textContent='Guardar archivo';
+   prepare.onclick=()=>transfer.download(blob);
+   prepare.focus()
+  }catch{
+   busy(false);status.textContent='No pudimos preparar la partida. Revisa el espacio y los permisos de almacenamiento.'
+  }
+ };
+ choose.onclick=()=>file.click();
+ file.onchange=()=>{
+  const selection=file.files[0];
+  file.value='';
+  if(selection)preview(selection)
+ };
+ undo.onclick=()=>preview();
+ async function preview(selection){
+  busy(true);
+  try{
+   const confirm=await transfer.prepareImport(selection);
+   if(!d.open||!back.isConnected)return;
+   $('content').innerHTML=`<h2 id="tituloFamilia">${selection?'¿Usar la partida del archivo?':'¿Volver a tu partida anterior?'}</h2>
+   <p>Se reemplazarán el progreso, los diseños, las fotos, el idioma y el diario de este equipo. Guardaremos aquí una copia de tu partida actual y volveremos a abrir el juego.</p>
+   <p>Las misiones adicionales y sus logros se suman a los que ya tienes.</p>
+   <div class="row"><button id="cancelarImportacion">Cancelar</button><button id="confirmarImportacion" class="warn">Reemplazar y volver a abrir</button></div>
+   <small id="estadoImportacion" role="status"></small>`;
+   const cancel=$('cancelarImportacion'),replace=$('confirmarImportacion');
+   cancel.onclick=transferPanel;cancel.focus();
+   replace.onclick=async()=>{
+    d.oncancel=e=>e.preventDefault();
+    cancel.disabled=replace.disabled=true;
+    $('estadoImportacion').textContent='Espera un momento…';
+    try{await confirm()}catch{
+     d.oncancel=null;
+     cancel.disabled=false;cancel.focus();
+     $('estadoImportacion').textContent='No se pudo cambiar la partida. Cierra las otras ventanas del taller y revisa el espacio disponible.'
+    }
+   }
+  }catch{
+   busy(false);
+   status.textContent=selection?'Elige un archivo de partida válido de hasta 16 MB.':'No pudimos preparar la partida. Revisa el espacio y los permisos de almacenamiento.'
+  }
+ }
+}
 function confirmDeletion(){
  const d=$('dialog');
  $('content').innerHTML=`<h2 id="tituloFamilia">¿Borrar toda la partida de este equipo?</h2>
  <p>Se eliminarán el progreso, los logros, los diseños, las fotos, las fichas, el diario, la actividad, los borradores y los ajustes de esta partida.</p>
- <p>También se borrarán sus copias manuales y de actualización. El juego y las misiones descargadas seguirán instalados.</p>
+ <p>También se borrarán las copias locales de la partida. Los archivos que descargaste y las misiones instaladas se conservarán.</p>
  <label>Esta acción no se puede deshacer. Escribe BORRAR para confirmar.
  <input id="palabraBorrado" autocomplete="off" spellcheck="false" maxlength="6"></label>
  <div class="row"><button id="cancelarBorrado">Cancelar</button><button class="warn" disabled id="confirmarBorrado">Borrar definitivamente</button></div>
@@ -862,6 +932,9 @@ function experiments(){
 const panelMissions=$('panelMisiones');
 const closeMissions=(()=>{
  const service=parent.misionesExtra,itemList=$('listaMisiones'),sourceFile=$('archivoMisiones');
+ if(parent.workshopPWA){
+  $('buscarMisiones').hidden=$('ayudaBuscarMisiones').hidden=true;
+ }
  const zones=['Puerto','Bosque','Sierra','Paso nevado','Valle','Cantera'];
  const text=(id,value)=>{$(id).textContent=value};
  const add=(parentNode,type,value)=>{
@@ -884,12 +957,13 @@ const closeMissions=(()=>{
   $('descargarMisiones').disabled=$('cancelarMisiones').disabled=!offer;
   itemList.querySelectorAll('button').forEach(b=>{b.disabled=isOccupied||offer});
   if(panelMissions.open){
-   const focusArea=offer?'cancelarMisiones':isOccupied?'estadoMisiones':!service?'cerrarMisiones':'buscarMisiones';
+   const focusArea=offer?'cancelarMisiones':isOccupied?'estadoMisiones':!service?'cerrarMisiones':parent.workshopPWA?'importarMisiones':'buscarMisiones';
    $(focusArea).focus({preventScroll:true})
   }
  }
  function normal(){
   notice('inicio',missions.length?'Elige tu próximo reto':'¿Qué auto vas a construir?',
+   parent.workshopPWA?'Toca «Abrir archivo» para agregar misiones del garaje.':
    missions.length?'Puedes repetir una misión o buscar más para tu garaje.':'Busca misiones para armar tu auto y probarlo en las pistas del garaje.')
  }
  function failure(error,title){
@@ -1059,11 +1133,14 @@ function closeUpdate(){
 $('actualizarJuego').onclick=()=>{
  if(panelUpdate.open||installing())return;
  bundle=null;copyGameSave=null;returnFromBackup=null;
- if(portable)stateUpdate('inicio','¿Hay una versión nueva?','Con internet, pulsa «Buscar y actualizar». Si hay una versión nueva, el taller la descargará, comprobará su firma y guardará tu partida antes de reiniciarse.');
+ if(updater?.pwa)stateUpdate('sinServicio','Actualizaciones',updater.store?
+  'Abre Microsoft Store y busca actualizaciones en tu biblioteca. Tu partida se queda en este dispositivo.':
+  'Al abrir el juego con internet se buscan mejoras. Cuando se descarguen, cierra todas las ventanas del juego y vuelve a abrirlo.');
+ else if(portable)stateUpdate('inicio','¿Hay una versión nueva?','Con internet, pulsa «Buscar y actualizar». Si hay una versión nueva, el taller la descargará, comprobará su firma y guardará tu partida antes de reiniciarse.');
  else if(updater)stateUpdate('inicio','¿Hay una versión nueva?','Para buscar novedades necesitas internet. Tú decides si quieres instalar una actualización.');
  else stateUpdate('sinServicio','Actualizaciones no disponibles','Esta copia no permite buscar novedades. Puedes seguir jugando.');
  panelUpdate.showModal();
- $(updater?'buscarActualizacion':'cerrarActualizacion').focus();
+ $(updater&&!updater.pwa?'buscarActualizacion':'cerrarActualizacion').focus();
  const session=++sessionBackup;
  if(parent.backup)Promise.resolve().then(()=>parent.backup.estado()).then(copy=>{
   if(session===sessionBackup&&panelUpdate.open){copyGameSave=copy;buttonBackup()}
@@ -1176,6 +1253,7 @@ function confirmExitGame(){
   noticeExit('No se pudo guardar','Dejé el juego abierto para que no pierdas tu avance. Pide ayuda para revisar si hay espacio en la computadora y vuelve a intentarlo.','Reintentar');
   return
  }
+ if(parent.location.protocol!=='file:')return noticeExit('Partida guardada','Puedes cerrar el juego o volver a jugar.','');
  // Show manual closing instructions only if the tab remains open.
  const confirmAction=$('confirmarSalida');
  confirmAction.disabled=true;
@@ -1186,7 +1264,7 @@ function confirmExitGame(){
 }
 $('salirJuego').onclick=()=>{
  if(installing()||updater?.ocupado)return;
- noticeExit('¿Quieres salir del juego?','Guardaremos tu avance en esta computadora antes de cerrar el taller.','Guardar y salir')
+ noticeExit('¿Quieres salir del juego?',parent.location.protocol==='file:'?'Guardaremos tu avance en esta computadora antes de cerrar el taller.':'Guardaremos tu avance en este dispositivo.','Guardar y salir')
 };
 $('home').onclick=()=>{if(!installing()){stop();parent.home()}};
 addEventListener('keydown',e=>{

@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="taller-version" content="@@VERSION@@">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; frame-src 'self' data: blob:; media-src data: blob:; img-src data: blob:; connect-src http://127.0.0.1:* https://api.github.com/repos/arenascar06/santiago-workstation/releases; font-src data:;">
 <title>El taller de los inventos de Santiago · Voces con elevenlabs.io</title>
@@ -294,6 +294,7 @@ let premiere=false,localizedIntro=null;
 // Decode only the requested video. Older Edge versions use chunks
 // whose length is a multiple of four to avoid a second string as large as the movie.
 function urlVideo(id){
+ if(window.workshopPWA)return window.workshopPWA.video(id);
  const base64=$(id).textContent.trim(),parts=[];
  if(Uint8Array.fromBase64)parts.push(Uint8Array.fromBase64(base64));
  else for(let pos=0;pos<base64.length;pos+=262144){
