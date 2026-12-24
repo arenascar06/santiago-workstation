@@ -1,9 +1,9 @@
 {
-  "name": "santiago-s-workstation",
+  "name": "santiago-workstation",
   "version": "2.2.0",
   "license": "SEE LICENSE IN LICENSE.md",
   "private": true,
-  "description": "Santiago’s Invention Workshop, an offline educational game in Spanish, English and Portuguese",
+  "description": "Santiago’s Invention Workshop, an offline educational game for desktop and tablets in Spanish, English and Portuguese",
   "engines": {
     "node": ">=24"
   },

@@ -5,18 +5,20 @@
 <p align="center">
   <strong>El taller de los inventos de Santiago</strong><br>
   An offline educational adventure for families and classrooms.<br>
-  <strong>3 stories</strong> &nbsp; · &nbsp; <strong>400 missions</strong> &nbsp; · &nbsp; <strong>Free build mode</strong>
+  <strong>3 stories</strong> &nbsp; · &nbsp; <strong>400 missions</strong> &nbsp; · &nbsp; <strong>Free build mode</strong><br>
+  English &nbsp; · &nbsp; Español latinoamericano &nbsp; · &nbsp; Português do Brasil
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Instalar-Taller-Santiago.exe"><img src="docs/artwork/install.svg" width="229" alt="Download the Windows installer"></a>
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download the portable HTML game"></a>
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download Santiago’s Invention Workshop v2.2.0 for desktop"></a><br>
+  <strong>v2.2.0</strong> &nbsp; · &nbsp; One file, 167 MB &nbsp; · &nbsp; Open in Microsoft Edge
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.0.0">Stable v2.0.0</a> &nbsp; · &nbsp;
-  <a href="#compatibility-and-installation">Compatibility</a> &nbsp; · &nbsp;
-  <a href="#your-first-five-minutes">How to play</a>
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.2.0">Release notes</a> &nbsp; · &nbsp;
+  <a href="#compatibility-and-installation">Install or update</a> &nbsp; · &nbsp;
+  <a href="#playing-on-a-tablet">Tablets</a> &nbsp; · &nbsp;
+  <a href="#take-your-workshop-with-you">Move a save</a>
 </p>
 
 ### Meet Santiago
@@ -27,13 +29,13 @@ That’s the problem Amanda brings to Santiago. Her grandmother, Carmen, will be
 
 You play as **Santiago**, a young inventor with brass goggles and a habit of taking his friends’ questions back to the workbench. **Howard**, his workshop guide, lights up the stations, explains the tools and offers a hint when you get stuck. You get to decide what to try next.
 
-![Santiago and Howard the robot in the 2.1.0 preview, with the English guide to A Pocketful of Sky](docs/screenshots/workshop.png)
+![Santiago and Howard the robot in the laboratory, with the English guide to A Pocketful of Sky](docs/screenshots/workshop.png)
 
 ### How the game turns practice into play
 
 The goal is to help children **make a prediction, test it and explain what changed**. In the workshop, a stalled car or a dark bulb gives you a clue. Change one part and try again. If you’re stuck, Howard can help you decide what to check next.
 
-Each of the eight workshop games has 50 missions. The progress bar in **Juegos** tracks the ones you’ve solved. In the stories, finishing a chapter opens the next one. You can go back to an earlier chapter to explore a different choice.
+Each of the eight workshop games has 50 missions. The progress bar in **Games** tracks the ones you’ve solved. In the stories, finishing a chapter opens the next one. You can go back to an earlier chapter to explore a different choice.
 
 Once the projector works, Santiago discovers that Carmen can only see one corner of the room from her bed. Can you aim the stars there? Can you make them appear one at a time so she can name them? A puzzle about light becomes a lesson in designing for someone else.
 
@@ -59,10 +61,11 @@ Once the projector works, Santiago discovers that Carmen can only see one corner
 
 ### Your first five minutes
 
-1. **Follow Howard’s lights.** Click a station or use <kbd>←</kbd> <kbd>→</kbd> to walk and <kbd>Enter</kbd> to go in. Press <kbd>Space</kbd> to jump. Replay the tour from **Juegos → Guía de Howard**.
-2. **Try a story.** Open **Misiones → El cielo de bolsillo**. Watch Amanda’s introduction, then follow **Mi misión** to the next task. **Mi recorrido** shows what you’ve finished, what’s next and which chapters you can replay.
-3. **Build something your way.** In **Garaje → Juego libre**, choose a chassis, change the engine and press **Conducir libre**. In **Hangar → Juego libre**, use **Volar libre** to pilot your plane. Choose **Mesa libre** for a blank blueprint.
-4. **Pick up where you left off.** Completed missions save automatically. Use **Guardar** for a manual backup. To finish, select **Sala de control → Guardar y salir** and confirm.
+1. **Choose your language.** Use the globe in the opening movie or the lab. The voices, stories and controls follow your selection without starting a new game.
+2. **Follow Howard’s lights.** Tap a station, or walk with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd> to go in. Use <kbd>Space</kbd> to jump. Replay **Games → Howard’s tour** whenever you like.
+3. **Try a story.** Open **Missions → A Pocketful of Sky**. Watch Amanda’s introduction and follow **My mission** to the next task. **My timeline** shows your progress and lets you revisit earlier chapters.
+4. **Build something your way.** Try **Free drive** in the garage, **Free flight** in the hangar or **Free build table** for a blank blueprint.
+5. **Pick up where you left off.** Completed missions save automatically. Use **Save** for a manual backup. Choose **Control room → Save and quit** and confirm before closing the window.
 
 | Build a car | Fly your own plane |
 | :---: | :---: |
@@ -70,33 +73,28 @@ Once the projector works, Santiago discovers that Carmen can only see one corner
 | **Design a rescue truck** | **Follow your story** |
 | [![A rescue truck built from blocks on the blueprint table](docs/screenshots/blueprint.png)](docs/screenshots/blueprint.png) | [![The Ink City timeline with completed, current and locked chapters](docs/screenshots/ink-city.png)](docs/screenshots/ink-city.png) |
 
-> **For families and teachers** · Try a two-run experiment. Ask “What do you think will happen if we change just the engine?” Drive the same route twice, compare the results and invite your child to describe the difference in **Sala de control → Diario → En mis palabras**.
+> **For families and teachers** · Try a two-run experiment. Ask “What do you think will happen if we change just the engine?” Drive the same route twice, compare the results and invite your child to describe the difference in **Control room → My journal → In my own words**.
 
 ### Compatibility and installation
 
-Tested on **Windows PCs with Microsoft Edge**, using a keyboard and mouse. We checked the layout in **1366 × 600** and **1366 × 768** windows. These downloads are for desktop use. See the tablet preview below for touch support.
+| Where you play | How to start |
+| :--- | :--- |
+| **First time on Windows** | [Download the portable game](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html), save it in a permanent folder and open it in Microsoft Edge. It contains the stories, music, movies and all 1,992 voice recordings. No installer or account is required. |
+| **Already playing on a PC** | Open your usual shortcut or file with the same Windows account and browser profile. Select **Control room → Update game**. In the portable edition, select **Check and update**. Keep it open until it restarts. |
+| **Android tablet or iPad** | Open the [hosted web edition](#playing-on-a-tablet) from the link provided by the person setting up the game. Launch its icon online once, then play offline. |
 
-| Choose | Best for | Getting started |
-| :--- | :--- | :--- |
-| [Windows installer](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Instalar-Taller-Santiago.exe) · 82 MB | A regular player on a home or school PC | Open the installer in the player’s Windows account, choose **Instalar**, then open the desktop shortcut. The launcher uses Edge and .NET Framework. |
-| [Portable HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.0.0/Taller-Santiago-v2.0.0.html) · 113 MB | Trying the game without installing it | Save the file in a permanent folder and open it in Edge. Keep its name, location and browser profile when updating. |
-
-**Windows safety.** The stable 2.0.0 installer is unsigned. If SmartScreen warns about an unknown publisher, keep protection enabled and use the portable HTML from the official release. [How Microsoft checks app reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
-
-**Play offline.** Both downloads include the stories, music, videos and voices. The stable v2.0.0 downloads use Latin American Spanish. After downloading, you only need a connection to check for updates or fetch additional content. You can play without developer tools or a game account.
+**Keep your progress.** A separately downloaded file can open a different save. If you already play, update from inside the game first. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md). Version 2.2.0 ships without a Windows installer. Compatible desktop launchers can still receive the signed game update.
 
 <details>
 <summary><strong>Keeping saves safe on a shared computer</strong></summary>
 
-Installed and portable editions save separately on the device. Use a different Windows account for each player to keep journals and photos separate. Clearing the browser profile can erase portable progress. A manual backup excludes the diary, activity log and unfinished cards.
-
-For updates, open **Sala de control → Actualizar juego**. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md).
+Installed and portable editions save separately on the device. Use a different Windows account for each player to keep journals and photos separate. Clearing the browser profile can erase progress. A manual backup excludes the diary, activity log and unfinished cards. Use [Move a saved game](#take-your-workshop-with-you) for a complete transfer.
 
 </details>
 
-### Tablet preview · v2.2.0
+### Playing on a tablet
 
-This branch adds an installable web app for Android tablets, iPad and Windows. The download buttons above still point to the public desktop release. You can try the preview locally using the developer guide below.
+The web edition is a progressive web app (PWA). A parent or teacher can [download the v2.2.0 site files](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-PWA-v2.2.0.zip) and serve the extracted folder over HTTPS using the developer guide below. Share the site address with players. The ZIP is for hosting. There is no public app store listing for this release.
 
 <table>
 <tr>
@@ -108,6 +106,8 @@ This branch adds an installable web app for Android tablets, iPad and Windows. T
 **Android** · In Chrome, choose **Install** or use **Add to Home screen** in the browser menu.
 
 **iPad** · In [Safari](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados), choose **Share → Add to Home Screen** and enable **Open as Web App** if shown. Launch the icon online once and wait for the offline confirmation. [Safari and the installed app can have separate storage](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/).
+
+**Check offline play** · Open the installed icon online and wait for the ready message. Close the app, turn on airplane mode, turn off Wi-Fi and reopen it. Check Howard’s voice and your saved progress.
 
 **Explore** · Tap a station or move with the arrows, then tap **Enter**. Hold the accelerator to drive. Rotate the tablet to change the layout. Use **Save and quit** before closing the window.
 
@@ -128,7 +128,7 @@ There is no account or cloud sync. Keep a copy outside the app before uninstalli
 
 ## Summary / Context
 
-The desktop and web editions share game logic, progress keys, Latin American Spanish, US English and Brazilian Portuguese. The standalone desktop file keeps the original desktop updater. The web app serves each movie and voice locally after a verified download.
+The desktop and web editions share game logic, progress keys, Latin American Spanish, US English and Brazilian Portuguese. The desktop edition checks the signed update channel when a player requests an update. The web app serves each movie and voice locally after a verified download.
 
 ## Changes
 
@@ -148,11 +148,11 @@ npm run build:pwa
 npm run preview:pwa
 ```
 
-Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
+Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted web ZIP from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
 
 - [ ] Run `npm run build` and `npm test`. Open the standalone HTML in `dist/` without a connection. Test the Windows installer with `npm run test:installer`.
 - [ ] For browser tests, provide Playwright with WebKit and Chromium or set `EDGE_PATH` to Microsoft Edge. Set `PW_PATH` if Playwright is outside the module search path. Run `npm run test:pwa`, `npm run test:tablets` and `npm run test:transfer`. These tests use disposable profiles.
-- [ ] Run `npm run test:languages:full` for 400 missions, 1,800 story challenges, 12 mysteries and 664 recordings per language. For upgrade and rollback, run `node tests/save-compatibility.cjs "<previous.html>" "dist/El taller de los inventos de Santiago.html"` with the 2.0.0 or 2.1.0 desktop file.
+- [ ] Run `npm run test:languages:full` for 400 missions, 1,800 story challenges, 12 mysteries and 664 recordings per language. For upgrade and rollback, run `node tests/save-compatibility.cjs "<previous.html>" "dist/El taller de los inventos de Santiago.html"` with a previous desktop build supported by the [compatibility test](tests/save-compatibility.cjs).
 - [ ] On a physical tablet, open the installed icon in airplane mode, seek in the introduction, listen to Howard, complete a mission, rotate the screen, close the app and reopen it. Check progress and journal text.
 
 ### Microsoft Store
@@ -165,15 +165,17 @@ In Partner Center, reserve an [MSIX or PWA game](https://learn.microsoft.com/en-
 
 ### Maintainer notes
 
-Keep private signing keys outside the repository. Follow the [signed release procedure](docs/portable-updates.md) and [Windows signing instructions](docs/20-12-26-updates-and-parental-controls.md#signing-windows-executables). `npm run release:prepare` builds the installer, versioned HTML and signed update package. Verify the files before running `npm run portable:publish`. Publish the matching installer and HTML together on GitHub.
+Keep private signing keys outside the repository. For a portable release, use `npm run release:portable` and follow the [signed release procedure](docs/portable-updates.md). Verify the HTML against the signed index and publish the update channel before making the release public. Include the contents of `dist/pwa/` in a separate ZIP with `index.html` at its root.
+
+For a release that includes a Windows installer, follow the [Windows signing instructions](docs/20-12-26-updates-and-parental-controls.md#signing-windows-executables) and use `npm run release:prepare`. Only attach a matching, verified and timestamped installer.
 
 To regenerate the videos, use Edge, Playwright and FFmpeg with H.264 and AAC. Run `node scripts/intro/render-intro.cjs assets/video/intro.mp4` for the opening or `node scripts/intro/render-story.cjs cielo` for a story. The other story IDs are `tren` and `tinta`. Rebuild the game afterward.
 
 ## Rollback
 
-For the web preview, restore the complete previous build at the same origin and path. Close every game window and reopen the game. For Store editions, use a new Store submission with a higher package version.
+For the web edition, restore the complete previous build at the same origin and path. Close every game window and reopen the game. For Store editions, use a new Store submission with a higher package version.
 
-Close the game and back up the player’s profile before changing versions. For the installed edition, keep `%LOCALAPPDATA%\TallerSantiago\Partida` and reinstall [stable v2.0.0](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.0.0). For portable play, follow the [recovery instructions](docs/portable-updates.md#signatures-saves-and-recovery). Restoring an older executable cannot recover deleted saves.
+Back up the player’s profile before changing versions. Keep `%LOCALAPPDATA%\TallerSantiago\Partida` intact for installed copies. For portable play, follow the [recovery instructions](docs/portable-updates.md#signatures-saves-and-recovery). A previous executable cannot recover deleted saves.
 
 ## Pending
 

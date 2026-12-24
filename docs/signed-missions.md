@@ -25,7 +25,7 @@ node tests/run.cjs
 node tests/edge-extra-missions.cjs
 ```
 
-To prepare the full Windows release, run `npm run release:prepare`. Check the version number before publishing. This command prepares local files and leaves publication to the maintainer. Program packages keep GitHub’s SHA-256 verification. The separate signature below applies to extra mission data.
+For a [portable release](portable-updates.md#each-release), run `npm run release:portable`. Use `npm run release:prepare` when including a signed Windows installer. Check the version number before publishing. Both commands prepare local files and leave publication to the maintainer. Program packages keep GitHub’s SHA-256 verification. The separate signature below applies to extra mission data.
 
 ### 2. Prepare a mission
 
@@ -70,13 +70,13 @@ Verify that the published text matches exactly. Even automatic edits inside the 
 
 These instructions use the Spanish interface labels.
 
-- **With internet access**, open **Sala de control → Misiones nuevas → Buscar en internet**. Confirm **Descargar misiones** to save the verified catalog locally. Play offline from the same section. The game checks for missions only when requested.
-- **With internet blocked**, an adult can bring `taller-misiones.json` on a trusted device and choose **Misiones nuevas → Abrir archivo → Guardar misiones**. The same signature checks apply. Leave parental controls enabled if they block the file picker.
+- **On desktop with internet access**, open **Sala de control → Misiones nuevas → Buscar en internet**. Confirm **Descargar misiones** to save the verified catalog locally. Play offline from the same section. The game checks for missions only when requested.
+- **In the web app or with internet blocked**, an adult can bring `taller-misiones.json` on a trusted device and choose **Misiones nuevas → Abrir archivo → Guardar misiones**. The same signature checks apply. Leave parental controls enabled if they block the file picker.
 - **For a full update**, open **Actualizar juego**. The installed edition uses the existing launcher and its network permissions. In a portable copy with the key configured, select **Buscar y actualizar**. Extra missions are stored separately.
 
 ### Saved data and recovery
 
-1. Before the **first upgrade** from an older version, select **Guardar**, wait for it to complete, then close the game and Edge. Keep a protected copy of the old version and the entire game profile. The installed edition uses `%LOCALAPPDATA%\TallerSantiago\Partida` in the player’s account. The portable edition uses the Edge profile that opened it. Keep those editions separate when migrating progress.
+1. Before the **first upgrade** from an older version, select **Guardar**, wait for it to complete, then close the game and Edge. Keep a protected copy of the old version and the entire game profile. The installed edition uses `%LOCALAPPDATA%\TallerSantiago\Partida` in the player’s account. The portable edition uses the Edge profile that opened it. Once the original profile is running 2.2.0, use the [family transfer tool](portable-updates.md#move-a-saved-game) to move the save to another edition.
 2. For portable HTML, keep the exact filename, folder, account and Edge profile. To roll back, close the game first and restore the previous HTML in place. For installed copies, verify the new installer comes from the official release, use the same account and preserve the save folder. Keep browser data intact.
 3. For future launcher updates, the workshop saves an internal backup in IndexedDB, reads it back and records the inventory of extra missions. Before confirming startup, it checks earlier values, revision, IDs and wins. Missing data prevents confirmation. Close and reopen the game so the launcher can revert a pending replacement.
 4. The control room offers recovery of the previous save after confirmation. It preserves the journal, manual backup and a recovery point to undo the restore. Extra missions and their achievements stay separate. The game checks their presence, but the internal backup cannot rebuild their database if it was deleted. A complete loss requires the full profile backup. Save recent data before restoring a profile.
