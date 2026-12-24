@@ -17,7 +17,8 @@
 <p align="center">
   <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.2.0">Release notes</a> &nbsp; · &nbsp;
   <a href="#compatibility-and-installation">Install or update</a> &nbsp; · &nbsp;
-  <a href="#playing-on-a-tablet">Tablets</a> &nbsp; · &nbsp;
+  <a href="https://arenascar06.github.io/santiago-workstation/"><strong>Play on GitHub Pages</strong></a> &nbsp; · &nbsp;
+  <a href="#playing-on-a-tablet">Install on a tablet</a> &nbsp; · &nbsp;
   <a href="#take-your-workshop-with-you">Move a save</a>
 </p>
 
@@ -81,7 +82,7 @@ Once the projector works, Santiago discovers that Carmen can only see one corner
 | :--- | :--- |
 | **First time on Windows** | [Download the portable game](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html), save it in a permanent folder and open it in Microsoft Edge. It contains the stories, music, movies and all 1,992 voice recordings. No installer or account is required. |
 | **Already playing on a PC** | Open your usual shortcut or file with the same Windows account and browser profile. Select **Control room → Update game**. In the portable edition, select **Check and update**. Keep it open until it restarts. |
-| **Android tablet or iPad** | Open the [hosted web edition](#playing-on-a-tablet) from the link provided by the person setting up the game. Launch its icon online once, then play offline. |
+| **Android tablet or iPad** | [Play on GitHub Pages](https://arenascar06.github.io/santiago-workstation/) or [scan the QR code and install the game](#playing-on-a-tablet). Open the installed app online once to finish the download. |
 
 **Keep your progress.** A separately downloaded file can open a different save. If you already play, update from inside the game first. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md). Version 2.2.0 ships without a Windows installer. Compatible desktop launchers can still receive the signed game update.
 
@@ -94,22 +95,39 @@ Installed and portable editions save separately on the device. Use a different W
 
 ### Playing on a tablet
 
-The web edition is a progressive web app (PWA). A parent or teacher can [download the v2.2.0 site files](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-PWA-v2.2.0.zip) and serve the extracted folder over HTTPS using the developer guide below. Share the site address with players. The ZIP is for hosting. There is no public app store listing for this release.
+<p align="center">
+  <a href="https://arenascar06.github.io/santiago-workstation/"><strong>Open the workshop on GitHub Pages</strong></a><br>
+  <a href="https://arenascar06.github.io/santiago-workstation/"><img src="docs/artwork/tablet-qr.png" width="200" alt="Scan to open Santiago’s Invention Workshop on your tablet"></a><br>
+  Tap the link on your tablet or scan the code with its camera.
+</p>
+
+Connect to Wi-Fi for the first download (about 124 MiB). The game includes all three languages, the videos and 1,992 voice recordings.
+
+#### Android tablet · Chrome
+
+1. Open [the game](https://arenascar06.github.io/santiago-workstation/) in **Chrome** and choose your language.
+2. Tap **Install** in the game if it appears. You can also use **⋮ → Install and create shortcut → Install**. Some versions show **Add to Home screen**. [Chrome installation guide](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en).
+3. Confirm installation and open the new **Taller Santi** icon while connected to Wi-Fi.
+
+#### iPad · Safari
+
+1. Open [the game](https://arenascar06.github.io/santiago-workstation/) in **Safari**.
+2. Tap **Share → Add to Home Screen**. Tap **View More** if the option is hidden. Turn on **Open as Web App** if shown, then tap **Add**. [Safari installation guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados).
+3. Open the new icon while connected to Wi-Fi. Choose your language there. [Safari and the installed app can store progress separately](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/). If you started in Safari, [transfer your save](#take-your-workshop-with-you).
+
+#### Check offline play
 
 <table>
 <tr>
-<td width="35%"><a href="docs/screenshots/tablet.png"><img src="docs/screenshots/tablet.png" alt="Portrait view with walking, jumping and station controls below Santiago"></a></td>
-<td>
+<td width="33%"><a href="docs/screenshots/tablet.png"><img src="docs/screenshots/tablet.png" alt="Santiago on a tablet with touch controls for walking, jumping and entering a station"></a></td>
+<td valign="top">
 
-**Choose your language** on the loading screen. Keep the app open and online until it says you can play offline. The first download is about 124 MiB and includes all three languages, movies and 1,992 recordings.
+1. From the home screen icon, keep the game open until the download reaches **100%** and you see **“Ready! You can now play offline.”** If the download stops, reconnect and tap **Try again**.
+2. Tap **Play**. Complete a mission, then choose **Control room → Save and quit** and confirm. Close the app.
+3. Turn on **airplane mode** and make sure **Wi-Fi is off**.
+4. Reopen the game from the same icon. Tap **Play**, listen to Howard and check that your mission is still complete.
 
-**Android** · In Chrome, choose **Install** or use **Add to Home screen** in the browser menu.
-
-**iPad** · In [Safari](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados), choose **Share → Add to Home Screen** and enable **Open as Web App** if shown. Launch the icon online once and wait for the offline confirmation. [Safari and the installed app can have separate storage](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/).
-
-**Check offline play** · Open the installed icon online and wait for the ready message. Close the app, turn on airplane mode, turn off Wi-Fi and reopen it. Check Howard’s voice and your saved progress.
-
-**Explore** · Tap a station or move with the arrows, then tap **Enter**. Hold the accelerator to drive. Rotate the tablet to change the layout. Use **Save and quit** before closing the window.
+**Touch controls** · Tap a station or walk with the arrows and tap **Enter**. Hold the accelerator to drive. Rotate the tablet to change the layout.
 
 </td>
 </tr>
@@ -148,7 +166,7 @@ npm run build:pwa
 npm run preview:pwa
 ```
 
-Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted web ZIP from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
+Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted [v2.2.0 web ZIP](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-PWA-v2.2.0.zip) from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
 
 - [ ] Run `npm run build` and `npm test`. Open the standalone HTML in `dist/` without a connection. Test the Windows installer with `npm run test:installer`.
 - [ ] For browser tests, provide Playwright with WebKit and Chromium or set `EDGE_PATH` to Microsoft Edge. Set `PW_PATH` if Playwright is outside the module search path. Run `npm run test:pwa`, `npm run test:tablets` and `npm run test:transfer`. These tests use disposable profiles.
@@ -179,7 +197,7 @@ Back up the player’s profile before changing versions. Keep `%LOCALAPPDATA%\Ta
 
 ## Pending
 
-Test on physical Android tablets and iPads, provision the release origins and verify a Store flight. Verify a publicly trusted signature and timestamp on the final Windows installer before distribution.
+Test on physical Android tablets and iPads, provision the Microsoft Store origin and verify a Store flight. Verify a publicly trusted signature and timestamp on the final Windows installer before distribution.
 
 </details>
 
