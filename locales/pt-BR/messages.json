@@ -38281,5 +38281,16 @@
  "Arrastra para mover la pieza. Elige un color para pintarla.": "Arraste para mover a peça. Escolha uma cor para pintá-la.",
  "Mantén presionado ↑ para subir o ↓ para bajar. Suelta para mantener la altura. Para aterrizar, baja hasta cero.": "Segure ↑ para subir ou ↓ para descer. Solte para manter a altura. Desça até zero para pousar.",
  "Pausa · Toca Continuar": "Pausa · Toque em Continuar",
- "Toca «Abrir archivo» para agregar misiones del garaje.": "Toque em “Abrir arquivo” para adicionar missões da garagem."
+ "Toca «Abrir archivo» para agregar misiones del garaje.": "Toque em “Abrir arquivo” para adicionar missões da garagem.",
+ "No pudimos consultar los datos de la versión. Revisa la conexión e intenta de nuevo. (WIN-METADATA)": "Não foi possível consultar os dados da versão. Verifique a conexão e tente de novo. (WIN-METADATA)",
+ "No pudimos obtener la lista de archivos firmada. Pide a un adulto que revise el acceso a GitHub. (WIN-INDEX)": "Não foi possível obter a lista de arquivos assinada. Peça a um adulto que verifique o acesso ao GitHub. (WIN-INDEX)",
+ "No se pudo descargar el juego. Pide a un adulto que revise si se permiten las descargas de GitHub. (WIN-DOWNLOAD)": "Não foi possível baixar o jogo. Peça a um adulto que verifique se os downloads do GitHub estão permitidos. (WIN-DOWNLOAD)",
+ "La actualización tardó demasiado. Intenta de nuevo con una conexión estable. (WIN-TIMEOUT)": "A atualização demorou demais. Tente de novo com uma conexão estável. (WIN-TIMEOUT)",
+ "No pudimos verificar la actualización. Sigue jugando con la versión actual y avisa a un adulto. (WIN-VALIDATION)": "Não foi possível verificar a atualização. Continue jogando a versão atual e avise um adulto. (WIN-VALIDATION)",
+ "No se pudo guardar la actualización. Pide a un adulto que revise el espacio y los permisos de la carpeta del juego. (WIN-STORAGE)": "Não foi possível salvar a atualização. Peça a um adulto que verifique o espaço livre e as permissões da pasta do jogo. (WIN-STORAGE)",
+ "No se pudo reemplazar el archivo del juego. Cierra todas las ventanas del taller y vuelve a abrirlo. (WIN-REPLACE)": "Não foi possível substituir o arquivo do jogo. Feche todas as janelas da oficina e abra o jogo de novo. (WIN-REPLACE)",
+ "No se confirmó el inicio del juego. Cierra el taller y vuelve a abrirlo desde su acceso directo. (WIN-STARTUP)": "O jogo não confirmou a inicialização. Feche a oficina e abra o jogo de novo pelo atalho. (WIN-STARTUP)",
+ "No se completó la actualización. Anota el código y pide ayuda a un adulto. (WIN-UNKNOWN)": "A atualização não terminou. Anote o código e peça ajuda a um adulto. (WIN-UNKNOWN)",
+ "Esta versión del programa que abre el juego no indicó la causa. Pide a un adulto que revise la instalación. (WIN-LEGACY)": "Esta versão do programa que abre o jogo não informou a causa. Peça a um adulto que verifique a instalação. (WIN-LEGACY)",
+ "No recibimos la respuesta de Windows. Cierra el taller y vuelve a abrirlo desde su acceso directo para revisar la versión. (WIN-BRIDGE)": "Não recebemos a resposta do Windows. Feche a oficina e abra o jogo de novo pelo atalho para conferir a versão. (WIN-BRIDGE)"
 }

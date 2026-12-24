@@ -29,16 +29,38 @@ The desktop editions work offline and check GitHub on request. **Sí, instalar**
 
 The launcher and `Santiago.html` are in `%LOCALAPPDATA%\TallerSantiago\Juego`. Edge reports startup and sends update requests to the launcher over `127.0.0.1` on a temporary port. Keep external inbound ports closed.
 
-Allowing all of `github.com` also grants access to other repositories. If the filter cannot distinguish paths, an adult can leave the block in place and use an official installer downloaded on an authorized device.
+Allowing all of `github.com` also grants access to other repositories. If the filter cannot distinguish paths, keep the block in place. An adult can follow the offline transfer steps below for an installed 1.8.0 copy.
 
 A child can still update the game without a PIN. The new launcher checks the index signature and verifies that the download matches the index. A blocked or mismatched index stops installation and leaves the current version in place.
 
 ## Troubleshooting
 
-- If GitHub limits requests, try again later. If installation fails, reopen the game using the shortcut or run the installer.
+- If GitHub limits requests, try again later. If installation fails, reopen the game from the original shortcut and check the current version.
 - If the new HTML fails to confirm startup, the launcher restores the previous file on exit, on the next launch or after two minutes.
 - To return to an earlier installed version, close the workshop and back up `Partida`. Select **Desinstalar** in the current installer and run the older installer. The profile stays on disk. The older version might not recognize newer progress.
 - The portable edition keeps the base copy and one previous version. If the first launch after an update fails, reopen the workshop. Back up the entire Edge profile before following the [manual recovery instructions](portable-updates.md#signatures-saves-and-recovery).
+
+### When Windows finds the release but cannot install it
+
+The release list loads in Edge. The Windows launcher then makes its own requests for the release details and the game file. If the list works but installation fails, check the **TallerSantiago.exe** rules above separately.
+
+On builds with diagnostics, note the **WIN-** code in the control room. If the launcher supports logging and the game folder is writable, its most recent failure is in `%LOCALAPPDATA%\TallerSantiago\Juego\update-error.log`. Check its UTC timestamp before using it. A successful retry may leave the earlier record in place. The log contains only time, target version if known, stage and code. Keep the save folder and any private backups to yourself.
+
+| Code | What to check |
+|---|---|
+| WIN-METADATA, WIN-INDEX, WIN-DOWNLOAD | Check the launcher's access to the release details, signed index or game download, respectively. |
+| WIN-TIMEOUT | Retry on a stable connection. Keep the game open during the download. |
+| WIN-VALIDATION | The game could not verify the update. Keep the current copy and check the official release before retrying. |
+| WIN-STORAGE, WIN-REPLACE | Check free disk space and access to the game folder. Close other copies of the game. |
+| WIN-STARTUP, WIN-BRIDGE | Reopen the game from its Windows shortcut. Check which version started before retrying. |
+| WIN-LEGACY, WIN-UNKNOWN | An older launcher omitted the cause or the error could not be classified. Check the launcher version and the time of the failure. |
+
+**Installed 1.8.0 to 2.2.0.** The original 1.8.0 launcher does not write this log. A parent can transfer the verified game file offline while retaining the existing launcher and profile.
+
+1. On an authorized computer, download the [2.2.0 HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html). Compare its SHA-256 with the [release digest](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.2.0) before transferring it.
+2. In the player's Windows account, save and close the game. Check that `Juego\Santiago.html.pendiente` is absent. If present, reopen and close the game to finish recovery. Stop if the file remains.
+3. Back up the entire `%LOCALAPPDATA%\TallerSantiago` folder privately. Keep the original `Partida` folder in place.
+4. Replace only `Juego\Santiago.html` with the verified HTML using exactly the same filename. Open the original shortcut and check the version, missions and journal. If startup fails, close the game and restore the previous HTML from the backup.
 
 ## Signing Windows executables
 

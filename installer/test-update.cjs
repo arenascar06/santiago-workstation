@@ -12,6 +12,12 @@ module.exports=async function testUpdates(chromium,pagePath,profile,testKey){
  const newGame=Buffer.concat([game.subarray(0,pos),Buffer.from(nextVersion),game.subarray(pos+currentVersion.length)]);
  const {indice:index}=require('../scripts/publish-portable.cjs').pack(newGame,nextVersion,testKey);
  const invalidIndex={...index,firma:(index.firma[0]==='A'?'B':'A')+index.firma.slice(1)};
+ const errorLog=filePath('update-error.log');
+ function checkLog(version,stage,code){
+  const entry=fs.readFileSync(errorLog,'ascii').trimEnd();
+  assert.match(entry,/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{7}Z version=[\d.-]+ stage=[a-z]+ code=[a-z]+$/);
+  assert.equal(entry.slice(entry.indexOf(' ')), ' version='+version+' stage='+stage+' code='+code);
+ }
  const startService=async()=>{
   const child=spawn(filePath('TallerSantiago.exe'),[],{windowsHide:true,stdio:'ignore',cwd:folder});
   const closed=once(child,'close');
@@ -77,7 +83,14 @@ module.exports=async function testUpdates(chromium,pagePath,profile,testKey){
    assert.equal(installs,0);
    const confirm=async()=>{await f.locator('#instalarActualizacion').click();await f.locator('#confirmarInstalacion').click()};
    fs.writeFileSync(filePath('fixture.index'),JSON.stringify(invalidIndex));
+   // A blocked log file must not interfere with rejection or the next installation.
+   if(height===600)fs.mkdirSync(errorLog);
+   else fs.writeFileSync(errorLog,'discard this previous record');
+   const rejection=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/instalar/'));
    await confirm();await f.getByText('No se pudo instalar la actualización',{exact:true}).waitFor();
+   assert.deepEqual(await (await rejection).json(),{ok:false,code:'validation'});
+   if(height===600)fs.rmdirSync(errorLog);
+   else checkLog(nextVersion,'index','validation');
    assert.equal(installs,1,'The request with an invalid signature must reach the launcher');
    assert(fs.readFileSync(pagePath).equals(game));assert(!fs.existsSync(pagePath+'.descarga'));
    fs.writeFileSync(filePath('fixture.index'),JSON.stringify(index));
@@ -108,6 +121,11 @@ module.exports=async function testUpdates(chromium,pagePath,profile,testKey){
  }
  // Interrupt the update after replacement but before startup confirmation.
  fs.copyFileSync(pagePath,pagePath+'.pendiente');fs.writeFileSync(pagePath,'interrupted');
- const s=await startService();try{assert(fs.readFileSync(pagePath).equals(game))}finally{await s.stop()}
+ const s=await startService();
+ try{
+  assert(fs.readFileSync(pagePath).equals(game));
+  checkLog('-','startup','startup');
+ }finally{await s.stop()}
+ fs.unlinkSync(errorLog);
  for(const f of [filePath('fixture.html'),filePath('fixture.release'),filePath('fixture.index'),pagePath+'.anterior'])fs.unlinkSync(f)
 };
