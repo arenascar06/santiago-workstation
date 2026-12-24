@@ -1238,7 +1238,7 @@ $('confirmarInstalacion').onclick=async()=>{
  try{
   await updater.instalar(bundle.version);
   stateUpdate('reinicio','Reiniciando el juego…','Espera a que se abra la nueva versión.')
- }catch(e){stateUpdate('errorInstalacion','No se pudo instalar la actualización',(e?.message||'Inténtalo de nuevo más tarde.')+' También puedes descargar el instalador desde la página oficial.')}
+ }catch(e){stateUpdate('errorInstalacion','No se pudo instalar la actualización',e?.message||'Inténtalo de nuevo más tarde.')}
 };
 function noticeExit(title,text,action){
  $('content').innerHTML=`<h2 id="tituloSalida">${title}</h2><p role="status">${text}</p>

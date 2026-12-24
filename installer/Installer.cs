@@ -89,6 +89,10 @@ static class Installer {
         foreach (string suffix in new[]{".pendiente",".anterior",".descarga"}) File.Delete(GamePath+suffix);
         File.Delete(GamePath);
         File.Delete(IconPath);
+        // An inaccessible diagnostic file should not prevent uninstalling the game.
+        try { File.Delete(Path.Combine(installDir, "update-error.log")); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
         if (Directory.Exists(installDir) && Directory.GetFileSystemEntries(installDir).Length == 0)
             Directory.Delete(installDir);
     }

@@ -58,7 +58,8 @@ class HttpWebRequest {
         if (AllowAutoRedirect || UseDefaultCredentials || Credentials!=null || Proxy==null ||
             CookieContainer!=null || String.IsNullOrEmpty(UserAgent) || String.IsNullOrEmpty(Accept) ||
             Timeout<=0 || ReadWriteTimeout<=0) throw new Exception("Unexpected request");
-        if (WebRequest.queue.Count==0) throw new WebException("Error " + WebRequest.signedUrl);
+        if (WebRequest.queue.Count==0) throw new WebException("Error " + WebRequest.signedUrl,
+            WebRequest.timeout ? WebExceptionStatus.Timeout : WebExceptionStatus.ConnectFailure);
         return WebRequest.queue.Dequeue();
     }
 }
@@ -70,6 +71,7 @@ static class WebRequest {
     const string assetUrl = "https://github.com/"+repo+"download/v1.4.1/"+name;
     public const string signedUrl = "https://release-assets.githubusercontent.com/game?sig=PRIVATE-DATA";
     static List<HttpWebRequest> requests=new List<HttpWebRequest>();
+    public static bool timeout;
     public static Queue<HttpWebResponse> queue=new Queue<HttpWebResponse>();
     public static HttpWebRequest Create(Uri url) {
         var request=new HttpWebRequest { Url=url.OriginalString };
@@ -90,7 +92,7 @@ static class WebRequest {
     static HttpWebResponse Json(string json) { return new HttpWebResponse(Encoding.UTF8.GetBytes(json)); }
     static void Check(bool ok, string message) { if(!ok)throw new Exception(message); }
     static int count;
-    static void Test(string version, bool valid, int steps, params HttpWebResponse[] responses) {
+    static PackageFailure Test(string version, bool valid, int steps, params HttpWebResponse[] responses) {
         requests.Clear();queue=new Queue<HttpWebResponse>(responses);
         string path="game"+(++count)+".tmp";
         Exception failure=null;
@@ -105,6 +107,10 @@ static class WebRequest {
         if(steps>=2)Check(requests[1].Accept=="application/vnd.github.raw+json",id+" expected raw index");
         if(!valid&&steps==2)Check(!File.Exists(path),id+" wrote data before the index was verified");
         if(valid)Check(UpdatePackage.ReadVersion(path)==version,id+" could not read the version");
+        return failure as PackageFailure;
+    }
+    static void CheckCode(PackageFailure failure, UpdateIssue stage, UpdateIssue code) {
+        Check(failure!=null && failure.Stage==stage && failure.Code==code,"Unexpected error classification for "+stage+" / "+code);
     }
     static void Main() {
         const string v="1.4.1", meta="<meta name=\"taller-version\" content=\"1.4.1\">";
@@ -126,7 +132,12 @@ static class WebRequest {
             Test(v,false,1,Json(invalid));
         Test(v,false,1,Redirect(signedUrl));
         Test(v,false,1,new HttpWebResponse(new byte[2097153],200,-1));
-        Test(v,false,2,Json(json));
+        CheckCode(Test(v,false,1),UpdateIssue.Metadata,UpdateIssue.Metadata);
+        CheckCode(Test(v,false,2,Json(json)),UpdateIssue.Index,UpdateIssue.Index);
+        CheckCode(Test(v,false,2,Json(json),Json(File.ReadAllText("wrong-key.json"))),UpdateIssue.Index,UpdateIssue.Validation);
+        timeout=true;
+        CheckCode(Test(v,false,3,Json(json),signedIndex),UpdateIssue.Download,UpdateIssue.Timeout);
+        timeout=false;
         Test(v,false,2,Json(json),Redirect(signedUrl));
         Test(v,false,2,Json(json),new HttpWebResponse(new byte[4097],200,-1));
         Test(v,false,2,Json(json),new HttpWebResponse(Encoding.UTF8.GetBytes(index),200,1));
@@ -140,14 +151,14 @@ static class WebRequest {
             "https://user@release-assets.githubusercontent.com/x","http://127.0.0.1/game","/relative","https://github.com/a"})
             Test(v,false,3,Json(json),signedIndex,Redirect(url));
         Test(v,false,4,Json(json),signedIndex,Redirect(signedUrl),Redirect(signedUrl));
-        Test(v,false,4,Json(json),signedIndex,Redirect(signedUrl));
+        CheckCode(Test(v,false,4,Json(json),signedIndex,Redirect(signedUrl)),UpdateIssue.Download,UpdateIssue.Download);
         Test(v,false,3,Json(json),signedIndex,new HttpWebResponse(game,206));
         Test(v,false,3,Json(json),signedIndex,new HttpWebResponse(game,200,game.Length+1));
         Test(v,false,3,Json(json),signedIndex,new HttpWebResponse(new byte[game.Length+1],200,-1));
         Test(v,false,3,Json(json),signedIndex,new HttpWebResponse(new byte[game.Length-1],200,-1));
         byte[] tampered=(byte[])game.Clone();tampered[game.Length-1]^=1;
         Test(v,false,2,Json(Release(tampered)),signedIndex);
-        Test(v,false,3,Json(json),signedIndex,new HttpWebResponse(tampered));
+        CheckCode(Test(v,false,3,Json(json),signedIndex,new HttpWebResponse(tampered)),UpdateIssue.Download,UpdateIssue.Validation);
         int testCase=0;
         foreach(string invalid in new[]{html.Replace(meta,""),html.Replace(v,"1.4.2"),meta+html,new string('x',1024)+html}){
             byte[] bytes=Encoding.UTF8.GetBytes(invalid);
@@ -155,7 +166,7 @@ static class WebRequest {
         }
         string existingFile="game"+(count+1)+".tmp";
         File.WriteAllText(existingFile,"previous");
-        Test(v,false,3,Json(json),signedIndex,ok);
+        CheckCode(Test(v,false,3,Json(json),signedIndex,ok),UpdateIssue.Download,UpdateIssue.Storage);
         Check(File.ReadAllText(existingFile)=="previous","Overwrote an existing file");
         Console.OutputEncoding=Encoding.UTF8;
         Console.WriteLine("Package · "+count+" local tests passed. No network access.");

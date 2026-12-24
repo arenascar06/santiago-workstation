@@ -38281,5 +38281,16 @@
  "Arrastra para mover la pieza. Elige un color para pintarla.": "Drag to move the piece. Choose a color to paint it.",
  "Mantén presionado ↑ para subir o ↓ para bajar. Suelta para mantener la altura. Para aterrizar, baja hasta cero.": "Hold ↑ to climb or ↓ to descend. Release to keep your altitude. Descend to zero to land.",
  "Pausa · Toca Continuar": "Paused · Tap Continue",
- "Toca «Abrir archivo» para agregar misiones del garaje.": "Tap “Open file” to add garage missions."
+ "Toca «Abrir archivo» para agregar misiones del garaje.": "Tap “Open file” to add garage missions.",
+ "No pudimos consultar los datos de la versión. Revisa la conexión e intenta de nuevo. (WIN-METADATA)": "We couldn’t check the release details. Check your connection and try again. (WIN-METADATA)",
+ "No pudimos obtener la lista de archivos firmada. Pide a un adulto que revise el acceso a GitHub. (WIN-INDEX)": "We couldn’t get the signed file list. Ask an adult to check access to GitHub. (WIN-INDEX)",
+ "No se pudo descargar el juego. Pide a un adulto que revise si se permiten las descargas de GitHub. (WIN-DOWNLOAD)": "The game couldn’t download. Ask an adult to check whether downloads from GitHub are allowed. (WIN-DOWNLOAD)",
+ "La actualización tardó demasiado. Intenta de nuevo con una conexión estable. (WIN-TIMEOUT)": "The update took too long. Try again with a stable connection. (WIN-TIMEOUT)",
+ "No pudimos verificar la actualización. Sigue jugando con la versión actual y avisa a un adulto. (WIN-VALIDATION)": "We couldn’t verify the update. Keep playing the current version and tell an adult. (WIN-VALIDATION)",
+ "No se pudo guardar la actualización. Pide a un adulto que revise el espacio y los permisos de la carpeta del juego. (WIN-STORAGE)": "We couldn’t save the update. Ask an adult to check free space and the game folder permissions. (WIN-STORAGE)",
+ "No se pudo reemplazar el archivo del juego. Cierra todas las ventanas del taller y vuelve a abrirlo. (WIN-REPLACE)": "We couldn’t replace the game file. Close all workshop windows and reopen the game. (WIN-REPLACE)",
+ "No se confirmó el inicio del juego. Cierra el taller y vuelve a abrirlo desde su acceso directo. (WIN-STARTUP)": "The game didn’t confirm startup. Close the workshop and reopen it from its shortcut. (WIN-STARTUP)",
+ "No se completó la actualización. Anota el código y pide ayuda a un adulto. (WIN-UNKNOWN)": "The update didn’t finish. Write down the code and ask an adult for help. (WIN-UNKNOWN)",
+ "Esta versión del programa que abre el juego no indicó la causa. Pide a un adulto que revise la instalación. (WIN-LEGACY)": "This version of the game launcher didn’t report the cause. Ask an adult to check the installation. (WIN-LEGACY)",
+ "No recibimos la respuesta de Windows. Cierra el taller y vuelve a abrirlo desde su acceso directo para revisar la versión. (WIN-BRIDGE)": "We didn’t get a reply from Windows. Close the workshop and reopen it from its shortcut to check the version. (WIN-BRIDGE)"
 }

@@ -75,26 +75,38 @@ window.actualizaciones=(()=>{
    location.reload()
   }catch(e){occupied=false;throw e}
  }
+ // Never display text supplied by the local service. Older launchers only return {ok:false}.
+ function installFailure(code){
+  switch(code){
+   case 'metadata':return 'No pudimos consultar los datos de la versión. Revisa la conexión e intenta de nuevo. (WIN-METADATA)';
+   case 'index':return 'No pudimos obtener la lista de archivos firmada. Pide a un adulto que revise el acceso a GitHub. (WIN-INDEX)';
+   case 'download':return 'No se pudo descargar el juego. Pide a un adulto que revise si se permiten las descargas de GitHub. (WIN-DOWNLOAD)';
+   case 'timeout':return 'La actualización tardó demasiado. Intenta de nuevo con una conexión estable. (WIN-TIMEOUT)';
+   case 'validation':return 'No pudimos verificar la actualización. Sigue jugando con la versión actual y avisa a un adulto. (WIN-VALIDATION)';
+   case 'storage':return 'No se pudo guardar la actualización. Pide a un adulto que revise el espacio y los permisos de la carpeta del juego. (WIN-STORAGE)';
+   case 'replace':return 'No se pudo reemplazar el archivo del juego. Cierra todas las ventanas del taller y vuelve a abrirlo. (WIN-REPLACE)';
+   case 'startup':return 'No se confirmó el inicio del juego. Cierra el taller y vuelve a abrirlo desde su acceso directo. (WIN-STARTUP)';
+   case undefined:return 'Esta versión del programa que abre el juego no indicó la causa. Pide a un adulto que revise la instalación. (WIN-LEGACY)';
+   default:return 'No se completó la actualización. Anota el código y pide ayuda a un adulto. (WIN-UNKNOWN)'
+  }
+ }
  async function install(v){
   verify(v);
   if(occupied||window.backup?.ocupado||!local||!offer.compatible)throw Error('Pide ayuda a un adulto para usar el instalador.');
   if(!saveJourney()||!retrySaved())throw Error('Primero guarda tu partida. No se reemplazó el juego.');
   occupied=true;
-  let id;
   try{
    if(!await ready())throw Error('No se verificó la partida al abrir el juego. Cierra el taller y vuelve a abrirlo.');
-   id=await window.backup.preparar(version,v);
-   const r=await askFor(local+'instalar/'+v,{method:'POST'},360000);
-   if(!r.ok){
+   const id=await window.backup.preparar(version,v);
+   const r=await askFor(local+'instalar/'+v,{method:'POST'},360000).catch(()=>null);
+   if(r?.ok===false){
     await window.backup.cerrar(id);
-    throw Error('No se pudo validar el paquete.')
+    throw Error(installFailure(r.code))
    }
+   // An interrupted response can follow a successful file swap. Keep the backup until next startup.
+   if(r?.ok!==true)throw Error('No recibimos la respuesta de Windows. Cierra el taller y vuelve a abrirlo desde su acceso directo para revisar la versión. (WIN-BRIDGE)');
    location.reload()
-  }catch(e){
-   occupied=false;
-   if(!id)throw e;
-   throw Error('No pudimos completar la actualización. Abre el juego desde su acceso directo e intenta otra vez. Tu partida sigue guardada.')
-  }
+  }catch(e){occupied=false;throw e}
  }
  async function confirmStart(){
   if(portable){
