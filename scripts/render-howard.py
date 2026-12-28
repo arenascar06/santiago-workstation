@@ -28,6 +28,16 @@ def digest(data):
 
 
 def direction(key, text):
+    if key.startswith("adventure-"):
+        return "curious" if "?" in text else "encouraging"
+    if key.startswith("discovery-"):
+        return "curious" if "?" in text else "excited" if "!" in text else "warm"
+    if key.startswith("space-"):
+        if key in {"space-complete", "space-home"}:
+            return "excited"
+        if key == "space-welcome":
+            return "cheerful"
+        return "curious" if key in {"space-mercury", "space-jupiter", "space-venus"} else "encouraging"
     if key.startswith("final-") or key in {"howard.12", "ap-bien", "howard-voz-carta-4-9",
                                            "tren-12", "howard-voz-inicio-tr12", "cielo-encender"}:
         return "excited"

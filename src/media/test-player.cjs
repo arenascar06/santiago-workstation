@@ -23,7 +23,7 @@ async function test(){
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))});
   p.on('pageerror',e=>errors.push(e.message));
   await p.setContent('<style>body{margin:0}#intro,iframe{width:100vw;height:100vh;border:0;display:block}</style><div id="lab" hidden></div><div id="intro"><video preload="none"></video></div><iframe></iframe>');
-  await p.addScriptTag({content:read('src/laboratory/characters.js')+'\n'+require('./build.cjs')()});
+  await p.addScriptTag({content:read('src/laboratory/wardrobe-art.js')+'\n'+read('src/laboratory/characters.js')+'\n'+require('./build.cjs')()});
   await p.frames()[1].addScriptTag({content:read('src/stories/intro.js')+'\n'+read('src/pocket-sky/intro.js')});
   await p.evaluate(({mp4,background,css})=>{
    document.getElementById('lab').style.backgroundImage='url(data:image/png;base64,'+background+')';

@@ -475,6 +475,7 @@ function project(){
 }
 window.addEventListener('pagehide',()=>{silenceReading();stopPlayback()});
 window.addEventListener('keydown',ev=>{
- if(ev.key!=='Escape'||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+ if(ev.key!=='Escape'||ev.repeat||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+ if(practiceMode){ev.preventDefault();demo();el('demo')?.focus();return}
  if(current)bench(current.id.slice(0,3));else exitSky()
 })

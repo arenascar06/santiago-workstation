@@ -51,7 +51,11 @@ const env=vm.createContext({
 });
 let g;
 const click=id=>{const b=el(id);if(!b.disabled)b.onclick()};
-const esc=()=>events.get('keydown')({key:'Escape'});
+function esc(){
+ const e={key:'Escape',defaultPrevented:false,preventDefault(){this.defaultPrevented=true}};
+ events.get('keydown')(e);
+ return e.defaultPrevented;
+}
 function press(sel,code){
  check(el(sel).innerHTML.includes('onclick="'+code+'"'),'Falta el control '+code);
  vm.runInContext(code,env);
@@ -240,8 +244,10 @@ function regressions(){
  start(0);g.choose('inv');g.choose('inv');eq(g.s.pick,'','Desmarcar ficha');
  g.connect(0,false);g.connect(0,false);eq(g.s.port,-1,'Desmarcar salida');
  g.setSlot(0,'');g.setSlot(0,'');eq(g.s.chosen,-1,'Desmarcar espacio');
- g.choose('inv');esc();eq(g.s.pick,'','Cancelar selección');g.connect(0,false);esc();eq(g.s.port,-1,'Cancelar salida');
- g.setSlot(0,'');esc();eq(g.s.chosen,-1,'Cancelar espacio');
+ g.choose('inv');check(esc(),'Cancelar sin salir del taller');eq(g.s.pick,'','Cancelar selección');
+ g.connect(0,false);check(esc(),'Cancelar cable sin salir del taller');eq(g.s.port,-1,'Cancelar salida');
+ g.setSlot(0,'');check(esc(),'Cancelar espacio sin salir del taller');eq(g.s.chosen,-1,'Cancelar espacio');
+ check(!esc(),'Sin selección, Escape vuelve al laboratorio');
  ok('Cancelar por segunda pulsación o Escape');
  g.setSlot(0,'mem');g.setSlot(0,'mem');click('#back');checkEmpty(0);
  ok('Repetir una pieza conserva el historial útil');

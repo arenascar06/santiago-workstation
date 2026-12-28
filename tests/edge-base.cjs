@@ -55,6 +55,20 @@ async function tryOut(browser,dir){
   for(let j=0;j<8;j++){
    const frame=await openPanel(j);
    await photo('mod'+j);
+   if(j===2){
+    await frame.locator('#ayuda').click();
+    await frame.locator('#pistas[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await frame.locator('#pistas').waitFor({state:'hidden'});
+    assert.equal(await page.evaluate(()=>cur),2,'Escape closes the rules, keeping the route open');
+   }
+   if(j===3){
+    await frame.locator('.pieces button').first().click();
+    assert.equal(await frame.locator('.pieces [aria-pressed=true]').count(),1);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(()=>cur),3,'Escape cancels the part, keeping the circuit open');
+    assert.equal(await frame.locator('.pieces [aria-pressed=true]').count(),0);
+   }
    if(j===5){
     await frame.locator('#missions').click();await frame.locator('[data-flight="3"]').click();
     await frame.locator('#photo').click();

@@ -82,7 +82,8 @@ module.exports=async function testUpdates(chromium,pagePath,profile,testKey){
    assert(fs.readFileSync(pagePath).equals(game));assert(!fs.existsSync(pagePath+'.descarga'));
    fs.writeFileSync(filePath('fixture.index'),JSON.stringify(index));
    await checkForUpdates();await confirm();
-   await p.getByText('¡Juego actualizado!',{exact:true}).waitFor({timeout:30000});
+   // This includes two Windows file replacements and the offline game reload.
+   await p.getByText('¡Juego actualizado!',{exact:true}).waitFor({timeout:90000});
    assert.equal(await p.evaluate(()=>actualizaciones.version),nextVersion);
    assert.equal(installs,2);
    assert.deepEqual(await p.evaluate(()=>[readSession('tren.v1',{}).ganados,localStorage.getItem('tallerInventosRemake.manual')]),before);

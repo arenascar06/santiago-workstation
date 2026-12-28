@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
-<title>Banco de aparatos · Taller Remake</title>
+<title>Circuitos · Taller Remake</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b343e;color:#103d48;font-family:'Trebuchet MS','Segoe UI',sans-serif;overflow:hidden;user-select:none}#cabina{width:1366px;height:768px;position:absolute;top:50%;left:50%;transform-origin:center;background:radial-gradient(ellipse at 50% 0%,#fcf3d9,#f0dfb8)}
 h1,h2,h3,p{margin:0}button,a{font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;color:inherit;border:0;background:none;transition:.13s}button:hover:not(:disabled),a:hover{transform:translateY(-2px)}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:4px solid #029aba;outline-offset:2px}svg{display:block}
@@ -108,7 +108,7 @@ nav button{font-size:16px;padding:7px;gap:5px}
 </style></head><body>
 <div id="cabina">
 <header><a href="../Inicio.html"><svg width="20" height="16" viewBox="0 0 20 16"><path d="M8 1L1 8l7 7M1 8h18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Volver al laboratorio</a>
-<div class="title"><svg width="55" height="55" viewBox="0 0 60 60" fill="none" stroke="#ffcf78" stroke-linejoin="round" stroke-width="3.4"><rect x="6" y="6" width="48" height="48" rx="12"/><path d="M0 30H16V19H30V41H44V30H60"/></svg><div><small>Taller de Santiago</small><h1>Banco de aparatos</h1></div></div><nav aria-label="Accesos a retos"></nav><select id="mission" aria-label="Elige una misión"></select></header>
+<div class="title"><svg width="55" height="55" viewBox="0 0 60 60" fill="none" stroke="#ffcf78" stroke-linejoin="round" stroke-width="3.4"><rect x="6" y="6" width="48" height="48" rx="12"/><path d="M0 30H16V19H30V41H44V30H60"/></svg><div><small>Taller de Santiago</small><h1>Circuitos</h1></div></div><nav aria-label="Accesos a retos"></nav><select id="mission" aria-label="Elige una misión"></select></header>
 <div id="coach"><button id="voice" title="Escuchar a Howard">Howard</button><p id="coachText"></p><button id="example">Ejemplo guiado</button></div>
 <main class="row"><section id="board" aria-label="Tablero de señales"><div class="top"><div id="steps" aria-label="Pasos para construir el aparato"></div><strong id="state">Mesa de señales</strong><div class="legend"><i class="disc amber"></i>Salida<span class="arrow">→</span><i class="disc"></i>Entrada</div><span id="step">8 pasos</span></div><div id="bench"></div><div id="tracks"></div></section>
 <aside><div id="level" class="caps"></div><h2 id="title"></h2><p id="goal"></p><div class="tools"><span id="stats"></span><span id="links"></span></div><section id="hint" role="status"><h3></h3><p></p></section><div class="actions"><button id="help">Dame una pista</button><button id="back">Deshacer</button></div></aside></main>
@@ -483,6 +483,10 @@ q('#voice').onclick=()=>{
  const text=parent.howardHint?.(currentTrack());
  if(text)q('#coachText').textContent=text;
 };
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!run){port=chosen=-1;pick='';info('Selección cancelada','Elige una pieza o pulsa una salida amarilla.');drawAll()}});
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||run||(!pick&&port<0&&chosen<0))return;
+ e.preventDefault();
+ port=chosen=-1;pick='';info('Selección cancelada','Elige una pieza o pulsa una salida amarilla.');drawAll();
+});
 begin(0);
 </script></body></html>

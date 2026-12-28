@@ -10,7 +10,7 @@ let storage={},deny=false,events=[],frame=null,inventions=[];
 function mock(){
  const nodes={};
  function element(){
-  return {style:{},children:[],dataset:{},setAttribute(){},remove(){},insertAdjacentHTML(){},showModal(){},close(){},
+  return {style:{},children:[],dataset:{},classList:{toggle(name,on){this[name]=on}},setAttribute(){},remove(){},insertAdjacentHTML(){},showModal(){},close(){},
    set innerHTML(s){this.html=s;this.children=Array.from(s.matchAll(/<button/g),element)}};
  }
  const dom=id=>nodes[id]??=element();
@@ -25,6 +25,9 @@ function mock(){
  return {dom,context,...context.api};
 }
 const {valid,catalog,base,flight,requirement,dom,context,KEY}=mock();
+context.parent.howardHint=key=>key;
+dom('howard').onclick();
+assert.equal(dom('spoken').textContent,'av-peso');
 // Mysteries extracts only the palette and the plane drawing function.
 const palette=html.slice(html.indexOf('const colors='),html.indexOf(';',html.indexOf('const colors='))+1);
 const localPlane=html.slice(html.indexOf('function plane('),html.indexOf('function photoSVG('));
@@ -175,11 +178,16 @@ for(let g=0;g<10;g++){
  assert.doesNotMatch(expanded.dom('flightList').html,/NaN|undefined/);
 }
 button('closeMissions');button('free');
+assert.equal(expanded.dom('probarLibre').hidden,false);
+assert.equal(expanded.dom('run').textContent,'Vuelo automático');
+assert.equal(expanded.dom('run').classList.objetivo,true);
 button('angle');assert.equal(av("separate"),true);assert.equal((aer.piecesLoose(aer.api.base).match(/data-plane-part=/g)||[]).length,10);
 button('clear');assert(!av('valid(model)'));button('undo');assert(av('valid(model)'));
 for(const [j,a] of otherEntries.entries()){
  const n=j+6;
  expanded.dom('flightList').onclick({target:{closest:()=>({dataset:{flight:String(n)}})}});
+ assert.equal(expanded.dom('run').textContent,'Probar vuelo');
+ assert.equal(expanded.dom('run').classList.objetivo,false);
  assert.equal(av('mission'),n-1);aer.setDesign(a);
  assert(av('verdict().won'));assert.match(expanded.dom('requirements').html,/cumple/);
  button('run');assert(!av("separate"));button('skip');

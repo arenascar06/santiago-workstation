@@ -1,6 +1,6 @@
 # Updating the portable edition from the control room
 
-Download [Taller-Santiago-v2.2.0.html](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html) (about 167 MB) for desktop play. The file contains Spanish, English and Portuguese voices, movies and games. The [release page](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.2.0) lists the file and its checksum. If you already play on this computer, update from inside the game to keep the existing save.
+Download [Taller-Santiago-v2.3.0.html](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-v2.3.0.html) (about 192 MB) for desktop play. The file contains Spanish, English and Portuguese voices, movies and games. The [release page](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.3.0) lists the file and its checksum. If you already play on this computer, update from inside the game to keep the existing save.
 
 ## For Santiago
 
@@ -78,7 +78,7 @@ The portable updater sends requests only when someone presses the button. It use
 
 The HTML lists five exact part filenames. It grants no wildcard or directory access. The game builds parameters from validated numbers. It never takes download addresses from server links or release notes. There is no need to browse `github.com`, allow other repositories or follow redirects to a file host. Only the installed launcher communicates over `127.0.0.1`.
 
-The [GitHub contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content) supports raw requests for files between 1 and 100 MB. The workshop uses `Accept: application/vnd.github.raw+json` and splits each package to stay within this limit. Updates support up to 200 MiB. Version 2.2.0 uses four parts and typically six requests in total, including the release list and signed index. GitHub applies [public access rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). If the quota runs out, wait before trying again.
+The [GitHub contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content) supports raw requests for files between 1 and 100 MB. The workshop uses `Accept: application/vnd.github.raw+json` and splits each package to stay within this limit. Updates support up to 200 MiB. Version 2.3.0 uses five parts and typically seven requests in total, including the release list and signed index. GitHub applies [public access rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). If the quota runs out, wait before trying again.
 
 If a filter requires allowing a whole domain, keep the block in place. An adult can transfer the verified HTML using the supervised procedure above. Keep wildcard access blocked and leave the general download policy in place. The [installed edition](20-12-26-updates-and-parental-controls.md) has separate launcher requirements.
 
@@ -94,6 +94,6 @@ Do not clear browser data to roll back an update. Clearing the profile can delet
 
 ## Test coverage
 
-`tests/edge-portable.cjs` uses a disposable profile, a temporary key, the compiled HTML and test progress. It simulates GitHub responses offline. The tests cover paths, invalid signatures or digests, redirects, interruptions, truncated packages, saved progress, cold starts and recovery from corruption. They leave installed files untouched. For upgrade and rollback tests from 2.0.0 or 2.1.0, run `node tests/save-compatibility.cjs "path/to/previous.html" "dist/Taller-Santiago-v2.2.0.html"` after preparing the release. Use `npm run test:transfer` to check movement between desktop and web profiles.
+`tests/edge-portable.cjs` uses a disposable profile, a temporary key, the compiled HTML and test progress. It simulates GitHub responses offline. The tests cover paths, invalid signatures or digests, redirects, interruptions, truncated packages, saved progress, cold starts and recovery from corruption. They leave installed files untouched. For upgrade and rollback tests from 2.0.0, 2.1.0 or 2.2.0, run `node tests/save-compatibility.cjs "path/to/previous.html" "dist/Taller-Santiago-v2.3.0.html"` after preparing the release. Use `npm run test:transfer` to check movement between desktop and web profiles.
 
 To verify a real download from the child’s account, use the production key, deliver the trusted base first and publish a legitimate higher version. The local tests alone cannot establish that this account can download a release.

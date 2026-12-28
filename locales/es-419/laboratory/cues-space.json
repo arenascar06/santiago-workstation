@@ -1,0 +1,21 @@
+{
+ "space-welcome": "Santiago, vamos a crear un atlas de la Vía Láctea. Elige un planeta y prepara una nave que pueda ir y volver.",
+ "space-build": "Elige la cabina, el motor, el tanque y tu traje. Reserva energía para traer las muestras a casa.",
+ "space-mercury": "¿Ves esos cráteres? Los hicieron las rocas que chocaron con Mercurio. Busca uno para tomarle una foto.",
+ "space-venus": "¡Venus es el planeta más caliente! Su atmósfera atrapa el calor. Activa el enfriador de nuestra base.",
+ "space-earth": "¡Nuestra Tierra se ve azul desde el espacio! Los océanos cubren gran parte del planeta. Enciende el faro de la isla.",
+ "space-mars": "El hierro del polvo de Marte se oxidó. ¡Por eso se ve rojo! Explora el cañón y busca piedras.",
+ "space-jupiter": "Aquí no hay suelo firme. Desde nuestra plataforma, busca la Gran Mancha Roja de Júpiter. ¡Es una tormenta gigante!",
+ "space-saturn": "Los anillos de Saturno parecen sólidos, pero están llenos de pedazos de hielo y roca. ¡Toma una foto desde la plataforma!",
+ "space-uranus": "¡Urano gira casi de lado! Desde la estación podemos estudiar su atmósfera helada sin salir a las nubes.",
+ "space-neptune": "En Neptuno el viento puede ser más rápido que el sonido en el aire de la Tierra. Hagamos mediciones desde la estación.",
+ "space-proxima": "En Próxima Centauri b, un año dura unos once días terrestres. Desde la estación veremos un planeta que aún conocemos muy poco.",
+ "space-kepler": "Cuando este planeta pasa frente a su estrella, la vemos brillar un poco menos. Así se detectó este planeta. ¡Busca la señal!",
+ "space-complete": "¡Cinco misiones listas, Santiago! Vuelve a la base para guardar tus descubrimientos en el atlas.",
+ "space-home": "¡Lo lograste, Santiago! Gracias a tus viajes, ya tenemos un atlas de diez mundos.",
+ "space-task-0": "Usa las flechas para caminar. En cada señal, toca Escanear.",
+ "space-task-1": "Busca la muestra que tenga la misma forma y el mismo color que el modelo.",
+ "space-task-2": "Mueve la imagen con las flechas. Ajusta el tamaño con más o menos y toma la foto.",
+ "space-task-3": "Usa los botones para que la onda amarilla siga la línea punteada.",
+ "space-task-4": "Toca cada cable para girarlo. Lleva la energía de la batería hasta el aparato."
+}

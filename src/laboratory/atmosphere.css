@@ -55,6 +55,8 @@
 #lab #observatorio button span{color:#fff5d6;font-size:20px}
 #lab #observatorio button small{display:block;font-size:15px;background:none;color:#ffcd7c;padding:0}
 #lab #observatorio button:is(.actual,:hover,:focus-visible){border-color:#ffe196;box-shadow:0 5px #613815,0 0 23px #ffce6f96;background:linear-gradient(145deg,#205578,#22345c);transform:translateY(-6px)}
+#lab #observatorio #spaceport{width:288px;background:linear-gradient(145deg,#166a74,#113b51);border-color:#80ffe4}
+#lab #observatorio #spaceport:is(.actual,:hover,:focus-visible){background:linear-gradient(140deg,#0d786d,#12455a);border-color:#ffda79;box-shadow:0 5px #443526,0 0 26px #ffd27ca6}
 #observatorio button.actual:after{content:"▼";position:absolute;bottom:-29px;left:calc(50% - 10px);color:#ffda71;text-shadow:0 1px 4px #1a0d0a}
 #lab.enCupula .cabecera{background:linear-gradient(#0b1939ce,transparent)}
 @media(prefers-reduced-motion:no-preference){

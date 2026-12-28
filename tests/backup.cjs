@@ -16,6 +16,8 @@ function profile(){
  const state={base:new Map(),local:new Map(),escrituras:[],avisos:[],peticiones:[],recargas:0};
  const data={
   [pref+'logros.v1']:Array.from({length:17},(_,i)=>i===0),[pref+'misiones.v1']:['BD6003'],
+  [pref+'wardrobe.v1']:{look:{outfit:3,hair:2,accessory:1},progress:{missions:8,stories:[7,0,0]}},
+  [pref+'space.v1']:{id:'mars',docked:true,parts:{hull:0,engine:0,tank:0,suit:0},stamps:[0,0,0,3]},
   [pref+'misiones-garaje.v1']:[6,12],[pref+'misiones-hangar.v1']:[50],[journeyData]:{x:300,zona:1},
   [pref+'aventuraActiva.v1']:'tren',[pref+'cielo.v1']:{version:1,resueltos:['M01-01']},
   [pref+'tren.v1']:{ganados:['R01-01']},[pref+'tinta.v1']:{ganados:['D01-01']},
@@ -78,7 +80,7 @@ function openPanel(e,v=version,isInstalled=true,route='/TallerSantiago/Juego/San
   misionesExtra:{async estado(){if(e.catalogoIlegible)throw Error('Sin acceso al catálogo');return structuredClone(e.catalogo)},
    async borrarLogros(){for(const m of e.catalogo.misiones)m.completada=false}},
   introKey:pref+'intro.v2',sessionStorage:{removeItem(k){assert.equal(k,pref+'intro.v2')}},
-  pendingWrites:new Map(),
+  pendingWrites:new Map(),navigator:e.navigator,
   document:{querySelector:()=>({content:v})},
   location:{protocol:'file:',hash:isInstalled?'#taller=3178.'+'a'.repeat(64):'',pathname:route,reload(){e.recargas++}},
   canSave:true,cur:-1,dialogue:s=>e.avisos.push(s),
@@ -256,6 +258,16 @@ async function tests(){
  assert.deepEqual([...deleteItem.base],[['/otra.html',{fichero:'otro'}]]);
  assert.equal(deleteItem.catalogo.misiones.length,2);
  assert(deleteItem.catalogo.misiones.every(x=>!x.completada));
+ // Neither restore path may replace a game still open in a second tab.
+ const busy=profile();
+ await update(busy);
+ busy.local.set(blueprint,'{"nuevo":true}');
+ busy.navigator={locks:{request:(name,options,fn)=>Promise.resolve().then(()=>fn(options.mode==='shared'?{}:null))}};
+ const inUse=openPanel(busy,newEntry),current=new Map(busy.local);
+ await assert.rejects(inUse.backup.recuperar(),/otras ventanas/);
+ await assert.rejects(inUse.backup.recuperarManual(point.datos),/otras ventanas/);
+ assert.deepEqual(busy.local,current);
+ assert.equal(inUse.backup.ocupado,false);
  console.log('Respaldo · Claves de juego, recuperación reversible, diario y copia manual, cuota, corrupción, confirmación de versión y misiones adicionales.')
 }
 tests().catch(e=>{console.error(e);process.exitCode=1});

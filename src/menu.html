@@ -39,7 +39,7 @@
 #taller :is(#ver,#recorrer){font-size:16px;text-decoration:underline;text-underline-offset:4px;color:#ffdc97}
 @media(prefers-reduced-motion:no-preference){#listaJuegos{animation:desplegar .2s ease-out}@keyframes desplegar{from{opacity:.45;transform:translateY(9px)}}}
 @@ESTILOS@@
-</style></head><body>
+</style><style id="howard-theme">@@GUIDE_THEME@@</style></head><body>
 @@ESCENA@@
 <div id="taller" hidden role="dialog" aria-modal="true" aria-labelledby="nombreJuegos">
 <section id="listaJuegos">
@@ -56,7 +56,7 @@
   <button id="mapaLibre">Mesa libre</button>
   <button id="sala">Sala de control</button>
  </nav>
- <footer><span id="save"></span><button id="recorrer">Guía de Howard</button><button id="ver">▷ Ver introducción</button></footer>
+ <footer><span id="save"></span><button id="recorrer">Recorrer el laboratorio</button><button id="ver">▷ Ver introducción</button></footer>
 </section></div>
 <iframe id="game" hidden title="Zona de juego"></iframe>
 <div id="intro" hidden>@@LANGUAGE@@<video id="pelicula" controls playsinline preload="none"></video><button class="skip" id="skip">Saltar intro</button><button class="skip" id="oirIntro" hidden>Activar sonido</button></div>
@@ -100,11 +100,40 @@ const journalKey='tallerInventosRemake.sala.diario.v1';
 const journalSetting='tallerInventosRemake.sala.diarioActivo.v1';
 let journalBase;
 function journalEnabled(){return readLocal(journalSetting,true)!==false}
+function journalPending(){return pendingWrites.has(journalKey)}
 function enableJournal(localActive){
  if(!localActive&&!retrySaved())return false;
  return saveLocal(journalSetting,localActive)
 }
+const spaceSave='tallerInventosRemake.space.v1',wardrobeSave='tallerInventosRemake.wardrobe.v1';
+// Only gameplay writes combine achievements. Restoring a backup replaces the
+// whole record directly. Read storage again here, including on quota retries.
+function sharedProgress(k,value){
+ if(k===spaceSave){
+  const previous=readLocal(k,null);
+  if(!previous)return value;
+  const stamps=value.stamps.map((mask,i)=>{
+   const old=previous.stamps?.[i];
+   return Number.isInteger(old)&&old>=0&&old<=31?mask|old:mask
+  });
+  const returned=value.returned.map((done,i)=>done||(
+   previous.stamps?.[i]===31&&previous.returned?.[i]===true
+  ));
+  return {...value,stamps,returned}
+ }
+ if(k===wardrobeSave){
+  const previous=readLocal(k,null);
+  const progress=window.WardrobeProgress.combine(value.progress,previous?.progress);
+  // An automatic reward has no look of its own. Only Apply changes clothes.
+  return {progress,look:value.look??previous?.look??{outfit:0,hair:0,accessory:0}}
+ }
+ return value
+}
 function saveLocal(k,value){
+ // A reward can arrive while a player’s outfit change is waiting for storage.
+ if(k===wardrobeSave&&!value.look&&pendingWrites.get(k)?.look){
+  value={...value,look:pendingWrites.get(k).look}
+ }
  try{
   if(k===journalKey){
    if(!journalEnabled())return false;
@@ -112,7 +141,7 @@ function saveLocal(k,value){
    if(journalBase===undefined)journalBase=original;
    if(original!==journalBase)return false
   }
-  const text=JSON.stringify(value);
+  const text=JSON.stringify(sharedProgress(k,value));
   localStorage.setItem(k,text);
   if(localStorage.getItem(k)===text){
    if(k===journalKey)journalBase=undefined;
@@ -140,7 +169,7 @@ function recover(){
 }
 recover();
 // The journal summarizes activity by local day. Count each repeated action only once a day.
-const modulesJournal=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago'];
+const modulesJournal=['Garaje','Pruebas de vuelo','Rutas de reparto','Circuitos','Carreras','Hangar','Circuito de ratones','Aparatos','El cielo de bolsillo','Sala de control','Mesa libre','Historias de Santiago','Puerto espacial'];
 const activityLogKey='sala.bitacora.v1';
 function localDate(){
  const today=new Date();
@@ -200,6 +229,7 @@ function award(j,i){
  logActivity(modulesJournal[j],'misión',i+1,'Completaste la misión '+(i+1)+'.');
  if(earlier.includes(ids[j][i]))saveLocal(key,earlier.map(id=>achievements.has(id)));
  else saveLocal(newKey,newItems.filter(id=>achievements.has(id)));
+ window.Wardrobe?.changed('missions');
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key===newKey){recover();if(cur===-1)draw()}});
 
@@ -208,9 +238,13 @@ window.addEventListener('storage',e=>{
  const k=e.key;
  if(!k?.startsWith('tallerInventosRemake.sala.'))return;
  if(!pendingWrites.has(k))delete memory[k.slice('tallerInventosRemake.'.length)];
- if(k===journalSetting&&cur===9)game.contentWindow?.cambioDiario?.()
+ if(k===journalSetting&&cur===9)game.contentWindow?.changeJournal?.()
 });
 function readSession(k,def){
+ if(k==='space.v1'||k==='wardrobe.v1'){
+  const field='tallerInventosRemake.'+k;
+  return pendingWrites.get(field)??readLocal(field,def)
+ }
  if(k==='sala.diario.v1'&&!pendingWrites.has(journalKey))return readLocal(journalKey,def);
   if(!Object.hasOwn(memory,k)){
   const raw=readLocal('tallerInventosRemake.'+k,null);
@@ -222,6 +256,7 @@ function readSession(k,def){
 function saveSession(k,value){
  if(/^sala\.(diario|bitacora)\.v1$/.test(k)&&!journalEnabled())return false;
  memory[k]=value;
+ window.Wardrobe?.changed(k);
  return saveLocal('tallerInventosRemake.'+k,value)
 }
 // Keep the original save codes for each vehicle's first five challenges.
@@ -340,12 +375,14 @@ function stopIntro(){
 }
 function leave(){
  if($('intro').hidden)return;
+ // Release the skip button before the next keydown, even before the next paint.
+ if($('intro').contains(document.activeElement))document.activeElement.blur();
  $('intro').hidden=true;stopIntro();
  $('lab').inert=!premiere;workshop.hidden=premiere;
  if(premiere)welcomeHoward();else $('ver').focus();
 }
 average.onended=leave;average.onerror=leave;$('skip').onclick=leave;
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('intro').hidden){e.stopImmediatePropagation();leave()}else if(cur>=0)home()}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&!e.defaultPrevented&&!document.querySelector('dialog[open]')){if(!$('intro').hidden){e.stopImmediatePropagation();leave()}else if(cur>=0)home()}});
 draw()
 </script><script>
 @@LAB@@

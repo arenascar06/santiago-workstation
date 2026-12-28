@@ -1,0 +1,122 @@
+/* A single walkable ground plane overlays the planet or the deck of the station. */
+.surface,.task.on-field{display:block;padding:0;overflow:hidden}
+.scene.field-scene .horizon{inset:-24% 0 0}
+.field-scene .lander{width:min(23vw,35vh);left:4%;bottom:46%}
+.field-scene .lander .sw-captain{animation:none}
+.sf-heading{position:absolute;z-index:3;inset:var(--pad) var(--pad) auto;display:flex;align-items:start;justify-content:space-between;pointer-events:none;gap:6px}
+.sf-heading button{pointer-events:auto}
+.sf-heading button span{display:inline-flex;align-items:center;gap:.2em;font-size:.9em;white-space:nowrap}
+#terrain,.on-field #instrument{width:100%;height:100%;min-height:0}
+.sf-field,.sf-field *{box-sizing:border-box}
+.sf-field,.sf-field .sm-stage,.sf-field .sm-content{
+ position:relative;display:block;width:100%;height:100%;background:none;border:0;box-shadow:none;padding:0;outline:none;
+ container-type:size;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.sf-field{color:#fff8df;font:inherit;--panel:#09273ef5;--edge:#5797a9;--mint:#7df5d2}
+.sf-terrain{position:absolute;left:0;right:0;top:56%;bottom:clamp(100px,17cqh,130px);cursor:crosshair}
+.sf-grid,.sf-items{position:absolute;inset:0;pointer-events:none}
+.sf-grid i,.sf-destination,.sf-flag{
+ position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none
+}
+.sf-grid i{width:clamp(9px,1vw,17px);height:clamp(5px,.6vw,10px);background:#fffad399;border:1px solid #46394780;box-shadow:0 0 0 2px #20132622}
+.sf-destination{width:48px;height:20px;border:3px dashed #fdf19c;box-shadow:0 0 0 2px #2213345c}
+.sf-flag{width:clamp(26px,4vw,60px);opacity:.75;transform:translate(-50%,-92%)}
+.sf-field #walker{
+ position:absolute;z-index:2;bottom:auto;width:clamp(42px,min(11vw,24cqh),134px);pointer-events:none;
+ transform-origin:50% 98%;transform:translate(calc(-50% + var(--offset,0%)),-94%) scale(var(--depth));transition:none;
+ filter:drop-shadow(0 5px 3px #09132855)
+}
+.sf-field #walker svg{display:block;height:auto;width:100%}
+.sf-field #walker:before{content:"";position:absolute;left:12%;right:12%;bottom:1%;height:9%;background:#131d3060;border-radius:50%;z-index:-1}
+.sf-field .sf-items button.sf-object{
+ position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:end;
+ width:clamp(46px,min(10vw,17cqh),105px);height:clamp(46px,min(10vw,17cqh),105px);min-height:44px;
+ padding:0;gap:0;transform:translate(-50%,-73%);background:none;border:0;box-shadow:none;
+ pointer-events:auto;cursor:pointer;white-space:normal;z-index:1;touch-action:manipulation;
+}
+.sf-field .sf-items button.sf-object[hidden]{display:none}
+.sf-items button.sf-object svg{height:100%;width:100%;filter:drop-shadow(0 3px 0 #22133255) drop-shadow(0 0 6px #ffe58899)}
+.sf-field .sf-items button[data-sm=sample]{width:clamp(44px,min(8vw,14cqh),95px);height:clamp(44px,min(8vw,14cqh),95px)}
+.sf-field .sf-items button[data-cover] svg{visibility:hidden}
+.sf-field .sf-items [data-cover]:before{
+ content:"?";display:grid;place-items:center;position:absolute;inset:5%;font-size:1.55em;
+ color:#fff6c8;border-radius:50%;background:radial-gradient(#132842 30%,#9ddaffab 65%,transparent 71%);
+}
+.sf-field .sf-items [data-cover=dust]:before{background:radial-gradient(#542c29 30%,#ffaf59bd 65%,transparent 71%)}
+.sf-field .sf-items [data-cover=light]:before{background:radial-gradient(#352c6b 30%,#dbb6fce6 65%,transparent 71%)}
+.sf-field .sf-items button[data-sm=sample]:disabled{opacity:0;pointer-events:none}
+.sf-field .sf-items button.sf-object:enabled:is(:focus-visible,:hover){z-index:3;filter:brightness(1.1) drop-shadow(0 1px 7px #fff2a2)}
+.sf-field .sf-items button.sf-object:enabled:active{transform:translate(-50%,-73%) scale(.97)}
+.sf-field .tasks button.sf-object{width:19%;height:clamp(60px,21cqh,130px);transform:translate(-50%,-80%);border-radius:15px}
+.sf-field .tasks button.sf-object:active{transform:translate(-50%,-80%) scale(.97)}
+.sf-field .tasks button.sf-object svg{flex:1;min-height:0}
+.sf-field .tasks span{
+ font-size:clamp(13px,1.15vw,20px);line-height:1.13;text-align:center;text-wrap:balance;padding:.38em .63em;
+ border:1.5px solid #ffd576;border-radius:1em;background:var(--panel);color:#fff4d2;box-shadow:0 3px 0 #081523aa
+}
+.sf-field .tasks .won span{border-color:var(--mint);color:var(--mint)}
+.sf-field .tasks button.sf-object:focus-visible span,.sf-field .tasks button.sf-object:hover span{background:#ffd271;color:#14314a}
+.sf-hud,.sf-bottom{position:absolute;display:flex;align-items:center;gap:1em;background:var(--panel);border:2px solid var(--edge);box-shadow:0 4px 0 #0b1d3288;border-radius:1.1em}
+.sf-hud{top:3%;right:2.5%;padding:.55em 1.25em .55em .65em;text-align:left}
+.sf-hud:empty{display:none}
+.sf-hud small{color:var(--mint);font-weight:bold;text-transform:uppercase;letter-spacing:.04em}
+.sf-hud b{display:block;font-size:1.28em;color:#ffdc7b}
+.sf-field .sf-hud .sm-model,.sf-radar{width:clamp(50px,13cqh,96px);height:clamp(50px,13cqh,96px);border:2px solid var(--edge);border-radius:50%;background:#123d55;padding:0}
+.sf-field .sf-hud .sm-model svg{max-height:94%;width:94%}
+.sf-radar{position:relative;overflow:hidden;background:repeating-radial-gradient(circle,#153b52 0 18%,#42858a 19% 21%)}
+.sf-radar:before{content:"";position:absolute;inset:0;background:conic-gradient(#8fffdcaa,transparent 31%)}
+.sf-radar i{position:absolute;width:14%;height:14%;border-radius:50%;background:#ffe983;box-shadow:0 0 8px #ffda58;transform:translate(-50%,-50%)}
+.sf-bottom{bottom:1.5%;left:50%;transform:translateX(-50%);padding:7px 10px;width:min(96%,990px);justify-content:space-between}
+.sf-field .sf-bottom .sm-result{font:inherit;color:#fff5d7;font-weight:600;text-align:left;padding:0 .55em;line-height:1.18}
+.sf-field .sf-bottom .sm-row{display:flex;align-items:stretch;gap:6px;justify-content:center;flex-shrink:0}
+.sf-field .sm-row button[data-sm]{
+ min-height:44px;min-width:clamp(44px,4.2vw,66px);font-size:1.38em;line-height:1;padding:0;
+ color:#e4fdff;background:linear-gradient(#20617a,#123e57);font-weight:800;border:1.5px solid #65a1b2;border-radius:12px;
+ box-shadow:0 3px 0 #041721;cursor:pointer;touch-action:manipulation
+}
+.sf-field .sm-row .sf-use[data-sm]{min-width:7em;font-size:1em;background:#ffce70;color:#103447;border-color:#ffdf95}
+.sf-field .sm-row .sf-use.sf-ready{background:var(--mint);border-color:#bffff0}
+.review{place-items:center}
+.receipt.sf-receipt{width:min(96%,35em)}
+.sf-receipt .sf-badge{width:clamp(70px,14vh,155px);filter:drop-shadow(0 2px 12px #ffc24a40)}
+.sf-receipt nav{display:flex;gap:.45em;justify-content:center}
+.sf-receipt nav button{width:clamp(44px,10vh,90px);max-width:15vw;padding:.22em}
+.sf-receipt nav svg{width:100%;height:auto}
+.sf-fact{display:flex;align-items:center;text-align:left;gap:1em;padding:.8em;background:#fff3cf;border-radius:16px}
+.sf-receipt .sf-fact button{position:relative;flex:none;border-radius:50%;padding:0;width:clamp(48px,7vw,90px);border-color:#2d7183}
+.sf-fact img{width:100%;height:auto;border-radius:50%}
+.sf-fact button svg{position:absolute;right:-4px;bottom:-4px;background:#123f56;padding:4px;border-radius:50%;color:var(--gold);width:1.55em;height:1.55em}
+.sf-fact p{color:#13374e;font-size:1.08em;font-weight:600}
+@media(max-width:840px),(max-height:555px){
+ .sf-bottom{gap:6px;padding:5px 6px}
+ .sf-field .sf-bottom .sm-result{font-size:.92em}
+ .sf-field .sf-bottom .sm-row{gap:4px}
+ .sf-field .sm-row button[data-sm]{min-width:44px}
+}
+@media(max-width:670px){
+ .sf-heading{font-size:.86em}
+ .sf-heading button{flex-wrap:wrap;max-width:48%;padding:6px}
+ .sf-bottom{flex-direction:column;padding-bottom:9px}
+ .sf-field .sf-bottom .sm-result{min-height:2.36em;text-align:center;padding:0}
+ .sf-terrain{bottom:119px;top:46%}
+ .sf-field .tasks span{font-size:12px;padding:.28em .26em}
+ .sf-field .tasks button.sf-object{width:25%}
+ .sf-field .tasks button[data-act=task-0]{left:14%!important}
+ .sf-field .tasks button[data-act=task-4]{left:86%!important}
+ .sf-hud{font-size:.9em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sf-field [data-cover]:before{animation:sf-haze 1.8s ease-in-out infinite alternate}
+ @keyframes sf-haze{to{transform:translateY(-5px) scale(.9);filter:brightness(1.35)}}
+ .sf-radar:before{animation:sf-spin 3s linear infinite}
+ .sf-grid .sf-ping,.sf-grid .sf-found{animation:sf-wave .58s ease-out}
+ .sf-grid .sf-found{background:#8cffe2;animation-duration:.8s}
+ .sf-wrong{animation:sf-wobble .32s ease-in-out}
+ .sf-field .sf-items button[data-sm=sample]:disabled{animation:sf-gather .45s ease-in both}
+ .sf-badge{animation:sf-award .52s ease-out}
+ .sf-fact{animation:reveal .45s .12s ease-out both}
+ @keyframes sf-gather{from{opacity:1}to{opacity:0;transform:translate(-50%,-210%) scale(.2)}}
+ @keyframes sf-wave{from{scale:1;opacity:1}to{scale:5;opacity:0}}
+ @keyframes sf-wobble{25%{rotate:-12deg}75%{rotate:12deg}}
+ @keyframes sf-award{from{transform:scale(.4) rotate(-30deg)}70%{transform:scale(1.08)}}
+}

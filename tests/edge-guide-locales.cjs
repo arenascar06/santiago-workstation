@@ -40,7 +40,7 @@ async function tour(page,locale,lines){
  await page.locator('#pasosGuia').waitFor({state:'hidden'});
  await page.keyboard.press('ArrowUp');
  await page.locator('#observatorio').waitFor();
- for(let i=0;i<5;i++){
+ for(const i of [0,1,3,4]){
   await page.locator('[data-proxima]').nth(i).click();
   await page.waitForFunction(()=>!recording.paused&&recording.src===workshopAudio('observatorio'));
   const text=lines?.observatorio||await page.evaluate(()=>howardHints.observatorio[0]);
@@ -126,8 +126,8 @@ async function casesAndClues(page,locale,lines){
    const lines=locale==='es-419'?null:require('../locales/'+locale+'/voices.json');
    try{
     await tour(page,locale,lines);
-    assert.equal(await page.evaluate(checkRecordings),664);
-    console.log(locale,'· welcome highlights, 5 observatory announcements, 664 decoded recordings.');
+    assert.equal(await page.evaluate(checkRecordings),830);
+    console.log(locale,'· welcome highlights, 4 observatory announcements, 830 decoded recordings.');
     await casesAndClues(page,locale,lines);
     assert.deepEqual(failures,[])
    }catch(e){console.error(locale,failures.slice(0,3));throw e}finally{await page.close()}

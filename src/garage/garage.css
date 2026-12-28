@@ -15,7 +15,7 @@ nav button:not(.active):hover,.navbtn:hover{background:#226376}nav span{font-siz
 #bench{width:890px;height:414px}#bay{height:346px;position:relative;background:#aecbd0 url("data:image/svg+xml;base64,@@TALLER@@") center/cover}
 #vehicle{display:block;width:884px;height:346px;cursor:pointer;touch-action:none}
 .tools{position:absolute;left:14px;top:12px;gap:6px}.tools button,.help{border:1px solid #72949d;border-radius:9px;padding:8px 13px;background:#112f3af2;color:white;box-shadow:0 2px #0c2933;font-size:16px}.tools button:disabled{opacity:.72}
-#probarLibre{background:var(--accent);color:var(--ink);border-color:#ffe7a7;box-shadow:0 3px #b97227}
+#probarLibre.primary{background:var(--accent);color:var(--ink);border-color:#ffe7a7;box-shadow:0 3px #b97227}
 #angle{position:absolute;right:14px;top:12px}.stats{height:62px;background:#0d3b48;color:#fff9e9;justify-content:space-around;gap:0}.stats div{text-align:center;flex:1;border-right:1px solid #528089}.stats div:last-child{border:0}.stats strong{font-size:21px;display:block;line-height:1.18}.stats small{font-size:12px;display:block}
 #info{width:406px;padding:13px 16px;display:flex;flex-direction:column;gap:9px;height:414px}
 .mhead{justify-content:space-between;color:#9e431e}.mhead button{font-size:16px;color:var(--sea);text-decoration:underline;text-underline-offset:3px}
@@ -30,11 +30,20 @@ nav button:not(.active):hover,.navbtn:hover{background:#226376}nav span{font-siz
 #tip.listo small{color:#08655e}
 #tip:after{content:'➜';position:absolute;right:11px;top:10px;background:#ffce6c;width:28px;height:28px;text-align:center;border:2px solid #a9601a;border-radius:50%;line-height:22px}
 #tip.listo:after{background:#11746b;color:white;border-color:#0f4c4b}
-#info .actions{margin-top:auto}.primary,.secondary,.minor,.cta{font-weight:bold;padding:12px 17px;border-radius:12px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+#info .actions{margin-top:auto;gap:8px}.primary,.secondary,.minor,.cta{font-weight:bold;padding:12px 17px;border-radius:12px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .primary{background:linear-gradient(#ee542e,#c3391e);border:2px solid #922919;color:#fff9ec;box-shadow:0 4px #8e301e;font-size:19px}
 .secondary{background:#126b66;border:2px solid #105351;box-shadow:0 3px #103d40;color:#fff9ed}
 .minor{background:#fff8e6;border:2px solid #c6ac80;padding:10px 15px;font-size:16px}
-#test{flex:1;padding:10px}#save{padding:11px}.stamp{display:flex;gap:9px}.stamp i{width:28px;height:28px;line-height:25px}
+#info .actions button{flex:1;padding:8px 4px;font-size:16px;min-height:44px}
+#info.libre .actions button{min-height:60px}
+#info.libre #probarLibre{flex:1.25;font-size:19px}
+@media(any-pointer:coarse) and (max-aspect-ratio:1/1){
+ #app #info.libre .actions button{min-height:80px;font-size:26px}
+ #app #race:has(#cambiarPista:not([hidden])) .gauge{margin:0 auto;height:120px}
+ #app #race:has(#cambiarPista:not([hidden])) .gauge small{font-size:20px}
+ #app #race:has(#cambiarPista:not([hidden])) .gauge>div{font-size:29px}
+}
+.stamp{display:flex;gap:9px}.stamp i{width:28px;height:28px;line-height:25px}
 #rack{height:226px;margin-top:16px;padding:0 16px 10px}.racktop{gap:5px;height:55px;border-bottom:2px solid #d9c398}
 .tab{height:41px;padding:0 10px;white-space:nowrap;font-size:17px;display:flex;align-items:center;gap:6px;color:#284957;border-radius:10px}
 .tab b{font-size:15px;color:#ab411b}.tab:hover{background:#f3e6c8}.tab.active{background:#124b57;color:#fff3d7}
@@ -132,7 +141,7 @@ nav .active span{color:var(--ink)}.slot strong{max-width:100%;overflow-wrap:anyw
 #items .item[data-paso]:after{content:'➜';position:absolute;top:8px;left:8px;padding:0 5px;line-height:24px;border-radius:50%;background:#08755e;color:white;font-size:17px}
 #test[data-paso]{background:#ffcf65;color:#0f3444;border-color:#d88d2e;box-shadow:0 4px #a6631d}
 #items .item:active,.tab:active,button.primary:active{transform:translateY(1px)}
-#test:not([data-paso]){background:#fff3d2;color:#86330f;border-color:#ad5a30;box-shadow:0 3px #af6932}
+#test.primary:not([data-paso]){background:#fff3d2;color:#86330f;border-color:#ad5a30;box-shadow:0 3px #af6932}
 #rack{padding-inline:13px}
 #remove{font-size:15px}
 #panel .zone.target b{background:#ffda71;color:#153c44;font-size:16px;border:2px solid var(--ink)}
