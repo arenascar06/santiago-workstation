@@ -10,7 +10,11 @@ const sourceFile=path.resolve(__dirname,'../dist/El taller de los inventos de Sa
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
   await p.addInitScript(()=>{Object.defineProperty(window,'WebAssembly',{value:undefined})});
   await p.goto(pathToFileURL(sourceFile).href,{timeout:60000});
+  await p.evaluate(()=>window.addEventListener('click',e=>{
+   if(e.target.id==='skip')window.introHasFocus=document.getElementById('intro').contains(document.activeElement)
+  },{once:true}));
   await p.click('#skip');
+  assert.equal(await p.evaluate(()=>window.introHasFocus),false,'The first Space must jump, even before another frame is painted');
   await p.waitForFunction(()=>!document.getElementById('lab').inert);
   assert.equal(await p.locator('#estaciones [data-puerta]').count(),5);
   assert.equal(await p.evaluate(()=>average.hasAttribute('src')),false);

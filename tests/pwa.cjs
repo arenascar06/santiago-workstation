@@ -100,15 +100,50 @@ async function play(page,locale,store,edge){
  await page.locator('#skip').tap();
  await page.evaluate(()=>muteVoice());
  await checkMedia(page,locale,edge);
+ await page.locator('#wardrobe-open').tap();
+ await page.locator('[data-closet-tab="hair"]').tap();
+ await page.locator('#wardrobe [data-wear="2"]').tap();
+ await page.locator('#wardrobe-apply').tap();
+ assert.equal(await page.evaluate(()=>currentLook().hair),2);
  const frame=page.frameLocator('#game');
- for(const index of store?[9]:[0,1,2,3,4,5,6,7,8,10,'tren','tinta',9]){
+ for(const index of store?[12,9]:[0,1,2,3,4,5,6,7,8,10,12,'tren','tinta',9]){
   await page.evaluate(index=>{
+   // A previous expedition has a stamp but predates the narrated discoveries.
+   if(index===12){
+    const previous=readSession('space.v1',null);
+    if(!previous)saveSession('space.v1',{id:'mars',stamps:[0,0,0,2]});
+   }
    if(typeof index==='string')openBook(index,'inicio');
    else openGame(index);
   },index);
   await frame.locator('body').waitFor({state:'attached'});
   await page.waitForFunction(()=>game.contentDocument?.body?.querySelector('button'));
   if(index===0)await page.evaluate(()=>award(0,0));
+  if(index===12){
+   const atlas=frame.locator('body[data-page="map"]');
+   await atlas.waitFor();
+   assert.equal(await atlas.evaluate(el=>el.ownerDocument.documentElement.lang),locale);
+   await frame.locator('[data-act="planet-3"]').tap();
+   const saved=await page.evaluate(()=>readSession('space.v1',null));
+   await frame.locator('[data-act="facts"]').tap();
+   await frame.locator('[data-discovery]').waitFor();
+   assert.equal(await frame.locator('nav [data-act^="fact-"]').count(),1);
+   await frame.locator('[data-act="listen"]').tap();
+   await page.waitForFunction(()=>recording.src===workshopAudio('discovery-mars-1'));
+   if(edge)await page.waitForFunction(()=>!recording.paused&&recording.currentTime>0);
+   await frame.locator('[data-act="map"]').tap();
+   assert.deepEqual(await page.evaluate(()=>readSession('space.v1',null)),saved,'Atlas playback changed a saved expedition');
+   await frame.locator('[data-act="planet-5"]').tap();
+   await frame.locator('[data-act="build"]').tap();
+   await frame.locator('#replay').tap();
+   await page.waitForFunction(()=>recording.src===workshopAudio('space-build'));
+   if(edge)await page.waitForFunction(()=>!recording.paused&&recording.currentTime>0);
+   assert.equal(await page.evaluate(()=>readSession('space.v1',null).id),'saturn');
+   // The cabin and spacesuit only show Santiago after a suit is selected.
+   await frame.locator('[data-act="part-3"]').tap();
+   await frame.locator('[data-act="choice-2"]').tap();
+   await frame.locator('.model-suit image.sw-style').waitFor({state:'attached'});
+  }
   if(index===9){
    await frame.locator('#actualizarJuego').tap();
    await frame.locator('#actualizacion[open]').waitFor();
@@ -131,6 +166,7 @@ async function test(engine,channel){
  let context;
  async function launch(){
   context=await engine.launchPersistentContext(profile,{
+   headless:true,
    ...(edge?{executablePath:process.env.EDGE_PATH,args:['--disable-gpu','--mute-audio']}:{}),
    hasTouch:true,isMobile:true,viewport:{width:820,height:1180},reducedMotion:'reduce'
   });
@@ -139,7 +175,7 @@ async function test(engine,channel){
  }
  try{
   await launch();
-  let page=await context.newPage();
+  let page=context.pages()[0]||await context.newPage();
   await page.goto(url);
   if(!store){
    await page.locator('#retry').waitFor();
@@ -195,6 +231,7 @@ async function test(engine,channel){
    await page.goto(url+'?offline');
    await page.locator('#play').waitFor();
    await play(page,locale,store,edge);
+   assert.equal(context.pages().length,1,'Expected one offline game window');
    if(edge&&!store)await checkVoicePack(page,locale);
    console.log(engine.name(),channel,locale,'offline, voice files, media ranges, games and updates passed');
   }
@@ -202,12 +239,13 @@ async function test(engine,channel){
    // Reopen a closed Edge profile, with the original server still stopped.
    if(edge){await context.close();await launch()}
    else await page.close();
-   page=await context.newPage();
+   page=context.pages()[0]||await context.newPage();
    await page.goto(url);
    await page.locator('#play').tap();
    await page.waitForFunction(()=>window.workshopLocale);
    assert.equal(await page.evaluate(()=>workshopLocale),'pt-BR');
    assert(await page.evaluate(()=>progress(0)[0]),'Progress survives restart');
+   assert.equal(await page.evaluate(()=>currentLook().hair),2,'Wardrobe survives an offline restart');
   }
   assert.deepEqual(errors,[]);
  }finally{

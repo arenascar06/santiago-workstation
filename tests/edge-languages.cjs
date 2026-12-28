@@ -15,7 +15,7 @@ async function exerciseCatalog(browser,locale){
  const context=await browser.newContext({viewport:{width:1366,height:680},offline:true,reducedMotion:'reduce'});
  try{
   const page=await context.newPage(),failures=[];
-  page.on('pageerror',err=>failures.push(err.message.slice(0,200)));
+  page.on('pageerror',err=>failures.push((err.stack||err.message).replace(/data:[^\s]+?(?=:\d+:\d+\)?$)/gm,'embedded').slice(0,600)));
   await page.goto(pathToFileURL(file).href,{timeout:90000});
   await page.locator('#intro [data-language]').selectOption(locale);
   await page.locator('#skip').click();
@@ -31,7 +31,7 @@ async function exerciseCatalog(browser,locale){
   await page.waitForFunction(()=>cur===8);
   await page.evaluate(()=>home());
   await caption(names[0]+' · '+(es?'UNA CARTA PARA TI':pt?'UMA CARTA PARA VOCÊ':'A LETTER FOR YOU'));
-  for(const id of [0,1,2,3,4,5,6,7,9,10,'tren','tinta',8]){
+  for(const id of [0,1,2,3,4,5,6,7,9,10,12,'tren','tinta',8]){
    await page.evaluate(id=>typeof id==='string'?openBook(id,'inicio'):openGame(id),id);
    await page.waitForFunction(()=>{
     const d=$('game').contentDocument;
@@ -333,7 +333,7 @@ async function run(){
     }
     return available.length+voiceovers.length
    },locale);
-   assert.equal(clips,664);
+   assert.equal(clips,830);
    for(const id of [0,1,2,3,4,5,6,7,8,9,10,'tren','tinta']){
     await page.evaluate(id=>typeof id==='string'?openBook(id,'inicio'):openGame(id),id);
     await page.waitForFunction(()=>{
@@ -373,7 +373,7 @@ async function run(){
     await select.waitFor();
    }
    assert.deepEqual(await snapshot(),original);
-   console.log(locale,'· 12 modules, 3 stories, 664 voice references, diary and progress');
+   console.log(locale,'· 13 modules, 3 stories, 830 voice references, diary and progress');
   }
   await select.selectOption(ids[1]);
   await page.reload();

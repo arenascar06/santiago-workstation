@@ -14,8 +14,27 @@ cases.forEach(({ayuda:localHelp,final},i)=>{
  add('pista-'+i,localHelp);
  add('final-'+i,final);
 });
-for(const file of ['devices','adventures','welcome','hangar','guests','mouse-circuit'].map(name=>'cues-'+name+'.json')){
+for(const file of ['devices','adventures','welcome','hangar','guests','mouse-circuit','space'].map(name=>'cues-'+name+'.json')){
  for(const [fieldKey,text] of Object.entries(JSON.parse(read('../../locales/es-419/laboratory/'+file))))add(fieldKey,text);
+}
+// A section greeting is the first instruction, including in the offline build.
+const sections={window:{}};
+for(const part of ['lab','games','stories','control'])vm.runInNewContext(read('guide-'+part+'.js'),sections);
+for(const key of [
+ '0','1','2','3','4','5','6','7','8','9','10','12','games','wardrobe','station','cases','tren','tinta',
+ 'gift','fair','stories','investigate','control-ideas','control-journal','control-first-photo','control-photos',
+ 'control-terms','control-inventions','control-cards','control-gears','control-pulley','control-belt',
+ 'control-missions','control-update','skySquare','skyProjector','bookSongs','bookRadio','bookMural',
+ 'bookMap','storyTimeline','buildFirst','clues','drive','pilot','vehicleMissions','carSlots','planeSlots',
+ 'contracts','flightData','zones','track'
+])add('guide-'+key.toLowerCase(),sections.window.howardTours[key][0][1]);
+vm.runInNewContext(read('../space/discoveries.js'),sections);
+for(const [id,items] of Object.entries(sections.window.SpaceDiscoveries)){
+ items.forEach(([text],i)=>add('discovery-'+id+'-'+i,text));
+}
+const activities={add:(_id,_index,slug,_title,help)=>add('adventure-'+slug,help[0])};
+for(const region of ['inner','giants','distant']){
+ vm.runInNewContext(read('../space/'+region+'.js'),{SpaceAdventures:activities});
 }
 // Record only lines the player can hear. Players supply their own unscripted radio lines.
 const book=JSON.parse(read('../../locales/es-419/stories/catalog.json')),sky=JSON.parse(read('../../locales/es-419/pocket-sky/script.json'));

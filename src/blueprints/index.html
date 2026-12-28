@@ -24,16 +24,23 @@ h1 svg{width:35px;height:35px}
 #count{margin-right:auto;margin-left:10px;color:#b3ebde;font-size:15px}
 #models,.primary{background:#147367;color:white;border-color:#2d9687;box-shadow:0 2px #0c463f}
 #play{background:var(--gold);color:var(--ink);min-width:106px}
-main{min-height:0;display:grid;grid-template-columns:310px minmax(0,1fr);gap:12px;padding:12px}
-aside{background:#e7f1e9;box-shadow:0 3px #091e2e,inset 0 -4px #a1b9b3;border-radius:16px;padding:14px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:10px}
+main{min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:310px minmax(0,1fr);gap:12px;padding:12px}
+aside{min-height:0;min-width:0;grid-template-columns:minmax(0,1fr);background:#e7f1e9;box-shadow:0 3px #091e2e,inset 0 -4px #a1b9b3;border-radius:16px;padding:14px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:10px}
 aside h2{font-size:19px;display:flex;justify-content:space-between;align-items:baseline}
 aside small{font-size:13px;color:#375c69;font-weight:600}
-#categories{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#categories button{padding:6px 0;font-size:14px}
+#families{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+#families #categories{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;overflow:visible}
+#categories button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:3px 0;font-size:13px}
+#categories canvas{width:29px;height:22px}
+#filters{display:flex;gap:5px;min-width:0}
+#group,#query{flex:1;min-width:0;border:1px solid #619e9e;border-radius:8px;padding:6px;font:bold 14px "Segoe UI",sans-serif;background:#fffdf5;color:var(--ink);box-shadow:none}
+#group{flex:1.18}
 #categories button[aria-pressed=true]{background:#126d62;color:white;border-color:#126d62}
-#tray{display:grid;gap:7px;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(73px,1fr);padding:2px 4px 5px 1px;overflow:auto}
-#tray button{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;min-width:0;min-height:0;padding:5px 2px;font-size:13px}
-#tray canvas{width:79px;height:100%;max-height:67px}
+#tray{display:grid;gap:7px;grid-template-columns:repeat(3,1fr);align-content:start;grid-auto-rows:clamp(74px,11.5vh,107px);scrollbar-width:thin;padding:2px 4px 5px 1px;overflow:auto}
+#tray button{display:grid;grid-template-rows:minmax(0,1fr) auto;white-space:normal;line-height:1.08;overflow-wrap:anywhere;place-items:center;min-width:0;min-height:0;padding:5px 2px;font-size:13px}
+#tray button[aria-pressed=true]{background:#ffe397;outline:2px solid #bd7308;outline-offset:-2px}
+#tray p{grid-column:1/-1;text-align:center;font-weight:600;padding:10px}
+#tray canvas{width:79px;height:100%;max-height:67px;max-width:100%;object-fit:contain}
 #colors{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 #colors button{font-size:16px;border-radius:8px;line-height:28px;padding:0;background:var(--paint);border:2px solid #fff9e8;color:white;text-shadow:0 1px 3px #123}
 #colors button[aria-pressed=true]{outline:3px solid var(--ink)}
@@ -47,7 +54,10 @@ section{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1
 #board{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #board:focus-visible{outline-offset:-4px}
 #paper .badge,.zoom{position:absolute;background:#082d47e8;padding:8px 13px;border:1px solid #71a6ba;color:#bceaf1;border-radius:11px;box-shadow:0 3px 6px #062a4255}
-#paper .badge{left:12px;top:12px;pointer-events:none;font:700 14px Consolas,monospace;max-width:87%}
+#paper .badge{left:12px;top:12px;pointer-events:none;font:700 14px Consolas,monospace;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px)}
+#swatch{width:48px;height:36px}
+#focus{overflow-wrap:anywhere}
+#flip svg{height:1em;width:1em;vertical-align:-.17em;margin-right:.25em}
 .zoom{right:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:6px;font-size:14px}
 .zoom button{padding:4px 10px;background:#e9f8ef;color:var(--ink);font-size:16px}
 #scale{min-width:48px;text-align:center;font-weight:700}
@@ -75,25 +85,44 @@ dialog p{margin:12px 0}
 #guide ol{line-height:1.55;padding-left:22px}
 @media(max-width:1200px),(max-height:690px){
  body{grid-template-rows:57px minmax(0,1fr)}main{grid-template-columns:280px minmax(0,1fr);gap:9px;padding:9px}
- aside{padding:11px;gap:7px}#categories button{font-size:13px}
- .bar{gap:5px}.bar button{font-size:14px;padding:7px}
+ aside{padding:11px;gap:7px}#categories button{font-size:12px}#filters>*{font-size:13px}
+ .bar{gap:5px}.bar button{font-size:13px;padding:7px 6px}
  header{gap:7px}header button{padding:7px 9px}h1{font-size:21px}
- #tray{gap:5px;grid-auto-rows:minmax(63px,1fr)}#tray canvas{width:70px}
+ #tray{gap:5px}#tray canvas{width:70px}
  #tray button{font-size:12px}#count{font-size:14px;margin-left:3px}
 }
+@media(any-pointer:coarse){
+ #group,#query,#categories button{min-height:40px}
+}
+@media(any-pointer:coarse) and (max-aspect-ratio:1/1){
+ #families #categories button{font-size:12px}
+ #families #categories{gap:4px}
+ #filters{display:grid;grid-template-columns:1fr 1fr}
+ #group,#query{font-size:12px;padding:3px}
+ #tray{grid-auto-rows:minmax(82px,1fr)}
+ #tray button{font-size:13px}
+ #tray canvas{height:52px;max-width:96%}
+ body:has(#tray) aside #colors{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+ body:has(#tray) aside #colors button{min-height:31px;line-height:21px;border-width:1px}
+ body:has(#tray) main aside{grid-template-columns:clamp(245px,34%,315px) minmax(0,1fr)}
+}
+
 </style></head>
 <body>
 <header>
 <button id="home">Volver al laboratorio</button>
 <h1><svg viewBox="0 0 38 38" aria-hidden="true" stroke-width="2.2" stroke-linejoin="round"><path fill="#1b6e95" stroke="#97dcec" d="M3 4h32v30H3z"/><path d="M8 29 19 8l11 21zm6-4h10l-5-9z" fill="#ffcb5c" stroke="#ffcb5c" fill-rule="evenodd"/><path d="M7 12h5m14-3h5m-3 6h3" stroke="#ccf0ea"/></svg>Planos libres</h1>
-<span id="count"></span>
+<span translate="no" id="count"></span>
 <button id="templates">Plantillas</button><button id="models">Mis planos · Guardar</button><button id="photo">Foto al álbum</button><button id="play">▶ Probar</button>
 </header>
 <main>
 <aside>
-<h2>Caja de piezas <small id="inventory"></small></h2>
+<h2>Caja de piezas <small translate="no" id="inventory"></small></h2>
+<div id="families" translate="no">
 <div id="categories"></div>
-<div id="tray"></div>
+<div id="filters"><select id="group"></select><input type="search" id="query" autocomplete="off"></div>
+</div>
+<div id="tray" translate="no"></div>
 <h2>Color <small id="shade"></small></h2>
 <div id="colors"></div>
 </aside>
@@ -103,6 +132,7 @@ dialog p{margin:12px 0}
 <button id="basePart" hidden>Base</button>
 <button id="pan" title="Arrastrar el papel o mantener Espacio">✥ Mover vista</button>
 <button id="rotate" title="Girar un cuarto de vuelta (R)">↻ Girar</button>
+<button id="flip" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 20H9V5ZM23 20H15V5ZM11 3H13V7H11ZM11 10H13V14H11ZM11 17H13V21H11Z"/></svg><span id="flipLabel"></span></button>
 <button id="copy" title="Preparar otra pieza igual (C)">Copiar</button>
 <button id="remove" title="Quitar la pieza seleccionada (Supr)">Quitar</button>
 <button id="undo" title="Deshacer (Ctrl + Z)">↶ Deshacer</button>
@@ -111,7 +141,7 @@ dialog p{margin:12px 0}
 </div>
 <div id="paper">
 <canvas id="board" aria-label="Plano de construcción. Selecciona una pieza y pulsa en una casilla para colocarla." tabindex="0"></canvas>
-<span class="badge" id="focus"></span>
+<span class="badge" translate="no"><canvas id="swatch" hidden></canvas><span id="focus"></span></span>
 <div class="zoom"><button id="less" aria-label="Alejar">−</button><span id="scale"></span><button id="more" aria-label="Acercar">+</button><button id="fit">Ver todo</button></div>
 </div>
 <footer><button id="help">? Cómo jugar</button><button id="voice">▶ Howard</button><span id="message" role="status"></span><span id="storage"></span></footer>
@@ -128,11 +158,13 @@ dialog p{margin:12px 0}
 <ol>
 <li>Elige un grupo, una pieza y un color. Pulsa en el plano. Puedes usar la misma pieza todas las veces que quieras. Arrastra para colocar una fila de piezas.</li>
 <li>El contorno verde indica que cabe. Las piezas de base encajan entre sí. Las piezas de encima, como ruedas o ventanas, se pueden montar sobre la base.</li>
+<li id="flipHelp" translate="no"></li>
 <li id="chooseHelp">Pulsa <b>Elegir</b> y arrastra una pieza para moverla. Mantén <b>Alt</b> para elegir la base si hay otra encima. Usa las flechas para ajustar su posición.</li>
 <li><b>Girar</b> da un cuarto de vuelta. <b>Copiar</b> prepara una pieza igual. Pulsa donde quieras colocarla. <b>Quitar</b> retira la pieza elegida.</li>
 <li>Acerca el plano con la rueda del ratón. Usa <b>Mover vista</b> o mantén pulsada la barra espaciadora y arrastra. <b>Ver todo</b> centra el diseño.</li>
 <li><b>Probar</b> enciende luces y mueve las piezas animadas. Es una prueba visual. En <b>Mis planos · Guardar</b> puedes guardar hasta cuatro diseños con nombre.</li>
 </ol></dialog>
+<script src="parts.js"></script>
 <script>
 'use strict';
 const W=400,H=300,LIMIT=16000,KEY='taller.remake.planos.v1';
@@ -152,12 +184,20 @@ for(const [group,items] of [
  [7,[['arrow','Flecha',2,1,1],['sign','Señal',2,2,1],['flag','Bandera',2,2,1],['star','Estrella',2,2,1],['stripe','Franjas',3,1,1],['cross','Cruz',2,2,1],['heart','Corazón',2,2,1],['antenna','Antena',1,2,1],['clock','Reloj',2,2,1]]],
  [8,[['roof','Tejado',6,2],['roof','Torre',3,3],['wall','Muro',4,3],['arch','Arco',4,3],['chimney','Chimenea',2,4],['tree','Árbol',3,4],['bush','Arbusto',3,2],['stairs','Escalera',3,3],['fence','Valla',4,2,1]]]
 ])for(const params of items)piece(group,...params);
+extendCatalog();
+// Keep original five-field records untouched. A sixth field opts in to mirroring.
+function reflect(part){
+ const p=[...part];
+ p[4]=(4-p[4])%4;
+ if(p[5])p.pop();else p.push(1);
+ return p;
+}
 function size(p){
  const {w,h}=catalog[p[0]];
  return p[4]%2?[h,w]:[w,h];
 }
 function valid(p){
- return Array.isArray(p)&&p.length===5&&p.every(Number.isInteger)&&p[0]>=0&&p[0]<catalog.length&&p[1]>=0&&p[1]<W&&p[2]>=0&&p[2]<H&&p[3]>=0&&p[3]<colors.length&&p[4]>=0&&p[4]<4;
+ return Array.isArray(p)&&(p.length===5||p.length===6&&p[5]===1)&&p.every(Number.isInteger)&&p[0]>=0&&p[0]<catalog.length&&p[1]>=0&&p[1]<W&&p[2]>=0&&p[2]<H&&p[3]>=0&&p[3]<colors.length&&p[4]>=0&&p[4]<4;
 }
 const cell=(x,y,z)=>z*W*H+y*W+x;
 const anchor=p=>cell(p[1],p[2],catalog[p[0]].z)+1;
@@ -228,13 +268,17 @@ function readPlan(store,key){
  }catch{return null}
 }
 function savePlan(store,key,v){
- try{store.setItem(key,JSON.stringify(v));return true}catch{return false}
+ try{
+  const value=JSON.stringify(v);
+  store.setItem(key,value);
+  return store.getItem(key)===value;
+ }catch{return false}
 }
 function examples(){
  const all=[];
- function make(name,rows){
-  const parts=rows.map(([label,x,y,c,r=0])=>[catalog.findIndex(a=>a.name===label),x+W/2,y+H/2,c,r]);
-  all.push({v:1,name,parts});
+ function make(name,rows,labels){
+  const parts=rows.map(([label,x,y,c,r=0,...flags])=>[catalog.findIndex(a=>a.name===label),x+W/2,y+H/2,c,r,...flags]);
+  all.push({v:1,name,parts,labels});
  }
  make('Camión de rescate',[
   ['Viga larga',-8,1,1],['Viga larga',0,1,1],['Muro',-7,-2,0],['Muro',-3,-2,0],
@@ -264,14 +308,33 @@ function examples(){
   ['Muro',-5,-2,12],['Muro',-1,-2,12],['Chimenea',-5,-6,0],['Cabina',-1,-5,1],
   ['Ojo de buey',-4,-2,5],['Ojo de buey',0,-2,5],['Faro',3,-1,2],['Bandera',0,-7,2],
   ['Hélice',-10,1,2],['Franjas',1,1,2]]);
+ make('Dragón de jade',[
+  ['Barriga',-3,0,4],['Dinosaurio',2,-1,3],['Cola curva',-5,-1,4],['Bufanda',1,1,0],
+  ['Ala dragón',-2,-2,2],['Ojo',3,0,6],['Cuerno',2,-2,2],['Pata',-3,2,4,0,1],
+  ['Pata',-1,2,4],['Nube',-7,-4,12],['Nube',4,-4,12],['Hongo',-7,1,0],['Flor',4,2,9]],
+  ['Jade dragon','Dragão de jade']);
+ make('Tren de carga',[
+  ['Locomotora',2,-1,0],['Vagón',-3,0,1],['Vagón',-8,0,4],
+  ['Rueda',2,1,2],['Rueda',4,1,2],['Rueda',6,1,2],['Mini',-3,2,15],['Mini',1,2,15],
+  ['Mini',-8,2,15],['Mini',-4,2,15],['Nube',2,-4,12],['Nube',-2,-5,13],
+  ['Riel',-8,3,13],['Riel',-4,3,13],['Riel',0,3,13],['Riel',4,3,13],['Pino',-8,-4,4]],
+  ['Freight train','Trem de carga']);
+ make('Palacio del sol',[
+  ['Columna',-5,0,2],['Columna',3,0,2],['Muro',-2,1,11],['Portón',-2,1,5],['Bloque 4×2',-2,-1,11],
+  ['Tejas',-6,-2,0],['Tejas',2,-2,0],['Muro',-2,-4,11],['Rosetón',-2,-4,2],
+  ['Tejado',-3,-6,0],['Pino',-8,0,4],['Pino',5,0,4],['Balcón',-2,-1,8]],
+  ['Sun palace','Palácio do sol']);
  return all;
 }
 const ink='#092a43',metal='#b5ced9',glass='#6cdbf7',snow='#fffcdd',amber='#ffd357';
 function renderPiece(g,p,t=-1){
  const {kind:k,w,h}=catalog[p[0]],c=colors[p[3]],s=Math.min(w,h),on=t>=0,f=on?t:0;
  const [rw,rh]=size(p);
- g.save();g.translate(p[1]+rw/2,p[2]+rh/2);g.rotate(p[4]*Math.PI/2);g.translate(-w/2,-h/2);
+ g.save();g.translate(p[1]+rw/2,p[2]+rh/2);g.rotate(p[4]*Math.PI/2);
+ if(p[5])g.scale(-1,1);
+ g.translate(-w/2,-h/2);
  g.lineCap=g.lineJoin='round';g.lineWidth=.064;
+ if(catalog[p[0]].draw){catalog[p[0]].draw(g,c,t);g.restore();return}
  function paint(color,edge=ink){
   if(color){g.fillStyle=color;g.fill()}
   if(edge){g.strokeStyle=edge;g.stroke()}
@@ -456,12 +519,13 @@ let store;
 try{store=window.localStorage}catch{}
 const draft=readPlan(store,KEY)||presets[0],slots=[0,1,2,3].map(i=>readPlan(store,KEY+'.'+i));
 plan.apply([],draft.parts);plan.name=draft.name;
-let category=0,color=1,rot=0,brush=0,mode='select',selection=null,ghost=null,drag=null,space=false,playing=false;
+let color=1,rot=0,brush=0,flipped=false,mode='select',selection=null,ghost=null,drag=null,space=false,playing=false;
 let width,height,view,ratio,raf=0,last=0,car=0,dirty=false,overwrite=-1;
 function say(s,error=false){$('message').textContent=s;$('message').dataset.error=error}
 function persist(){
  clearTimeout(car);
- if(!dirty)return;
+ // A stroke only becomes part of the plan when the pointer is released.
+ if(!dirty||drag?.added?.length)return;
  const ok=savePlan(store,KEY,plan.record());
  parent.logActivity?.('Mesa libre','diseño','plano','Trabajaste en un plano de '+plan.parts.size+(plan.parts.size===1?' pieza.':' piezas.'));
  $('storage').textContent=ok?'Borrador guardado':'Guardado temporal';
@@ -501,35 +565,97 @@ function zoom(factor,x=0,y=0){
  view.x+=x*(1/old-1/view.s);view.y+=y*(1/old-1/view.s);
  clamp();showScale();requestDraw();
 }
-function palette(){
- $('inventory').textContent=catalog.length+' modelos';
- $('categories').innerHTML=groups.map((name,i)=>`<button data-cat="${i}" aria-pressed="${i===category}">${name}</button>`).join('');
- $('tray').replaceChildren();
- catalog.forEach(({group,name,w,h,z},k)=>{
-  if(group!==category)return;
+const language=['es-419','en-US','pt-BR'].indexOf(parent.workshopLocale);
+const t=(es,en,pt)=>language===1?en:language===2?pt:es;
+const translate=text=>window.translateText?.(text)??text;
+const families=[
+ [t('Formas','Shapes','Formas'),'Hexágono',[0,9,10]],
+ [t('Obras','Buildings','Obras'),'Fortín',[11,12,8,1]],
+ [t('Vehículos','Vehicles','Veículos'),'Deportivo',[13,2,6,3,16,14,15]],
+ [t('Criaturas','Creatures','Criaturas'),'Gato',[17,18,19,20,22]],
+ [t('Máquinas','Machines','Máquinas'),'Engranaje',[4,5]],
+ [t('Mundo','World','Mundo'),'Pino',[21,7]]
+];
+const mirroredLabel=t('Reflejar','Flip','Espelhar');
+const layerName=z=>z?t('Encima','Top','Em cima'):t('Base','Base','Base');
+const groupName=i=>Array.isArray(groups[i])?t(...groups[i]):translate(groups[i]);
+const normalize=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/×/g,'x').trim();
+for(const [index,def] of catalog.entries()){
+ def.id=index;
+ def.caption=def.labels?t(...def.labels):translate(def.name);
+ def.search=normalize([def.caption,groupName(def.group),families.find(a=>a[2].includes(def.group))[0],def.w+'x'+def.h].join(' '));
+}
+function thumbnail(cv,part,w,h){
+ cv.width=w;cv.height=h;
+ const ctx=cv.getContext('2d'),[pw,ph]=size(part),s=Math.min((w-8)/pw,(h-8)/ph);
+ ctx.translate((w-pw*s)/2,(h-ph*s)/2);ctx.scale(s,s);
+ renderPiece(ctx,part);
+}
+let familyParts=[];
+function chooseFamily(group,single=false){
+ const family=families.findIndex(a=>a[2].includes(group)),groupIds=families[family][2];
+ familyParts=groupIds.flatMap(id=>catalog.filter(def=>def.group===id));
+ $('categories').replaceChildren();
+ families.forEach(([name,example,indices],i)=>{
   const b=document.createElement('button'),cv=document.createElement('canvas');
-  b.dataset.piece=k;b.title=`${name} · ${w} × ${h} · ${z?'Encima':'Base'}`;
-  b.setAttribute('aria-pressed',mode==='build'&&brush===k);
-  cv.width=170;cv.height=120;
-  const p=cv.getContext('2d'),s=Math.min(156/w,110/h);
-  p.translate((170-w*s)/2,(120-h*s)/2);p.scale(s,s);
-  renderPiece(p,[k,0,0,color,0]);
-  b.append(cv,document.createTextNode(name));$('tray').append(b);
+  b.dataset.cat=indices[0];b.setAttribute('aria-pressed',i===family);
+  thumbnail(cv,[catalog.findIndex(def=>def.name===example),0,0,[2,13,0,1,5,4][i],0],64,48);
+  b.append(cv,document.createTextNode(name));$('categories').append(b);
  });
+ $('group').innerHTML=`<option value="-1">${t('Todas','All','Todas')} (${familyParts.length})</option>`
+  +groupIds.map(id=>`<option value="${id}">${groupName(id)}</option>`).join('');
+ $('group').value=single?String(group):'-1';
+ $('query').value='';
+ $('tray').scrollTop=0;
+}
+function palette(){
+ const query=normalize($('query').value),category=+$('group').value;
+ const matches=query?catalog.filter(def=>def.search.includes(query)):familyParts.filter(def=>category===-1||def.group===category);
+ const count=matches.length;
+ $('tray').replaceChildren(...matches.map(def=>{
+  const {id,caption,w,h,z}=def;
+  if(!def.button){
+   const b=document.createElement('button'),cv=document.createElement('canvas');
+   b.dataset.piece=id;b.title=`${caption} · ${w} × ${h} · ${layerName(z)}`;
+   b.append(cv,document.createTextNode(caption));
+   def.button=b;def.swatch=cv;
+  }
+  def.button.setAttribute('aria-pressed',mode==='build'&&brush===id);
+  if(def.tint!==color){
+   thumbnail(def.swatch,[id,0,0,color,0],150,106);
+   def.tint=color;
+  }
+  return def.button;
+ }));
+ $('inventory').textContent=query?count+' / '+catalog.length:catalog.length+' '+t('piezas','parts','peças');
+ if(!count){
+  const empty=document.createElement('p');
+  empty.textContent=t('No encontré esa pieza. Prueba con otra palabra.','No matching parts. Try another word.','Não encontrei essa peça. Tente outra palavra.');
+  $('tray').append(empty);
+ }
  $('colors').innerHTML=colors.map((c,i)=>`<button aria-label="${colorNames[i]}" title="${colorNames[i]}" data-color="${i}" style="--paint:${c}" aria-pressed="${i===color}">${i===color?'✓':'&nbsp;'}</button>`).join('');
  $('shade').textContent=colorNames[color];
 }
+
+function presetName(v){return v.labels?t(v.name,...v.labels):translate(v.name)}
+function displayName(){
+ const preset=presets.find(p=>p.name===plan.name);
+ return preset?presetName(preset):plan.name==='Mi invento'?translate(plan.name):plan.name;
+}
 function update(){
- $('count').textContent=plan.parts.size.toLocaleString('es-CL')+' / 16.000 piezas';
- const active=selection||(mode==='build'?[brush,0,0,color,rot]:null);
- let info=presets.some(p=>p.name===plan.name)?(window.translateText?.(plan.name)??plan.name):plan.name;
+ $('count').textContent=plan.parts.size.toLocaleString(parent.workshopLocale||'es-CL')+' / '+t('16.000 piezas','16,000 pieces','16.000 peças');
+ const active=selection||(mode==='build'?brushPart(0,0):null);
+ let info=displayName();
+ $('swatch').hidden=!active;
  if(active){
   const def=catalog[active[0]];
-  info+=` · ${def.name} · ${size(active).join('×')} · ${def.z?'Encima':'Base'} · ${90*active[4]}°`;
- }else if(mode==='pan')info+=' · Arrastra la vista';
+  thumbnail($('swatch'),[active[0],0,0,...active.slice(3)],96,72);
+  info+=` · ${def.caption} · ${size(active).join('×')} · ${layerName(def.z)} · ${90*active[4]}°`;
+ }else if(mode==='pan')info+=' · '+t('Arrastra la vista','Drag to pan','Arraste a tela');
  $('focus').textContent=info;
  $('play').textContent=playing?'Ⅱ Detener':'▶ Probar';
- $('rotate').disabled=!active;$('copy').disabled=$('remove').disabled=!selection;
+ $('flip').setAttribute('aria-pressed',!!active?.[5]);
+ $('flip').disabled=$('rotate').disabled=!active;$('copy').disabled=$('remove').disabled=!selection;
  $('undo').disabled=!plan.past.length;$('redo').disabled=!plan.future.length;
  $('clear').disabled=$('play').disabled=$('photo').disabled=!plan.parts.size;
  for(const type of ['pan','select','basePart'])$(type).setAttribute('aria-pressed',mode===type);
@@ -538,7 +664,7 @@ function update(){
  requestDraw();
 }
 function setMode(m){
- mode=m;selection=ghost=drag=null;playing=false;rot=0;update();
+ mode=m;selection=ghost=drag=null;playing=false;rot=0;flipped=false;update();
 }
 function transform(next){
  if(!selection)return;
@@ -549,9 +675,13 @@ function moveHistory(redo){
  if(!plan.history(redo))return;
  setMode('select');changed();say(redo?'Cambio recuperado.':'Cambio deshecho.');
 }
-function build(k,r=0){
- setMode('build');brush=k;rot=r;update();
- say('Pulsa en el plano para encajar '+catalog[k].name+'. Usa Girar para cambiar la orientación.');
+function brushPart(x,y){return flipped?[brush,x,y,color,rot,1]:[brush,x,y,color,rot]}
+function build(k,r=0,mirror=false){
+ setMode('build');brush=k;rot=r;flipped=mirror;update();
+ const hint=catalog[k].z
+  ?t('Toca el plano o coloca esta pieza sobre una base. Puedes reflejarla para cambiar de lado.','Tap the plan or place this part on a base. Flip it to change sides.','Toque na planta ou coloque esta peça sobre uma base. Use Espelhar para mudar de lado.')
+  :t('Toca un espacio libre del plano. Puedes girar la pieza o reflejarla.','Tap an empty spot on the plan. You can rotate this part or flip it.','Toque em um espaço livre da planta. Você pode girar ou espelhar a peça.');
+ say(catalog[k].caption+' · '+hint);
 }
 function add(parts){
  if(!Array.isArray(parts)||!parts.length||parts.length>LIMIT||!parts.every(valid))return false;
@@ -565,8 +695,10 @@ function replace(v){
 }
 $('categories').onclick=e=>{
  const b=e.target.closest('[data-cat]');if(!b)return;
- category=+b.dataset.cat;palette();$('tray').scrollTop=0;
+ chooseFamily(+b.dataset.cat);palette();
 };
+$('group').onchange=()=>{$('query').value='';$('tray').scrollTop=0;palette()};
+$('query').oninput=()=>{$('tray').scrollTop=0;palette()};
 $('tray').onclick=e=>{
  const b=e.target.closest('[data-piece]');if(b)build(+b.dataset.piece);
 };
@@ -575,7 +707,7 @@ $('colors').onclick=e=>{
  color=+b.dataset.color;
  if(selection){const p=[...selection];p[3]=color;transform(p)}
  if(ghost)ghost[3]=color;
- palette();requestDraw();
+ palette();update();
 };
 const touchPlan=window.matchMedia?.('(any-pointer:coarse)').matches;
 if(touchPlan){
@@ -589,10 +721,18 @@ $('rotate').onclick=()=>{
  if(selection){const p=[...selection];p[4]=(p[4]+1)%4;transform(p)}
  else{rot=(rot+1)%4;if(ghost)ghost[4]=rot;update()}
 };
+$('flip').onclick=()=>{
+ if(selection)transform(reflect(selection));
+ else if(mode==='build'){
+  rot=(4-rot)%4;flipped=!flipped;
+  if(ghost)ghost=reflect(ghost);
+  update();
+ }
+};
 $('copy').onclick=()=>{
  if(!selection)return;
  const [k,,,c,r]=selection;
- category=catalog[k].group;color=c;palette();build(k,r);
+ chooseFamily(catalog[k].group,true);color=c;palette();build(k,r,!!selection[5]);
 };
 $('remove').onclick=()=>{
  if(!selection)return;
@@ -606,7 +746,7 @@ function pos(e){
  return {dx,dy,x:Math.floor(view.x+dx/view.s),y:Math.floor(view.y+dy/view.s)};
 }
 function stamp(x,y){
- const p=[brush,x,y,color,rot];
+ const p=brushPart(x,y);
  if(plan.parts.size>=LIMIT||!plan.fits(p))return false;
  plan.mark(p,true);drag.added.push(p);return true;
 }
@@ -635,14 +775,14 @@ board.onpointermove=e=>{
   view.x=drag.x-(a.dx-drag.a.dx)/view.s;view.y=drag.y-(a.dy-drag.a.dy)/view.s;clamp();
  }else if(drag?.kind==='move'){
   const p=selection;
-  ghost=[p[0],p[1]+a.x-drag.a.x,p[2]+a.y-drag.a.y,p[3],p[4]];
+  ghost=[...p];ghost[1]+=a.x-drag.a.x;ghost[2]+=a.y-drag.a.y;
  }else if(mode==='build'){
   if(drag){
    const u=a.x-drag.a.x,v=a.y-drag.a.y,n=Math.min(600,Math.max(Math.abs(u),Math.abs(v)));
    for(let i=1;i<=n;i++)stamp(drag.a.x+Math.round(u*i/n),drag.a.y+Math.round(v*i/n));
    drag.a=a;
   }
-  ghost=[brush,a.x,a.y,color,rot];
+  ghost=brushPart(a.x,a.y);
  }
  requestDraw();
 };
@@ -653,9 +793,12 @@ function finishDrag(cancel=false){
  if(item.kind==='stamp'&&item.added.length){
   for(const p of item.added)plan.mark(p,false);
   if(!cancel){plan.change([],item.added);changed();say('Piezas encajadas. Elige otra o sigue construyendo.')}
+  else persist();
  }
  update();
 }
+// A second finger can use the toolbar while the first is still drawing.
+addEventListener('click',e=>{if(drag&&e.target!==board)finishDrag()},true);
 board.onpointerup=e=>{if(e.pointerId===drag?.id)finishDrag()};
 board.onpointercancel=board.onlostpointercapture=e=>{if(e.pointerId===drag?.id)finishDrag(true)};
 board.onpointerleave=()=>{if(!drag){ghost=null;requestDraw()}};
@@ -666,7 +809,12 @@ board.addEventListener('wheel',e=>{
 },{passive:false});
 $('play').onclick=()=>{
  playing=!playing;ghost=selection=null;mode='select';update();
- say(playing?'Prueba visual. Mira las ruedas, hélices y engranajes. Las luces cambian de señal.':'Prueba detenida. Ya puedes cambiar el diseño.');
+ if(!playing){say('Prueba detenida. Ya puedes cambiar el diseño.');return}
+ const creature=[...plan.parts.values()].some(p=>families[3][2].includes(catalog[p[0]].group));
+ if(creature)say(t('¡Dale vida a tu criatura! Prueba ojos que parpadean, alas o una cola que se mueve.',
+  'Bring your creature to life! Try blinking eyes, wings or a wagging tail.',
+  'Dê vida à sua criatura! Experimente olhos que piscam, asas ou uma cauda que se mexe.'));
+ else say('Prueba visual. Mira las ruedas, hélices y engranajes. Las luces cambian de señal.');
 };
 $('photo').onclick=()=>{
  let url='';
@@ -684,17 +832,17 @@ $('voice').onclick=()=>{
  const full=plan.parts.size===LIMIT;
  const fieldKey=playing?'mq-prueba':mode==='pan'?'mq-vista':selection||full?'mq-mover':mode==='build'?'mq-encaje':'mq-plano';
  const text=parent.howardHint?.(fieldKey);
- const detail=fieldKey==='mq-encaje'?' Elegiste '+catalog[brush].name+'.':
+ const detail=fieldKey==='mq-encaje'?t(' Elegiste ',' You chose ',' Você escolheu ')+catalog[brush].caption+'.':
   fieldKey==='mq-mover'&&full?' La mesa ya tiene 16.000 piezas.':
-  selection&&touchPlan?' Arrastra para mover la pieza. Elige un color para pintarla.':selection?' Mueve '+catalog[selection[0]].name+' con las flechas.':'';
+  selection&&touchPlan?' Arrastra para mover la pieza. Elige un color para pintarla.':selection?t(' Mueve la pieza con las flechas.',' Move the part with the arrow keys.',' Mova a peça com as setas.'):'';
  if(text)say(text+detail);
 };
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 $('templates').onclick=()=>{
  $('samples').replaceChildren();
- for(const v of presets){
+ for(const v of [...presets.slice(-3),...presets.slice(0,-3)]){
   const b=document.createElement('button');
-  b.append(preview(v,340,180),document.createTextNode(v.name));
+  b.append(preview(v,340,180),document.createTextNode(presetName(v)));
   b.onclick=()=>{replace(v);$('examples').close()};
   $('samples').append(b);
  }
@@ -705,6 +853,7 @@ function listSlots(){
  slots.forEach((v,i)=>{
   const section=document.createElement('div');section.className='model';
   const title=document.createElement('b');
+  if(v)title.setAttribute('data-player-text','');
   title.textContent=(i+1)+' · '+(v?v.name:'Espacio libre');
   section.append(title,v?preview(v,500,170):document.createElement('canvas'));
   const row=document.createElement('div');row.className='row';
@@ -713,7 +862,7 @@ function listSlots(){
  });
 }
 $('models').onclick=()=>{
- $('name').value=plan.name;overwrite=-1;$('feedback').textContent='';listSlots();$('modelsDialog').showModal();
+ $('name').value=displayName();overwrite=-1;$('feedback').textContent='';listSlots();$('modelsDialog').showModal();
 };
 $('slots').onclick=e=>{
  const save=e.target.dataset.save,load=e.target.dataset.load;
@@ -734,7 +883,7 @@ $('home').onclick=home;
 addEventListener('pagehide',()=>{finishDrag();persist()});
 addEventListener('blur',()=>{space=false;finishDrag(true)});
 addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]'))return;
+ if(document.querySelector('dialog[open]')||e.target===$('query')||e.target===$('group'))return;
  if(e.key==='Escape'){home();return}
  if(drag)return;
  if(e.code==='Space'&&e.target===board){space=true;e.preventDefault();update();return}
@@ -747,11 +896,20 @@ addEventListener('keydown',e=>{
  if(dir&&selection){
   e.preventDefault();const p=[...selection];p[1]+=dir[0];p[2]+=dir[1];transform(p);return;
  }
- const tool={r:'rotate',c:'copy',delete:'remove','+':'more','-':'less'}[key];
+ const tool={r:'rotate',f:'flip',c:'copy',delete:'remove','+':'more','-':'less'}[key];
  if(tool)$(tool).click();
 });
 addEventListener('keyup',e=>{if(e.code==='Space'){space=false;update()}});
-addEventListener('resize',resize);resize();palette();update();
+$('flipLabel').textContent=mirroredLabel;
+$('flip').title=mirroredLabel+' (F)';
+$('query').placeholder=t('Buscar','Search','Buscar');
+$('query').setAttribute('aria-label',t('Buscar en todas las piezas','Search all parts','Buscar em todas as peças'));
+$('group').setAttribute('aria-label',t('Tipo de pieza','Part type','Tipo de peça'));
+$('flipHelp').textContent=t(
+ 'Elige una categoría y abre la lista para ver más tipos de piezas. También puedes buscar por nombre. Con Reflejar puedes crear, por ejemplo, la otra ala de un dragón.',
+ 'Pick a category and open the list to see more types of parts. You can also search by name. Try Flip to make a matching wing for your dragon.',
+ 'Escolha uma categoria e abra a lista para ver mais tipos de peças. Você também pode buscar pelo nome. Use Espelhar para criar a outra asa de um dragão.');
+addEventListener('resize',resize);resize();chooseFamily(0);palette();update();
 $('storage').textContent=store?'Borrador automático':'Guardado temporal';
 say('Santiago, elige una pieza y pulsa en el plano. También puedes mover las del modelo.');
 </script>

@@ -1,0 +1,64 @@
+/* The same launcher travels with the header, including on scaled boards. */
+body #howard-tour-button#howard-tour-button{
+ --size:40px;position:relative;display:inline-flex!important;align-items:center;justify-content:center;
+ box-sizing:border-box;flex:0 0 var(--size);width:var(--size)!important;height:var(--size)!important;
+ min-height:var(--size)!important;min-width:var(--size)!important;
+ padding:0!important;margin:0 4px 0 0!important;overflow:visible!important;
+ border-radius:50%!important;background:#163944!important;border:2px solid #ffc65e!important;
+ color:#0b3343!important;box-shadow:0 2px 0 #071c2b!important;cursor:pointer;touch-action:manipulation
+}
+#howard-tour-button img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}
+#howard-tour-button:after{content:'?';position:absolute;right:-5px;bottom:-3px;padding:0;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;color:#0b3343;background:#ffd175;font:bold 15px/1 'Segoe UI',sans-serif;border:1.5px solid #102837}
+#howard-tour-button:focus-visible,#howard-tour-button[aria-expanded=true]{outline:3px solid #70fbd9;outline-offset:2px}
+#wardrobe header #howard-tour-button{order:1;margin-left:auto!important}
+#wardrobe #wardrobe-close{order:2}
+#diario>#howard-tour-button{position:absolute!important;top:25px;left:26px}
+#diario:has(>#howard-tour-button) #contenido>h2:first-child{padding-left:53px;min-height:43px}
+.rail h1:has(#howard-tour-button){display:flex;align-items:center;justify-content:space-between;gap:6px}
+body:not(:has(#lab)) dialog #howard-tour-button{vertical-align:middle!important;margin-inline:10px!important}
+@media(max-height:600px){
+ body #howard-tour-button#howard-tour-button{--size:34px}
+}
+@media(any-pointer:coarse){
+ body #howard-tour-button#howard-tour-button{--size:43px}
+ #diario>#howard-tour-button{top:14px;left:14px}
+}
+@media(any-pointer:coarse) and (max-aspect-ratio:1/1){
+ :is(#app,#cabina,#desk,#listaJuegos,.casoBar) #howard-tour-button#howard-tour-button{--size:65px}
+}
+
+#howard-guide{position:fixed;inset:0;pointer-events:none;z-index:2147483600;display:block;text-align:left;font:normal 17px/1.33 'Trebuchet MS','Segoe UI',sans-serif;color:#fff8df;letter-spacing:normal}
+#howard-guide[hidden],#howard-guide [hidden],#howard-guide.howard-preview :is(#howard-dismiss,#howard-controls){display:none!important}
+#howard-highlight{position:absolute;border:3px solid #ffe597;box-shadow:0 0 0 2px #995513,0 0 12px 5px #ffae2b9c;border-radius:16px}
+#howard-card{position:absolute;border:2px solid #f4c26b;box-shadow:0 5px 0 #05152188,0 8px 24px #041a30a6;
+ background:linear-gradient(130deg,#1c495a,#0c2539);border-radius:18px;padding:14px;
+ width:min(395px,calc(100vw - 20px));max-height:calc(100dvh - 16px);overflow:auto;
+ display:grid;align-items:start;grid-template-columns:64px 1fr;gap:10px 13px}
+#howard-guide:not(.howard-preview) #howard-card{pointer-events:auto}
+#howard-card img{display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #7ad9ce;background:#112938;grid-column:1;grid-row:1}
+#howard-card strong{font-size:18px;color:#ffce76}
+#howard-card small{font:700 14px 'Segoe UI',sans-serif;color:#aaefe1;letter-spacing:normal}
+#howard-line{margin-top:6px;line-height:1.3}
+#howard-controls{grid-column:1/-1;display:flex;gap:9px;justify-content:flex-end}
+#howard-guide #howard-card button{display:flex;align-items:center;justify-content:center;min-width:42px;min-height:40px;margin:0;
+ background:#255369;color:#fff8dc;border-radius:11px;border:2px solid #80b9be;
+ font:700 16px/1.15 'Trebuchet MS','Segoe UI',sans-serif;padding:6px 12px;box-shadow:0 2px 0 #061924;cursor:pointer}
+#howard-guide #howard-card button:focus-visible{outline:3px solid #aaffef;outline-offset:2px}
+#howard-guide #howard-card button:disabled{cursor:default;opacity:.45}
+#howard-guide #howard-card #howard-dismiss{position:absolute;right:7px;top:6px;min-width:34px;min-height:32px;padding:0;background:none;box-shadow:none;border:none;font-size:25px}
+#howard-guide #howard-card #howard-next{background:#ffce76;color:#102e3f;border-color:#ffeda4}
+#howard-guide.howard-preview #howard-card{width:min(362px,calc(100vw - 20px));grid-template-columns:1fr;font-size:16px}
+#howard-guide.howard-preview:not(.howard-speaking) img{display:none}
+#howard-guide.howard-preview.howard-speaking #howard-card{grid-template-columns:44px 1fr}
+#howard-guide.howard-preview.howard-speaking img{width:44px;height:44px}
+#howard-guide.howard-preview small{display:block;margin-top:1px}
+@media(max-height:660px) and (min-width:640px){
+ #howard-guide:not(.howard-preview) #howard-card{width:465px;padding:10px 14px;gap:6px 12px;font-size:16px}
+ #howard-line{margin-top:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #howard-card{animation:howard-appear .22s ease-out}
+ #howard-card img{animation:howard-talk 1.3s ease-in-out 2}
+ @keyframes howard-appear{from{opacity:.25;transform:translateY(6px)}}
+ @keyframes howard-talk{50%{transform:translateY(3px) rotate(-5deg)}}
+}

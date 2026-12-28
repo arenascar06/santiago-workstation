@@ -158,8 +158,7 @@ if(typeof document!=='undefined'&&!globalThis.parent?.misionesExtra?.activa?.())
   suggestedChoice={key,meta:t,ajustar:adjust,duplicado:duplicate,modelo:adjust?options.find(isValid)||model:car};
   return suggestedChoice;
  }
- const previous={vista:view,cambiarMision:changeMission,zonas:zones,salida:output,resultados:results,boton:$('switch').onclick};
- $('switch').onclick=()=>currentVersion()?openPanel():previous.boton();
+ const previous={vista:view,cambiarMision:changeMission,zonas:zones,salida:output,resultados:results};
  changeMission=i=>{chosenItem=-1;previous.cambiarMision(i);};
  view=(assembly=false)=>{
   previous.vista(assembly);
@@ -167,7 +166,7 @@ if(typeof document!=='undefined'&&!globalThis.parent?.misionesExtra?.activa?.())
   $('free').classList.remove('active');$('missions').classList.remove('active');
   $('info').classList.toggle('viaje',true);$('info').classList.remove('libre');
   txt('mode','Ruta '+(chosenItem+1)+' · Tramo '+(seen().length+1)+'/'+r.tramos.length);
-  txt('switch','Ver rutas');txt('title',r.nombre);txt('mission',goal());
+  txt('title',r.nombre);txt('mission',goal());
   const restoreState=!r.distintos&&seen().length&&signature(car)!==seen()[0];
   const duplicate=r.distintos&&seen().includes(signature(car));
   let localHint=restoreState?'ap-mismo':duplicate?'ap-distinto':check(car).problema?'ap-ajuste':'ap-zona';

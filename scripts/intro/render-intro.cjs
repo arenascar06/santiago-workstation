@@ -15,7 +15,7 @@ async function render(){
  try{
   const pageData=await browser.newPage({offline:true});
   await pageData.setContent('<canvas width="164" height="204" id="santiago"></canvas><canvas id="cine" width="1920" height="1080"></canvas>');
-  await pageData.addScriptTag({content:['const $=id=>document.getElementById(id);',drawing,read('driving.js'),read('trailer.js')].join('\n')});
+  await pageData.addScriptTag({content:['const $=id=>document.getElementById(id);',read('../../src/laboratory/wardrobe-art.js'),drawing,read('driving.js'),read('trailer.js')].join('\n')});
   await pageData.evaluate(async src=>{
    const lab=new Image();lab.src=src;await lab.decode();
    const cinema=$('cine'),ctx=cinema.getContext('2d',{alpha:false,willReadFrequently:true});

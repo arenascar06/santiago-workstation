@@ -67,7 +67,8 @@ function drawEdition(){
 function setValue(a,saveUndo=true){
  if(!currentBook||victory||exampleBook)return;
  if(saveUndo){historyEdition.push(structuredClone(currentGame()));if(historyEdition.length>80)historyEdition.shift()}
- gameSave.ultimo=currentBook.id;
+ // A replay from the timeline must not replace an unfinished mission on resume.
+ if(!hasDraftPending()||!gameSave.ganados.includes(currentBook.id))gameSave.ultimo=currentBook.id;
  gameSave.borradores[currentBook.id]=structuredClone(a);
  const board=drawEdition();
  if(board?.ok)celebrateChallenge();
@@ -120,7 +121,8 @@ function celebrateChallenge(){
  const ending=changes.capitulos===12;
  const destination=step<0?'chapterView()':pending?`playChallenge('${challengeChapter(pending)}')`:'chapterView()';
  const action=step<0?(ending?'Ver el final':'Volver al cuento'):pending?goToWorkshop(pending):'Elegir qué pasa';
- gameSave.vista='capitulo';const savedValue=saveStory();
+ if(!hasDraftPending())gameSave.vista='capitulo';
+ const savedValue=saveStory();
  elem('guiaReto').hidden=true;
  elem('regresarCapitulo').hidden=step<0||!pending;
  elem('controlesReto').hidden=true;elem('mesaHistoria').inert=true;

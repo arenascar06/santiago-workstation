@@ -71,18 +71,21 @@ function orientGarage(route){
  const openPanel=k&&(sel!==k||k==='ruedas'&&localAxes!=='ambos');
  const tip=$('tip'),tap=k&&(openPanel?'Abre '+names[k]:'Elige '+catalog[k][i][0]);
  const free=!route&&!id;
- const text=recover?'Recupera tu auto':k?tap:'Pulsa Elegir zona';
- const motif=reason||((free?'Compara tu tiempo en ':'Busca la bandera en ')+targetValue+' (zona '+zone+'). '+(manual?'Mantén ↑ para salir.':'El auto acelera solo.'));
+ const launch=$(free?'probarLibre':'test');
+ $('probarLibre').className=free?'primary':'secondary';
+ $('test').className=free?'secondary objetivo':'primary';
+ const text=recover?'Recupera tu auto':k?tap:free?'Probar mi auto':'Pulsa Elegir zona';
+ const motif=reason||(free?'Conduce con Santiago sin elegir una misión.':'Busca la bandera en '+targetValue+' (zona '+zone+'). '+(manual?'Mantén ↑ para salir.':'El auto acelera solo.'));
  tip.removeAttribute('title');tip.className=(s.problema?'warn':k||recover?'paso':'listo');
- tip.innerHTML='<small>'+(recover?'Pista de Howard':k?'Prueba este cambio':free?'Prueba con reloj':'Listo para salir')+'</small><strong>'+text+'</strong><span>'+motif+'</span>';
- const fieldKey=recover?'ap-mismo':route?.duplicado?'ap-distinto':s.problema?'ap-ajuste':k?'ap-elegir':'ap-zona';
+ tip.innerHTML='<small>'+(recover?'Pista de Howard':k?'Prueba este cambio':free?'Conducción libre':'Listo para salir')+'</small><strong>'+text+'</strong><span>'+motif+'</span>';
+ const fieldKey=recover?'ap-mismo':route?.duplicado?'ap-distinto':s.problema?'ap-ajuste':k||free?'ap-elegir':'ap-zona';
  $('howard').onclick=()=>{
   const phrase=parent.howardHint?.(fieldKey);
   if(phrase)txt('observacion',phrase);
  };
- tip.onclick=()=>recover?route.restaurar():k?openPanel?select(k):choose(i):$('test').click();
+ tip.onclick=()=>recover?route.restaurar():k?openPanel?select(k):choose(i):launch.click();
  document.querySelectorAll('[data-paso]').forEach(b=>b.removeAttribute('data-paso'));
- const white=recover?tip:k?document.querySelector(openPanel?'.tab[data-familia="'+k+'"]':'.item[data-indice="'+i+'"]'):$('test');
+ const white=recover?tip:k?document.querySelector(openPanel?'.tab[data-familia="'+k+'"]':'.item[data-indice="'+i+'"]'):launch;
  if(white)white.dataset.paso='1';
  txt('test',s.problema?'Revisar auto':route?'Elegir zona '+zone:'Elegir zona');
  if(s.problema&&!recover)txt('observacion',s.foco===k||k==='ruedas'&&s.foco==='traseras'?s.problema:'Antes de salir, hay que ajustar el peso del auto. Sigue el paso amarillo.');
@@ -96,8 +99,7 @@ function view(assembly=false){
  $('free').classList.toggle('active',id===0);$('missions').classList.toggle('active',id!==0);
  txt('count',totalMissions()+' / '+(missions.length-1));txt('angle',subsection?'Juntar piezas':'Separar piezas');
  txt('mode',id?.adicional?'Misión adicional':id?'Misión '+id+' de '+(missions.length-1)+(passed(id)?'  ✓':''):'Taller libre');
- txt('switch',id?'Cambiar misión':'Ver misiones');
- txt('title',id?m.titulo:marks[signature(car)]?'Tu propio diseño':'Tu primer viaje');txt('mission',id?(m.meta?listZones[m.zonas[0]-1].nombre+' · ':'')+m.texto:'Toca una pieza para cambiarla. Pulsa Conducir libre para manejar sin misión.');
+ txt('title',id?m.titulo:marks[signature(car)]?'Tu propio diseño':'Tu primer viaje');txt('mission',id?(m.meta?listZones[m.zonas[0]-1].nombre+' · ':'')+m.texto:'Toca una pieza para cambiarla.');
  $('info').classList.toggle('libre',!id);
  $('info').classList.remove('viaje');
  let part=$('requirements');part.innerHTML='';
@@ -173,7 +175,7 @@ function showMissions(group=Math.max(0,Math.floor((id-1)/5))){
  });
 }
 function changeMission(i){if(id?.adicional)return;id=i;dismiss();recordAudio();view();beep(820)}
-$('switch').onclick=$('missions').onclick=()=>showMissions();
+$('missions').onclick=()=>showMissions();
 $('free').onclick=()=>changeMission(0);
 $('inicio').onclick=alStart;
 $('sprint').onclick=()=>{recordAudio();if(localActive())parent.openGame(4)};
@@ -181,14 +183,14 @@ function localHelp(){
  if(id?.adicional){
   sceneFrame('Cómo superar la misión adicional',esc(id.titulo)+' · '+id.texto,
    '<ol class="tutorial"><li>En la lista de piezas pulsa una condición para abrir su bandeja. Elige el modelo marcado. Las ruedas deben coincidir en los dos ejes.</li>'+
-   '<li>Usa «Conducir libre» para practicar sin límite. Para completar la misión pulsa «Elegir zona» y busca la bandera. Compara el tiempo y el consumo de tus intentos.</li>'+
+   '<li>Usa «Probar mi auto» para practicar sin límite. Para completar la misión pulsa «Elegir zona» y busca la bandera. Compara el tiempo y el consumo de tus intentos.</li>'+
    '<li>El auto de este reto solo se usa aquí. Tus diseños del garaje y las 400 misiones se conservan por separado.</li></ol>',
    btn('Volver al garaje','close','primary'),790);
   return;
  }
  sceneFrame('Cómo armar tu auto','Prueba el primer viaje en tres pasos. Puedes cambiar cualquier pieza antes de salir.',
  '<div class="escuela">'+
- ['Escoge tu reto','Cambia una pieza','Sal a la pista'].map((name,j)=>'<button class="leccion" data-act="leccion'+j+'"><small>Paso '+(j+1)+'</small><canvas width="480" height="161"></canvas><strong>'+name+'</strong><span>'+['Prueba las 50 misiones o sigue tu propio plan en el taller libre.','Pulsa una pieza o arrástrala al elevador. El borde amarillo marca una sugerencia.','Elige la zona de la bandera. En automático no tienes que acelerar.'][j]+'</span><b>'+['Ver misiones','Ir a la bandeja','Probar mi auto'][j]+'</b></button>').join('')+
+ ['Escoge tu reto','Cambia una pieza','Sal a la pista'].map((name,j)=>'<button class="leccion" data-act="leccion'+j+'"><small>Paso '+(j+1)+'</small><canvas width="480" height="161"></canvas><strong>'+name+'</strong><span>'+['Prueba las 50 misiones o sigue tu propio plan en el taller libre.','Pulsa una pieza o arrástrala al elevador. El borde amarillo marca una sugerencia.','Conduce con Santiago sin elegir una misión.'][j]+'</span><b>'+['Ver misiones','Ir a la bandeja','Probar mi auto'][j]+'</b></button>').join('')+
  '</div>',btn('Más consejos','consejos')+btn('Volver al garaje','close','secondary'),1010);
  const [m,p,z]=$('panel').querySelectorAll('canvas');
  mini(m,{...presets[3],color:paintings[1]});
@@ -199,7 +201,7 @@ function localTips(){
  sceneFrame('Cómo inventar tu auto','',`<ol class="tutorial"><li><b>Elige una misión o arma libremente.</b> Prueba con el auto inicial o pulsa Desmontar. Toca la pieza que quieras cambiar o arrástrala desde la bandeja. Usa Deshacer para volver atrás.</li>
  <li><b>Ajusta el diseño.</b> Las ruedas se montan por pares. Cada eje puede tener un modelo distinto. Prueba qué pasa al añadir carga y cambiar el motor.</li>
  <li><b>Guarda un modelo.</b> Hay seis plazas en Mis autos. Recupera un diseño y cambia una sola pieza para comparar su tiempo con el anterior.</li>
- <li><b>Conducir libre.</b> Mantén ↑ para acelerar o ↓ para frenar. Puedes cambiar de pista sin perder tu diseño ni la misión que elegiste.</li>
+ <li><b>Probar mi auto</b> Mantén ↑ para acelerar o ↓ para frenar. Puedes cambiar de pista sin perder tu diseño ni la misión que elegiste.</li>
  <li><b>Elige zona.</b> En automático el auto acelera solo. En manual mantén pulsada la flecha ↑ o el botón Acelerar. Frena con ↓. Usa P para pausar.</li>
  <li><b>Rescate.</b> Completa las seis zonas con las mismas piezas. Si cambias una, cada diseño conserva sus propias marcas. La pintura no altera la prueba.</li></ol>`+(!local?'<b>El navegador no permite guardar. Tus diseños se conservarán mientras estés en el garaje.</b>':''),btn('¡A construir!','close','primary'),840)
 }
@@ -209,7 +211,7 @@ function notebook(){
  sceneFrame('Mis autos',local?'Guarda hasta seis diseños. Si abres uno por error, Deshacer recupera el anterior.':'Solo se conservarán los diseños de esta sesión.','<div class="slots">'+cards+'</div>',btn('Volver al garaje','close','secondary'));
  $('panel').querySelectorAll('canvas').forEach((c,j)=>{if(photos[j])mini(c,photos[j].auto);else{let ct=c.getContext('2d');ct.fillStyle='#97713c';ct.textAlign='center';ct.font='bold 66px sans-serif';ct.fillText('+',165,87)}})
 }
-$('book').onclick=$('save').onclick=notebook;
+$('book').onclick=notebook;
 function save(i){
  const old=photos[i];sceneFrame(old?'Reemplazar diseño':'Guardar diseño',old?'Al guardar, el nuevo auto ocupará el lugar de «'+esc(old.nombre)+'».':'Dale un nombre a tu invento.',
  '<label for="design">Nombre del auto</label><input id="design" maxlength="25" autocomplete="off" value="'+esc(old?.nombre||'Invento '+(i+1))+'">',
@@ -236,7 +238,7 @@ function zones(){
  })
 }
 function back(){stopPlayback();shown('race',false);dismiss();subsection=false;view();$(run?.libre?'probarLibre':'test').focus({preventScroll:true})}
-const actions={leccion0:showMissions,leccion1:()=>{dismiss();(document.querySelector('.tab[data-paso],.item[data-paso]')||document.querySelector('.tab.active')).focus()},leccion2:()=>{dismiss();$('test').click()},consejos:localTips,book:notebook,close:dismiss,auto:()=>{manual=false;recordAudio();zones()},manual:()=>{manual=true;recordAudio();zones()},volver:back,zonas:()=>{back();zones()},otra:()=>{back();showMissions()},repeat:()=>output(run.n),pista:()=>{const k=partPending;back();select(k)}};
+const actions={leccion0:showMissions,leccion1:()=>{dismiss();(document.querySelector('.tab[data-paso],.item[data-paso]')||document.querySelector('.tab.active')).focus()},leccion2:()=>{dismiss();$('probarLibre').click()},consejos:localTips,book:notebook,close:dismiss,auto:()=>{manual=false;recordAudio();zones()},manual:()=>{manual=true;recordAudio();zones()},volver:back,zonas:()=>{back();zones()},otra:()=>{back();showMissions()},repeat:()=>output(run.n),pista:()=>{const k=partPending;back();select(k)}};
 $('panel').onclick=e=>{
  let b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='inicioExtra'&&id?.adicional)return alStart();

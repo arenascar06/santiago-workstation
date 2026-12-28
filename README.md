@@ -5,18 +5,19 @@
 <p align="center">
   <strong>El taller de los inventos de Santiago</strong><br>
   An offline educational adventure for families and classrooms.<br>
-  <strong>3 stories</strong> &nbsp; · &nbsp; <strong>400 missions</strong> &nbsp; · &nbsp; <strong>Free build mode</strong><br>
+  <strong>3 stories</strong> &nbsp; · &nbsp; <strong>400 workshop missions</strong> &nbsp; · &nbsp; <strong>50 space missions</strong> &nbsp; · &nbsp; <strong>Free build</strong><br>
   English &nbsp; · &nbsp; Español latinoamericano &nbsp; · &nbsp; Português do Brasil
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download Santiago’s Invention Workshop v2.2.0 for desktop"></a><br>
-  <strong>v2.2.0</strong> &nbsp; · &nbsp; One file, 167 MB &nbsp; · &nbsp; Open in Microsoft Edge
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-v2.3.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download Santiago’s Invention Workshop v2.3.0 for desktop"></a><br>
+  <strong>v2.3.0</strong> &nbsp; · &nbsp; One file, about 192 MB &nbsp; · &nbsp; Open in Microsoft Edge
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.2.0">Release notes</a> &nbsp; · &nbsp;
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.3.0">Release notes</a> &nbsp; · &nbsp;
   <a href="#compatibility-and-installation">Install or update</a> &nbsp; · &nbsp;
+  <a href="#whats-new-in-v230">What’s new</a> &nbsp; · &nbsp;
   <a href="https://arenascar06.github.io/santiago-workstation/"><strong>Play on GitHub Pages</strong></a> &nbsp; · &nbsp;
   <a href="#playing-on-a-tablet">Install on a tablet</a> &nbsp; · &nbsp;
   <a href="#take-your-workshop-with-you">Move a save</a>
@@ -39,6 +40,25 @@ The goal is to help children **make a prediction, test it and explain what chang
 Each of the eight workshop games has 50 missions. The progress bar in **Games** tracks the ones you’ve solved. In the stories, finishing a chapter opens the next one. You can go back to an earlier chapter to explore a different choice.
 
 Once the projector works, Santiago discovers that Carmen can only see one corner of the room from her bed. Can you aim the stars there? Can you make them appear one at a time so she can name them? A puzzle about light becomes a lesson in designing for someone else.
+
+### What's new in v2.3.0
+
+<table>
+  <tr>
+    <td width="38%"><img src="assets/images/laboratory/observatory.webp" width="100%" alt="The observatory above Santiago’s workshop"></td>
+    <td><strong>Can you get Santiago all the way to Mars and back?</strong><br><br>
+    In the lab, choose <strong>Go to the telescope → Spaceport</strong>. Pick a destination and select <strong>Build your ship</strong>. Choose a cabin, engine, tank and suit. A more powerful engine uses more energy at launch. Will you have enough left to bring your cargo home?</td>
+  </tr>
+</table>
+
+Explore **all eight planets in our solar system**, then visit **Proxima Centauri b** and **Kepler-186f**. On Mars, sweep the dust off a rover’s solar panel in three strokes. At Saturn, steer between moving chunks of ice. Howard shares a discovery after each mission. Finish all five at a destination and choose **Return to base** to earn its badge.
+
+| Back in the lab | Try this |
+| :--- | :--- |
+| **Free build table** | Search 225 parts to build a vehicle, creature or structure. Start with a template or draw your own plan with up to 16,000 pieces. |
+| **Wardrobe** | Start with three choices each for clothes, hair and headwear. Complete missions and advance through stories to unlock up to 100 in each category. Choose **Try it on** when a reward appears, then return to your mission. |
+| **Howard’s guides** | Tap Howard’s portrait to see which control to use next. His spoken introductions and discoveries work offline in all three languages. |
+| **My journal** | Look back at the day’s activities and write down a new idea. The journal saves as you type. **Save in my journal** confirms that your entry is safe on this device. |
 
 ### Three adventures in the workshop
 
@@ -65,7 +85,7 @@ Once the projector works, Santiago discovers that Carmen can only see one corner
 1. **Choose your language.** Use the globe in the opening movie or the lab. The voices, stories and controls follow your selection without starting a new game.
 2. **Follow Howard’s lights.** Tap a station, or walk with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd> to go in. Use <kbd>Space</kbd> to jump. Replay **Games → Howard’s tour** whenever you like.
 3. **Try a story.** Open **Missions → A Pocketful of Sky**. Watch Amanda’s introduction and follow **My mission** to the next task. **My timeline** shows your progress and lets you revisit earlier chapters.
-4. **Build something your way.** Try **Free drive** in the garage, **Free flight** in the hangar or **Free build table** for a blank blueprint.
+4. **Take the controls.** Select **Free build** in the garage or hangar, swap a few parts and choose **Test my car** or **Test my plane** to drive or fly as Santiago.
 5. **Pick up where you left off.** Completed missions save automatically. Use **Save** for a manual backup. Choose **Control room → Save and quit** and confirm before closing the window.
 
 | Build a car | Fly your own plane |
@@ -80,11 +100,14 @@ Once the projector works, Santiago discovers that Carmen can only see one corner
 
 | Where you play | How to start |
 | :--- | :--- |
-| **First time on Windows** | [Download the portable game](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html), save it in a permanent folder and open it in Microsoft Edge. It contains the stories, music, movies and all 1,992 voice recordings. No installer or account is required. |
+| **Windows · install as an app** | Open [the game](https://arenascar06.github.io/santiago-workstation/) in Microsoft Edge. Select the [app icon in the address bar](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/ux) and choose **Install**. Open the app while connected and wait for the offline download to finish. |
+| **Windows · portable file** | [Download the portable game](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-v2.3.0.html), save it in a permanent folder and open it in Microsoft Edge. It contains the stories, music, movies and all 2,490 voice recordings. No installer or account is required. |
 | **Already playing on a PC** | Open your usual shortcut or file with the same Windows account and browser profile. Select **Control room → Update game**. In the portable edition, select **Check and update**. Keep it open until it restarts. |
 | **Android tablet or iPad** | [Play on GitHub Pages](https://arenascar06.github.io/santiago-workstation/) or [scan the QR code and install the game](#playing-on-a-tablet). Open the installed app online once to finish the download. |
 
-**Keep your progress.** A separately downloaded file can open a different save. If you already play, update from inside the game first. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md). Version 2.2.0 ships without a Windows installer. Compatible desktop launchers can still receive the signed game update.
+**Windows installer.** Version 2.3.0 ships without an `.exe` installer because a trusted Windows code-signing certificate is unavailable. The web app and portable file are available above. Compatible desktop launchers can still receive the signed game update.
+
+**Keep your progress.** A separately downloaded file or web app can open a different save. If you already play, update from inside the game first. [Transfer your save](#take-your-workshop-with-you) before switching editions. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md).
 
 <details>
 <summary><strong>Keeping saves safe on a shared computer</strong></summary>
@@ -101,7 +124,7 @@ Installed and portable editions save separately on the device. Use a different W
   Tap the link on your tablet or scan the code with its camera.
 </p>
 
-Connect to Wi-Fi for the first download (about 124 MiB). The game includes all three languages, the videos and 1,992 voice recordings.
+Connect to Wi-Fi for the first download (about 142 MiB). The game includes all three languages, the videos and 2,490 voice recordings.
 
 #### Android tablet · Chrome
 
@@ -135,7 +158,7 @@ Connect to Wi-Fi for the first download (about 124 MiB). The game includes all t
 
 #### Take your workshop with you
 
-1. On the original device, open **Control room → Family panel → Move a saved game** in 2.2.0. If upgrading a desktop copy, use the same Windows account, browser profile and file path first. Verify that your progress is visible.
+1. On the original device, open **Control room → Family panel → Move a saved game**. If upgrading a desktop copy, use the same Windows account, browser profile and file path first. Verify that your progress is visible.
 2. Tap **Prepare file → Save file**. Keep the JSON private. It includes the journal and photos in plain text form, even when the journal is disabled.
 3. Open the installed icon on the destination. In the same panel, choose **Choose save file**, check the prompt and confirm. **Undo the last import** restores the previous local game. Extra missions and their achievements are combined.
 
@@ -152,6 +175,9 @@ The desktop and web editions share game logic, progress keys, Latin American Spa
 
 | Area | Behavior |
 |---|---|
+| [Spaceport](src/space/space.js) and [flight planning](src/space/routes.js) | Check the ship and round-trip energy, track five missions per destination and award a badge on return. |
+| [Free build](src/blueprints/parts.js) and [wardrobe](src/laboratory/wardrobe-progress.js) | Expand the parts catalog and calculate rewards from existing progress. |
+| [Howard’s guides](src/laboratory/guide.js) | Highlight controls in context and play localized introductions. |
 | [Web build](scripts/build-pwa.cjs) and [worker](src/pwa/worker.js) | Verify resources before activation, resume interrupted downloads, reuse unchanged audio and serve byte ranges for playback. A new version waits until the previous one has closed. |
 | [Tablet navigation](src/laboratory/navigation.css) | Touch controls and portrait layouts work alongside keyboard and mouse controls. |
 | [Family transfer](src/laboratory/transfer.js) | Validate the local file, ask for confirmation and keep an undo point. Automatic backups still exclude personal writing. |
@@ -166,18 +192,20 @@ npm run build:pwa
 npm run preview:pwa
 ```
 
-Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted [v2.2.0 web ZIP](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-PWA-v2.2.0.zip) from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
+Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted [v2.3.0 web ZIP](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-PWA-v2.3.0.zip) from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
 
 - [ ] Run `npm run build` and `npm test`. Open the standalone HTML in `dist/` without a connection. Test the Windows installer with `npm run test:installer`.
 - [ ] For browser tests, provide Playwright with WebKit and Chromium or set `EDGE_PATH` to Microsoft Edge. Set `PW_PATH` if Playwright is outside the module search path. Run `npm run test:pwa`, `npm run test:tablets` and `npm run test:transfer`. These tests use disposable profiles.
-- [ ] Run `npm run test:languages:full` for 400 missions, 1,800 story challenges, 12 mysteries and 664 recordings per language. For upgrade and rollback, run `node tests/save-compatibility.cjs "<previous.html>" "dist/El taller de los inventos de Santiago.html"` with a previous desktop build supported by the [compatibility test](tests/save-compatibility.cjs).
+- [ ] Run `npm run test:space` for the 50 space missions, `npm run test:guides` for Howard’s walkthroughs and `npm run test:profile` for the wardrobe and journal.
+- [ ] Run `npm run test:languages:full` for 400 workshop missions, 1,800 story challenges, 12 mysteries and 830 recordings per language.
+- [ ] Test upgrades with `node tests/pwa-upgrade.cjs "<previous-pwa-directory>"` using the extracted v2.2.0 web build. For desktop upgrade and rollback, run `node tests/save-compatibility.cjs "<previous.html>" "dist/El taller de los inventos de Santiago.html"` with a previous desktop build supported by the [compatibility test](tests/save-compatibility.cjs).
 - [ ] On a physical tablet, open the installed icon in airplane mode, seek in the introduction, listen to Howard, complete a mission, rotate the screen, close the app and reopen it. Check progress and journal text.
 
 ### Microsoft Store
 
 Build with `npm run build:store`. Run `npm run test:store` on Windows with the Windows SDK. The smoke test uses a temporary identity, never signs or installs a package and never submits to Microsoft.
 
-Host `dist/store/` on a separate, permanent HTTPS origin controlled by the publisher, with an immutable subdirectory per release such as `/store/2.2.0/`. Keep the manifest ID and origin stable. Retain previous URLs for installed packages. The Store channel directs updates to Microsoft Store. Submit a new package pointing at each new version under the [game update policy](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies).
+Host `dist/store/` on a separate, permanent HTTPS origin controlled by the publisher, with an immutable subdirectory per release such as `/store/2.3.0/`. Keep the manifest ID and origin stable. Retain previous URLs for installed packages. The Store channel directs updates to Microsoft Store. Submit a new package pointing at each new version under the [game update policy](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies).
 
 In Partner Center, reserve an [MSIX or PWA game](https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-game-publishing). Use [PWABuilder and the reserved product identity](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/microsoft-store) to generate the submission packages. Declare the initial network requirement, offline play, supported languages, intended age group and local data handling. Verify a Store flight with the previous save before public release.
 

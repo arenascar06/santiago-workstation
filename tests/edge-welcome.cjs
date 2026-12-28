@@ -83,8 +83,11 @@ async function welcome(browser,dir){
   }
   await p.click('#anteriorGuia');await p.waitForFunction(()=>stepGuide===9);
   await p.click('#seguir');await p.waitForSelector('#diario[open] [data-historia="cielo"]');
-  assert.ok(await p.evaluate(()=>stepGuide===-1&&$('focoGuia').hidden&&recording.paused));
+  // The lab tour stops here. Only Howard's separate story chooser may take over.
+  await p.waitForFunction(()=>!recording.paused&&recording.src===workshopAudio('guide-stories'));
+  assert.ok(await p.evaluate(()=>stepGuide===-1&&$('focoGuia').hidden&&$('pasosGuia').hidden));
   await p.keyboard.press('Escape');await p.waitForSelector('#diario',{state:'hidden'});
+  await p.waitForFunction(()=>recording.paused);
   await p.click('#mapa');await p.click('#ver');await p.click('#skip');
   await p.click('#regreso');
   assert.deepEqual(await p.evaluate(()=>window.cargasPrueba),[startPoint,startPoint],'Volver del mapa o repetir la película no genera otro saludo');

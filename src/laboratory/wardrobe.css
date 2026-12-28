@@ -1,0 +1,129 @@
+#lab #wardrobe-open{position:absolute;left:28px;bottom:263px;display:flex;align-items:center;gap:10px;background:#124d67;color:#fff6da;border-color:#fff1bc;font-size:19px;padding:11px 20px}
+#lab:is(.investigando,.enCupula) #wardrobe-open{display:none}
+@media(any-pointer:coarse){
+ #lab #wardrobe-open{bottom:calc(264px + .56 * var(--extra))}
+}
+@media(any-pointer:coarse) and (max-aspect-ratio:6/5){
+ #lab #wardrobe-open{font-size:26px;min-height:78px;bottom:calc(250px + .52 * var(--extra))}
+}
+#wardrobe,#wardrobe-reward{
+ --gold:#ffca64;--mint:#80edcd;--ink:#103448;
+ color:#fff5d7;background:linear-gradient(125deg,#204f61,#0b2436);
+ box-shadow:0 12px 40px #03162680,inset 0 0 0 3px #112c40;
+ border:3px solid #e7b265;border-radius:24px;font-weight:bold;
+}
+#wardrobe{width:min(1040px,96vw);height:min(672px,94vh);padding:0 18px 18px;overflow:auto}
+#wardrobe[open]{display:grid;grid-template-rows:auto minmax(340px,1fr)}
+#wardrobe::backdrop{background:rgba(3,15,29,.78)}
+#wardrobe header,#wardrobe button,.wr-pages,.wr-actions,#wardrobe-reward button{
+ display:flex;align-items:center;justify-content:center;gap:9px;
+}
+#wardrobe header{justify-content:space-between;padding:10px 0 10px 8px}
+#wardrobe-title{font-size:clamp(21px,4vh,30px);margin:0;letter-spacing:.2px}
+#wardrobe button,#wardrobe-reward button{
+ border-radius:12px;font-weight:bold;border:2px solid #6da3ae;
+ color:#fff6da;background:#1d485d;box-shadow:0 3px 0 #061b2d;min-height:40px;
+}
+#wardrobe button:disabled{opacity:.5;cursor:default}
+#wardrobe button:focus-visible,#wardrobe-reward button:focus-visible{outline:3px solid #ffa827;outline-offset:2px}
+#wardrobe button:not(:disabled):hover,#wardrobe-reward button:hover{border-color:var(--gold);filter:brightness(1.1)}
+#wardrobe #wardrobe-close{width:44px}
+.wr-body{display:grid;grid-template-columns:34% 1fr;gap:16px;min-width:0}
+.wr-preview,.wr-collection{display:grid;gap:12px;min-width:0;min-height:0}
+.wr-preview{grid-template-rows:minmax(0,1fr) auto auto;padding:12px;background:#10283e;border-radius:18px;border:1px solid #467082}
+.wr-stage{position:relative;display:flex;justify-content:center;align-items:end;isolation:isolate;overflow:hidden;border-radius:12px;border:2px solid #658e95;
+ background:radial-gradient(ellipse 47% 8% at 50% 91%,#ace6d6 0 83%,#438e93 85% 96%,#153956 98% 100%,transparent 101%),
+ conic-gradient(from 160deg at 50% -20%,#fff8b63b 40deg,transparent 41deg 359deg,#fff8b63b),
+ radial-gradient(ellipse at 50% 90%,#50b3ad,#226781 60%,#122940);
+}
+.wr-stage:before,.wr-stage:after{content:'';position:absolute;z-index:-1}
+.wr-stage:before{inset:0;background:radial-gradient(#b2eee95c 1px,transparent 1.6px) center/22px 22px}
+.wr-stage:after{top:0;left:28%;right:28%;height:6px;border-radius:0 0 16px 16px;background:#fffada;box-shadow:0 2px 14px 5px #ffd57888}
+#wardrobe-person{width:96%;height:94%;object-fit:contain;object-position:bottom;margin-bottom:4%}
+.wr-detail{text-align:center;align-self:center;padding:0 4px}
+#wardrobe-name{display:block;color:var(--mint);font-size:clamp(16px,2.7vh,22px)}
+#wardrobe-name.wr-locked{color:var(--gold)}
+#wardrobe-hint{margin:6px 0 0;font:normal clamp(14px,2.25vh,17px)/1.25 'Trebuchet MS',sans-serif;min-height:2.5em}
+#wardrobe #wardrobe-apply,#wardrobe-reward #wardrobe-view,#wardrobe .wr-tabs [aria-pressed=true]{
+ color:var(--ink);background:linear-gradient(#ffdf8c,#ffbc4e);border-color:#ffeba0;box-shadow:0 3px 0 #a45526;
+}
+#wardrobe #wardrobe-apply{min-height:46px;padding:4px 10px}
+.wr-collection{grid-template-rows:auto minmax(0,1fr) auto}
+.wr-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#wardrobe .wr-tabs button{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:1px 10px;padding:6px;line-height:1.1;font-size:clamp(14px,1.8vw,18px)}
+.wr-tabs svg{grid-row:1/3;align-self:center;width:26px;height:26px}
+.wr-tabs small{font-size:14px;opacity:.88}
+#wardrobe-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px}
+#wardrobe [data-wear]{position:relative;background:linear-gradient(145deg,#fff9dd,#f8dda9);border:3px solid #ffe7bb;min-height:0;min-width:0;padding:2px}
+#wardrobe [data-wear][data-locked]{border-color:#4c7684;background:linear-gradient(145deg,#38596a,#224356)}
+#wardrobe [data-wear][aria-pressed=true]{border-color:#6bf0cc;background:#b6f3dc;box-shadow:0 3px 0 #259985,inset 0 0 0 2px #468f87}
+#wardrobe [data-wear][data-locked][aria-pressed=true]{border-color:var(--gold);background:#537080;box-shadow:inset 0 0 0 2px #c98a38}
+#wardrobe-grid canvas{width:100%;height:100%;object-fit:contain}
+#wardrobe-grid [data-locked]:not([aria-pressed=true]) canvas{opacity:.64}
+#wardrobe-grid span{display:none;position:absolute;top:4px;right:4px;border-radius:8px;padding:3px;background:#006c61;color:#fffbea}
+#wardrobe-grid [aria-pressed=true] span{display:flex}
+#wardrobe-grid [data-locked] span{display:flex;background:#112b40;color:#ffd885}
+#wardrobe-grid svg{width:17px;height:17px}
+.wr-pages{gap:18px}
+.wr-pages strong{text-align:center;min-width:126px;font-size:17px}
+.wr-pages button{width:62px}
+#wardrobe-reward{
+ /* Leave the game's navigation visible. Only the two actions take taps. */
+ position:fixed;z-index:100;top:max(clamp(72px,12vh,110px),env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ pointer-events:none;
+ display:flex;align-items:center;gap:12px;max-width:96vw;width:max-content;
+ padding:10px 16px 12px 10px;border-radius:19px;font-size:16px;
+}
+#wardrobe-reward strong,#wardrobe-reward b{display:block}
+#wardrobe-reward strong{color:var(--gold);font-size:18px}
+#wardrobe-reward b{margin:3px 0 9px}
+#wardrobe-reward button{pointer-events:auto;padding:5px 10px;min-height:38px;font-size:15px}
+.wr-actions{gap:8px;justify-content:start}
+.wr-burst{position:relative;isolation:isolate;flex:none;width:94px;height:94px;display:grid;place-items:center}
+.wr-burst:before,.wr-burst:after{content:'';position:absolute;z-index:-1;inset:0;border-radius:50%}
+.wr-burst:before{background:repeating-conic-gradient(#fdc454 0deg 12deg,transparent 12deg 30deg)}
+.wr-burst:after{inset:9%;background:#ffefb8;border:3px solid #d9953e}
+.wr-burst canvas{width:80%;height:auto}
+@media(prefers-reduced-motion:no-preference){
+ #wardrobe-reward{animation:wardrobe-in .42s cubic-bezier(.24,1.45,.5,1)}
+ .wr-burst:before{animation:wardrobe-turn 8s linear infinite}
+ .wr-burst canvas{animation:wardrobe-bounce .75s ease}
+ @keyframes wardrobe-in{from{opacity:.25;transform:translate(-50%,4px) scale(.92)}}
+ @keyframes wardrobe-turn{to{transform:rotate(360deg)}}
+ @keyframes wardrobe-bounce{0%,30%{transform:scale(.35) rotate(-20deg)}60%{transform:scale(1.2) rotate(8deg)}}
+}
+@media(max-width:900px){
+ #wardrobe{padding:0 12px 14px}
+ .wr-body{gap:10px}
+ .wr-preview,.wr-collection{gap:8px}
+ #wardrobe-grid{gap:6px}
+ .wr-tabs svg{display:none}
+ #wardrobe .wr-tabs button{grid-template-columns:auto}
+}
+@media(orientation:portrait){
+ #wardrobe{width:min(660px,96vw);height:min(940px,96vh)}
+ #wardrobe[open]{grid-template-rows:auto minmax(495px,1fr)}
+ .wr-body{grid-template-columns:1fr;grid-template-rows:32% minmax(0,1fr)}
+ .wr-preview{grid-template-columns:38% 1fr;grid-template-rows:1fr auto;padding:8px}
+ .wr-stage{grid-row:1/3}
+ #wardrobe #wardrobe-apply{font-size:16px;min-height:42px}
+ #wardrobe-name{font-size:18px}
+ #wardrobe-hint{font-size:15px}
+}
+@media(orientation:landscape) and (max-height:490px){
+ #wardrobe{height:97vh;max-height:97vh;padding:0 9px 9px}
+ #wardrobe[open]{grid-template-rows:auto minmax(245px,1fr)}
+ .wr-preview{padding:6px;gap:5px}
+}
+@media(max-width:500px),(max-height:490px){
+ #wardrobe header{padding:4px}
+ #wardrobe .wr-tabs button{padding:4px 1px;font-size:13px}
+ #wardrobe #wardrobe-apply{font-size:14px;gap:2px;padding:1px}
+ #wardrobe-hint{font-size:13px;margin-top:3px}
+ #wardrobe-name{font-size:15px}
+ #wardrobe-grid span{top:1px;right:1px;padding:2px}
+ #wardrobe-grid svg{width:13px;height:13px}
+ .wr-burst{width:50px;height:50px}
+ #wardrobe-reward{padding:7px;gap:6px;font-size:14px}
+ #wardrobe-reward button{font-size:13px;padding:3px 5px}
+}

@@ -161,6 +161,12 @@ function results(r){
 }
 $('back').onclick=back;
 $('pause').onclick=pauseNow;
+globalThis.pauseForGuide=()=>{
+ if(!run||paused||run.fin||$('race').hidden)return;
+ const trip=run;
+ pauseNow();
+ return ()=>{if(run===trip&&paused&&!document.hidden)pauseNow()}
+};
 $('probarLibre').onclick=()=>openTrack(1,true);
 $('cambiarPista').onclick=()=>openTrack(run.n%listZones.length+1,true);
 $('rerun').onclick=()=>run.libre?openTrack(run.n,true):output(run.n);

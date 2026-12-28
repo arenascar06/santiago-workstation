@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Instalar El taller de los inventos de Santiago")]
@@ -82,6 +83,10 @@ static class Installer {
         UpdateShortcut(desktop, false);
         UpdateShortcut(startMenu, false);
     }
+    // Replacing a large existing game can take longer than extracting it.
+    static Task InstallAsync() {
+        return Task.Run((Action)Install);
+    }
     static void Uninstall() {
         File.Delete(LauncherPath);
         UpdateShortcut(desktop, true);
@@ -125,19 +130,29 @@ static class Installer {
             window.Controls.AddRange(new Control[] { install, remove, cancel });
             window.AcceptButton = install;
             window.CancelButton = cancel;
-            install.Click += delegate {
-                install.Enabled = cancel.Enabled = remove.Enabled = false;
-                status.Text = "Preparando las máquinas del taller…";
-                window.Refresh();
+            var progress = new ProgressBar { Left=132, Top=131, Width=390, Height=12,
+                Style=ProgressBarStyle.Marquee, Visible=false };
+            window.Controls.Add(progress);
+            progress.BringToFront();
+            bool busy = false;
+            window.FormClosing += (sender, e) => {
+                if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
+            };
+            install.Click += async delegate {
+                busy = progress.Visible = true;
+                install.Enabled = cancel.Enabled = remove.Enabled = launchOnFinish.Enabled = false;
+                status.Text = installed ? "Actualizando el taller… Espera un momento." : "Instalando el taller… Espera un momento.";
                 try {
-                    Install();
+                    await InstallAsync();
+                    busy = progress.Visible = false;
                     if (launchOnFinish.Checked) Process.Start(LauncherPath);
                     else MessageBox.Show("¡Todo listo! Abre Taller de Santiago desde el escritorio.", Title);
                     window.Close();
                 } catch (Exception ex) {
+                    busy = progress.Visible = false;
                     status.Text = "Cierra el juego y vuelve a intentarlo.";
                     MessageBox.Show(ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    install.Enabled = cancel.Enabled = remove.Enabled = true;
+                    install.Enabled = cancel.Enabled = remove.Enabled = launchOnFinish.Enabled = true;
                 }
             };
             remove.Click += delegate {
@@ -161,7 +176,7 @@ static class Installer {
         startMenu = Path.Combine(dir, "StartMenu");
         if (args[1]=="remove") Uninstall();
         else {
-            Install();
+            InstallAsync().GetAwaiter().GetResult();
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             foreach (string location in new[] {desktop,startMenu}) {
                 dynamic shortcut = shell.CreateShortcut(ShortcutPath(location));

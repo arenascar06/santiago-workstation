@@ -13,52 +13,16 @@ const clipSource=value=>window.workshopPWA?value:'data:audio/mpeg;base64,'+value
 window.workshopAudio=id=>clipSource(howardHints[id][1]);
 
 function drawSantiago(x,step,walking,heading,bend=0){
- const canvas=$('santiago'),c=canvas.getContext('2d');
+ const canvas=$('santiago');
  canvas.style.left=(x-71)+'px';
+ santiagoPose={step,walking,heading,bend};
+ repaintSantiago()
+}
+let santiagoPose;
+function repaintSantiago(){
+ const c=$('santiago').getContext('2d');
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,164,204);
- const ink='#352633',skin='#de8952',blue='#267c94';
- function stroke(d,color,border=ink,w=3){
-  const p=new Path2D(d);
-  if(color){c.fillStyle=color;c.fill(p)}
-  if(border){c.lineWidth=w;c.strokeStyle=border;c.lineCap='round';c.lineJoin='round';c.stroke(p)}
- }
- function oval(x,y,w,h,color,border=ink,thickness=3){
-  c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=color;c.fill();
-  if(border){c.lineWidth=thickness;c.strokeStyle=border;c.stroke()}
- }
- if(!bend)oval(82,193,56,7,'#381b1380',null);
- const swing=(walking?Math.sin(step)*.49:.025)*(1-bend);
- c.translate(82,walking?-4*Math.abs(Math.cos(step)):0);c.scale(heading,1);
- function leg(side){
-  c.save();c.translate(side*12,136);c.rotate(side*swing-bend*(side>0?.86:.13));
-  if(bend){
-   stroke('M-12 -9L12 -9L11 23L-11 23Z',side===1?'#324870':'#283454');
-   c.translate(0,19);c.rotate(bend*(side>0?1.16:.77));c.translate(0,-19)
-  }
-  stroke(bend?'M-11 19Q0 12 11 19L10 39L-11 39Z':'M-12 -9L12 -9L10 39L-11 39Z',side===1?'#324870':'#283454');
-  stroke('M-10 36L10 36Q12 42 20 43Q25 45 23 54H-12Z','#bb5034');
-  stroke('M-12 49H23V55H-12Z','#ffedc1',ink,2);c.restore()
- }
- function arm(side){
-  c.save();c.translate(23*side,97);c.rotate(-side*(swing+.18+bend*.68));
-  oval(0,43,9,11,skin);stroke('M-10 0Q-2 -10 9 -2L10 35L-10 35Z',blue);stroke('M-10 30H10V37H-10Z','#ffbb42');c.restore()
- }
- leg(-1);leg(1);arm(1);
- stroke('M-24 96Q-13 81 15 89L27 136L-27 136Z','#1b546c');
- stroke('M-23 99Q-34 87-40 102V127Q-39 139-21 133Z','#b9703c');
- stroke('M-12 95L4 110L16 94L13 134L-8 134Z','#f3a934');
- stroke('M-1 106L16 85Q1 80-17 88Z','#ef7240');arm(-1);
- stroke('M-31 47Q-33 21 5 24Q43 23 40 63Q39 89 11 91Q-22 91-28 74Z','#ffbb77');
- oval(-28,65,9,11,skin);
- stroke('M-31 63Q-45 45-33 30L-42 29Q-35 13-19 14L-21 6Q5 9 18 17L32 13Q50 18 44 35L49 40Q45 50 31 47L24 35Q16 46-8 46L-21 66Z','#4c2b25');
- stroke('M-29 28Q-14 15 3 23M22 25Q36 20 37 30',null,'#91502e',4);
- stroke('M-31 48Q-2 34 43 41',null,'#2f4858',8);
- for(const xx of [-1,28]){
-  oval(xx,39,14,13,'#ffbb4b');oval(xx,39,9,8,'#146278');stroke('M'+(xx-5)+' 40l6 -6',null,'#abf8ff',3);
-  oval(xx+4,63,4,7,ink,null);oval(xx+5,60,1.5,2,'white',null)
- }
- stroke('M9 75Q17 83 25 74',null,'#8b3e2d',2.7);
- stroke('M15 66l4 3h-4',null,'#bb6038',2)
+ window.WardrobeArt.draw(c,window.currentLook?.(),santiagoPose);
 }
 
 const stations=[['Garaje',185,241,0],['Hangar',503,215,5],['Máquinas',887,203,6],['Aparatos',1164,242,7],['Ir al telescopio',757,155]];
@@ -348,16 +312,17 @@ function recovery(){
 function requestRecover(){
  dialogue('<h2>¿Volver a tu partida guardada?</h2><p>Se reemplazarán tu avance, diseños, fotos y fichas por los de la copia. Pueden volver fotos y fichas borradas. Tu diario, tu actividad y el borrador de tu ficha se conservarán como están.</p><button onclick="closePanel()">Cancelar</button> <button onclick="recoverManual()">Sí, recuperar</button>')
 }
-function recoverManual(){
+async function recoverManual(){
  const copy=readLocal('tallerInventosRemake.manual',null)?.copia;
  if(!copy?.['tallerInventosRemake.'+journeyStorageKey]||Object.values(copy).some(v=>typeof v!=='string')){
   dialogue('<h2>No se pudo recuperar</h2><p>La copia está incompleta. Tu partida sigue igual.</p>');return
  }
  try{
-  window.backup.recuperarManual(copy);
+  const pending=window.backup.recuperarManual(copy);
+  if(pending)await pending;
   location.reload()
  }catch{
-  dialogue('<h2>No se pudo recuperar</h2><p>Revisa la copia y el espacio disponible. Mantén el juego abierto.</p>')
+  dialogue('<h2>No se pudo recuperar</h2><p>No se pudo cambiar la partida. Cierra las otras ventanas del taller y revisa el espacio disponible.</p>')
  }
 }
 // Keep the artwork and the walking coordinates in the same 1366-unit space.
@@ -422,6 +387,7 @@ function startLab(){
  workshop.hidden=true;lab.hidden=false;refreshLab()
 }
 function backToLab(){
+ if(enDome)return returnToDome();
  delete window.encargoFeria;
  map=false;lab.hidden=false;lab.inert=false;workshop.hidden=true;refreshLab()
 }

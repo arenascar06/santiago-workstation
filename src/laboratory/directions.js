@@ -34,6 +34,10 @@ function actorOnScreen(){
 let tableGuide=null;
 game.addEventListener('load',()=>{
  tableGuide=null;
+ if(cur===12){
+  tableGuide=game.contentDocument?.getElementById("guide-face");
+  return
+ }
  if(![3,5,6,7].includes(cur))return;
  const doc=game.contentDocument,button=doc?.querySelector('#howard,#voice');
  if(!button)return;
@@ -46,6 +50,11 @@ game.addEventListener('load',()=>{
 });
 function gesture(n,blink=false){
  const frame=n+(blink?4:0);
+ const guide=document.querySelector('#howard-guide.howard-speaking:not([hidden]) #howard-card img');
+ if(guide&&guide.dataset.gesto!==String(frame)){
+  guide.dataset.gesto=String(frame);
+  guide.src='data:image/png;base64,'+howardFaces[frame]
+ }
  if(!identityVoice&&cur>=0&&tableGuide?.isConnected){
   const img=tableGuide;
   if(img.dataset.gesto!==String(frame)){
@@ -223,7 +232,11 @@ function describeWindowData(){
  $('seguir').textContent='Mi misión →'
 }
 function narrateOrder(){
- if(enDome)return announceStory();
+ if(enDome){
+  if(placeDome!==2)return announceStory();
+  $('parlamento').textContent=howardHint('space-welcome');
+  return
+ }
  if(welcome==='bienvenida-inicio'||(!welcome&&!storyChosen()))return traverseWorkshop();
  if(welcome)return howardHint(welcome);
  if(isActive!=='cielo')return howardHint(voiceFinalBook()||isActive+'-'+capCurrent(isActive));

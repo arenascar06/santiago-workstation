@@ -1,0 +1,12 @@
+/* Motion stays inside the prop so the interaction area remains still. */
+svg.sf-art{display:block;pointer-events:none;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+ .sf-art .sf-sweep{transform-origin:50px 41px;animation:sf-spin 4s linear infinite}
+ .sf-art .sf-fan{transform-origin:48px 50px;animation:sf-spin 5.5s linear infinite}
+ .sf-art .sf-bubbles{animation:sf-rise 2.4s ease-in-out infinite}
+ .sf-art .sf-pulse{animation:sf-pulse 1.8s ease-out infinite}
+ .sf-art .sf-shine{animation:sf-pulse 2.8s ease-in-out infinite}
+}
+@keyframes sf-spin{to{transform:rotate(360deg)}}
+@keyframes sf-rise{0%,100%{transform:translateY(3px)}50%{transform:translateY(-6px)}}
+@keyframes sf-pulse{0%,100%{opacity:.52}50%{opacity:1}}

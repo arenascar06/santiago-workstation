@@ -247,7 +247,7 @@ function chapterView(i,introComplete=false){
  }).join('');
  const heading=requiresDrawing?`<p>Abre tu esquina y dibuja o pega un recorte. También puedes dejarla libre al elegir «Preparar estreno».</p><button class="primario" onclick="openArtwork()">Abrir mi esquina →</button>`:
  pending?`<b>${story==='tren'?'Prepara esta parte del programa':'Recupera esta parte del mural'}</b><div class="tareas">${stepList}</div><small>Completa un reto en cada lugar. Después, tú decides cómo sigue.</small>`:
- `${q.bancos.length?`<div class="misDosPiezas">${q.bancos.map((id,j)=>`<div><b>✓ ${esc(achievementOfWorkshop(c.id,j))}</b>${sampleCreation(creationBook(id))}</div>`).join('')}</div>`:''}<p><strong>${readyItems?'Pasa el cursor para ver cada idea. Haz clic para elegir.':esc(route[1])}</strong></p><div class="linea">${options}</div><small>${readyItems?'':story==='tren'?'Elige un sonido o una idea para tu programa. ':'Elige un detalle para el mural. '}Ambas opciones sirven. Puedes cambiar de idea.</small>${i===11?'<button class="noche" onclick="openArtwork()">Ensayar mi obra →</button>':''}`;
+ `${q.bancos.length?`<div class="misDosPiezas">${q.bancos.map((id,j)=>`<div><b>✓ ${esc(achievementOfWorkshop(c.id,j))}</b>${sampleCreation(creationBook(id))}</div>`).join('')}</div>`:''}<p><strong>${readyItems?'Elige una idea para ver cómo queda.':esc(route[1])}</strong></p><div class="linea">${options}</div><small>${readyItems?'':story==='tren'?'Elige un sonido o una idea para tu programa. ':'Elige un detalle para el mural. '}Ambas opciones sirven. Puedes cambiar de idea.</small>${i===11?'<button class="noche" onclick="openArtwork()">Ensayar mi obra →</button>':''}`;
  pageData(`<div class="portadaLibro">
  <section class="historiaVisual">${sceneChapter(story,i,gameSave.decisiones,readyItems)}<div class="conversacion" id="dialogoLibro"></div><p class="textoEscena">${textOfChapter(i,chosenItem)}</p></section>
  <section class="papel"><div class="entradaHistoria"></div><span class="etiqueta">Capítulo ${i+1} de 12　·　${esc(bookProfile.titulo)}</span><h1>${esc(c.titulo)}</h1>
@@ -295,7 +295,7 @@ let filterBook='';
 function bookMap(area=''){
  filterBook=area;
  const r=summaryBook();
- pageData(`<article class="papel mapaLibro"><div class="entradaHistoria"></div><div class="renglon"><h2>Elige un juego</h2><button class="noche" onclick="chapterView()">Volver a mi misión</button></div>
+ pageData(`<article class="papel mapaLibro"><div class="entradaHistoria"></div><h2>Elige un juego</h2>
  <p>Gana una postal al completar una fila de cinco retos. Los primeros cinco aciertos diferentes de un juego te dan una pieza.</p>
  <div class="linea"><button class="${area?'':'primario'}" onclick="bookMap()">Todos</button>${bookProfile.estaciones.map(e=>`<button class="${e.id===area?'primario':''}" onclick="bookMap('${e.id}')">${e.sitio} · ${e.disciplina}</button>`).join('')}</div>
  <div class="listaJuegos">${benchesBook.filter(g=>!area||g.id[0]===area).map(g=>`<button data-juego="${g.id}" data-sonido="enlace" onclick="listChallenges('${g.id}')">${cardBook(g.escenarios[0],'juego')}<small>${stationFor(g.id).disciplina} · ${g.id}</small><strong>${esc(g.nombre)}</strong><div class="cuentaJuego"><progress max="20" value="${r.conteo[g.id]}"></progress> ${r.conteo[g.id]} de 20</div></button>`).join('')}</div></article>`)
@@ -319,6 +319,13 @@ function achievementsView(filter='todos'){
  <details><summary>Mis postales y piezas</summary>${r.piezas.map(id=>`<p>★ ${esc(benchFor(id).pieza)}</p>`).join('')}${book.series.filter(s=>r.series.includes(s.id)).map(s=>`<div class="postalGanada">${cardBook(challengeCatalog.get(s.retos[2]),'serie')}<p><b>${esc(benchFor(s.juego).nombre)} · ${esc(s.voz)}</b><br>${esc(s.parlamento)}</p><button onclick="listenPostcard('${s.id}')">▷ Escuchar</button></div>`).join('')}</details>
  <div class="listaJuegos">${book.logros.filter(x=>x.mision===story&&(filter==='todos'||r.logros.includes(x.id)===(filter==='ganados'))).map(x=>`<div class="notaLibro ${r.logros.includes(x.id)?'hecho':''}"><h3>${r.logros.includes(x.id)?'✓ ':''}${esc(x.nombre)}</h3>${esc(x.requisito)}</div>`).join('')}</div></article>`)
 }
+window.addEventListener('keydown',ev=>{
+ if(ev.key!=='Escape'||ev.repeat||ev.defaultPrevented||document.querySelector('dialog[open]'))return;
+ if(!elem('mesaHistoria')||ev.target?.matches?.('input,textarea,select,[contenteditable]'))return;
+ ev.preventDefault();
+ if(exampleBook){toggleExample();elem('muestraReto').focus()}
+ else chapterView()
+});
 window.addEventListener('pagehide',stopBook);
 window.addEventListener('blur',stopBook);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBook()})

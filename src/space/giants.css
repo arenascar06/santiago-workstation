@@ -1,0 +1,17 @@
+/* Moving instruments never move the corresponding tap targets. */
+.gj-hit{cursor:pointer}
+.gj-ray{stroke-dasharray:6 6}
+@media(prefers-reduced-motion:no-preference){
+ .gj-spin{transform-origin:0 0;animation:gj-orbit 6s linear infinite}
+ .gj-ray{animation:gj-transmit 1s linear infinite}
+ .gj-flash{animation:gj-wave .95s alternate ease-in-out infinite}
+ .gj-drift{animation:gj-drift .25s ease-out}
+ .sa-helium .sa-screen>circle,.sa-frost .sa-screen>g:last-child,
+ .sa-voyager .sa-screen>g,.sa-methane .sa-screen>g:last-child,
+ .sa-outer-rings .sa-screen>.gj-hit,.sa-edge-on .sa-screen>ellipse{animation:gj-appear .26s ease-out}
+ @keyframes gj-orbit{to{transform:rotate(360deg)}}
+ @keyframes gj-transmit{to{stroke-dashoffset:-24}}
+ @keyframes gj-wave{from{opacity:.28}to{opacity:1}}
+ @keyframes gj-drift{from{transform:translateX(50px)}}
+ @keyframes gj-appear{from{opacity:.48}}
+}

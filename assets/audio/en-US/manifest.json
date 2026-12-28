@@ -4208,6 +4208,1168 @@
       "audioHash": "f030493e5c0fa8958ec978c0e47a187b507e96887107d71f237641a79453e5ed",
       "milliseconds": 7296,
       "emotion": "excited"
+    },
+    "space-welcome": {
+      "speaker": "Howard",
+      "textHash": "4837787d7a1a6fc42cf6f2b323aa34ddc2dbf3d2c0b455e7ab2fc34d65f06f01",
+      "audioHash": "ac7fd36a7003d5a1f0a28a23a06f33637bafcb3dd265d646333cae7b1c6f4b9e",
+      "milliseconds": 6288,
+      "emotion": "cheerful"
+    },
+    "space-build": {
+      "speaker": "Howard",
+      "textHash": "91345e033b441c8493bd710a5fb1ee4d7c4767031cbad43ff367633997eec2d2",
+      "audioHash": "ee6774ca7a126ec98f591b66b7d39180eb4c186a930dcdbda425f40558840fae",
+      "milliseconds": 5520,
+      "emotion": "encouraging"
+    },
+    "space-mercury": {
+      "speaker": "Howard",
+      "textHash": "3ca9ab46e41c3261821a65fd1f9f4f270ab11b450b99954ac5d9d82632ff3d55",
+      "audioHash": "62fa95ac937b60d8f93b425ffe2868bdf3b63d44740335b9d813884cea35beea",
+      "milliseconds": 4896,
+      "emotion": "curious"
+    },
+    "space-venus": {
+      "speaker": "Howard",
+      "textHash": "faed250e7116d832a42e01f7e5c7bbf56ff5b83f4090fce60d91d96bdd491983",
+      "audioHash": "9cb7d691507347e39c0986ae5cb2eba0cdc92100c068994fc3a3768116673d31",
+      "milliseconds": 5280,
+      "emotion": "curious"
+    },
+    "space-earth": {
+      "speaker": "Howard",
+      "textHash": "55a630b2e0eed47ddf29a15fbfae17be819412a76d24ec4aa6b2e39c49a00e8a",
+      "audioHash": "adeb7842e14f5855a7010ed24441debed0c1377c1aa1ff7882baad7a05e42ea3",
+      "milliseconds": 5736,
+      "emotion": "encouraging"
+    },
+    "space-mars": {
+      "speaker": "Howard",
+      "textHash": "b91795a29ea34ec4777441087400fd69547fc89de002aaf0bfb62b4f69cebd68",
+      "audioHash": "2e3b2ed79cbc4cfd1d541fc3fa89ee8d47db4c8ff4a5a2b5754cc197fd5c026f",
+      "milliseconds": 6456,
+      "emotion": "encouraging"
+    },
+    "space-jupiter": {
+      "speaker": "Howard",
+      "textHash": "557b8b5e2c6b8004878cb2c66ff7625bdb102dd1508c78e7152bb4f0ff9cd007",
+      "audioHash": "e95ba26d4f1247aa10603f3f59534428166bfe27ae7a0c421ad4efdb5ede5131",
+      "milliseconds": 6432,
+      "emotion": "curious"
+    },
+    "space-saturn": {
+      "speaker": "Howard",
+      "textHash": "65cbf75ef4ce7877aff4b88ed9e3789017bd0f94b34a40a6d0351b1e65962450",
+      "audioHash": "700bc3772879c9d4ae804b9c8b035bf2aa61607f4d38b1c88c01bc913c975955",
+      "milliseconds": 5664,
+      "emotion": "encouraging"
+    },
+    "space-uranus": {
+      "speaker": "Howard",
+      "textHash": "25ce7ffa402d80bc961a295141fadf0f023ec195f5a5143df999e77bfc4b5f1b",
+      "audioHash": "c5ebae81e8f4e6753d1de62269c7a7b2d011aa8035b0a847a23704c8baf9045f",
+      "milliseconds": 6840,
+      "emotion": "encouraging"
+    },
+    "space-neptune": {
+      "speaker": "Howard",
+      "textHash": "a627a14de03a7fb5f1147e3bb1c4e9ad33f055bd462c9930ca3313b18326c74c",
+      "audioHash": "1af4791b58d6b584e0b7b66bb228c73ba9ce5d636393716d5511da8da208f00b",
+      "milliseconds": 5520,
+      "emotion": "encouraging"
+    },
+    "space-proxima": {
+      "speaker": "Howard",
+      "textHash": "5588bcdad872d1d3a2a9179ceb46ee673a4d666befc5b6928f9b626d78c8c7e9",
+      "audioHash": "885baa2ef0a7e1b5156de11445f18182c24c6120dd3539fcd5680d0af38858c7",
+      "milliseconds": 6912,
+      "emotion": "encouraging"
+    },
+    "space-kepler": {
+      "speaker": "Howard",
+      "textHash": "70f1087cd769654a73a32a0db1078d1a2e4a7baf4952a190044aa7ff94e62eb0",
+      "audioHash": "7726561b2a721fb503e96962a122b101649a861c9d23a84df48b13e86a35eddb",
+      "milliseconds": 6600,
+      "emotion": "encouraging"
+    },
+    "space-complete": {
+      "speaker": "Howard",
+      "textHash": "6a00aeea070536c47637313c2091d19837e2d65cca404ce076d2ea89eb55bc7b",
+      "audioHash": "ebdd1e3e8b68b679d678f2760a36b3cf16517157c89e1be928ff16fd954ae24a",
+      "milliseconds": 5112,
+      "emotion": "excited"
+    },
+    "space-home": {
+      "speaker": "Howard",
+      "textHash": "b2f49820952848628a4f69cba0bfb74ee3ae2328dbf47791acb87de3ed6ed04e",
+      "audioHash": "3f34a73f9a4f11f9e53e972e146ea11104cd48c4fd7456fdd77dcbe76d49dba3",
+      "milliseconds": 5496,
+      "emotion": "excited"
+    },
+    "space-task-0": {
+      "speaker": "Howard",
+      "textHash": "429f3910b5d0199dc77ba1462e04a15d085fc910289332c8b7854cfaa1062d6e",
+      "audioHash": "909c2c5f093f55fa47104d4758e2e5b4645c8654a1f9fbffbf3b82e170a1ad32",
+      "milliseconds": 3648,
+      "emotion": "encouraging"
+    },
+    "space-task-1": {
+      "speaker": "Howard",
+      "textHash": "44796b7b84835bfdec3a443f829b924f019ee58ef205be9d0b685259b7341aba",
+      "audioHash": "7b1db376cde21c0b07d3a3bb1c114cbdecf5a0bded68dfdb92fa537435710e40",
+      "milliseconds": 3576,
+      "emotion": "encouraging"
+    },
+    "space-task-2": {
+      "speaker": "Howard",
+      "textHash": "afba582beb241f412bb24dd769e5504c2b72abbe0d0e192cf00b64febe23358e",
+      "audioHash": "38225512a57201dd273ad07139034d0ce2c357ee74a0d671288d4cf76fb8fb4d",
+      "milliseconds": 5664,
+      "emotion": "encouraging"
+    },
+    "space-task-3": {
+      "speaker": "Howard",
+      "textHash": "8fca6d47ad302dd3fa53c92b484f4f193387201f9a8f267f45c52485a28214ad",
+      "audioHash": "77bdebc6614c674e276e811053e11c8b8db90eec35601f9fab5fe1368e738ee5",
+      "milliseconds": 3480,
+      "emotion": "encouraging"
+    },
+    "space-task-4": {
+      "speaker": "Howard",
+      "textHash": "7b080afa68b17d83d66133fca64db2d3f32c9a1b4aef5530cb8d4519a7272819",
+      "audioHash": "8cab0dac49cc2f3a4609e8bbe7752a5cc919d1995d1ffbba58fa7e7ba6c2f938",
+      "milliseconds": 3576,
+      "emotion": "encouraging"
+    },
+    "guide-0": {
+      "speaker": "Howard",
+      "textHash": "927ca92fd6fffc5c3b6d1edc736a964c3d16c64c1a99b236eff9b9bd58eda197",
+      "audioHash": "a0a8f1a234178c8f1932eef702d62fc530ae4cdd233d438bcfca7442d2b21f28",
+      "milliseconds": 5520,
+      "emotion": "curious"
+    },
+    "guide-1": {
+      "speaker": "Howard",
+      "textHash": "f418ba556b52c1713fb78f1a9aa3ff8062c11eaf3cb57c43dc526aaa4b0ee1e1",
+      "audioHash": "d067f42480593cb1b953912425bdc47a9400a19e6b9ee855e02e06b0b7b4d4da",
+      "milliseconds": 5280,
+      "emotion": "curious"
+    },
+    "guide-2": {
+      "speaker": "Howard",
+      "textHash": "c4b660ea3e218064241e9dce1d25a873b764f2471e37e18f462b1395634fe757",
+      "audioHash": "7611f21b85af5d2b62e3bc4b608e41d63859a32f45b74f7fda03eaa8a6301cc4",
+      "milliseconds": 6144,
+      "emotion": "encouraging"
+    },
+    "guide-3": {
+      "speaker": "Howard",
+      "textHash": "ec38e377c208223a653118e96f53f3a019c166c479fd0320b2517a2613b97acd",
+      "audioHash": "8f15c300b0d659d104e2c3eadc19ca124937ed071d5bc9c794ceb37aaf46aeb7",
+      "milliseconds": 5664,
+      "emotion": "curious"
+    },
+    "guide-4": {
+      "speaker": "Howard",
+      "textHash": "5113dcbd671c4bb2984e39d352b7645539f5a2d64a0a9f4308428b63fc6d9781",
+      "audioHash": "8622426850b4904d6f76d2a50d602036c48e2717e0c16faa3ea65538bbccecbe",
+      "milliseconds": 4104,
+      "emotion": "curious"
+    },
+    "guide-5": {
+      "speaker": "Howard",
+      "textHash": "b146f439648fedfb5bc30619b5367ae9d4880d0fee436fe8f2c365723e4e639f",
+      "audioHash": "8f8fb18ac799ca2ac6930119236fa7eb900ef096f7d1d792b1b047660ad12e4a",
+      "milliseconds": 5520,
+      "emotion": "encouraging"
+    },
+    "guide-6": {
+      "speaker": "Howard",
+      "textHash": "314ad81d4ccc9659ad30e6edfa38564ec1ce1fcb0aeecd8eb8c0cf3e0554d2c7",
+      "audioHash": "8f8b087eedc4a06678129e5ebeca9110186e9c2d79b2b1855e92ce586017197b",
+      "milliseconds": 5040,
+      "emotion": "encouraging"
+    },
+    "guide-7": {
+      "speaker": "Howard",
+      "textHash": "f154c955673966f6f7cc434b861f144fa34336f2b4481d88d890e3da16aec47a",
+      "audioHash": "e9f86e03e250cb756f704cea606f11e4e1c1071fda8d59f591b549677cb969aa",
+      "milliseconds": 5832,
+      "emotion": "curious"
+    },
+    "guide-8": {
+      "speaker": "Howard",
+      "textHash": "cf8d5c510afbc0809c06c9aa67e5fe1ab0bfa8d1d6131ba605da5aebeaf3f8c7",
+      "audioHash": "57db3efeb243f9ba0fe04d223559ce6620866a5c88a89df7c56ce28c2afc924a",
+      "milliseconds": 4272,
+      "emotion": "encouraging"
+    },
+    "guide-9": {
+      "speaker": "Howard",
+      "textHash": "b551fc24429e62dd6ac275553b5416d557cfe52ab0a3a2c90da3abcf83a6f6a7",
+      "audioHash": "00a3a09438414484ef3c61b9e50e6be3386c9f0e7b4d810cced03658e05e503d",
+      "milliseconds": 5664,
+      "emotion": "encouraging"
+    },
+    "guide-10": {
+      "speaker": "Howard",
+      "textHash": "971521f08e5f3de506caa55e022fb473bbb6d43faefa112d35c4cf4d29f3b8e9",
+      "audioHash": "a60a795d24261fdd6354d7af57fb97a4c18efed716895a3184aedbd0443902f9",
+      "milliseconds": 4512,
+      "emotion": "encouraging"
+    },
+    "guide-12": {
+      "speaker": "Howard",
+      "textHash": "cdfcd8d1e56040671b5c61f9cbc8008fd087b4550584cdec782bdd4979563e19",
+      "audioHash": "f614d8ab0c45a781b29028b24c9d3ae8ecf2302c56725536f1d6686d4f54c453",
+      "milliseconds": 4488,
+      "emotion": "curious"
+    },
+    "guide-games": {
+      "speaker": "Howard",
+      "textHash": "b0e2c03d935146245b62e4dd5c982754f1d3b318cbb7e602b3cd5856d4d1bec8",
+      "audioHash": "906d1f504c80f80a21af5771c8571a8dac93dde6078dc42f1b69b6313ca96821",
+      "milliseconds": 5040,
+      "emotion": "curious"
+    },
+    "guide-wardrobe": {
+      "speaker": "Howard",
+      "textHash": "63f85af4f93f4705f3e0dbcc80700626e45d2427950f498eebcf0f456269f6e3",
+      "audioHash": "ded6d1dead3d96daba1affd8a890140467d3ed435697a365e16224eb622f57da",
+      "milliseconds": 4344,
+      "emotion": "encouraging"
+    },
+    "guide-station": {
+      "speaker": "Howard",
+      "textHash": "72fbb6e55b51560dfdd4229400e24135ee7147051ba54ecedce0cd0d86bb5b07",
+      "audioHash": "4eb8250de498d382e23d43d5391824158d2095e460e312fe77193eb92d209f02",
+      "milliseconds": 4560,
+      "emotion": "curious"
+    },
+    "guide-cases": {
+      "speaker": "Howard",
+      "textHash": "73766e269a948582e2b5a35298da98c6c0a86e29216d88b5b04c18e1ffe80106",
+      "audioHash": "b8f48c2e63e91e4bec21cd8da19b6ec94e23f36816ce2637f47356c5d63d9383",
+      "milliseconds": 4104,
+      "emotion": "encouraging"
+    },
+    "guide-tren": {
+      "speaker": "Howard",
+      "textHash": "4ed1823cfff6518b6160c315d005b369593db86d94ebc6b21e75105e5dd0ec8a",
+      "audioHash": "edb50863846e594aadad660d6d415f2c1c0cc456a277f8ce79b68326af970d68",
+      "milliseconds": 5424,
+      "emotion": "encouraging"
+    },
+    "guide-tinta": {
+      "speaker": "Howard",
+      "textHash": "6159cd2dfa17d0173f8833be1e1fb4cea70520b831de22d8c50111c89f1b5353",
+      "audioHash": "b7a8aecb88f608935461be0a741aadfbd48527b4e92dd94d48e92249c00f5188",
+      "milliseconds": 5592,
+      "emotion": "encouraging"
+    },
+    "guide-gift": {
+      "speaker": "Howard",
+      "textHash": "29265d58e7bad8940dfdcbf4097e3717c628a956ea06c5e16e66b0970012596a",
+      "audioHash": "df757a2dc98b286aae3ad0dcdca68608d2b353afc107629471e3c07647969840",
+      "milliseconds": 4416,
+      "emotion": "encouraging"
+    },
+    "guide-fair": {
+      "speaker": "Howard",
+      "textHash": "88e377d373d2271e9aa5e5987815856035ede6f1c4d672b18ea2a3a34b2369f1",
+      "audioHash": "4d5edf0a28555d4bcda6ff0d1b1198105f3b6bbde4d6f6d51a57453dfdc3e88c",
+      "milliseconds": 4104,
+      "emotion": "encouraging"
+    },
+    "guide-stories": {
+      "speaker": "Howard",
+      "textHash": "e9a58432da3b1cb1547d869530d8e07daf786a00190117a0896d9a8f6b269ed7",
+      "audioHash": "a13bea452c4768d3fec8b4021a209d94d96cb7f5625c5f2b80901e1304b6dba6",
+      "milliseconds": 6144,
+      "emotion": "curious"
+    },
+    "guide-investigate": {
+      "speaker": "Howard",
+      "textHash": "a43798b7a53e12a91c39c74154a3c866836dd73909d56616cbc8acc774e91d38",
+      "audioHash": "484c6e6bc2276de6c899ec6f72a371b589d0c65c7ff30ec5e4f0929e435d7fe9",
+      "milliseconds": 3168,
+      "emotion": "encouraging"
+    },
+    "guide-control-ideas": {
+      "speaker": "Howard",
+      "textHash": "09d6bb2f47ae248aefaa4c5171db986dc6f33f47f5ad1ca048eb3d2bb5bcf384",
+      "audioHash": "fc8a0a03ef36346c024607831264aa4a71c95653d14b312411471496868e65a4",
+      "milliseconds": 4344,
+      "emotion": "encouraging"
+    },
+    "guide-control-journal": {
+      "speaker": "Howard",
+      "textHash": "02a7d6b662d69af5e226a5a8e88a8ca10c7f7ee2b2f127e5a67f2e44c78988ea",
+      "audioHash": "7d571b265edd4cd0d06450a5031f55c07dfd1c72d52c08f78e5e895ff9383c5f",
+      "milliseconds": 3336,
+      "emotion": "encouraging"
+    },
+    "guide-control-first-photo": {
+      "speaker": "Howard",
+      "textHash": "b5800768ad31ef5131e1123c3829a7df4c813a49defb0fcba894c7885250999c",
+      "audioHash": "70c5b9de9681ab966386885d862ea9adeb0751990b5629f1f80f95fe2b04b7d2",
+      "milliseconds": 4656,
+      "emotion": "encouraging"
+    },
+    "guide-control-photos": {
+      "speaker": "Howard",
+      "textHash": "49bbcaf8fc3e028ea8c7e8e57b2da362f75922d640fbf39fc4e8e4fb2a55b5a4",
+      "audioHash": "8e3efcbc6823e12f1fa5de98469d5a3db6b730518eb5fea143673e9ff86ad10d",
+      "milliseconds": 4584,
+      "emotion": "curious"
+    },
+    "guide-control-terms": {
+      "speaker": "Howard",
+      "textHash": "ca39978c2405aecc0abbd871e5683ad941a500bd385a5b052793a1009b275810",
+      "audioHash": "40749eba535166b840d76cc87e419c59ec009afe9f6fc983f0fc42d94158fc0c",
+      "milliseconds": 4272,
+      "emotion": "curious"
+    },
+    "guide-control-inventions": {
+      "speaker": "Howard",
+      "textHash": "14ad67b16f6f58d7c90be68d61c18ef7baddc87679cecbe847ee09779a85222f",
+      "audioHash": "2b3b7d96182a0b2ebfd86e50492519428d38deecec5445f4d65e25585cb8d833",
+      "milliseconds": 4488,
+      "emotion": "encouraging"
+    },
+    "guide-control-cards": {
+      "speaker": "Howard",
+      "textHash": "c1c6fcd834d226416ed43fe551383850d6e8ab574a4623d8e3cf8b79277b07b9",
+      "audioHash": "0dbe789c6741b58d35a1f127e53d5dc20112f2314f8438858801ab8ba059a70c",
+      "milliseconds": 3408,
+      "emotion": "curious"
+    },
+    "guide-control-gears": {
+      "speaker": "Howard",
+      "textHash": "6b337c3d2ca11cf0ccf0e833fabc6a44c7e6425829a6dd96a9b9814842b73e5a",
+      "audioHash": "eefbe9ba67d1e0bfe8d6ae9f22c249ddf28e368a2f7f576d05c0b982ca041ab3",
+      "milliseconds": 3720,
+      "emotion": "encouraging"
+    },
+    "guide-control-pulley": {
+      "speaker": "Howard",
+      "textHash": "9e998ce3264d9cf2cdd60cf8c746e5818b51662490ccc7b3135660d37cecff68",
+      "audioHash": "7200594caa9bb7ef33c744796d25c096e94e24eeed7116a54e37180dc3cdd19c",
+      "milliseconds": 3336,
+      "emotion": "encouraging"
+    },
+    "guide-control-belt": {
+      "speaker": "Howard",
+      "textHash": "e7bac3422e528b210b8f5c314ea498f4b45c1d81f7b33e8b88a5cc8eb98a9ff2",
+      "audioHash": "a9b7c0d95251a05bda30df2adf798c6da6cfa6fad11ceca822511235b1919dbc",
+      "milliseconds": 4728,
+      "emotion": "encouraging"
+    },
+    "guide-control-missions": {
+      "speaker": "Howard",
+      "textHash": "4d9f7d4c52a1a3fb5bbbc93a765d11f2455e17db6281d663ce69ea1e5dbe6fec",
+      "audioHash": "a819b03bc43ba8420492df621b2fe0a1dafad726e0fc675d0fe2cac01084b6bb",
+      "milliseconds": 3960,
+      "emotion": "encouraging"
+    },
+    "guide-control-update": {
+      "speaker": "Howard",
+      "textHash": "25aa565758238782a807fbec4a2d2586ebb9d951c2e490335b2b7a34995adc24",
+      "audioHash": "040751b52e463647854149f1ff1f4de0e4c726fbb9b874587a6fef1be15c1255",
+      "milliseconds": 3720,
+      "emotion": "encouraging"
+    },
+    "guide-skysquare": {
+      "speaker": "Howard",
+      "textHash": "7ac93634ee451fa1d4b393ce9e4bb2d2caaf9e7a8c2a39de8c9cafb94d010c82",
+      "audioHash": "d12110fd19cb4d1c43591bdef80ac4af0d9fbbc5c3f0e1c6da42101f8d40c8ec",
+      "milliseconds": 3480,
+      "emotion": "encouraging"
+    },
+    "guide-skyprojector": {
+      "speaker": "Howard",
+      "textHash": "d91498a599f026588f6f791ba9320a9e629760c3a6efc8643ea4bb1c6bde244f",
+      "audioHash": "8275f4bc541100f8cc497120bad653f69cd4b396c56c55c8aa44fe584134f40d",
+      "milliseconds": 3792,
+      "emotion": "encouraging"
+    },
+    "guide-booksongs": {
+      "speaker": "Howard",
+      "textHash": "fc2df64fcd8ac8ea9d64efafa9e16d72a1171d88a1caf6cc92fa8ab84960f574",
+      "audioHash": "651a82db874f521449242cb6a65282b481295da33f92ad4430ca4e2c649071c9",
+      "milliseconds": 2328,
+      "emotion": "encouraging"
+    },
+    "guide-bookradio": {
+      "speaker": "Howard",
+      "textHash": "247560e10d3735298b2ddc6130b79756a6e85cff1e7c4cc92f9911466282fac0",
+      "audioHash": "60e899b9220bbc78c11aa82907f6e943c15ae1fca161332957ab8681d82fda2e",
+      "milliseconds": 3168,
+      "emotion": "encouraging"
+    },
+    "guide-bookmural": {
+      "speaker": "Howard",
+      "textHash": "cbb1234107c5030b0276ec3e13afd911c25d2932e64fda7271fe01a730c53e3a",
+      "audioHash": "30ad8edddf778c66e13fb5cb47d5dd41664d3a880b6ef1a56df7e3883a5ad6bb",
+      "milliseconds": 4344,
+      "emotion": "curious"
+    },
+    "guide-bookmap": {
+      "speaker": "Howard",
+      "textHash": "63de8fad39a4d2b94c015d45b3822da06254c1a2f6221af87b51092350f0abde",
+      "audioHash": "e7b9dcae3930c4a160d961cb82b643a50906147cee45d1e711a38bff15805cdc",
+      "milliseconds": 2928,
+      "emotion": "encouraging"
+    },
+    "guide-storytimeline": {
+      "speaker": "Howard",
+      "textHash": "86e404c353533de97d96bc71e1ed9b7ac6e63399bc0d94ca450a9222885d2da5",
+      "audioHash": "c3ec812bb2f73b7683d828f58b741731e8e87c0e3928adfec330566796bfd5c3",
+      "milliseconds": 4416,
+      "emotion": "encouraging"
+    },
+    "guide-buildfirst": {
+      "speaker": "Howard",
+      "textHash": "ba3f6faae3b1c8872c46ee14f2a06ad430dc469b14ae5e255fd2370c5b3e40a2",
+      "audioHash": "5311a5a4ea56f57b45de29232041485f01a3debbe1b52b13bc4933c2dcd0680b",
+      "milliseconds": 4800,
+      "emotion": "encouraging"
+    },
+    "guide-clues": {
+      "speaker": "Howard",
+      "textHash": "bd2386d9d81d9c178d2a22dd4272513ed7d4d0644b9b9d7915990a60bfdbb33b",
+      "audioHash": "f033f7954e86ae2703dcccbb9ae240178ec73ace05814580894eb071789b8c16",
+      "milliseconds": 3720,
+      "emotion": "encouraging"
+    },
+    "guide-drive": {
+      "speaker": "Howard",
+      "textHash": "8a0180ead0a3f8f2a5b1710d706bf2ae44ea61625bc063d0d7cb9801076c9f8e",
+      "audioHash": "4ca846b3a7ddbec36f88195404e100c4eb9f25f191ca0baad9cdb41708609dc0",
+      "milliseconds": 3480,
+      "emotion": "encouraging"
+    },
+    "guide-pilot": {
+      "speaker": "Howard",
+      "textHash": "8988e64ca0bc9e66a1034f67825c483fd224c3667691af4e13f11494c4ca5ce5",
+      "audioHash": "0a07790437739417395082e45fcd13a7e214eff8bc67a9f43b4e8a5af3bf17c4",
+      "milliseconds": 4200,
+      "emotion": "encouraging"
+    },
+    "guide-vehiclemissions": {
+      "speaker": "Howard",
+      "textHash": "986bcf0289cd00b76e3089eb0b275f92ba916ce443d94bda168dce9c7f398085",
+      "audioHash": "414cb3042e3751beada7718b14fa2c70808ca9e927a6e7322f70ff6dd8bb482b",
+      "milliseconds": 3336,
+      "emotion": "encouraging"
+    },
+    "guide-carslots": {
+      "speaker": "Howard",
+      "textHash": "f9ba2b3c8a9819097f54c771bda919f2243541c258560254c61eeba41fad67c0",
+      "audioHash": "739dd79d88063adac441103c0443528082d86ebacbd29e48ef26a03d4583c890",
+      "milliseconds": 3240,
+      "emotion": "encouraging"
+    },
+    "guide-planeslots": {
+      "speaker": "Howard",
+      "textHash": "c701c5c7bcaba36a1aed33d40d3ebcca1d79552daec32b6a108a23f8edffcaf4",
+      "audioHash": "635a9f722dfe172e2793f2ed28f20ca6e1a2270902bc17d16cad93ae26d84898",
+      "milliseconds": 3096,
+      "emotion": "encouraging"
+    },
+    "guide-contracts": {
+      "speaker": "Howard",
+      "textHash": "a4d64c262d8f1c76df8ba15c3278a5785f8db7801859952e8f3ffe724a17a097",
+      "audioHash": "70f3034dbf2c79a16e1f6a4d0e35c98d85ab3c8f473eb98a34dca853e995a7ba",
+      "milliseconds": 3408,
+      "emotion": "encouraging"
+    },
+    "guide-flightdata": {
+      "speaker": "Howard",
+      "textHash": "4c7767aab1f34d17e07b40c176865ea81b10776da8adc2d6c283ee0efc4993dc",
+      "audioHash": "4479dfc051b0bb4df8e383334e4ec1d07a389e2481cf750ac82e79e90288c42d",
+      "milliseconds": 3576,
+      "emotion": "curious"
+    },
+    "guide-zones": {
+      "speaker": "Howard",
+      "textHash": "0f16e3c7917747eae11363be553596a6cb4631d2ad5f467eba8290c8ad5fbfdb",
+      "audioHash": "68f471716e099d31f2a925f2b1f07c76742b94368f347514eaa1b634ac25497d",
+      "milliseconds": 3480,
+      "emotion": "encouraging"
+    },
+    "guide-track": {
+      "speaker": "Howard",
+      "textHash": "54bf1f7a03f822bae0c74fe6e4ea796de54b82aafef3b64897b12e068a0400a8",
+      "audioHash": "2164c45f8f5672cf9491fdccb6719f36b45df4646bf56d28c4925891d9d17e8c",
+      "milliseconds": 3480,
+      "emotion": "encouraging"
+    },
+    "discovery-mercury-0": {
+      "speaker": "Howard",
+      "textHash": "24fd43f2d5c1f6d96e2660ed875e59ace29190d39a0ad1506e941daa1bd44468",
+      "audioHash": "26263bd1d4f60ebfabcd0d5f1876aac7826ed630fe10c32996908a3d9cf09473",
+      "milliseconds": 5592,
+      "emotion": "excited"
+    },
+    "discovery-mercury-1": {
+      "speaker": "Howard",
+      "textHash": "09b55221e372f42ce77d5052689a26a5826da108c6aa7da47b4d214c3446b54e",
+      "audioHash": "d53c130c107de87828da5547404c2125ef6d5b224571d0c3e19684a45320f6c1",
+      "milliseconds": 5592,
+      "emotion": "curious"
+    },
+    "discovery-mercury-2": {
+      "speaker": "Howard",
+      "textHash": "f84f637fd586e8833669a98962793de951b7745fbe597c3d7b3b09137247a5ce",
+      "audioHash": "37659bdc4dae84daef3d8619fe4a1e7b68040e73cefa4839e74830158ba59d45",
+      "milliseconds": 5664,
+      "emotion": "curious"
+    },
+    "discovery-mercury-3": {
+      "speaker": "Howard",
+      "textHash": "199ad70a199d08a487858e266bcfad3a045e9f0e0ded585d822e7516710094e7",
+      "audioHash": "138292f1e5a7750661e214b61e2dffcccb0f90b88a7ec83373ed9afcf12afe12",
+      "milliseconds": 5976,
+      "emotion": "excited"
+    },
+    "discovery-mercury-4": {
+      "speaker": "Howard",
+      "textHash": "296bf059b7950ae591518df0d0de5f90d1ea796e2c781ea3bed6cfc3737debac",
+      "audioHash": "59430b5c37dcb1ec708caa61b85bc60a08b974324a46065b9f5536c734d3d440",
+      "milliseconds": 5136,
+      "emotion": "excited"
+    },
+    "discovery-venus-0": {
+      "speaker": "Howard",
+      "textHash": "37c62939d2266a56aeb4bdc07406615a88c3bbe51e47d00410345d8d2cf8a7e0",
+      "audioHash": "1dc0a2a7065e9b549c7e72f243552b00b790e3408365910cb21b725c413ad0ab",
+      "milliseconds": 6072,
+      "emotion": "excited"
+    },
+    "discovery-venus-1": {
+      "speaker": "Howard",
+      "textHash": "3b1be7c87289cc46b16ccbb15a88a7a169b550ae5517d0616750452a189573f8",
+      "audioHash": "1f45a21c35bc829384966b7fa4867f1137583df2ba7e33636012c2f28db44af0",
+      "milliseconds": 6216,
+      "emotion": "warm"
+    },
+    "discovery-venus-2": {
+      "speaker": "Howard",
+      "textHash": "600f6c9e5d034f16a84ddcd64c06f669f13bf662c37bd1d47507346de1bcd0d1",
+      "audioHash": "fb261e6577261cd71193e6c232c214e27395f6800c58305ef450cd653b4a0030",
+      "milliseconds": 6048,
+      "emotion": "curious"
+    },
+    "discovery-venus-3": {
+      "speaker": "Howard",
+      "textHash": "5c7b0f0cb0869e9d4950c0915727d0424bf9f4ec3db636742f74a4d0fabd9073",
+      "audioHash": "4906e84ac8eaabb3da05d706c34e5a68d9c1cbcb0eec899b3e7384b8da8c0380",
+      "milliseconds": 6048,
+      "emotion": "warm"
+    },
+    "discovery-venus-4": {
+      "speaker": "Howard",
+      "textHash": "3bd4dde2e178bedeb16932b8d1a63eaba3fd09121262c81bd52d0df7a2ee020e",
+      "audioHash": "6fba9312c52b1bfe78ac50fe22ad33f386b893d9677dd2b0df61d46c0bd49c06",
+      "milliseconds": 5664,
+      "emotion": "excited"
+    },
+    "discovery-earth-0": {
+      "speaker": "Howard",
+      "textHash": "85dc67b9885a0bb2c1507509d9bf5b3b369700bdec05be3e8574759b54df32b4",
+      "audioHash": "8394de776015e0c339617ba3e54f70bb3b776ce45bdaf254dba0e14903c88dab",
+      "milliseconds": 5112,
+      "emotion": "curious"
+    },
+    "discovery-earth-1": {
+      "speaker": "Howard",
+      "textHash": "0b9d4c400833069f833bd0d650ca93fd84c80c72e2512a9d0418379e8f3433cb",
+      "audioHash": "e3218de27e5231ced192dae54882e484a279f54bccac62cae5132baa79e43bad",
+      "milliseconds": 5424,
+      "emotion": "warm"
+    },
+    "discovery-earth-2": {
+      "speaker": "Howard",
+      "textHash": "bf3ff3c43b50aa4a83a122bfc2a1695876a1664f73c85557431e0208589ef762",
+      "audioHash": "de93c7743d38814a62a0de86a21cbee7abe625bec6595e0f921fced945c2c2f8",
+      "milliseconds": 6072,
+      "emotion": "excited"
+    },
+    "discovery-earth-3": {
+      "speaker": "Howard",
+      "textHash": "131b1997ac7ba9a17ac1991e5cfc835dbac78d8efa712abf04de960ed7d94db4",
+      "audioHash": "9f0c1cd7319ce421ce3ddadfce6312c459d881d1a02c4476e16a5b54485b8cdb",
+      "milliseconds": 5496,
+      "emotion": "curious"
+    },
+    "discovery-earth-4": {
+      "speaker": "Howard",
+      "textHash": "2c9fbdf524536d3427131dbe541986dc0e3f2412368c6739c6ca9245feaa1a54",
+      "audioHash": "5ffc90717a57aeed7cbc10347f565cb1de4b7f5f55b8a0efb17393995fed5196",
+      "milliseconds": 5496,
+      "emotion": "excited"
+    },
+    "discovery-mars-0": {
+      "speaker": "Howard",
+      "textHash": "9fe6bc32bea60ea09ef30ac4bc32c550a47ea37bd9acbf5b879085433862b23e",
+      "audioHash": "2ce466ae86dd38817189c98deb77eb0d2e8148a713b28884bd615e83de0ff14b",
+      "milliseconds": 6216,
+      "emotion": "excited"
+    },
+    "discovery-mars-1": {
+      "speaker": "Howard",
+      "textHash": "010ebb25fea62ccb852df851cd8ca240a07c70d539d6de2b231824149033af85",
+      "audioHash": "834f79ed5e72cf52d5a87d5e5911429264722410efb1d2e93e89da781df2e59f",
+      "milliseconds": 5664,
+      "emotion": "warm"
+    },
+    "discovery-mars-2": {
+      "speaker": "Howard",
+      "textHash": "8e20eee2368ac51a763a1c38db556764c8c53362e6181d10f5ab39221fac461e",
+      "audioHash": "c7a06a734d45e2191e4452d250191584036f7ce63edfe099c7d495bd7eff886b",
+      "milliseconds": 5904,
+      "emotion": "excited"
+    },
+    "discovery-mars-3": {
+      "speaker": "Howard",
+      "textHash": "11bc92524402c9baa1cd14501c95dc34a7d93b9379cc5416c8ad326fce48e357",
+      "audioHash": "e940a1d900f738aec46e8c8c10ec380905e14838ecf809f48f00adb21557519d",
+      "milliseconds": 6216,
+      "emotion": "excited"
+    },
+    "discovery-mars-4": {
+      "speaker": "Howard",
+      "textHash": "aeb7975d9af6b8d6f1a1f41939d71da0fb92fc8566be8abee1a1beb39e92be7e",
+      "audioHash": "214083ef3f679855a43ee424f8bb4dcdc9ebe2344f389321b08364fca33684a0",
+      "milliseconds": 6288,
+      "emotion": "warm"
+    },
+    "discovery-jupiter-0": {
+      "speaker": "Howard",
+      "textHash": "44b9cd9d9c15335366d2134333a604c78db8b2afff67c15259c9be65a0b59068",
+      "audioHash": "0a9cf2a2b13b132232fa90683fa294887fe23bb4d7f66d2323b830a7e5dfc6b0",
+      "milliseconds": 6456,
+      "emotion": "excited"
+    },
+    "discovery-jupiter-1": {
+      "speaker": "Howard",
+      "textHash": "1f395f0e8417446031f27e8204b6a23af4890516e831e3dfbab1ff6135b3ffec",
+      "audioHash": "b304957f98aeb012c74c758b2744c496dab3f071b3723e28328fd375f4059b07",
+      "milliseconds": 5352,
+      "emotion": "curious"
+    },
+    "discovery-jupiter-2": {
+      "speaker": "Howard",
+      "textHash": "7cc13100cf63c70758acba35df146012578b1b8e1e3e847c6de3c0017346f9d7",
+      "audioHash": "3dccff07e8d6a573c9042af82530698a4df6e1d6497412d1c88b5c95ac6701d5",
+      "milliseconds": 5904,
+      "emotion": "excited"
+    },
+    "discovery-jupiter-3": {
+      "speaker": "Howard",
+      "textHash": "fea4879fa93c3620e932cc531c384bec340bda4b6911a29bfc48e38a2fdc8f1e",
+      "audioHash": "cc6aa7e7b13963f230e3ec69391214a46b4454c20d9d7a0bbea848f7d2a0000c",
+      "milliseconds": 4656,
+      "emotion": "excited"
+    },
+    "discovery-jupiter-4": {
+      "speaker": "Howard",
+      "textHash": "7caa43def9a1737992cb42713e15d14d781b0726e90dbb86faa7a48eb3cad770",
+      "audioHash": "bdc93156fc0dd0634a90253c723765a8f859c63000d84e58cee6f8fe1168c7de",
+      "milliseconds": 5352,
+      "emotion": "excited"
+    },
+    "discovery-saturn-0": {
+      "speaker": "Howard",
+      "textHash": "03b7b57bc807d794d3f27e279517192f5e293f03288411767d4e4704e141d079",
+      "audioHash": "70e27833f762da35d6141471fe8ee6bdc8687849be7c9cdf7cd257d9e79812fc",
+      "milliseconds": 5664,
+      "emotion": "excited"
+    },
+    "discovery-saturn-1": {
+      "speaker": "Howard",
+      "textHash": "90e53b1fbf70f7d4f8aeb6ab033d49a0f3cebf5d317fc9f9343405805794cd83",
+      "audioHash": "572f840593900012b56e40c3669731abd99f2d0b3aa7e5ddddcadafff38a595e",
+      "milliseconds": 5520,
+      "emotion": "excited"
+    },
+    "discovery-saturn-2": {
+      "speaker": "Howard",
+      "textHash": "7b24554fd44aa143d934830a7c65639cb764cd5f752738e785d06ff7e25a2378",
+      "audioHash": "0684f28b6194e0f3fb22b7f23263fd95e1220881fd71a33c4fbbdb5c9a622f81",
+      "milliseconds": 6216,
+      "emotion": "excited"
+    },
+    "discovery-saturn-3": {
+      "speaker": "Howard",
+      "textHash": "cf1459a5713abe23586894ce5eca248e41188bdc840692683180cbcd6487e670",
+      "audioHash": "717904d8fa1987d760c2647c08a6db31d36d2c2dd9291c39ab6649a1fff1e572",
+      "milliseconds": 5592,
+      "emotion": "warm"
+    },
+    "discovery-saturn-4": {
+      "speaker": "Howard",
+      "textHash": "0a2672f08597ef5df854bc01d785d557c929f127ede51b239e1cc21303b1dec2",
+      "audioHash": "cfe7fda86105c78fa68c7ff651fccadb0de79d072f6e1f437f2bd9719468bab6",
+      "milliseconds": 6360,
+      "emotion": "excited"
+    },
+    "discovery-uranus-0": {
+      "speaker": "Howard",
+      "textHash": "cdc8d26f6f0bbd3c1b8870104aed64546c625b9a10b5bd630a57cc8881dc5d6f",
+      "audioHash": "6c74d829f567eb69c3da7c4b4a279592ed0c12d169e22035f57035e140ef88fb",
+      "milliseconds": 5808,
+      "emotion": "excited"
+    },
+    "discovery-uranus-1": {
+      "speaker": "Howard",
+      "textHash": "cd8b21055e8a07c22d636ffb1894c3d956f1f312fc77b95d53d4f09a29e5f302",
+      "audioHash": "84beb1e19e793f614f52fb94c7873e02008b674e52305d1b9b61109bc6de9198",
+      "milliseconds": 6048,
+      "emotion": "curious"
+    },
+    "discovery-uranus-2": {
+      "speaker": "Howard",
+      "textHash": "2d29d9edd2cdfdd9022ded9548944ede20c9612e20da6f63fa966e527b40b346",
+      "audioHash": "dabef6cb0f837e713df34f549394c77466ed1b1f352695587e520a28e04e09f5",
+      "milliseconds": 4968,
+      "emotion": "excited"
+    },
+    "discovery-uranus-3": {
+      "speaker": "Howard",
+      "textHash": "57206ca193998457f3f7e595124d0b09109a9f0cf9d8a7f1637d81bd4a7e1eb8",
+      "audioHash": "c2d32695095a1277c056de031ddc51a5d0785dbebeff1772a5f9466355ecf5af",
+      "milliseconds": 4656,
+      "emotion": "excited"
+    },
+    "discovery-uranus-4": {
+      "speaker": "Howard",
+      "textHash": "519631a5de70ebe3eec6be21b175da365674b51a24c7414e839ba37bc2a8e9dd",
+      "audioHash": "4e3f9b476685714027cb4897941235f7638355f93ac1f264196e72875927b4a5",
+      "milliseconds": 5976,
+      "emotion": "excited"
+    },
+    "discovery-neptune-0": {
+      "speaker": "Howard",
+      "textHash": "c204019320bff4d72975e4c2f1a61f0f09f334055e49e335a3a750261486012a",
+      "audioHash": "5e50c73a12aa332c613ef779b0891965001db5a98d359ee5c4cb563008177ba0",
+      "milliseconds": 5976,
+      "emotion": "excited"
+    },
+    "discovery-neptune-1": {
+      "speaker": "Howard",
+      "textHash": "968b3240a0a3635cd1fe9aa613706e38bdef32906d53c156802a714f244e1fde",
+      "audioHash": "79d6579bcda3a46089450178fb72f19fcba09189631ef404786b447a2d0d97ae",
+      "milliseconds": 5736,
+      "emotion": "curious"
+    },
+    "discovery-neptune-2": {
+      "speaker": "Howard",
+      "textHash": "47d6741350aabac87591b2917dff4fd0a8b9f5cd1f6084e68d9364570ed516e2",
+      "audioHash": "f7bc5994a0e61e239b67e220280f569db8962a02ebc67bc096643ff644a82005",
+      "milliseconds": 6072,
+      "emotion": "excited"
+    },
+    "discovery-neptune-3": {
+      "speaker": "Howard",
+      "textHash": "2f175f82d04b871432c5cb1220431af981a61021800752213cad9daf1e626101",
+      "audioHash": "0edaf9380838a519223114f91d90907d169edf042dcbf0b2b2417fc2aae083a6",
+      "milliseconds": 6840,
+      "emotion": "excited"
+    },
+    "discovery-neptune-4": {
+      "speaker": "Howard",
+      "textHash": "fc453fe18493940cb206d92ac06641bbcef15538d60d6d8f604a8db28a2f596f",
+      "audioHash": "5d42c48e424e392f730a1c01135ade2890dfaa8d514e48d0416ecc1226e2de9e",
+      "milliseconds": 5664,
+      "emotion": "curious"
+    },
+    "discovery-proxima-0": {
+      "speaker": "Howard",
+      "textHash": "ac77eead3b239aa27b8ec9a4278f86dbf43db1d8b25aec34112cb035f644c26f",
+      "audioHash": "2b7e3404e5da15a3e0d48eeb8ba10a9376dff3e0ee48d51ed153a0182a47f2dc",
+      "milliseconds": 5424,
+      "emotion": "excited"
+    },
+    "discovery-proxima-1": {
+      "speaker": "Howard",
+      "textHash": "e1f8d913dc17cbad24eb87e0d0cdf151771defd302c39850767aefdc1fb79f95",
+      "audioHash": "736d1c70a5f32ed39c68570c72c22a111290f63237697511c8e71bc626d184ad",
+      "milliseconds": 6840,
+      "emotion": "excited"
+    },
+    "discovery-proxima-2": {
+      "speaker": "Howard",
+      "textHash": "2f4fb6247c1d538d01baff029adb9e87e73bcf9e864d25fb569eadc0cbe73de8",
+      "audioHash": "6eefdcc43d403b28671c83afbb1e43b7fc23af36b4e0666762283bfb3570c46c",
+      "milliseconds": 5904,
+      "emotion": "warm"
+    },
+    "discovery-proxima-3": {
+      "speaker": "Howard",
+      "textHash": "20f796bda9cada02a9539ab1484ab56ac3752c39c9aac6459fc617609de35ddc",
+      "audioHash": "a7ca410bec575793c08cd62698b9f717ae5a6ad922633c0e19760f6339b5382d",
+      "milliseconds": 5352,
+      "emotion": "curious"
+    },
+    "discovery-proxima-4": {
+      "speaker": "Howard",
+      "textHash": "1eb3a566516f2806a822867a2594c03abbe7337364a2ae6a3533b028beb36361",
+      "audioHash": "3ebb94e44d8d1fd7db805c7730851027dd6ea6c77f4ba36504134dabb99b43f2",
+      "milliseconds": 5760,
+      "emotion": "warm"
+    },
+    "discovery-kepler-0": {
+      "speaker": "Howard",
+      "textHash": "d75724da653edd15bcc04e41a3962ee5a5f910a1b81f7215d194035bb0edd501",
+      "audioHash": "c85ea723650170f3e2647046857a916c71beca70c2616d18dc8d206be01bfb15",
+      "milliseconds": 5664,
+      "emotion": "excited"
+    },
+    "discovery-kepler-1": {
+      "speaker": "Howard",
+      "textHash": "731cddfbe276e7dfcf74afdd8346f340eefa3d80a52333c0b4c3d3f236498343",
+      "audioHash": "0e1dce6c4b9cc5252186774ad23ae5d85281b7537c4200f2437aa35d875cc6ca",
+      "milliseconds": 4800,
+      "emotion": "warm"
+    },
+    "discovery-kepler-2": {
+      "speaker": "Howard",
+      "textHash": "a3eb1b2f4bcc3c609175e97be61e2823f01b760e4a1e9e755eaa95b8bdcc17de",
+      "audioHash": "0a1f5507d3c7afe6364c65485774593ea16094596b534cacf3584dc93a308ce4",
+      "milliseconds": 5736,
+      "emotion": "curious"
+    },
+    "discovery-kepler-3": {
+      "speaker": "Howard",
+      "textHash": "4b8c8b74f1a8ad635431af20443ea4c03b5d433a95f9aa3ca9cd764c3cd0e1bd",
+      "audioHash": "04dea43e920358defa64697e2c48eb832f0161e764beed03130e7fd39b3a76fc",
+      "milliseconds": 5664,
+      "emotion": "excited"
+    },
+    "discovery-kepler-4": {
+      "speaker": "Howard",
+      "textHash": "0a1daea24f63feaae37541eb0ce284c346c10368158cd94b326929a3f71a9beb",
+      "audioHash": "d4e95759d599d756d9251538a3bd941f02673132f8319982093bd7b352440314",
+      "milliseconds": 5352,
+      "emotion": "excited"
+    },
+    "adventure-caloris": {
+      "speaker": "Howard",
+      "textHash": "0c2380c1bde95ce994681113bca6bdd1bce336439dc0e79466137c72baee303c",
+      "audioHash": "dddbe0be9cecf0d01041e136b1d63ce6d9e1a60dd412a4b663b395a0f91c74e9",
+      "milliseconds": 5040,
+      "emotion": "encouraging"
+    },
+    "adventure-ejecta": {
+      "speaker": "Howard",
+      "textHash": "b3c7634dfda9dcb26d817ba2e214dfad839763dedefdaad4b09a58a02a93ebd1",
+      "audioHash": "9ea1e8bdaf78d96158108f83bc6de3f29b8467549807c845ea2993857c2f1d49",
+      "milliseconds": 4896,
+      "emotion": "encouraging"
+    },
+    "adventure-portrait": {
+      "speaker": "Howard",
+      "textHash": "8129b6c27d6974f06d830c0186def49e7b6a638099e4bd4107c1ce44ca81c95b",
+      "audioHash": "0ae52eb87c4a3a6901cbb632997623f6a48ea7fcdfb2dcd504b7fbbb8b42f818",
+      "milliseconds": 4512,
+      "emotion": "encouraging"
+    },
+    "adventure-dawn": {
+      "speaker": "Howard",
+      "textHash": "bf1f8cf589ac2adfd9e74b8b9a2bee88dd38162bb756d5f1ca67dd67dc7941df",
+      "audioHash": "5629f2193179f1289e571f391c5094b7e45025419ceea2160fb48a6a47eaf22c",
+      "milliseconds": 4728,
+      "emotion": "encouraging"
+    },
+    "adventure-balloon": {
+      "speaker": "Howard",
+      "textHash": "977961877e87e809516637a8b0fbfcd379057f37516142333ce002b2a6446b69",
+      "audioHash": "f6b56bd05131976812e620c7363206df120fadc9b2441ed09db31105ec390500",
+      "milliseconds": 5352,
+      "emotion": "encouraging"
+    },
+    "adventure-lava": {
+      "speaker": "Howard",
+      "textHash": "7252bab5cd14048a9aa1a09799fa23b84ad909f45409453c44918b47e5145f7a",
+      "audioHash": "06fa96092c9db5fc81867071dc95679e67866919fd62da73662f6f78fc4bd441",
+      "milliseconds": 5280,
+      "emotion": "encouraging"
+    },
+    "adventure-magellan": {
+      "speaker": "Howard",
+      "textHash": "0754f6ce52917797033e547d86dd3967fe5d5bdea12ea9e27bc0315fb466434e",
+      "audioHash": "202141a72d346edbffae47187a26323700dbb524aae60e42b430add5b0d8835f",
+      "milliseconds": 5592,
+      "emotion": "encouraging"
+    },
+    "adventure-vent": {
+      "speaker": "Howard",
+      "textHash": "ae1a938b731388644867378a528da138806622f5447666268c35c0267c47f4f5",
+      "audioHash": "698365d7fc7b391f5560077eee48e788cfe7df65435c43ee321f63fe0924006a",
+      "milliseconds": 4968,
+      "emotion": "encouraging"
+    },
+    "adventure-tide": {
+      "speaker": "Howard",
+      "textHash": "c5d9ddb8bc95bbc9568b76fd2124bd92e9eabc58c3e8853c5933f8513d3ee0a3",
+      "audioHash": "36a1be28a429a36875a19a13dc9cb852a4f1a6b8b95c41f943fd59d1f891977b",
+      "milliseconds": 5280,
+      "emotion": "encouraging"
+    },
+    "adventure-rain": {
+      "speaker": "Howard",
+      "textHash": "101c26a7394365d9522a27d485822fc7328a37f893ceab02726ec4c539184cc8",
+      "audioHash": "d5d848037b6b62c30714ebe5e99950b512100edf7d048fa9757793396681832c",
+      "milliseconds": 5760,
+      "emotion": "encouraging"
+    },
+    "adventure-sonar": {
+      "speaker": "Howard",
+      "textHash": "14a96cd73bf4129ea557edb852f4ceb36ddaf6d8d51e3b51cd5a4064e9fb4708",
+      "audioHash": "5635b763116f8e8ee086ac2c6d9c627ad300528b990db008c24a3a45fc680f14",
+      "milliseconds": 5976,
+      "emotion": "encouraging"
+    },
+    "adventure-beacon": {
+      "speaker": "Howard",
+      "textHash": "7769e94f9dea4efcb7644f634b3c121c0c8104338ea3d9965703cba83187d2c3",
+      "audioHash": "057b46b77dd45f6c8f219180350b9092a7f58ac01fadcad2e6a044e2103e59b5",
+      "milliseconds": 4824,
+      "emotion": "encouraging"
+    },
+    "adventure-dunes": {
+      "speaker": "Howard",
+      "textHash": "611e9ee1a66d228779798b48d9790955ce3371b114c244f8427d952aa73b59c9",
+      "audioHash": "1c0bf1031cc886d334b5f88e44455c42bea9f8b2e434aa87629b8695bac9a0b5",
+      "milliseconds": 4800,
+      "emotion": "encouraging"
+    },
+    "adventure-relay": {
+      "speaker": "Howard",
+      "textHash": "a359703d54d040042cc52b5f448a9732d57924f76660d2ed8b9e7ff3877e9c04",
+      "audioHash": "6906502933492ab3b9fe29d9f363592a805c2bd98d738a2a719bdc4497c0dabc",
+      "milliseconds": 4968,
+      "emotion": "encouraging"
+    },
+    "adventure-dust": {
+      "speaker": "Howard",
+      "textHash": "b72fb3859fe2463144c57c5f2407285936a653a2ef5acd19087fade9186c4780",
+      "audioHash": "3b730c1a0ddee98814fdb9f9fc46c2ca9ae90d59761ab95fcb5e22c1faf10cc7",
+      "milliseconds": 5352,
+      "emotion": "encouraging"
+    },
+    "adventure-cyclones": {
+      "speaker": "Howard",
+      "textHash": "b6efe6aa7e39c8069e0179a04f8b902d152f8b31390346fe892387137501bad0",
+      "audioHash": "599d1b011f21d5cece59ef5827892c501fa74b9357647887ca93d281d8cc2c59",
+      "milliseconds": 5280,
+      "emotion": "encouraging"
+    },
+    "adventure-frost": {
+      "speaker": "Howard",
+      "textHash": "3e2f43b05319cc2a1413c0b10074839398ae6de5f2b399a54a4dc39e2b94baa7",
+      "audioHash": "68e2429c3a8921d2465d88bb8dea33fe885e13aafdcddb3aa849a0ed219000ca",
+      "milliseconds": 4344,
+      "emotion": "encouraging"
+    },
+    "adventure-red-depth": {
+      "speaker": "Howard",
+      "textHash": "0eea1e762203f8cd074f75a9f5606daa736ccf79bd9eb4cdef07879cd143b597",
+      "audioHash": "0b2785dc3c98c7f44a5b7d1d4577596e8ed49c0bbea460daf9ad60868896d3bb",
+      "milliseconds": 4728,
+      "emotion": "encouraging"
+    },
+    "adventure-io-radio": {
+      "speaker": "Howard",
+      "textHash": "a3dbd8b6fc2f829aaaa51cc81ad5d6fbc24b70eb2883dda60f9064f72d560ef4",
+      "audioHash": "2c4711a05a9786ded7dee88cb8c74e9cb79a9a1d7e8ac34fa25e8494943fcdf6",
+      "milliseconds": 5520,
+      "emotion": "encouraging"
+    },
+    "adventure-light-path": {
+      "speaker": "Howard",
+      "textHash": "2f05ea3bdd23b3812b0609ab5c2a838944c91fb0b40a1833bf8b45f3532dee6e",
+      "audioHash": "5122283a4983b555dd8fd34fe2f164f20aef85056153c9fd6f0d67aed29e2742",
+      "milliseconds": 4176,
+      "emotion": "encouraging"
+    },
+    "adventure-ice-run": {
+      "speaker": "Howard",
+      "textHash": "f6c95421bd05ce27f8815f4f010644dde51e9ed2805387f22b8acc30cf672cab",
+      "audioHash": "f7479efa67aaa61837d842795601d700aa1bac686b43b32dbebfc7b9440b3bf2",
+      "milliseconds": 4344,
+      "emotion": "encouraging"
+    },
+    "adventure-helium": {
+      "speaker": "Howard",
+      "textHash": "f0b66336825e5b6f013c0d122e52ff097111d3f0e3d6d9ff098db5f0e8b1dcc3",
+      "audioHash": "3e7f09e8b8bbc9a0d6bf6ea4060459aa4f5e5d8a652e362a2068b282093f838b",
+      "milliseconds": 4824,
+      "emotion": "encouraging"
+    },
+    "adventure-edge-on": {
+      "speaker": "Howard",
+      "textHash": "018d33992d1b2948c059f16fe17eea58fb32c7bac300015cf639641923c755bf",
+      "audioHash": "b8c3bdbca02619be98ad2639f37409d56289cd38b05a15ee3112bdc0aabccbd1",
+      "milliseconds": 4584,
+      "emotion": "encouraging"
+    },
+    "adventure-cassini": {
+      "speaker": "Howard",
+      "textHash": "e34fe96c8f5864f2ee4011b96d42adff7eed363e0a209779caab58cde5dc2afb",
+      "audioHash": "0c4ca4e711e86908823ff28c4f62d72a7e21b2c6b7f5d77acd6c41235d93096f",
+      "milliseconds": 5664,
+      "emotion": "encouraging"
+    },
+    "adventure-hexagon": {
+      "speaker": "Howard",
+      "textHash": "8b9302890311727c87f278c97764bbba31ca0d645507a222f19c3094e9dbdb8c",
+      "audioHash": "f27bdc18acff07e61da585752752d8ca106a78a8be8727322c0d76aaf0a9f244",
+      "milliseconds": 4896,
+      "emotion": "encouraging"
+    },
+    "adventure-polar-night": {
+      "speaker": "Howard",
+      "textHash": "3241f201bfe2d39726454d3824dc70d599d0b0f67ade4f4737750eb0734b8a94",
+      "audioHash": "fe99edf7af09a190c327717694ab87844decd79d041f2144de77e722ceb98bda",
+      "milliseconds": 5280,
+      "emotion": "encouraging"
+    },
+    "adventure-methane": {
+      "speaker": "Howard",
+      "textHash": "569b83a159add1e6e6d13835364d42549d5527aa597e0e9cc2ea3937fe52992b",
+      "audioHash": "b04bd73428e94bb9e395a1392a1404771c3a4e994ea1900425789f9f3d0dc8b0",
+      "milliseconds": 4416,
+      "emotion": "encouraging"
+    },
+    "adventure-outer-rings": {
+      "speaker": "Howard",
+      "textHash": "2c20abe50534eaeb585e9ccc83ecdfb4a4598c7da8f689d406c29822bb6792c0",
+      "audioHash": "849f8a0b4e741593b9d4e04e76d66b3e334816a10da8c8fb45269e105c8313bb",
+      "milliseconds": 5592,
+      "emotion": "encouraging"
+    },
+    "adventure-voyager": {
+      "speaker": "Howard",
+      "textHash": "a7d2d693080e0ff9d41ae0f6410b15f2132ffa3e908970123ba9445652d3ad2f",
+      "audioHash": "ab8452b9147e61827fe42c5cd80060d82f1915871662adcf54d87c8583b69b69",
+      "milliseconds": 5136,
+      "emotion": "encouraging"
+    },
+    "adventure-light-clock": {
+      "speaker": "Howard",
+      "textHash": "ca9a4135aeacfec9c628aa7a44d9f875fa68580c3ad9fe21c6b8c0d3ff2f73d5",
+      "audioHash": "ff403ab1adee4f4466e10fb7d5b04e01aa258ab95c46955d9d0e35fad15079f1",
+      "milliseconds": 4584,
+      "emotion": "encouraging"
+    },
+    "adventure-watch": {
+      "speaker": "Howard",
+      "textHash": "7cfa9814b631f10dd010b2cc13e66df529896b440adee70b6baa45673a7a9865",
+      "audioHash": "bb7c160ff59fa80857a23332f0f3bb18de293a0036e4ae73b3ac41de74434471",
+      "milliseconds": 5208,
+      "emotion": "curious"
+    },
+    "adventure-drift": {
+      "speaker": "Howard",
+      "textHash": "aa27fa0571b540d684aa4f53b3c72ee742f0ef6f7c16040ecadf23d55034b009",
+      "audioHash": "f884bd5ecae52269794e1fd6bc9581a3f45788a13c4e98ff7a30dbf1e80289b4",
+      "milliseconds": 5424,
+      "emotion": "encouraging"
+    },
+    "adventure-vanished": {
+      "speaker": "Howard",
+      "textHash": "3f38a78fae5abe2719e0fec684290457aa21b9228ed642f8b9d4ee4fe6a2925e",
+      "audioHash": "c8095e42a8886e95ea8bf2d39e5230cc361f2d61d0fe7068d730796307be4258",
+      "milliseconds": 4416,
+      "emotion": "encouraging"
+    },
+    "adventure-windmeter": {
+      "speaker": "Howard",
+      "textHash": "600627f12556f8c313b54678586259c006bbd391570506ce632d6e4a8e417ef5",
+      "audioHash": "a2f2407aac044f778add5172452dab9a57faee456ec6942c1d08d1c2b51c0304",
+      "milliseconds": 4968,
+      "emotion": "encouraging"
+    },
+    "adventure-reserve": {
+      "speaker": "Howard",
+      "textHash": "25b56a14481fadd0e40f4d4461922309255304a09910298f39d4a1975443d49d",
+      "audioHash": "3189449150daf2423e0b5ef2fb739ced291812d709c8741b4a7e4a0a79604490",
+      "milliseconds": 4968,
+      "emotion": "encouraging"
+    },
+    "adventure-parallax": {
+      "speaker": "Howard",
+      "textHash": "d05e336bda7467f2a9bafd50f90bc7256445ebae7f5702942ebf561b455b3919",
+      "audioHash": "9eb210ebb3a8451cfdc5729ea9e1e2bc5c428fe97cc7c309cfa141c4f9ebe686",
+      "milliseconds": 4344,
+      "emotion": "encouraging"
+    },
+    "adventure-doppler": {
+      "speaker": "Howard",
+      "textHash": "242383a08122e00916c6b9a3d64ba48b55e5a11c9974328bdd71b0ffbabf639b",
+      "audioHash": "2944ac6dd1e57a856a36307d9c338b36400c44cb6832a6b215743aab5312ac2b",
+      "milliseconds": 4968,
+      "emotion": "curious"
+    },
+    "adventure-dwarf": {
+      "speaker": "Howard",
+      "textHash": "4802eca2971bae57ea1a972e489376507497604a4021e0ea84b98333bef89c04",
+      "audioHash": "7a3f977442760bfc9283b625ae1dfa5251d867c76bac0975fad12b07196e37fd",
+      "milliseconds": 4968,
+      "emotion": "encouraging"
+    },
+    "adventure-hello": {
+      "speaker": "Howard",
+      "textHash": "6f2328bcc305e162bf5ba18d0482115e9b59f4a2327f2a9ea1b3eddd23b335ea",
+      "audioHash": "96c405b155648eb7a925292bb22968b918af8487899954e28e9d6e419bb0c317",
+      "milliseconds": 4416,
+      "emotion": "encouraging"
+    },
+    "adventure-flare": {
+      "speaker": "Howard",
+      "textHash": "3bbe55df9402d3228bb47048ca318f73d0739cd0c7fb95d73a5361c369210e60",
+      "audioHash": "9530cf8a7253cf9b70f22dcf3f8b527a204d317f133767211725031e77fe13e3",
+      "milliseconds": 5664,
+      "emotion": "encouraging"
+    },
+    "adventure-neighbors": {
+      "speaker": "Howard",
+      "textHash": "5af0dc3ff1d572b99260a55d988d0b05a0fdb1add3ab6325b662738cec842479",
+      "audioHash": "4a71eca329d70820a06b5141403b8daafcab90d16e9617751e2af79336d3a021",
+      "milliseconds": 4656,
+      "emotion": "encouraging"
+    },
+    "adventure-panels": {
+      "speaker": "Howard",
+      "textHash": "64a3c4519d0746de6107ea541b682f3db119b29664950758038f108c4187e6b4",
+      "audioHash": "2fb11defc32ab71acc6f69bcd28a6476ad4dcc202fe17dc4800c9de5dff9f368",
+      "milliseconds": 4896,
+      "emotion": "encouraging"
+    },
+    "adventure-ruler": {
+      "speaker": "Howard",
+      "textHash": "781cdf076ef04386e303f5022afa2b4bf24e6869a9af66ee57b7775620d516cb",
+      "audioHash": "0684e72a9a0edcafe1d47d3a05a6e528552ffa4f0d1cbfd5847d265f04643a9f",
+      "milliseconds": 6144,
+      "emotion": "encouraging"
+    },
+    "adventure-transit": {
+      "speaker": "Howard",
+      "textHash": "4e98d99f9314e8530105364efcf6a5839ec20fdeb3f1a53557d946a37bda6f8b",
+      "audioHash": "6a34386e6287e91c3c00ba68516a0634065caab434a1453a31278730866319a4",
+      "milliseconds": 5520,
+      "emotion": "encouraging"
+    },
+    "adventure-water": {
+      "speaker": "Howard",
+      "textHash": "bae5bc94502067c24cb041a6990f515933cb9efb971d63301bc44b83bea989c6",
+      "audioHash": "bc02f43c005fe09660260ab0a329fea49fb3fe9970f473e4d1371a3b6683f199",
+      "milliseconds": 5208,
+      "emotion": "encouraging"
     }
   },
   "guideStarts": [

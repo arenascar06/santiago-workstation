@@ -28,7 +28,9 @@ module.exports=async function testTours(browser,dir){
   const video=await intro(name);
   await video.evaluate(v=>{v.currentTime=v.duration-.25});
   await video.waitFor({state:'detached'});
-  assert(await p.evaluate(()=>recording.paused),name+' · no repetir los diálogos del video')
+  // Only the new section guide may speak, never the lines already in the video.
+  assert(await p.evaluate(key=>recording.paused||recording.src===workshopAudio('guide-'+key),
+   name==='cielo'?'8':name),name+' · no repetir los diálogos del video')
  }
  async function stepList(selector,facts,total){
   const states=await f.locator(selector).evaluateAll(buttons=>buttons.map(b=>{

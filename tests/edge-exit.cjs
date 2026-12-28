@@ -121,6 +121,11 @@ async function testPanelFamily(p,url){
  await secondEntry.getByText(/Otra ventana está editando/).waitFor();
  assert.equal(await secondEntry.locator('#textoDiario').isEditable(),false);
  await secondEntry.locator('#familia').click();
+ await secondEntry.locator('#ajusteDiario').click();
+ await room.locator('#textoDiario').waitFor({state:'detached'});
+ await secondEntry.locator('#ajusteDiario').click();
+ await room.locator('#textoDiario').waitFor();
+ assert.equal(await room.locator('#textoDiario').inputValue(),'Texto de la primera ventana');
  await secondEntry.locator('#borrarPartida').click();
  assert(await secondEntry.locator('#confirmarBorrado').isDisabled());
  await secondEntry.locator('#palabraBorrado').fill('BORRAR');

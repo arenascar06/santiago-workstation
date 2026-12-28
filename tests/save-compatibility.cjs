@@ -11,7 +11,7 @@ const version=require('../package.json').version;
 const header=Buffer.alloc(1024),file=fs.openSync(previous,'r');
 try{fs.readSync(file,header)}finally{fs.closeSync(file)}
 const previousVersion=header.toString().match(/name="taller-version" content="([\d.]+)"/)?.[1];
-assert(['2.0.0','2.1.0'].includes(previousVersion),'Use a 2.0.0 or 2.1.0 save');
+assert(['2.0.0','2.1.0','2.2.0'].includes(previousVersion),'Use a 2.0.0, 2.1.0 or 2.2.0 save');
 const prefix='tallerInventosRemake.';
 const firstEntry='Armé una lámpara y escuché el tren. ¡Qué día!';
 const secondEntry=firstEntry+'\nTambién entregué mi primer paquete.';

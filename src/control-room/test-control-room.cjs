@@ -12,7 +12,7 @@ memory['sala.borradorNota.v1']={q:'Borrador de otra versión'};
 memory['sala.diario.v1']=[{fecha:'2025-03-10',texto:'Dibujé un avión.'}];
 let timer,allow=true;
 function create(){
- const nodes={};
+ const nodes={fechaDiario:{selectedOptions:[{textContent:''}]},estadoDiario:{toggleAttribute(k,on){this.warning=on}}};
  function dom(id){return nodes[id]??={innerHTML:'',value:'',focus(){},showModal(){this.open=true},close(){this.open=false}}}
  const ctx={document:{getElementById:dom},addEventListener(){},clearInterval(){timer=null},setInterval(fn){timer=fn;return 1},
  parent:{journalEnabled:()=>true,photoTemporary:()=>false,progress:j=>Array([5,50,50,50,50,5,50,50][j]).fill(true),
@@ -40,6 +40,23 @@ assert.doesNotMatch(dom('nav').innerHTML,/Mis inventos|data-page="3"/);
 assert.match(page(),/data-sub="7"[^>]*>.*Mis fichas/);
 assert(!page().includes('Guía del profesor'));
 assert.equal((page().match(/data-experimento=/g)||[]).length,3);
+// The selected tab must not reset a test in progress or replace a journal sheet.
+const clickTab=(i,sub=false)=>{
+ const source=sub?page():dom('nav').innerHTML;
+ run(source.split('data-'+(sub?'sub':'page')+'="'+i+'"')[1].match(/onclick="([^"]+)"/)[1]);
+};
+ctx.chooseSetting(0);
+assert(timer);
+clickTab(8);clickTab(8,true);
+assert(timer,'Returning to the current tab must not pause a running machine');
+clickTab(1,true);
+assert.match(page(),/id="challenge"/);
+assert.equal((page().match(/(?:show|visitControlTab)\(8\)/g)||[]).length,1);
+clickTab(2);
+assert.match(page(),/id="miDiario"/);
+dom('main').scrollTop=95;
+clickTab(2);
+assert.equal(dom('main').scrollTop,95);
 // Each day can contain game activity, a personal entry or both.
 const today=run("dateJournalLocal()");
 assert.match(today,/^\d{4}-\d{2}-\d{2}$/);
@@ -63,19 +80,27 @@ assert(!dayWithFlight.includes('Dibujé un avión.'));
 const localField={dataset:{fecha:'2025-03-09'},defaultValue:''};
 const writeJournal=value=>{localField.value=value;ctx.saveJournal(localField)};
 writeJournal('Probé el motor.');
+assert.match(dom('fechaDiario').selectedOptions[0].textContent,/✎/);
+assert.equal(dom('guardarDiario').disabled,false);
+Object.assign(dom('textoDiario'),localField);
+ctx.prepareSheet(true);
+assert.match(dom('estadoDiario').textContent,/Página guardada/);
+assert.equal(memory['sala.diario.v1'].length,2);
 const previousValue={dataset:localField.dataset,defaultValue:'',value:'Esto no debe sobrescribirlo.'};
 ctx.saveJournal(previousValue);
 assert.equal(previousValue.readOnly,true);
 assert.match(dom('estadoDiario').textContent,/Otra ventana/);
 assert(openDay('2025-03-09').includes('Probé el motor.'));
 ctx.parent.journalEnabled=()=>false;
-ctx.show(2);assert.doesNotMatch(page(),/textoDiario|Probé el motor|Notas de experimentos/);
-ctx.parent.journalEnabled=()=>true;ctx.show(2);
+ctx.changeJournal();assert.doesNotMatch(page(),/textoDiario|Probé el motor|Notas de experimentos/);
+ctx.parent.journalEnabled=()=>true;ctx.changeJournal();
 writeJournal('Probé el motor.\n</textarea><b>¡Voló!</b>');
 assert.equal(memory['sala.diario.v1'].length,2);
 assert(openDay('2025-03-09').includes('&lt;/textarea&gt;&lt;b&gt;¡Voló!&lt;/b&gt;'));
 assert(openDay('2025-03-10').includes('Dibujé un avión.'));
 writeJournal('');
+assert.equal(dom('guardarDiario').disabled,true);
+assert.doesNotMatch(dom('fechaDiario').selectedOptions[0].textContent,/✎/);
 assert.equal(memory['sala.diario.v1'].length,1);
 assert(openDay('2025-03-09').includes('Hangar'));
 // Exiting preserves the unfinished form without creating certificates.
@@ -107,6 +132,16 @@ ctx.show(5);assert(ctx.terms('helice').includes('Hélice'));
 ctx.show(7);ctx.register();assert.equal(memory['sala.patentes.v1'],undefined);
 for(const id of ['name','problem','how','novel'])dom(id).value='Mi idea';
 ctx.register();assert.equal(memory['sala.patentes.v1'].length,1);assert(dom('content').innerHTML.includes('Mi idea'));
+// A full storage quota can still allow the smaller write that clears the draft.
+dom('name').value='Un auto azul';
+ctx.saveDraftCard();
+const saveSession=ctx.parent.saveSession;
+ctx.parent.saveSession=(k,v)=>saveSession(k,v)&&k!=='sala.patentes.v1';
+ctx.register();
+assert.equal(memory['sala.borradorFicha.v1'].name,'Un auto azul');
+assert.match(dom('state').textContent,/Temporal/);
+assert.match(dom('content').innerHTML,/Guardado temporal/);
+ctx.parent.saveSession=saveSession;
 // Each challenge must show a different outcome depending on the part tested.
 const experiments=[];
 ctx.parent.logExperiment=name=>experiments.push(name);
@@ -243,5 +278,7 @@ memory['cielo.v1']=copy;
 console.log('Sala · 3 aventuras, 9 áreas, 90 minijuegos, 6 accesos, 70 logros del cielo y adaptador no disponible OK.');
 allow=false;writeJournal('Volveré mañana.');
 assert.match(dom('estadoDiario').textContent,/temporal/i);
+assert.equal(dom('estadoDiario').warning,true);
+assert.equal(dom('guardarDiario').disabled,false);
 assert(dom('state').textContent.includes('Temporal'));
 console.log('Sala OK · 4 secciones, diario por fecha, 8 retos de 3 máquinas con 22 ensayos, álbum personal, glosario,',inventions.length,'inventos en 6 períodos, guardado, edición, borrado y modo temporal.');
