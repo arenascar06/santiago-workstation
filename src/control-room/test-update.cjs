@@ -10,7 +10,7 @@ function room(api,backup,close){
   return nodes[id]??={focus(){},setAttribute(k,v){this[k]=v},showModal(){this.open=true},close(){this.open=false},click(){return this.onclick()}};
  }
  const parent={actualizaciones:api,backup,close,home(){throw Error('Salida accidental')},readSession:(k,d)=>d,progress:()=>[],album:()=>[]};
- const ctx=vm.createContext({parent,document:{getElementById:el},clearInterval(){},addEventListener(k,fn){listeners[k]=fn}});
+ const ctx=vm.createContext({parent,document:{getElementById:el},clearInterval(){},setTimeout(fn){fn()},addEventListener(k,fn){listeners[k]=fn}});
  vm.runInContext(source,ctx);
  const press=id=>el(id).click(),esc=()=>listeners.keydown({key:'Escape',preventDefault(){}});
  press('actualizarJuego');
@@ -97,6 +97,9 @@ async function verifyInstalledErrors(){
    assert.equal(exits,0);
    await press('cerrarActualizacion');
    assert.equal(exits,1);
+   assert.equal(el('notasActualizacion').hidden,false);
+   assert.match(el('notasActualizacion').textContent,/Ctrl \+ W/);
+   assert.match(el('textoActualizacion').textContent,/WIN-BRIDGE/);
   }else assert(!el('buscarActualizacion').hidden)
  }
 }

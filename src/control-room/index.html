@@ -1172,7 +1172,15 @@ $('confirmarRespaldo').onclick=async()=>{
  }
 };
 // The installer may have already swapped the file. Keep the saved state unchanged until startup checks it.
-$('cerrarActualizacion').onclick=()=>phaseUpdate==='reabrir'?parent.close():closeUpdate();
+$('cerrarActualizacion').onclick=()=>{
+ if(phaseUpdate!=='reabrir')return closeUpdate();
+ parent.close();
+ setTimeout(()=>{
+  if(parent.closed)return;
+  $('notasActualizacion').textContent='El navegador dejó abierta esta pestaña. Presiona Ctrl + W para cerrar el juego.';
+  $('notasActualizacion').hidden=false
+ },450)
+};
 panelUpdate.oncancel=e=>{e.preventDefault();closeUpdate()};
 function showOffer(){
  if(!updater.instalado)return stateUpdate('oferta','Se necesita ayuda de un adulto',
