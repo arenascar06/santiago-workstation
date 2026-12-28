@@ -51,6 +51,11 @@
  }
  function save(){
   const ok=parent.saveSession('space.v1',JSON.parse(JSON.stringify(state)));
+  if(ok){
+   const latest=restore(parent.readSession('space.v1',state));
+   state.stamps=latest.stamps;
+   state.returned=latest.returned
+  }
   $('save-note').textContent=ok?t('Guardado','Saved','Salvo'):t('Sin guardar. Mantén el juego abierto.','Not saved. Keep the game open.','Não foi salvo. Mantenha o jogo aberto.');
   $('save-note').classList.toggle('warning',!ok)
  }
@@ -363,7 +368,7 @@
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();exit()}
  });
- voiceButton();save();
+ voiceButton();
  if(state.docked)surface(false,true);
  else map()
 })();

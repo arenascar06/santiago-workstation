@@ -126,3 +126,73 @@ assert.equal(saves['wardrobe.v1']?.progress.stories[2],100);
 closet.changed('tinta.v1');
 assert.equal(writes,1);
 console.log('Wardrobe progression OK: 300 items, 462 mission wins, 3 stories.');
+
+// Two windows of the same PWA can have different in-memory snapshots.
+const menu=fs.readFileSync(path.join(path.dirname(filename),'../menu.html'),'utf8');
+const script=menu.slice(menu.indexOf('const key='),menu.indexOf('function fit('));
+const prefix='tallerInventosRemake.',space='space.v1',wardrobe='wardrobe.v1';
+const store=new Map(),initial={stamps:Array(10).fill(0),returned:Array(10).fill(false)};
+const original={look:{outfit:0,hair:0,accessory:0},progress:{missions:0,stories:[0,0,0]}};
+store.set(prefix+space,JSON.stringify(initial));
+store.set(prefix+wardrobe,JSON.stringify(original));
+store.set(prefix+'aventura.v1','{}');
+function tab(){
+ const listeners=[];
+ const page={...stub,addEventListener(type,cb){if(type==='storage')listeners.push(cb)}};
+ const ctx=vm.createContext({
+  window:page,document:{createElement:()=>({...stub}),body:{append(){}}},
+  panel:{open:true,addEventListener(){}},$:()=>({}),queueMicrotask:fn=>fn(),location:{protocol:'https:'},
+  localStorage:{getItem:k=>store.get(k)??null,setItem(k,v){
+   if(ctx.full)throw Error('Quota');
+   store.set(k,v)
+  },removeItem:k=>store.delete(k)}
+ });
+ for(const code of [script,fs.readFileSync(path.join(path.dirname(filename),'backup.js'),'utf8'),
+  fs.readFileSync(filename,'utf8'),fs.readFileSync(wardrobeFile,'utf8')])vm.runInContext(code,ctx);
+ ctx.notify=k=>listeners.forEach(fn=>fn({key:prefix+k}));
+ return ctx
+}
+const first=tab(),second=tab();
+const point=first.window.backup.leerManual();
+const mars=structuredClone(initial),another=structuredClone(initial);
+mars.stamps[3]=1;
+mars.stamps[1]=31;
+mars.returned[1]=true;
+first.saveSession(space,mars);
+second.notify(space);
+assert.equal(second.readSession(space).stamps[3],1,'Reopening Spaceport must see the other window’s mission');
+const remoteLook={outfit:1,hair:2,accessory:1};
+first.saveSession(wardrobe,{look:remoteLook,progress:{missions:14,stories:[7,0,0]}});
+second.notify(wardrobe);
+another.stamps[3]=2;
+second.saveSession(space,another);
+second.saveSession('tren.v1',{decisiones:{TR01:'TR01-A'}});
+const stored=k=>JSON.parse(store.get(prefix+k));
+assert.equal(stored(space).stamps[3],3,'Keep both completed missions');
+assert.equal(stored(space).returned[1],true,'Keep badges from other windows');
+assert.deepEqual(stored(wardrobe).look,remoteLook);
+assert.deepEqual(stored(wardrobe).progress,{missions:14,stories:[7,8,0]});
+// A delayed quota retry must include missions completed in the meantime.
+second.full=true;
+const later=structuredClone(initial);
+later.stamps[3]=4;
+assert.equal(second.saveSession(space,later),false);
+mars.stamps[3]=8;
+first.saveSession(space,mars);
+second.full=false;
+assert.equal(second.retrySaved(),true);
+assert.equal(stored(space).stamps[3],15);
+// An automatic reward while storage is full must retain the outfit awaiting retry.
+second.full=true;
+const newLook={outfit:2,hair:1,accessory:1};
+assert.equal(second.saveSession(wardrobe,{look:newLook,progress:stored(wardrobe).progress}),false);
+second.saveSession('tren.v1',{decisiones:{TR01:'TR01-A',TR02:'TR02-B'}});
+second.full=false;
+assert.equal(second.retrySaved(),true);
+assert.deepEqual(stored(wardrobe).look,newLook);
+assert.equal(stored(wardrobe).progress.stories[1],16);
+// Explicit restores must replace the save rather than union the newer awards.
+first.window.backup.recuperarManual(point);
+assert.deepEqual(stored(space),initial);
+assert.deepEqual(stored(wardrobe),original);
+console.log('Spaceport and wardrobe · two windows, quota retry and manual rollback passed.');

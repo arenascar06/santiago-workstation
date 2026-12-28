@@ -25,24 +25,30 @@ window.Wardrobe=(()=>{
 
  // Keep milestones even if a story chapter is replayed. Existing saves start
  // with their earned items available, without replaying old notifications.
- function milestones(previous){
-  const next=rules.read();
-  const best=(n,old,max)=>Number.isInteger(old)&&old<=max?Math.max(n,old):n;
-  next.missions=best(next.missions,previous?.missions,462);
-  next.stories=next.stories.map((n,i)=>best(n,previous?.stories?.[i],100));
-  return next
- }
  const stored=readSession(key,null);
- let recorded=stored?.progress,progress=milestones(recorded);
+ let recorded=stored?.progress,progress=rules.combine(rules.read(),recorded);
  const available=(type,id)=>rules.unlocked(type,id,progress);
- let equipped=Object.fromEntries(tabs.map(type=>{
-  const id=stored?.look?.[type];
-  return [type,available(type,id)?id:0]
- }));
+ function validLook(look){
+  return Object.fromEntries(tabs.map(type=>{
+   const id=look?.[type];
+   return [type,available(type,id)?id:0]
+  }))
+ }
+ let equipped=validLook(stored?.look);
  window.currentLook=()=>({...equipped});
- function save(){
+ function sync(){
+  const latest=readSession(key,null);
+  if(!latest)return;
+  recorded=latest.progress;
+  progress=rules.combine(progress,recorded);
+  if(latest.look){
+   equipped=validLook(latest.look);
+   head=''
+  }
+ }
+ function save(apply=false){
   recorded=progress;
-  return saveSession(key,{look:equipped,progress})
+  return saveSession(key,apply?{look:equipped,progress}:{progress})
  }
  const prizes=[];
  let pending=false;
@@ -51,8 +57,9 @@ window.Wardrobe=(()=>{
   pending=true;
   queueMicrotask(()=>{
    pending=false;
+   sync();
    const before=progress;
-   progress=milestones(before);
+   progress=rules.combine(rules.read(),before);
    // A legacy profile may already have earned prizes without a wardrobe save.
    if(progress.missions===(recorded?.missions??0)&&progress.stories.every((n,i)=>n===(recorded?.stories?.[i]??0)))return;
    for(const type of tabs)for(let id=3;id<100;id++){
@@ -212,6 +219,7 @@ window.Wardrobe=(()=>{
    entryLab=false;
    destinationLab=null
   }
+  sync();
   draft={...equipped};
   if(prize)draft[prize.type]=prize.id;
   dialog.innerHTML=`<header><h2 id="wardrobe-title">${t('Vestidor','Wardrobe','Guarda-roupa')}</h2>
@@ -242,7 +250,7 @@ window.Wardrobe=(()=>{
   el('apply').onclick=()=>{
    equipped={...draft};
    head='';
-   save();
+   save(true);
    if(!lab.hidden)repaintSantiago();
    if(cur>=0)game.contentWindow?.dispatchEvent(new Event('wardrobechange'));
    dialog.close()

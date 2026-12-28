@@ -105,7 +105,35 @@ function enableJournal(localActive){
  if(!localActive&&!retrySaved())return false;
  return saveLocal(journalSetting,localActive)
 }
+const spaceSave='tallerInventosRemake.space.v1',wardrobeSave='tallerInventosRemake.wardrobe.v1';
+// Only gameplay writes combine achievements. Restoring a backup replaces the
+// whole record directly. Read storage again here, including on quota retries.
+function sharedProgress(k,value){
+ if(k===spaceSave){
+  const previous=readLocal(k,null);
+  if(!previous)return value;
+  const stamps=value.stamps.map((mask,i)=>{
+   const old=previous.stamps?.[i];
+   return Number.isInteger(old)&&old>=0&&old<=31?mask|old:mask
+  });
+  const returned=value.returned.map((done,i)=>done||(
+   previous.stamps?.[i]===31&&previous.returned?.[i]===true
+  ));
+  return {...value,stamps,returned}
+ }
+ if(k===wardrobeSave){
+  const previous=readLocal(k,null);
+  const progress=window.WardrobeProgress.combine(value.progress,previous?.progress);
+  // An automatic reward has no look of its own. Only Apply changes clothes.
+  return {progress,look:value.look??previous?.look??{outfit:0,hair:0,accessory:0}}
+ }
+ return value
+}
 function saveLocal(k,value){
+ // A reward can arrive while a player’s outfit change is waiting for storage.
+ if(k===wardrobeSave&&!value.look&&pendingWrites.get(k)?.look){
+  value={...value,look:pendingWrites.get(k).look}
+ }
  try{
   if(k===journalKey){
    if(!journalEnabled())return false;
@@ -113,7 +141,7 @@ function saveLocal(k,value){
    if(journalBase===undefined)journalBase=original;
    if(original!==journalBase)return false
   }
-  const text=JSON.stringify(value);
+  const text=JSON.stringify(sharedProgress(k,value));
   localStorage.setItem(k,text);
   if(localStorage.getItem(k)===text){
    if(k===journalKey)journalBase=undefined;
@@ -213,6 +241,10 @@ window.addEventListener('storage',e=>{
  if(k===journalSetting&&cur===9)game.contentWindow?.changeJournal?.()
 });
 function readSession(k,def){
+ if(k==='space.v1'||k==='wardrobe.v1'){
+  const field='tallerInventosRemake.'+k;
+  return pendingWrites.get(field)??readLocal(field,def)
+ }
  if(k==='sala.diario.v1'&&!pendingWrites.has(journalKey))return readLocal(journalKey,def);
   if(!Object.hasOwn(memory,k)){
   const raw=readLocal('tallerInventosRemake.'+k,null);

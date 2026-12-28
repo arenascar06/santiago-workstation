@@ -63,6 +63,14 @@ window.WardrobeProgress=(()=>{
   ]};
  }
 
+ function combine(next,previous){
+  const best=(n,old,max)=>Number.isInteger(old)&&old<=max?Math.max(n,old):n;
+  return {
+   missions:best(next.missions,previous?.missions,462),
+   stories:next.stories.map((n,i)=>best(n,previous?.stories?.[i],100))
+  }
+ }
+
  function requirement(category,id){
   const index=categories.indexOf(category);
   if(index<0||!Number.isInteger(id)||id<0||id>=100)return null;
@@ -85,5 +93,5 @@ window.WardrobeProgress=(()=>{
   return value>=rule.value;
  }
 
- return Object.freeze({read,requirement,unlocked});
+ return Object.freeze({read,combine,requirement,unlocked});
 })();
