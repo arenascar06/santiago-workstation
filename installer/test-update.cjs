@@ -125,7 +125,20 @@ module.exports=async function testUpdates(chromium,pagePath,profile,testKey){
  try{
   assert(fs.readFileSync(pagePath).equals(game));
   checkLog('-','startup','startup');
+  // If the old page confirms the wrong version, the rollback must preserve that diagnosis.
+  const [port,token]=s.fragment.slice('#taller='.length).split('.');
+  const post=async(action,version)=>{
+   const r=await fetch('http://127.0.0.1:'+port+'/'+token+'/'+action+'/'+version,{method:'POST',headers:{Origin:'null'}});
+   assert.equal(r.status,200);
+   return r.json()
+  };
+  assert.deepEqual(await post('listo',currentVersion),{ok:true});
+  assert.deepEqual(await post('instalar',nextVersion),{ok:true});
+  assert.deepEqual(await post('listo',currentVersion),{ok:false,code:'startup'});
+  checkLog(currentVersion,'startup','startup');
  }finally{await s.stop()}
+ checkLog(currentVersion,'startup','startup');
+ assert(fs.readFileSync(pagePath).equals(game));
  fs.unlinkSync(errorLog);
  for(const f of [filePath('fixture.html'),filePath('fixture.release'),filePath('fixture.index'),pagePath+'.anterior'])fs.unlinkSync(f)
 };

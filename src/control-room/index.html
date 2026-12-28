@@ -1086,7 +1086,7 @@ $('versionSala').textContent=versionTeam?'Versión '+versionTeam:'Versión no di
 $('versionLocal').textContent=versionTeam||'No disponible';
 const panelUpdate=$('actualizacion');
 let bundle=null,request=0,phaseUpdate='cerrado',copyGameSave=null,returnFromBackup=null;
-const installing=()=>['descargando','instalando','reinicio','restaurando'].includes(phaseUpdate);
+const installing=()=>['descargando','instalando','reinicio','restaurando','reabrir'].includes(phaseUpdate);
 function buttonBackup(){
  $('mostrarRespaldo').hidden=!copyGameSave?.disponible||!['inicio','alDia','error','sinServicio','errorRespaldo'].includes(phaseUpdate)
 }
@@ -1096,7 +1096,8 @@ function stateUpdate(phase,title,text){
  const offer=phase==='oferta',confirmAction=phase==='confirmar';
  const restore=phase==='confirmarRespaldo';
  const manual=phase==='errorInstalacion'||offer&&(!updater.instalado||!bundle.compatible);
- const occupied=installing()||phase==='buscando'||phase==='abriendo';
+ const reopen=phase==='reabrir';
+ const occupied=installing()&&!reopen||phase==='buscando'||phase==='abriendo';
  $('estadoActualizacion').textContent=title;
  $('textoActualizacion').textContent=text;
  $('avanceActualizacion').hidden=phase!=='descargando';
@@ -1106,12 +1107,13 @@ function stateUpdate(phase,title,text){
  $('versionNueva').textContent=bundle?.version||'';
  $('pesoActualizacion').textContent=bundle?.bytes>0?Math.ceil(bundle.bytes/1000000)+' MB':'';
  panelUpdate.setAttribute('aria-busy',String(occupied));
- $('cerrarActualizacion').disabled=$('home').disabled=$('salirJuego').disabled=$('actualizarJuego').disabled=installing();
+ $('cerrarActualizacion').disabled=installing()&&!reopen;
+ $('home').disabled=$('salirJuego').disabled=$('actualizarJuego').disabled=installing();
  buttonBackup();
  $('cerrarActualizacion').hidden=confirmAction||restore;
  $('cancelarRespaldo').hidden=$('confirmarRespaldo').hidden=!restore;
  $('confirmarRespaldo').disabled=!restore;
- $('cerrarActualizacion').textContent=['alDia','error','manual','sinServicio'].includes(phase)?'Volver a jugar':'Cerrar';
+ $('cerrarActualizacion').textContent=reopen?'Salir':['alDia','error','manual','sinServicio'].includes(phase)?'Volver a jugar':'Cerrar';
  $('buscarActualizacion').hidden=!findItem;
  $('buscarActualizacion').textContent=portable?'Buscar y actualizar':phase==='error'?'Intentar de nuevo':phase==='errorInstalacion'?'Reintentar':'Buscar novedades';
  $('instalarActualizacion').hidden=!offer||manual;
@@ -1169,7 +1171,8 @@ $('confirmarRespaldo').onclick=async()=>{
   stateUpdate('errorRespaldo','No se pudo recuperar la copia',error?.message||'Vuelve a intentarlo cuando quieras.')
  }
 };
-$('cerrarActualizacion').onclick=closeUpdate;
+// The installer may have already swapped the file. Keep the saved state unchanged until startup checks it.
+$('cerrarActualizacion').onclick=()=>phaseUpdate==='reabrir'?parent.close():closeUpdate();
 panelUpdate.oncancel=e=>{e.preventDefault();closeUpdate()};
 function showOffer(){
  if(!updater.instalado)return stateUpdate('oferta','Se necesita ayuda de un adulto',
@@ -1238,7 +1241,10 @@ $('confirmarInstalacion').onclick=async()=>{
  try{
   await updater.instalar(bundle.version);
   stateUpdate('reinicio','Reiniciando el juego…','Espera a que se abra la nueva versión.')
- }catch(e){stateUpdate('errorInstalacion','No se pudo instalar la actualización',e?.message||'Inténtalo de nuevo más tarde.')}
+ }catch(e){
+  if(e?.restartRequired)return stateUpdate('reabrir','Revisa tu partida',e.message);
+  stateUpdate('errorInstalacion','No se pudo instalar la actualización',e?.message||'Inténtalo de nuevo más tarde.')
+ }
 };
 function noticeExit(title,text,action){
  $('content').innerHTML=`<h2 id="tituloSalida">${title}</h2><p role="status">${text}</p>

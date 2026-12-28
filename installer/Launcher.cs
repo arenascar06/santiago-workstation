@@ -21,7 +21,7 @@ static class Launcher {
     const string Failure = "{\"ok\":false}";
     static string token, host;
     static DateTime deadline;
-    static bool startupConfirmed;
+    static bool startupConfirmed, pendingFailureLogged;
 
     // Keep a single, bounded local record. Never write URLs, exceptions or profile data.
     static string Report(string version, UpdateIssue stage, UpdateIssue code) {
@@ -33,6 +33,7 @@ static class Launcher {
             File.Delete(path);
             using (var stream = File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
             using (var writer = new StreamWriter(stream, Encoding.ASCII)) writer.WriteLine(entry);
+            pendingFailureLogged = File.Exists(PendingBackup);
         } catch (Exception) { /* Diagnostic output must never interrupt recovery. */ }
         return "{\"ok\":false,\"code\":\""+label+"\"}";
     }
@@ -44,7 +45,8 @@ static class Launcher {
                 Report("-", UpdateIssue.Startup, UpdateIssue.Replace);
                 throw;
             }
-            Report("-", UpdateIssue.Startup, UpdateIssue.Startup);
+            // A failed /listo already recorded the version and the reason for this rollback.
+            if (!pendingFailureLogged) Report("-", UpdateIssue.Startup, UpdateIssue.Startup);
         }
         File.Delete(DownloadPath);
     }
@@ -71,6 +73,7 @@ static class Launcher {
                 return Report(version, UpdateIssue.Replace, UpdateIssue.Validation);
             try { File.Replace(DownloadPath, GamePath, PendingBackup); }
             catch (IOException) { return Report(version, UpdateIssue.Replace, UpdateIssue.Replace); }
+            pendingFailureLogged = false;
             deadline = DateTime.UtcNow.AddMinutes(2);
             startupConfirmed = false;
             return Ok;

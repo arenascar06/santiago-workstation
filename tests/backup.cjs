@@ -114,6 +114,18 @@ async function update(e){
  return p
 }
 async function tests(){
+ // A lost reply can occur before or after the launcher swaps the game.
+ for(const launched of [version,newEntry]){
+  const interrupted=profile(),before=new Map(interrupted.local);
+  const current=await startUp(interrupted);
+  interrupted.corte=true;
+  await assert.rejects(current.actualizaciones.instalar(newEntry),error=>error.restartRequired===true);
+  assert(interrupted.local.has(marker));
+  assert.equal(interrupted.recargas,0);
+  interrupted.corte=false;
+  assert(await openPanel(interrupted,launched).actualizaciones.listo());
+  assert.deepEqual(interrupted.local,before);
+ }
  const e=profile(),original=new Map(e.local);
  await update(e);
  assert.deepEqual(e.peticiones,['listo/'+version,'instalar/'+newEntry]);

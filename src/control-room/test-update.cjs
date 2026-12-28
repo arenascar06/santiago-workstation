@@ -3,13 +3,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync(require.resolve('./index.html'),'utf8');
 const source=html.split('<script>')[1].split('</script>')[0].replace('@@INVENTOS@@','[]');
-function room(api,backup){
+function room(api,backup,close){
  const nodes={},listeners={};
  function el(id){
   assert(html.includes('id="'+id+'"'),id);
   return nodes[id]??={focus(){},setAttribute(k,v){this[k]=v},showModal(){this.open=true},close(){this.open=false},click(){return this.onclick()}};
  }
- const parent={actualizaciones:api,backup,home(){throw Error('Salida accidental')},readSession:(k,d)=>d,progress:()=>[],album:()=>[]};
+ const parent={actualizaciones:api,backup,close,home(){throw Error('Salida accidental')},readSession:(k,d)=>d,progress:()=>[],album:()=>[]};
  const ctx=vm.createContext({parent,document:{getElementById:el},clearInterval(){},addEventListener(k,fn){listeners[k]=fn}});
  vm.runInContext(source,ctx);
  const press=id=>el(id).click(),esc=()=>listeners.keydown({key:'Escape',preventDefault(){}});
@@ -49,39 +49,55 @@ async function verifyInstalledErrors(){
  const name='Taller-Santiago-v2.2.0.html',url='https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/';
  const asset={name,browser_download_url:url+name,state:'uploaded',size:167228669,digest:'sha256:'+'a'.repeat(64)};
  const release={tag_name:'v2.2.0',draft:false,prerelease:false,assets:[asset]};
- const closed=[],window={backup:{comprobar:async()=>null,preparar:async()=>42,cerrar:id=>{if(id)closed.push(id)}}};
- let reply,reloads=0;
- vm.runInNewContext(updates,{window,document:{querySelector:()=>({content:'1.8.0'})},
-  location:{protocol:'file:',hash:'#taller=4040.'+'a'.repeat(64),reload:()=>reloads++},
-  retrySaved:()=>true,saveJourney:()=>true,canSave:true,cur:0,AbortController,setTimeout,clearTimeout,
-  fetch:async address=>{
-   if(address.includes('/listo/'))return {ok:true,json:async()=>({ok:true})};
-   if(address.startsWith('https://api.github.com/'))return {ok:true,json:async()=>[release]};
-   if(!reply)throw Error('private URL');
-   return {ok:true,json:async()=>reply}
-  }
- });
- const {el,pulsar:press}=room(window.actualizaciones);
  const cases=['metadata','index','download','timeout','validation','storage','replace','startup','unknown'];
- for(const [result,expected] of [
+ for(const duringStartup of [true,false])for(const [reply,expected] of [
   ...cases.map(code=>[{ok:false,code},code]),[{ok:false},'legacy'],
   [{ok:false,code:'private URL'},'unknown'],[{ok:false,code:'__proto__'},'unknown'],
-  [null,'bridge'],[{ok:'private URL'},'bridge']
+  [null,'bridge'],[{ok:'false'},'bridge']
  ]){
-  reply=result;closed.length=0;
+  const closed=[],messages=[],window={backup:{comprobar:async()=>duringStartup?42:null,
+   preparar:async()=>42,cerrar:id=>{if(id)closed.push(id)}}};
+  let reloads=0,installs=0,exits=0,searches=0;
+  vm.runInNewContext(updates,{window,document:{querySelector:()=>({content:'1.8.0'})},
+   location:{protocol:'file:',hash:'#taller=4040.'+'a'.repeat(64),reload:()=>reloads++},
+   retrySaved:()=>true,saveJourney:()=>true,canSave:true,cur:-1,dialogue:s=>messages.push(s),
+   AbortController,setTimeout,clearTimeout,
+   fetch:async address=>{
+    if(address.startsWith('https://api.github.com/')){searches++;return {ok:true,json:async()=>[release]}}
+    if(address.includes('/instalar/'))installs++;
+    else if(!duringStartup)return {ok:true,json:async()=>({ok:true})};
+    if(!reply)throw Error('private URL');
+    return {ok:true,json:async()=>reply}
+   }
+  });
+  const {el,pulsar:press,esc}=room(window.actualizaciones,undefined,()=>exits++);
+  assert.equal(await window.actualizaciones.listo(),!duringStartup);
   await press('buscarActualizacion');press('instalarActualizacion');await press('confirmarInstalacion');
   const message=el('textoActualizacion').textContent,tag='WIN-'+expected.toUpperCase();
   assert.ok(message.includes(tag),message);
+  if(duringStartup)assert.ok(messages[0]?.includes(message),'Show the same failure at startup and on the next installation attempt');
+  assert.equal(installs,duringStartup?0:1);
   assert.doesNotMatch(message,/private URL|instalador desde la página|https?:/);
   for(const translate of translations){
    const localized=translate(message);
    assert.notEqual(localized,message);
    assert.ok(localized.includes(tag),localized)
   }
-  assert.deepEqual(closed,expected==='bridge'?[]:[42]);
+  assert.deepEqual(closed,duringStartup||expected==='bridge'?[]:[42]);
   assert.equal(reloads,0);
   assert.equal(window.actualizaciones.ocupado,false);
-  assert(!el('buscarActualizacion').hidden&&!el('cerrarActualizacion').disabled)
+  assert.equal(exits,0);
+  assert(!el('cerrarActualizacion').disabled);
+  if(!duringStartup&&expected==='bridge'){
+   assert(el('buscarActualizacion').hidden&&el('descargaManual').hidden);
+   esc();
+   assert(el('actualizacion').open);
+   await press('buscarActualizacion');
+   assert.equal(searches,1,'An interrupted installation must not start a second update');
+   assert.equal(exits,0);
+   await press('cerrarActualizacion');
+   assert.equal(exits,1);
+  }else assert(!el('buscarActualizacion').hidden)
  }
 }
 async function verifyConnection(){

@@ -52,12 +52,12 @@ On builds with diagnostics, note the **WIN-** code in the control room. If the l
 | WIN-TIMEOUT | Retry on a stable connection. Keep the game open during the download. |
 | WIN-VALIDATION | The game could not verify the update. Keep the current copy and check the official release before retrying. |
 | WIN-STORAGE, WIN-REPLACE | Check free disk space and access to the game folder. Close other copies of the game. |
-| WIN-STARTUP, WIN-BRIDGE | Reopen the game from its Windows shortcut. Check which version started before retrying. |
+| WIN-STARTUP, WIN-BRIDGE | Close the game and reopen it from its Windows shortcut. Check which version started before retrying. If the installation response was lost, the game preserves the recovery point and offers only Exit until you reopen it. |
 | WIN-LEGACY, WIN-UNKNOWN | An older launcher omitted the cause or the error could not be classified. Check the launcher version and the time of the failure. |
 
-**Installed 1.8.0 to 2.2.0.** The original 1.8.0 launcher does not write this log. A parent can transfer the verified game file offline while retaining the existing launcher and profile.
+**Updating an installation from 1.8.0.** Updating the HTML alone keeps the original launcher. Only a new signed launcher can write the diagnostic log. A parent can transfer the verified game file offline while retaining the existing launcher and profile.
 
-1. On an authorized computer, download the [2.2.0 HTML](https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/Taller-Santiago-v2.2.0.html). Compare its SHA-256 with the [release digest](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.2.0) before transferring it.
+1. On an authorized computer, open the [latest stable release](https://github.com/arenascar06/santiago-workstation/releases/latest). Download the portable HTML and compare its SHA-256 with the digest for that exact file on the same release before transferring it.
 2. In the player's Windows account, save and close the game. Check that `Juego\Santiago.html.pendiente` is absent. If present, reopen and close the game to finish recovery. Stop if the file remains.
 3. Back up the entire `%LOCALAPPDATA%\TallerSantiago` folder privately. Keep the original `Partida` folder in place.
 4. Replace only `Juego\Santiago.html` with the verified HTML using exactly the same filename. Open the original shortcut and check the version, missions and journal. If startup fails, close the game and restore the previous HTML from the backup.
