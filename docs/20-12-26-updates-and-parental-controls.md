@@ -16,7 +16,9 @@ Version 2.3.0 is available as [portable HTML](portable-updates.md) and as an [in
 
 **Portable edition from 1.8.0 onward.** In an edition with the public key configured, select **Sala de control → Actualizar juego → Buscar y actualizar**. The download starts when the game finds a newer compatible version. For the first update from 1.7.0 or earlier, an adult should close the game, back up both the HTML and the Edge profile, and replace the HTML under the same name in the same folder. The portable and installed editions keep separate saves. See the [portable update guide](portable-updates.md).
 
-**Web app on tablets.** After the initial download, launch the installed icon online to check the web host for updates. Close all game windows and reopen the icon to activate a completed update. The Store build uses Microsoft Store for updates. Neither web edition needs the desktop GitHub rules below. To move a saved game between editions, use the [family transfer tool](portable-updates.md#move-a-saved-game).
+**Web app on Windows, Android or iPad.** Open the installed icon while connected to check for updates. The [official web app](https://arenascar06.github.io/santiago-workstation/) needs HTTPS access to `arenascar06.github.io/santiago-workstation/`. Wait for the download, close all game windows and reopen the same icon. Check for **¡Listo! Ya puedes jugar sin internet.** before disconnecting. The separate Store build uses Microsoft Store for updates. Neither web edition needs the desktop GitHub rules below.
+
+**Switching editions or devices.** Each profile has its own save. From game version 2.2.0 onward, use the [family transfer tool](portable-updates.md#move-a-saved-game) in your original profile before switching. Keep the exported file private. It includes journal entries and photos.
 
 ## Family permissions
 
@@ -29,16 +31,41 @@ The desktop editions work offline and check GitHub on request. **Sí, instalar**
 
 The launcher and `Santiago.html` are in `%LOCALAPPDATA%\TallerSantiago\Juego`. Edge reports startup and sends update requests to the launcher over `127.0.0.1` on a temporary port. Keep external inbound ports closed.
 
-Allowing all of `github.com` also grants access to other repositories. If the filter cannot distinguish paths, an adult can leave the block in place and use an official installer downloaded on an authorized device.
+Allowing all of `github.com` also grants access to other repositories. If the filter cannot distinguish paths, keep the block in place. An adult can follow the [offline transfer steps for an installed 1.8.0 copy](#offline-transfer-for-an-installed-180-copy).
 
 A child can still update the game without a PIN. The new launcher checks the index signature and verifies that the download matches the index. A blocked or mismatched index stops installation and leaves the current version in place.
 
 ## Troubleshooting
 
-- If GitHub limits requests, try again later. If installation fails, reopen the game using the shortcut or run the installer.
-- If the new HTML fails to confirm startup, the launcher restores the previous file on exit, on the next launch or after two minutes.
-- To return to an earlier installed version, close the workshop and back up `Partida`. Select **Desinstalar** in the current installer and run the older installer. The profile stays on disk. The older version might not recognize newer progress.
-- The portable edition keeps the base copy and one previous version. If the first launch after an update fails, reopen the workshop. Back up the entire Edge profile before following the [manual recovery instructions](portable-updates.md#signatures-saves-and-recovery).
+If GitHub limits requests, try again later. Keep the original profile and its saved data intact.
+
+- **Windows shortcut.** Close the game and reopen the same shortcut. If the update failed to confirm startup, the launcher restores the previous HTML on exit, on the next launch or after two minutes. Check the game version and your progress before retrying. Leave the launcher installed.
+- **Portable HTML.** Reopen the same file in the same Edge profile. The updater stores downloaded versions in IndexedDB, so replacing the HTML alone may still start the cached version. Back up the profile before following the [portable recovery instructions](portable-updates.md#signatures-saves-and-recovery).
+- **Installed web app.** Reconnect, open the original icon and select **Reintentar** if the download stopped. Keep the app installed and preserve its site data. Clearing it can erase progress.
+
+### When Windows finds the release but cannot install it
+
+The release list loads in Edge. The Windows launcher then makes its own requests for the release details and the game file. If the list works but installation fails, check the **TallerSantiago.exe** rules above separately.
+
+On builds with diagnostics, note the **WIN-** code in the control room. If the launcher supports logging and the game folder is writable, its most recent failure is in `%LOCALAPPDATA%\TallerSantiago\Juego\update-error.log`. Check its UTC timestamp before using it. A successful retry may leave the earlier record in place. The log contains only time, target version if known, stage and code. Keep the save folder and any private backups to yourself.
+
+| Code | What to check |
+|---|---|
+| WIN-METADATA, WIN-INDEX, WIN-DOWNLOAD | Check the launcher's access to the release details, signed index or game download, respectively. |
+| WIN-TIMEOUT | Retry on a stable connection. Keep the game open during the download. |
+| WIN-VALIDATION | The game could not verify the update. Keep the current copy and check the official release before retrying. |
+| WIN-STORAGE, WIN-REPLACE | Check free disk space and access to the game folder. Close other copies of the game. |
+| WIN-STARTUP, WIN-BRIDGE | Close the game and reopen it from its Windows shortcut. Check which version started before retrying. If the installation response was lost, the game keeps the recovery point and offers only the exit button. If Edge leaves the window open, press **Ctrl+W**. |
+| WIN-LEGACY, WIN-UNKNOWN | An older launcher omitted the cause or the error could not be classified. Check the launcher version and the time of the failure. |
+
+### Offline transfer for an installed 1.8.0 copy
+
+A parent can transfer the verified game file while retaining the existing launcher and profile. The original 1.8.0 launcher cannot write the diagnostic log. Updating the HTML alone leaves that launcher in place.
+
+1. On an authorized computer, open the [latest stable release](https://github.com/arenascar06/santiago-workstation/releases/latest). Download the portable HTML and compare its SHA-256 with the digest for that exact file on the same release before transferring it.
+2. In the player's Windows account, save and close the game. Check that `Juego\Santiago.html.pendiente` is absent. If present, reopen and close the game to finish recovery. Stop if the file remains.
+3. Back up the entire `%LOCALAPPDATA%\TallerSantiago` folder privately. Keep the original `Partida` folder in place.
+4. Replace only `Juego\Santiago.html` with the verified HTML using exactly the same filename. Open the original shortcut and check the version, missions and journal. If startup fails, close the game and restore the previous HTML from the backup.
 
 ## Signing Windows executables
 

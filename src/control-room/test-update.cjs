@@ -3,14 +3,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync(require.resolve('./index.html'),'utf8');
 const source=html.split('<script>')[1].split('</script>')[0].replace('@@INVENTOS@@','[]');
-function room(api,backup){
+function room(api,backup,close){
  const nodes={},listeners={};
  function el(id){
   assert(html.includes('id="'+id+'"'),id);
   return nodes[id]??={focus(){},setAttribute(k,v){this[k]=v},showModal(){this.open=true},close(){this.open=false},click(){return this.onclick()}};
  }
- const parent={actualizaciones:api,backup,home(){throw Error('Salida accidental')},readSession:(k,d)=>d,progress:()=>[],album:()=>[]};
- const ctx=vm.createContext({parent,document:{getElementById:el},clearInterval(){},addEventListener(k,fn){listeners[k]=fn}});
+ const parent={actualizaciones:api,backup,close,home(){throw Error('Salida accidental')},readSession:(k,d)=>d,progress:()=>[],album:()=>[]};
+ const ctx=vm.createContext({parent,document:{getElementById:el},clearInterval(){},setTimeout(fn){fn()},addEventListener(k,fn){listeners[k]=fn}});
  vm.runInContext(source,ctx);
  const press=id=>el(id).click(),esc=()=>listeners.keydown({key:'Escape',preventDefault(){}});
  press('actualizarJuego');
@@ -34,6 +34,92 @@ async function verifyLauncherDelay(){
    }});
   assert.equal(await window.actualizaciones.listo(),expected,'Launcher response after '+elapsed+' ms');
   assert.deepEqual(events,['http://127.0.0.1:4040/'+token+'/listo/2.1.0',...(expected?[42]:[])])
+ }
+}
+async function verifyInstalledErrors(){
+ const updates=fs.readFileSync(require.resolve('../laboratory/updates.js'),'utf8');
+ const presentation=fs.readFileSync(require.resolve('../i18n/presentation.js'),'utf8');
+ const translations=['en-US','pt-BR'].map(locale=>{
+  const window={},document={documentElement:{nodeType:1,matches:()=>false,hasAttributes:()=>false}};
+  class MutationObserver {observe(){} disconnect(){}}
+  vm.runInNewContext(presentation,{window,document,MutationObserver});
+  const dictionary=require('../../locales/'+locale+'/messages.json');
+  return window.installTranslations({locale,dictionary})
+ });
+ const name='Taller-Santiago-v2.2.0.html',url='https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/';
+ const asset={name,browser_download_url:url+name,state:'uploaded',size:167228669,digest:'sha256:'+'a'.repeat(64)};
+ const release={tag_name:'v2.2.0',draft:false,prerelease:false,assets:[asset]};
+ // A release without a validated asset cannot supply a manual download.
+ const testWindow={};
+ vm.runInNewContext(updates,{window:testWindow,document:{querySelector:()=>({content:'1.8.0'})},
+  location:{protocol:'file:',hash:'#taller=4040.'+'a'.repeat(64)},AbortController,setTimeout,clearTimeout,
+  fetch:async()=>({ok:true,json:async()=>[{...release,assets:[]}]})
+ });
+ const missing=room(testWindow.actualizaciones);
+ await missing.pulsar('buscarActualizacion');
+ const warning=missing.el('textoActualizacion').textContent;
+ assert.match(warning,/compatible/);
+ assert.doesNotMatch(warning,/instalador/i);
+ assert.throws(()=>testWindow.actualizaciones.manual('2.2.0'),/compatible/);
+ await missing.pulsar('descargaManual');
+ const help=missing.el('textoActualizacion').textContent;
+ assert.match(help,/publicación oficial/);
+ for(const text of [warning,help]){
+  assert.doesNotMatch(text,/instalador|Taller-Santiago-|https?:/i);
+  for(const translate of translations)assert.notEqual(translate(text),text);
+ }
+ const cases=['metadata','index','download','timeout','validation','storage','replace','startup','unknown'];
+ for(const duringStartup of [true,false])for(const [reply,expected] of [
+  ...cases.map(code=>[{ok:false,code},code]),[{ok:false},'legacy'],
+  [{ok:false,code:'private URL'},'unknown'],[{ok:false,code:'__proto__'},'unknown'],
+  [null,'bridge'],[{ok:'false'},'bridge']
+ ]){
+  const closed=[],messages=[],window={backup:{comprobar:async()=>duringStartup?42:null,
+   preparar:async()=>42,cerrar:id=>{if(id)closed.push(id)}}};
+  let reloads=0,installs=0,exits=0,searches=0;
+  vm.runInNewContext(updates,{window,document:{querySelector:()=>({content:'1.8.0'})},
+   location:{protocol:'file:',hash:'#taller=4040.'+'a'.repeat(64),reload:()=>reloads++},
+   retrySaved:()=>true,saveJourney:()=>true,canSave:true,cur:-1,dialogue:s=>messages.push(s),
+   AbortController,setTimeout,clearTimeout,
+   fetch:async address=>{
+    if(address.startsWith('https://api.github.com/')){searches++;return {ok:true,json:async()=>[release]}}
+    if(address.includes('/instalar/'))installs++;
+    else if(!duringStartup)return {ok:true,json:async()=>({ok:true})};
+    if(!reply)throw Error('private URL');
+    return {ok:true,json:async()=>reply}
+   }
+  });
+  const {el,pulsar:press,esc}=room(window.actualizaciones,undefined,()=>exits++);
+  assert.equal(await window.actualizaciones.listo(),!duringStartup);
+  await press('buscarActualizacion');press('instalarActualizacion');await press('confirmarInstalacion');
+  const message=el('textoActualizacion').textContent,tag='WIN-'+expected.toUpperCase();
+  assert.ok(message.includes(tag),message);
+  if(duringStartup)assert.ok(messages[0]?.includes(message),'Show the same failure at startup and on the next installation attempt');
+  assert.equal(installs,duringStartup?0:1);
+  assert.doesNotMatch(message,/private URL|instalador desde la página|https?:/);
+  for(const translate of translations){
+   const localized=translate(message);
+   assert.notEqual(localized,message);
+   assert.ok(localized.includes(tag),localized)
+  }
+  assert.deepEqual(closed,duringStartup||expected==='bridge'?[]:[42]);
+  assert.equal(reloads,0);
+  assert.equal(window.actualizaciones.ocupado,false);
+  assert.equal(exits,0);
+  assert(!el('cerrarActualizacion').disabled);
+  if(!duringStartup&&expected==='bridge'){
+   assert(el('buscarActualizacion').hidden&&el('descargaManual').hidden);
+   esc();
+   assert(el('actualizacion').open);
+   await press('buscarActualizacion');
+   assert.equal(searches,1,'An interrupted installation must not start a second update');
+   assert.equal(exits,0);
+   await press('cerrarActualizacion');
+   assert.equal(exits,1);
+   assert.equal(el('notasActualizacion').hidden,false);
+   assert.match(el('notasActualizacion').textContent,/Ctrl \+ W/);
+   assert.match(el('textoActualizacion').textContent,/WIN-BRIDGE/);
+  }else assert(!el('buscarActualizacion').hidden)
  }
 }
 async function verifyConnection(){
@@ -202,11 +288,12 @@ async function verify(){
   }
   assert(!s.el('descargaManual').hidden&&s.el('instalarActualizacion').hidden);
   assert.deepEqual(actions,[]);
-  await s.pulsar('descargaManual');assert.deepEqual(actions,installed?['manual '+offer.version]:[]);
+  await s.pulsar('descargaManual');assert.deepEqual(actions,installed&&compatible?['manual '+offer.version]:[]);
   if(!installed)assert.doesNotMatch(s.el('textoActualizacion').textContent,/https?:|github/i);
   s.esc();assert(!s.el('actualizacion').open);
  }
  await verifyLauncherDelay();
+ await verifyInstalledErrors();
  await verifyConnection();
  await verifyPortable(offer);
  console.log('Sala · búsqueda, cierre, instalación, ayuda, descarga portátil, progreso, firma rechazada y reinicio simulados.');

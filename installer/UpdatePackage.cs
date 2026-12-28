@@ -8,6 +8,17 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
+internal enum UpdateIssue { Metadata, Index, Download, Timeout, Validation, Storage, Replace, Startup, Unknown }
+
+// Only these codes cross the launcher boundary. Transport errors can include signed URLs.
+internal sealed class PackageFailure : IOException {
+    public readonly UpdateIssue Stage, Code;
+    public PackageFailure(UpdateIssue stage, UpdateIssue code) {
+        Stage = stage;
+        Code = code;
+    }
+}
+
 internal static class UpdatePackage {
     const string Repository = "arenascar06/santiago-workstation";
     const string AssetHost = "release-assets.githubusercontent.com";
@@ -51,14 +62,32 @@ internal static class UpdatePackage {
         return destination;
     }
 
+    static UpdateIssue Classify(Exception error, UpdateIssue stage) {
+        if (error is InvalidDataException || error is CryptographicException ||
+            error is FormatException || error is DecoderFallbackException)
+            return UpdateIssue.Validation;
+        bool network = false;
+        for (Exception e = error; e != null; e = e.InnerException) {
+            var web = e as WebException;
+            var socket = e as System.Net.Sockets.SocketException;
+            if (e is TimeoutException || (web != null && web.Status == WebExceptionStatus.Timeout) ||
+                (socket != null && socket.SocketErrorCode == System.Net.Sockets.SocketError.TimedOut))
+                return UpdateIssue.Timeout;
+            if (web != null || socket != null) network = true;
+        }
+        if (network || error is FileNotFoundException) return stage;
+        if (error is IOException || error is UnauthorizedAccessException) return UpdateIssue.Storage;
+        return UpdateIssue.Unknown;
+    }
+
     static void Fetch(string url, Resource resource, Action<Stream, long> receive) {
-#if TEST_BUILD
-        // Replace only the transport. The test launcher still requires a valid signature.
-        string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fixture." + resource.ToString().ToLowerInvariant());
-        using (var input = File.OpenRead(path)) receive(input, input.Length);
-#else
-        Uri destination = new Uri(url);
         try {
+#if TEST_BUILD
+            // Replace only the transport. The test launcher still requires a valid signature.
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fixture." + resource.ToString().ToLowerInvariant());
+            using (var input = File.OpenRead(path)) receive(input, input.Length);
+#else
+            Uri destination = new Uri(url);
             for (int redirect = 0; ; redirect++) {
                 var request = (HttpWebRequest)WebRequest.Create(destination);
                 request.UserAgent = "TallerSantiago-Actualizador";
@@ -83,16 +112,14 @@ internal static class UpdatePackage {
                     destination = ValidateRedirect(response.Headers["Location"]);
                 }
             }
-        } catch (InvalidDataException) {
-            throw;
+#endif
         } catch (Exception ex) {
-            // Transport errors can contain a temporary signed URL.
             var webError = ex as WebException;
             if (webError != null && webError.Response != null) webError.Response.Close();
-            throw new IOException(resource != Resource.Html ? "No se pudo consultar la versión publicada." :
-                "No se pudo descargar o guardar el juego. Revisa la conexión y el espacio disponible.");
+            var stage = resource == Resource.Release ? UpdateIssue.Metadata :
+                resource == Resource.Index ? UpdateIssue.Index : UpdateIssue.Download;
+            throw new PackageFailure(stage, Classify(ex, stage));
         }
-#endif
     }
 
     static int Copy(Stream input, Stream output, int limit, SHA256 hash) {
@@ -100,7 +127,7 @@ internal static class UpdatePackage {
         var buffer = new byte[65536];
         int total = 0, n;
         while ((n = input.Read(buffer, 0, buffer.Length)) > 0) {
-            if (timer.Elapsed.TotalMinutes > 3) throw new IOException("Se agotó el tiempo de descarga.");
+            if (timer.Elapsed.TotalMinutes > 3) throw new TimeoutException("Se agotó el tiempo de descarga.");
             if (n > limit - total) throw new InvalidDataException("La descarga supera el tamaño anunciado.");
             output.Write(buffer, 0, n);
             if (hash != null) hash.TransformBlock(buffer, 0, n, buffer, 0);

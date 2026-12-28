@@ -37,7 +37,7 @@ You play as **Santiago**, a young inventor with brass goggles and a habit of tak
 
 The goal is to help children **make a prediction, test it and explain what changed**. In the workshop, a stalled car or a dark bulb gives you a clue. Change one part and try again. If you’re stuck, Howard can help you decide what to check next.
 
-Each of the eight workshop games has 50 missions. The progress bar in **Games** tracks the ones you’ve solved. In the stories, finishing a chapter opens the next one. You can go back to an earlier chapter to explore a different choice.
+Each of the eight workshop games has 50 missions. The progress bar in **Games** tracks the ones you’ve solved. In **A Pocketful of Sky**, the timeline follows seven steps from Amanda’s letter through five projector parts to the first show. **The Paper Train** and **The Ink City** each have 12 chapters. Revisit completed chapters to explore a different choice.
 
 Once the projector works, Santiago discovers that Carmen can only see one corner of the room from her bed. Can you aim the stars there? Can you make them appear one at a time so she can name them? A puzzle about light becomes a lesson in designing for someone else.
 
@@ -83,8 +83,8 @@ Explore **all eight planets in our solar system**, then visit **Proxima Centauri
 ### Your first five minutes
 
 1. **Choose your language.** Use the globe in the opening movie or the lab. The voices, stories and controls follow your selection without starting a new game.
-2. **Follow Howard’s lights.** Tap a station, or walk with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd> to go in. Use <kbd>Space</kbd> to jump. Replay **Games → Howard’s tour** whenever you like.
-3. **Try a story.** Open **Missions → A Pocketful of Sky**. Watch Amanda’s introduction and follow **My mission** to the next task. **My timeline** shows your progress and lets you revisit earlier chapters.
+2. **Follow Howard’s lights.** Tap a station, or walk with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd> to go in. Use <kbd>Space</kbd> to jump. Open **Games → Tour the lab** to hear Howard’s introduction again.
+3. **Try a story.** Open **Missions → A Pocketful of Sky**. Watch Amanda’s introduction and follow **My mission** to the next task. Open **My timeline** to see which parts you have collected and revisit a completed step.
 4. **Take the controls.** Select **Free build** in the garage or hangar, swap a few parts and choose **Test my car** or **Test my plane** to drive or fly as Santiago.
 5. **Pick up where you left off.** Completed missions save automatically. Use **Save** for a manual backup. Choose **Control room → Save and quit** and confirm before closing the window.
 
@@ -102,12 +102,12 @@ Explore **all eight planets in our solar system**, then visit **Proxima Centauri
 | :--- | :--- |
 | **Windows · install as an app** | Open [the game](https://arenascar06.github.io/santiago-workstation/) in Microsoft Edge. Select the [app icon in the address bar](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/ux) and choose **Install**. Open the app while connected and wait for the offline download to finish. |
 | **Windows · portable file** | [Download the portable game](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-v2.3.0.html), save it in a permanent folder and open it in Microsoft Edge. It contains the stories, music, movies and all 2,490 voice recordings. No installer or account is required. |
-| **Already playing on a PC** | Open your usual shortcut or file with the same Windows account and browser profile. Select **Control room → Update game**. In the portable edition, select **Check and update**. Keep it open until it restarts. |
+| **Already playing on a PC** | Open your usual shortcut or file with the same Windows account and browser profile. Open **Control room → Update game**. Choose **Check for updates** in the Windows launcher or **Check and update** in the portable edition. Keep the game open until the update finishes. |
 | **Android tablet or iPad** | [Play on GitHub Pages](https://arenascar06.github.io/santiago-workstation/) or [scan the QR code and install the game](#playing-on-a-tablet). Open the installed app online once to finish the download. |
 
-**Windows installer.** Version 2.3.0 ships without an `.exe` installer because a trusted Windows code-signing certificate is unavailable. The web app and portable file are available above. Compatible desktop launchers can still receive the signed game update.
+**Windows installer.** Version 2.3.0 ships without an `.exe` installer because a trusted Windows code-signing certificate is unavailable. The web app and portable file are available above. Compatible desktop launchers can still receive signed game updates. Updating the game keeps the existing launcher. If an update stops, [check the recovery steps for your edition](docs/20-12-26-updates-and-parental-controls.md#troubleshooting).
 
-**Keep your progress.** A separately downloaded file or web app can open a different save. If you already play, update from inside the game first. [Transfer your save](#take-your-workshop-with-you) before switching editions. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md).
+**Keep your progress.** Play in one window at a time. Close other game windows before restoring or importing a save. A separately downloaded file or web app can open a different save. If you already play, update from inside the game first. [Transfer your save](#take-your-workshop-with-you) before switching editions. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md).
 
 <details>
 <summary><strong>Keeping saves safe on a shared computer</strong></summary>
@@ -173,6 +173,13 @@ The desktop and web editions share game logic, progress keys, Latin American Spa
 
 ## Changes
 
+**In the source code since [v2.3.0](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.3.0)**
+
+- Windows update failures now show a [diagnostic code and recovery steps](docs/20-12-26-updates-and-parental-controls.md#when-windows-finds-the-release-but-cannot-install-it). If Windows loses the installation response, the game keeps the recovery point until you reopen it. The local error log requires a launcher built with this change.
+- When two windows share a save, completing a Spaceport mission keeps stamps and return badges earned in the other window. Wardrobe rewards keep the outfit you chose.
+
+The downloads and live web app still run v2.3.0. These fixes will reach players in a future release.
+
 | Area | Behavior |
 |---|---|
 | [Spaceport](src/space/space.js) and [flight planning](src/space/routes.js) | Check the ship and round-trip energy, track five missions per destination and award a badge on return. |
@@ -194,7 +201,7 @@ npm run preview:pwa
 
 Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted [v2.3.0 web ZIP](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-PWA-v2.3.0.zip) from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
 
-- [ ] Run `npm run build` and `npm test`. Open the standalone HTML in `dist/` without a connection. Test the Windows installer with `npm run test:installer`.
+- [ ] Run `npm run build` and `npm test`. Open the standalone HTML in `dist/` without a connection. Test the Windows installer with `npm run test:installer`. Run `node src/control-room/test-update.cjs` to check missing downloads, interrupted installs and translated error codes.
 - [ ] For browser tests, provide Playwright with WebKit and Chromium or set `EDGE_PATH` to Microsoft Edge. Set `PW_PATH` if Playwright is outside the module search path. Run `npm run test:pwa`, `npm run test:tablets` and `npm run test:transfer`. These tests use disposable profiles.
 - [ ] Run `npm run test:space` for the 50 space missions, `npm run test:guides` for Howard’s walkthroughs and `npm run test:profile` for the wardrobe and journal.
 - [ ] Run `npm run test:languages:full` for 400 workshop missions, 1,800 story challenges, 12 mysteries and 830 recordings per language.

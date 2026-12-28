@@ -21,27 +21,59 @@ static class Launcher {
     const string Failure = "{\"ok\":false}";
     static string token, host;
     static DateTime deadline;
-    static bool startupConfirmed;
+    static bool startupConfirmed, pendingFailureLogged;
+
+    // Keep a single, bounded local record. Never write URLs, exceptions or profile data.
+    static string Report(string version, UpdateIssue stage, UpdateIssue code) {
+        string label = code.ToString().ToLowerInvariant();
+        try {
+            string path = Path.Combine(Root, "update-error.log");
+            string entry = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture)
+                + " version=" + version + " stage=" + stage.ToString().ToLowerInvariant() + " code=" + label;
+            File.Delete(path);
+            using (var stream = File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+            using (var writer = new StreamWriter(stream, Encoding.ASCII)) writer.WriteLine(entry);
+            pendingFailureLogged = File.Exists(PendingBackup);
+        } catch (Exception) { /* Diagnostic output must never interrupt recovery. */ }
+        return "{\"ok\":false,\"code\":\""+label+"\"}";
+    }
 
     static void Restore() {
-        if (File.Exists(PendingBackup)) File.Replace(PendingBackup, GamePath, null);
+        if (File.Exists(PendingBackup)) {
+            try { File.Replace(PendingBackup, GamePath, null); }
+            catch (Exception) {
+                Report("-", UpdateIssue.Startup, UpdateIssue.Replace);
+                throw;
+            }
+            // A failed /listo already recorded the version and the reason for this rollback.
+            if (!pendingFailureLogged) Report("-", UpdateIssue.Startup, UpdateIssue.Startup);
+        }
         File.Delete(DownloadPath);
     }
     static string HandleCommand(string action, string version) {
         var currentVersion = UpdatePackage.ReadVersion(GamePath);
         if (action=="listo") {
-            if (currentVersion!=version) return Failure;
+            if (currentVersion!=version) return Report(version, UpdateIssue.Startup, UpdateIssue.Startup);
+            if (!File.Exists(PendingBackup)) {
+                startupConfirmed = true;
+                return Ok;
+            }
+            try {
+                if (File.Exists(PreviousVersion)) File.Replace(PendingBackup, PreviousVersion, null);
+                else File.Move(PendingBackup, PreviousVersion);
+            } catch (IOException) { return Report(version, UpdateIssue.Startup, UpdateIssue.Replace); }
             startupConfirmed = true;
-            if (!File.Exists(PendingBackup)) return Ok;
-            if (File.Exists(PreviousVersion)) File.Replace(PendingBackup, PreviousVersion, null);
-            else File.Move(PendingBackup, PreviousVersion);
             return "{\"ok\":true,\"actualizado\":true}";
         }
-        if (!startupConfirmed || File.Exists(PendingBackup) || new Version(version)<=new Version(currentVersion)) return Failure;
+        if (!startupConfirmed || File.Exists(PendingBackup)) return Report(version, UpdateIssue.Startup, UpdateIssue.Startup);
+        if (new Version(version)<=new Version(currentVersion)) return Report(version, UpdateIssue.Metadata, UpdateIssue.Validation);
         try {
             UpdatePackage.Download(version, DownloadPath);
-            if (UpdatePackage.ReadVersion(DownloadPath)!=version || UpdatePackage.ReadVersion(GamePath)!=currentVersion) return Failure;
-            File.Replace(DownloadPath, GamePath, PendingBackup);
+            if (UpdatePackage.ReadVersion(DownloadPath)!=version || UpdatePackage.ReadVersion(GamePath)!=currentVersion)
+                return Report(version, UpdateIssue.Replace, UpdateIssue.Validation);
+            try { File.Replace(DownloadPath, GamePath, PendingBackup); }
+            catch (IOException) { return Report(version, UpdateIssue.Replace, UpdateIssue.Replace); }
+            pendingFailureLogged = false;
             deadline = DateTime.UtcNow.AddMinutes(2);
             startupConfirmed = false;
             return Ok;
@@ -86,9 +118,13 @@ static class Launcher {
             }
             if(!valid || hosts!=1 || origins!=1){Respond(stream,"403 Forbidden",Failure);return;}
             if(route.Groups[1].Value=="OPTIONS"){Respond(stream,"204 No Content","");return;}
-            string result;
-            try { result=HandleCommand(route.Groups[2].Value,route.Groups[3].Value); }
-            catch(Exception) { result=Failure; }
+            string result, version = route.Groups[3].Value;
+            try { result=HandleCommand(route.Groups[2].Value,version); }
+            catch (PackageFailure e) { result=Report(version, e.Stage, e.Code); }
+            catch (InvalidDataException) { result=Report(version, UpdateIssue.Metadata, UpdateIssue.Validation); }
+            catch (UnauthorizedAccessException) { result=Report(version, UpdateIssue.Storage, UpdateIssue.Storage); }
+            catch (IOException) { result=Report(version, UpdateIssue.Storage, UpdateIssue.Storage); }
+            catch (Exception) { result=Report(version, UpdateIssue.Unknown, UpdateIssue.Unknown); }
             Respond(stream,"200 OK",result);
         }
     }
@@ -145,7 +181,7 @@ static class Launcher {
                 return 0;
             }catch(Exception){
 #if !TEST_BUILD
-                MessageBox.Show("No se pudo abrir el taller. Cierra el juego y vuelve a abrirlo. Si sigue fallando, pide ayuda para usar el instalador.","Taller de Santiago");
+                MessageBox.Show("No se pudo abrir el taller. Cierra el juego y vuelve a abrirlo. Si sigue fallando, pide a un adulto que revise la instalación sin borrar tu partida.","Taller de Santiago");
 #endif
                 return 1;
             }finally{listener.Stop();mutex.ReleaseMutex();}

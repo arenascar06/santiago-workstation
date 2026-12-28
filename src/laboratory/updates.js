@@ -8,7 +8,8 @@ window.actualizaciones=(()=>{
  const portable=!local&&window.tallerPortatil;
  const pattern=/^(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})\.(?:0|[1-9]\d{0,4})$/;
  const larger=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return (x[0]-y[0]||x[1]-y[1]||x[2]-y[2])>0};
- let offer=null,occupied=false,search=0,startPoint;
+ let offer=null,occupied=false,search=0,startPoint,startupFailure;
+ const bridgeFailure='No recibimos la respuesta de Windows. Cierra el taller y vuelve a abrirlo desde su acceso directo para revisar la versión. (WIN-BRIDGE)';
  async function askFor(url,options,elapsedTime){
   const control=new AbortController(),clock=setTimeout(()=>control.abort(),elapsedTime);
   try{
@@ -59,6 +60,7 @@ window.actualizaciones=(()=>{
  }
  function manual(v){
   verify(v);
+  if(!offer.compatible)throw Error('Esta versión no tiene una descarga compatible con tu taller. Puedes seguir jugando.');
   return 'Taller-Santiago-v'+v+'.html'
  }
  async function downloadPortable(v,progress){
@@ -75,26 +77,38 @@ window.actualizaciones=(()=>{
    location.reload()
   }catch(e){occupied=false;throw e}
  }
+ // Never display text supplied by the local service. Older launchers only return {ok:false}.
+ function installFailure(code){
+  switch(code){
+   case 'metadata':return 'No pudimos consultar los datos de la versión. Revisa la conexión e intenta de nuevo. (WIN-METADATA)';
+   case 'index':return 'No pudimos obtener la lista de archivos firmada. Pide a un adulto que revise el acceso a GitHub. (WIN-INDEX)';
+   case 'download':return 'No se pudo descargar el juego. Pide a un adulto que revise si se permiten las descargas de GitHub. (WIN-DOWNLOAD)';
+   case 'timeout':return 'La actualización tardó demasiado. Intenta de nuevo con una conexión estable. (WIN-TIMEOUT)';
+   case 'validation':return 'No pudimos verificar la actualización. Sigue jugando con la versión actual y avisa a un adulto. (WIN-VALIDATION)';
+   case 'storage':return 'No se pudo guardar la actualización. Pide a un adulto que revise el espacio y los permisos de la carpeta del juego. (WIN-STORAGE)';
+   case 'replace':return 'No se pudo reemplazar el archivo del juego. Cierra todas las ventanas del taller y vuelve a abrirlo. (WIN-REPLACE)';
+   case 'startup':return 'No se confirmó el inicio del juego. Cierra el taller y vuelve a abrirlo desde su acceso directo. (WIN-STARTUP)';
+   case undefined:return 'Esta versión del programa que abre el juego no indicó la causa. Pide a un adulto que revise la instalación. (WIN-LEGACY)';
+   default:return 'No se completó la actualización. Anota el código y pide ayuda a un adulto. (WIN-UNKNOWN)'
+  }
+ }
  async function install(v){
   verify(v);
-  if(occupied||window.backup?.ocupado||!local||!offer.compatible)throw Error('Pide ayuda a un adulto para usar el instalador.');
+  if(occupied||window.backup?.ocupado||!local||!offer.compatible)throw Error('No se pudo iniciar la actualización. Puedes seguir jugando e intentarlo más tarde.');
   if(!saveJourney()||!retrySaved())throw Error('Primero guarda tu partida. No se reemplazó el juego.');
   occupied=true;
-  let id;
   try{
-   if(!await ready())throw Error('No se verificó la partida al abrir el juego. Cierra el taller y vuelve a abrirlo.');
-   id=await window.backup.preparar(version,v);
-   const r=await askFor(local+'instalar/'+v,{method:'POST'},360000);
-   if(!r.ok){
+   if(!await ready())throw Error(startupFailure||'No se verificó la partida al abrir el juego. Cierra el taller y vuelve a abrirlo.');
+   const id=await window.backup.preparar(version,v);
+   const r=await askFor(local+'instalar/'+v,{method:'POST'},360000).catch(()=>null);
+   if(r?.ok===false){
     await window.backup.cerrar(id);
-    throw Error('No se pudo validar el paquete.')
+    throw Error(installFailure(r.code))
    }
+   // An interrupted response can follow a successful file swap. Keep the backup until next startup.
+   if(r?.ok!==true)throw Object.assign(Error(bridgeFailure),{restartRequired:true});
    location.reload()
-  }catch(e){
-   occupied=false;
-   if(!id)throw e;
-   throw Error('No pudimos completar la actualización. Abre el juego desde su acceso directo e intenta otra vez. Tu partida sigue guardada.')
-  }
+  }catch(e){occupied=false;throw e}
  }
  async function confirmStart(){
   if(portable){
@@ -115,13 +129,16 @@ window.actualizaciones=(()=>{
    const id=await window.backup.comprobar(version);
    // A cold first read of the bundled game can take over 16 seconds on Windows.
    // Leave the launcher time to verify it before the two-minute rollback window.
-   const r=await askFor(local+'listo/'+version,{method:'POST'},45000);
-   if(!r.ok)return false;
+   const r=await askFor(local+'listo/'+version,{method:'POST'},45000).catch(()=>null);
+   if(r?.ok!==true){
+    startupFailure=r?.ok===false?installFailure(r.code):bridgeFailure;
+    throw Error(startupFailure)
+   }
    await window.backup.cerrar(id);
-   if(r.ok&&r.actualizado&&cur<0)dialogue('<h2>¡Juego actualizado!</h2><p>Ya estás jugando la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>')
+   if(r.actualizado===true&&cur<0)dialogue('<h2>¡Juego actualizado!</h2><p>Ya estás jugando la versión '+version+'. Tu partida sigue aquí.</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>')
    return true
   }catch{
-   if(cur<0)dialogue('<h2>Revisa tu partida</h2><p>No pudimos confirmar el inicio. Si acabas de actualizar, cierra el taller y vuelve a abrirlo. Puedes revisar tu copia en la Sala de control.</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>');
+   if(cur<0)dialogue('<h2>Revisa tu partida</h2><p>'+(startupFailure||'No pudimos confirmar el inicio. Si acabas de actualizar, cierra el taller y vuelve a abrirlo. Puedes revisar tu copia en la Sala de control.')+'</p><button class="encender" onclick="closePanel()">Volver al laboratorio</button>');
    return false
   }
  }
