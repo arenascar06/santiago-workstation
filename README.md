@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-v2.3.0.html"><img src="docs/artwork/portable.svg" width="229" alt="Download Santiago’s Invention Workshop v2.3.0 for desktop"></a><br>
-  <strong>v2.3.0</strong> &nbsp; · &nbsp; One file, about 192 MB &nbsp; · &nbsp; Open in Microsoft Edge
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.1/Taller-Santiago-v2.3.1.html"><img src="docs/artwork/portable.svg" width="229" alt="Download Santiago’s Invention Workshop v2.3.1 for desktop"></a><br>
+  <strong>v2.3.1</strong> &nbsp; · &nbsp; One file, about 192 MB &nbsp; · &nbsp; Open in Microsoft Edge
 </p>
 
 <p align="center">
-  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.3.0">Release notes</a> &nbsp; · &nbsp;
+  <a href="https://github.com/arenascar06/santiago-workstation/releases/tag/v2.3.1">Release notes</a> &nbsp; · &nbsp;
   <a href="#compatibility-and-installation">Install or update</a> &nbsp; · &nbsp;
-  <a href="#whats-new-in-v230">What’s new</a> &nbsp; · &nbsp;
+  <a href="#whats-new-in-v231">What’s new</a> &nbsp; · &nbsp;
   <a href="https://arenascar06.github.io/santiago-workstation/"><strong>Play on GitHub Pages</strong></a> &nbsp; · &nbsp;
   <a href="#playing-on-a-tablet">Install on a tablet</a> &nbsp; · &nbsp;
   <a href="#take-your-workshop-with-you">Move a save</a>
@@ -41,7 +41,13 @@ Each of the eight workshop games has 50 missions. The progress bar in **Games** 
 
 Once the projector works, Santiago discovers that Carmen can only see one corner of the room from her bed. Can you aim the stars there? Can you make them appear one at a time so she can name them? A puzzle about light becomes a lesson in designing for someone else.
 
-### What's new in v2.3.0
+### What's new in v2.3.1
+
+**Your trip home counts.** If the workshop is open in two windows, finishing another mission keeps the Spaceport stamps and return badges you earned in the first window. Unlocking a wardrobe reward also keeps your chosen outfit.
+
+**Updating is clearer.** The control room now explains what to do when a download is missing or Windows stops responding. If you already play on this computer, open your usual copy and choose **Control room → Update game**. For the web app, open it online, let the update finish, then close all game windows and reopen it from the same icon.
+
+### Explore the Spaceport
 
 <table>
   <tr>
@@ -101,11 +107,11 @@ Explore **all eight planets in our solar system**, then visit **Proxima Centauri
 | Where you play | How to start |
 | :--- | :--- |
 | **Windows · install as an app** | Open [the game](https://arenascar06.github.io/santiago-workstation/) in Microsoft Edge. Select the [app icon in the address bar](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/ux) and choose **Install**. Open the app while connected and wait for the offline download to finish. |
-| **Windows · portable file** | [Download the portable game](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-v2.3.0.html), save it in a permanent folder and open it in Microsoft Edge. It contains the stories, music, movies and all 2,490 voice recordings. No installer or account is required. |
+| **Windows · portable file** | [Download the portable game](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.1/Taller-Santiago-v2.3.1.html), save it in a permanent folder and open it in Microsoft Edge. It contains the stories, music, movies and all 2,490 voice recordings. No installer or account is required. |
 | **Already playing on a PC** | Open your usual shortcut or file with the same Windows account and browser profile. Open **Control room → Update game**. Choose **Check for updates** in the Windows launcher or **Check and update** in the portable edition. Keep the game open until the update finishes. |
 | **Android tablet or iPad** | [Play on GitHub Pages](https://arenascar06.github.io/santiago-workstation/) or [scan the QR code and install the game](#playing-on-a-tablet). Open the installed app online once to finish the download. |
 
-**Windows installer.** Version 2.3.0 ships without an `.exe` installer because a trusted Windows code-signing certificate is unavailable. The web app and portable file are available above. Compatible desktop launchers can still receive signed game updates. Updating the game keeps the existing launcher. If an update stops, [check the recovery steps for your edition](docs/20-12-26-updates-and-parental-controls.md#troubleshooting).
+**Windows installer.** Version 2.3.1 ships without an `.exe` installer because a trusted Windows code-signing certificate is unavailable. The web app and portable file are available above. Compatible desktop launchers can still receive signed game updates. Updating the game keeps the existing launcher. If an update stops, [check the recovery steps for your edition](docs/20-12-26-updates-and-parental-controls.md#troubleshooting).
 
 **Keep your progress.** Play in one window at a time. Close other game windows before restoring or importing a save. A separately downloaded file or web app can open a different save. If you already play, update from inside the game first. [Transfer your save](#take-your-workshop-with-you) before switching editions. See the [portable update guide](docs/portable-updates.md) and [family settings for restricted connections](docs/20-12-26-updates-and-parental-controls.md).
 
@@ -173,12 +179,10 @@ The desktop and web editions share game logic, progress keys, Latin American Spa
 
 ## Changes
 
-**In the source code since [v2.3.0](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.3.0)**
+**[v2.3.1 release notes](https://github.com/arenascar06/santiago-workstation/releases/tag/v2.3.1)**
 
 - Windows update failures now show a [diagnostic code and recovery steps](docs/20-12-26-updates-and-parental-controls.md#when-windows-finds-the-release-but-cannot-install-it). If Windows loses the installation response, the game keeps the recovery point until you reopen it. The local error log requires a launcher built with this change.
 - When two windows share a save, completing a Spaceport mission keeps stamps and return badges earned in the other window. Wardrobe rewards keep the outfit you chose.
-
-The downloads and live web app still run v2.3.0. These fixes will reach players in a future release.
 
 | Area | Behavior |
 |---|---|
@@ -199,20 +203,20 @@ npm run build:pwa
 npm run preview:pwa
 ```
 
-Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted [v2.3.0 web ZIP](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.0/Taller-Santiago-PWA-v2.3.0.zip) from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
+Open [the preview](http://127.0.0.1:4210/) on the same computer. For another device, serve **the contents of** `dist/pwa/` or the extracted [v2.3.1 web ZIP](https://github.com/arenascar06/santiago-workstation/releases/download/v2.3.1/Taller-Santiago-PWA-v2.3.1.zip) from a dedicated HTTPS origin, preserving the directory structure and a trailing slash. Serve JavaScript, MP4 and the web manifest with their correct MIME types. Make sure the server returns both `index.html` and `game.html` directly, without redirects or content rewrites. The offline installer checks each file against the build. Allow revalidation of `sw.js` and publish all files together. Keep the origin and path stable across web updates. Service workers [require a secure context](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers). Never serve a home directory, saved games or signing keys.
 
 - [ ] Run `npm run build` and `npm test`. Open the standalone HTML in `dist/` without a connection. Test the Windows installer with `npm run test:installer`. Run `node src/control-room/test-update.cjs` to check missing downloads, interrupted installs and translated error codes.
 - [ ] For browser tests, provide Playwright with WebKit and Chromium or set `EDGE_PATH` to Microsoft Edge. Set `PW_PATH` if Playwright is outside the module search path. Run `npm run test:pwa`, `npm run test:tablets` and `npm run test:transfer`. These tests use disposable profiles.
 - [ ] Run `npm run test:space` for the 50 space missions, `npm run test:guides` for Howard’s walkthroughs and `npm run test:profile` for the wardrobe and journal.
 - [ ] Run `npm run test:languages:full` for 400 workshop missions, 1,800 story challenges, 12 mysteries and 830 recordings per language.
-- [ ] Test upgrades with `node tests/pwa-upgrade.cjs "<previous-pwa-directory>"` using the extracted v2.2.0 web build. For desktop upgrade and rollback, run `node tests/save-compatibility.cjs "<previous.html>" "dist/El taller de los inventos de Santiago.html"` with a previous desktop build supported by the [compatibility test](tests/save-compatibility.cjs).
+- [ ] Test upgrades with `node tests/pwa-upgrade.cjs "<previous-pwa-directory>"` using the extracted v2.2.0 and v2.3.0 web builds separately. Confirm that the new version opens offline and retains the journal, language and progress. On a v2.3.0 save, also verify the hairstyle and Mars badge. For desktop upgrade and rollback, run `node tests/save-compatibility.cjs "<previous.html>" "dist/El taller de los inventos de Santiago.html"` with a previous desktop build supported by the [compatibility test](tests/save-compatibility.cjs).
 - [ ] On a physical tablet, open the installed icon in airplane mode, seek in the introduction, listen to Howard, complete a mission, rotate the screen, close the app and reopen it. Check progress and journal text.
 
 ### Microsoft Store
 
 Build with `npm run build:store`. Run `npm run test:store` on Windows with the Windows SDK. The smoke test uses a temporary identity, never signs or installs a package and never submits to Microsoft.
 
-Host `dist/store/` on a separate, permanent HTTPS origin controlled by the publisher, with an immutable subdirectory per release such as `/store/2.3.0/`. Keep the manifest ID and origin stable. Retain previous URLs for installed packages. The Store channel directs updates to Microsoft Store. Submit a new package pointing at each new version under the [game update policy](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies).
+Host `dist/store/` on a separate, permanent HTTPS origin controlled by the publisher, with an immutable subdirectory per release such as `/store/2.3.1/`. Keep the manifest ID and origin stable. Retain previous URLs for installed packages. The Store channel directs updates to Microsoft Store. Submit a new package pointing at each new version under the [game update policy](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies).
 
 In Partner Center, reserve an [MSIX or PWA game](https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-game-publishing). Use [PWABuilder and the reserved product identity](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/microsoft-store) to generate the submission packages. Declare the initial network requirement, offline play, supported languages, intended age group and local data handling. Verify a Store flight with the previous save before public release.
 
