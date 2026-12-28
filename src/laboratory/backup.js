@@ -4,7 +4,7 @@ window.backup=(()=>{
  const base='TallerSantiago.respaldo.v1',marker='TallerSantiago.actualizacionPendiente.v1';
  const prefix='tallerInventosRemake.';
  const keys=[
-  ...['aventura.v1','aventuraActiva.v1','logros.v1','misiones.v1','misiones-garaje.v1','misiones-hangar.v1',
+  ...['aventura.v1','space.v1','wardrobe.v1','aventuraActiva.v1','logros.v1','misiones.v1','misiones-garaje.v1','misiones-hangar.v1',
    'cielo.v1','cielo.intro.v1','tren.v1','tinta.v1','central.v1','expedicion.v1','album.v1','efectos.v1','voz','bienvenida.v1',
    'sala.patentes.v1',
    'invento.garaje.v1','invento.hangar.v1','invento.aparatos.v1','invento.maquinas.v1'].map(k=>prefix+k),
@@ -184,9 +184,7 @@ window.backup=(()=>{
    if(localStorage.getItem(k)!==v)throw Error(failure)
   }
  }
- async function recover(){
-  if(recovering||window.actualizaciones?.ocupado)throw Error('Espera a que termine la actualización.');
-  recovering=true;
+ async function restoreUpdate(){
   try{
    const r=await openPanel();
    if(!r)throw Error(failure);
@@ -208,14 +206,17 @@ window.backup=(()=>{
    }
    location.reload()
   }catch{throw Error('No se pudo recuperar la partida. Revisa el espacio disponible y vuelve a intentarlo.')}
-  finally{recovering=false}
  }
- function recoverManual(copy){
+ function restoreManual(copy){
   if(!retrySaved())throw Error(failure);
   const previous=read();
   const data=Object.fromEntries(Object.entries(copy).filter(([k])=>keys.includes(k)));
   validate(data);
   try{apply(data)}catch(e){apply(previous);throw e}
+ }
+ function recoverManual(copy){
+  if(window.navigator?.locks)return exclusive(()=>restoreManual(copy));
+  restoreManual(copy)
  }
  // An open tab keeps the save in memory and may write it back on exit.
  // Only replace or delete data when this is the sole workshop window.
@@ -264,5 +265,5 @@ window.backup=(()=>{
   previous:()=>record(undefined,transferSlot),
   remember:point=>point===undefined?record(null,transferSlot):write(point,transferSlot)
  });
- return Object.freeze({preparar:prepare,comprobar:check,cerrar:dismiss,estado:state,recuperar:recover,leerManual:()=>read(),recuperarManual:recoverManual,borrar:erase,get ocupado(){return recovering}})
+ return Object.freeze({preparar:prepare,comprobar:check,cerrar:dismiss,estado:state,recuperar:()=>exclusive(restoreUpdate),leerManual:()=>read(),recuperarManual:recoverManual,borrar:erase,get ocupado(){return recovering}})
 })();

@@ -2,7 +2,7 @@
 
 ## Keep the saved game when updating
 
-Version 2.2.0 is distributed as [portable HTML](portable-updates.md). This release includes no Windows installer. Existing installations with a compatible launcher can still update the game from the control room. The following steps use the Spanish button labels.
+Version 2.3.0 is available as [portable HTML](portable-updates.md) and as an [installable web app](https://arenascar06.github.io/santiago-workstation/). The Windows executable requires a publisher certificate and is not included in this release. Existing installations with a compatible launcher can still update the game from the control room. The following steps use the Spanish button labels.
 
 **Windows versions 1.3 and 1.4.** Select **Guardar** and close the workshop. Version 1.4 rejects the redirect that GitHub uses after the repository name changed. Back up `%LOCALAPPDATA%\TallerSantiago\Partida` and keep the original installation. When a trusted Windows installer becomes available in [GitHub Releases](https://github.com/arenascar06/santiago-workstation/releases), run it in the same Windows account and select **Actualizar**. A separate portable copy starts with its own save.
 

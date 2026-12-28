@@ -1,0 +1,23 @@
+/* Wind, cooling channels, relay paths and our rover. */
+.sa-panel .ri-arc{stroke-dasharray:6 6}
+.sa-panel .ri-light{opacity:0}
+.sa-panel .ri-flow{stroke-dasharray:7 9}
+.sa-panel .ri-rock,.sa-panel .ri-brush-x,.sa-panel .ri-brush-y{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .sa-panel .ri-light{animation:ri-flash 5.4s ease-in-out infinite}
+ @keyframes ri-flash{2%,9%{opacity:1}15%,100%{opacity:0}}
+ .sa-panel .ri-arc{animation:ri-stream 2s linear infinite}
+ .sa-panel .ri-flow{animation:ri-stream .7s linear infinite}
+ .sa-panel .ri-rock,.sa-panel .ri-brush-x,.sa-panel .ri-brush-y{visibility:visible}
+ .sa-panel .ri-float{animation:ri-float 2.2s ease-in-out infinite}
+ .sa-panel .ri-hop{animation:ri-hop .38s ease-out}
+ .sa-panel .ri-shake{animation:ri-shake .22s ease-in-out}
+ .sa-panel .ri-brush-x{animation:ri-clean-x .35s ease-out forwards}
+ .sa-panel .ri-brush-y{animation:ri-clean-y .35s ease-out forwards}
+ @keyframes ri-stream{to{stroke-dashoffset:-48}}
+ @keyframes ri-float{50%{transform:translateY(-4px)}}
+ @keyframes ri-hop{50%{transform:translateY(-15px)}}
+ @keyframes ri-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+ @keyframes ri-clean-x{to{transform:translateX(195px);opacity:0}}
+ @keyframes ri-clean-y{to{transform:translateY(120px);opacity:0}}
+}

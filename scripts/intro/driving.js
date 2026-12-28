@@ -105,17 +105,51 @@ function takeVehicle(c,t,localPlane){
  function pilot(){
   // The body rests on the seat. The left hand follows the steering wheel or control stick.
   const rotationAngle=.26*sin(2*a-.8),breeze=sin(7*a);
+  // Only the two playable vehicle frames share a wardrobe with the laboratory.
+  const lab=typeof window!=='undefined'&&window.parent!==window?window.parent:null;
+  const look=lab?.currentLook?.(),art=lab?.WardrobeArt;
+  const clothes=look?.outfit?art?.swatches(look):null,style=clothes?look.outfit%10:0;
+  const sleeve=style===1?clothes.shirt:style===3||style===7?white:clothes?.outfit;
+  const gear=art&&(look?.hair||look?.accessory);
   group(-51,-86,0,1,()=>{
    itemBox(-85,-31,124,143,25,'#814538',ink,6);
    itemBox(-76,-24,105,122,21,'#b27349');
    line('M-64-12V78','#efb46e',5);
    group(25,55,rotationAngle*.2,1,()=>{
-    shape('M-8-28Q11-46 28-22L78-5 74 21 8 15Z','#125368');
+    shape('M-8-28Q11-46 28-22L78-5 74 21 8 15Z',sleeve||'#125368');
     disk(83,6,15,skin)
    });
-   shape('M-59 37Q-57-2-21-13L20-4Q59 8 55 116H-52Z',grad(-10,125,'#3badb3','#207491','#133f63'),ink,6);
-   shape('M-28 9L-7 28 16 6 42 102H-15Z',gold(0,92));
-   line('M-2 28L21 104','#863f30',3);
+   const coat=style===3||style===6||style===7?white:clothes?.outfit;
+   shape('M-59 37Q-57-2-21-13L20-4Q59 8 55 116H-52Z',coat||grad(-10,125,'#3badb3','#207491','#133f63'),ink,6);
+   switch(style){
+    case 0:
+     shape('M-28 9L-7 28 16 6 42 102H-15Z',clothes?.shirt||gold(0,92));
+     line('M-2 28L21 104','#863f30',3);break;
+    case 1:
+     shape('M-20 2H17L23 32H-15Z',clothes.shirt);
+     disk(30,32,6,clothes.accent,ink,2);break;
+    case 2:
+     line('M-10 11V32M19 11V30',white,5);
+     shape('M10 22L1 45H13L9 67L35 36H21L29 22Z',clothes.accent,ink,3);break;
+    case 3:
+     itemBox(-3,23,42,27,5,clothes.shade);
+     disk(9,36,5,clothes.accent,null);line('M20 32H32M20 40H32','#72ffeb',3);break;
+    case 4:
+     shape('M-13 0H15L24 67H-6Z',clothes.shirt);
+     itemBox(21,28,21,24,3,clothes.accent,ink,3);break;
+    case 5:
+     disk(24,36,16,white);line('M19 32L25 27V45M19 45H31',ink,4);break;
+    case 6:
+     line('M-24 30H36M-17 47H42',clothes.outfit,9);
+     shape('M-15 8H22L9 37Z',clothes.shade);break;
+    case 7:
+     shape('M-20 2H30L8 45Z',clothes.outfit);
+     itemBox(24,32,18,19,1,clothes.accent,ink,2);break;
+    case 8:
+     shape('M18 15L25 29L41 31L30 42L32 58L18 50L4 58L7 42L-5 31L11 29Z',clothes.accent,ink,3);break;
+    case 9:
+     line('M10 24H34L18 57',white,8);break;
+   }
    shape('M-49 2L34 83 27 95-61 19Z','#263d51');
    itemBox(-21,40,26,18,4,gold(40,18),ink,3);
    group(-29,5,-.12+breeze*.055,1,()=>{
@@ -130,15 +164,20 @@ function takeVehicle(c,t,localPlane){
     shape('M-31 47Q-33 21 5 24Q43 23 40 63Q39 89 11 91Q-22 91-28 74Z',grad(36,60,'#ffe7ad','#ffbc7a','#ef975d'),border,3);
     oval(-28,65,9,11,'#eb975e',border,3);
     line('M-32 63Q-28 60-26 67','#a04d35',2);
-    shape('M-31 63Q-45 45-33 30L-42 29Q-35 13-19 14L-21 6Q5 9 18 17L32 13Q50 18 44 35L49 40Q45 50 31 47L24 35Q16 46-8 46L-21 66Z',grad(5,60,'#753f2d','#4c2b25','#301d29'),border,3);
-    line('M-30 26Q-16 15 2 22M22 24Q35 19 37 28','#ac6036',3.2);
-    line('M-31 48Q-2 34 43 41','#2f4858',8);
+    if(gear)art.drawHeadGear(c,look);
+    else{
+     shape('M-31 63Q-45 45-33 30L-42 29Q-35 13-19 14L-21 6Q5 9 18 17L32 13Q50 18 44 35L49 40Q45 50 31 47L24 35Q16 46-8 46L-21 66Z',grad(5,60,'#753f2d','#4c2b25','#301d29'),border,3);
+     line('M-30 26Q-16 15 2 22M22 24Q35 19 37 28','#ac6036',3.2);
+     line('M-31 48Q-2 34 43 41','#2f4858',8);
+    }
     const blink=Math.abs(t-(localPlane?.31:.6))<.021;
     for(const x of [-1,28]){
-     oval(x,39,14,13,gold(26,26),border,3);
-     oval(x,39,9,8,grad(30,18,'#41adbc','#155069'),border,2);
-     line('M'+(x-5)+' 40l6-6','#abf8ff',3);
-     disk(x+3,42,1.3,'#e0fdfb',null);
+     if(!gear){
+      oval(x,39,14,13,gold(26,26),border,3);
+      oval(x,39,9,8,grad(30,18,'#41adbc','#155069'),border,2);
+      line('M'+(x-5)+' 40l6-6','#abf8ff',3);
+      disk(x+3,42,1.3,'#e0fdfb',null);
+     }
      if(blink)line('M'+x+' 63q4-3 8 0',border,2.5);
      else{oval(x+4,63,4,7,border,null);oval(x+5,60,1.5,2,'white',null)}
     }
@@ -161,12 +200,14 @@ function takeVehicle(c,t,localPlane){
      disk(0,0,8,yellow,ink,3)
     })
    }
-   shape('M-52 21Q-31 5-8 34L16 59 '+(x-12)+' '+(y-10)+'l8 27Q24 101-5 93L-56 62Q-67 38-52 21Z',grad(25,74,'#359eb2','#236b84','#134466'),ink,5);
-   line('M-49 33Q-37 18-19 43','#63c7c9',5);
+   shape('M-52 21Q-31 5-8 34L16 59 '+(x-12)+' '+(y-10)+'l8 27Q24 101-5 93L-56 62Q-67 38-52 21Z',sleeve||grad(25,74,'#359eb2','#236b84','#134466'),ink,5);
+   if(style===1||style===3||style===7)line('M-20 31L-41 69',clothes.outfit,12);
+   else if(style===5||style===6||style===9)line('M-30 27L-50 61M-17 37L-37 70',white,6);
+   else line('M-49 33Q-37 18-19 43',clothes?.accent||'#63c7c9',5);
    group(x,y,rotationAngle,1,()=>{
     shape('M-18-7Q-12-24-2-18Q9-21 15-10Q24 13 1 15L-20 16Z',skin,ink,4);
     line('M5-8l9 1M7 1h9','#b76540',2.6);
-    shape('M-32-11L-15-13-10 20-27 23Z',yellow,ink,4)
+    shape('M-32-11L-15-13-10 20-27 23Z',clothes?.accent||yellow,ink,4)
    })
   })
  }

@@ -1,0 +1,11 @@
+@media(prefers-reduced-motion:no-preference){
+ .sa-panel .sd-flare{transform-box:fill-box;transform-origin:center;animation:sd-glow 2.8s ease-in-out infinite alternate}
+ .sa-panel .sd-float{animation:sd-float 2.2s ease-in-out infinite alternate}
+ .sa-panel .sd-gust{animation:sd-gust 1.6s ease-in-out infinite}
+ .sa-panel .sd-steam{animation:sd-steam 1.8s ease-in-out infinite}
+ .sa-panel .sd-steam:nth-child(2n){animation-delay:-.85s}
+ @keyframes sd-glow{from{opacity:.48}to{transform:scale(1.09)}}
+ @keyframes sd-float{from{transform:translateY(2px)}to{transform:translateY(-2px)}}
+ @keyframes sd-gust{0%{transform:translateX(-7px);opacity:.25}50%{opacity:1}100%{transform:translateX(9px);opacity:.25}}
+ @keyframes sd-steam{from{transform:translateY(7px);opacity:.92}to{transform:translateY(-13px);opacity:0}}
+}

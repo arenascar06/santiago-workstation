@@ -236,7 +236,7 @@ const r=plan(a,map);let j=0;
 taken.clear();run=true;move(a.start);redraw();tip('Robot en marcha','Sigue el recorrido. Cada flecha indica hacia dónde se moverá el robot.');
 function step(){
 const i=r.path[j];tiles[i].classList.add('visited');
-if(a.boxes.includes(i)){taken.add(i);tile(i);bar()}
+if(a.boxes.includes(i)&&taken.size<r.bags){taken.add(i);tile(i);bar()}
 if(++j<r.path.length){
  const portal=i===a.portal?.[0],jump=a.salto?.includes(i);
  robot.className=portal?'portal':jump?'salto':'';

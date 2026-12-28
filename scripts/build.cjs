@@ -35,14 +35,20 @@ function stories(){
  const audio=Object.fromEntries(Object.entries({boleto:'ticket',semilla:'seed',anden:'platform'}).map(([id,file])=>[id,b64('audio/music/'+file+'.mp3')]));
  return read(route+'index.html').replace('@@CANCIONES@@',()=>JSON.stringify(audio)).replace('@@CSS@@',()=>css).replace('@@DATOS@@',()=>data('stories/catalog.json')).replace('@@JS@@',()=>js)
 }
-const extras=['','hangar/index.html','delivery/index.html','devices/index.html','racetrack/index.html','flight/index.html','mouse-circuit/index.html','circuits/index.html','pocket-sky/index.html','control-room/index.html','blueprints/index.html','stories/index.html'];
+function spaceport(){
+ const css=['space','missions','instruments','field-art','field','adventures','inner','giants','distant'].map(f=>read('space/'+f+'.css')).join('\n');
+ const logic=['routes','guide','vehicle','landscapes','field-art','field','discoveries','adventures','inner','giants','distant','missions','space'].map(f=>read('space/'+f+'.js')).join('\n;\n');
+ return read('space/index.html').replace('@@CSS@@',()=>css).replace('@@JS@@',()=>logic)
+}
+const extras=['','hangar/index.html','delivery/index.html','devices/index.html','racetrack/index.html','flight/index.html','mouse-circuit/index.html','circuits/index.html','pocket-sky/index.html','control-room/index.html','blueprints/index.html','stories/index.html','space/index.html'];
 const pictograms=read('laboratory/icons.js');
 const navigation=read('laboratory/navigation.css');
 const presentation=read('i18n/presentation.js');
 const frameLanguage='<script>'+presentation+'\nif(parent.workshopLocale)window.installTranslations({locale:parent.workshopLocale,translate:parent.translateText});</script>';
 const withIcons=(s,frame=false)=>s.replace('</head>',()=>'<style>'+navigation+'</style>'+(frame?frameLanguage:'')+'</head>').replace(/<\/body>\s*<\/html>\s*$/,()=>'<script>'+pictograms+'</script></body></html>');
 const modules=extras.map((f,j)=>{
- let s=j===11?stories():j===8?sky():j===9?read(f).replace('@@INVENTOS@@',()=>data('control-room/inventions.json')):j?read(f):assemble();
+ let s=j===12?spaceport():j===11?stories():j===8?sky():j===9?read(f).replace('@@INVENTOS@@',()=>data('control-room/inventions.json')):j?read(f):assemble();
+ if(j===10)s=s.replace('<script src="parts.js"></script>',()=>'<script>'+read('blueprints/parts.js')+'</script>');
  if(j===5)s=s.replace('@@TALLER@@',()=>b64('images/garage/workshop.svg')).replace('/*@@PILOTO@@*/',()=>pilot);
  assert(!s.includes('@@'),f+' has unresolved placeholders');
  if(j===2)s=s.replace('<script src="deliveries.js"></script>',()=>'<script>'+read('delivery/deliveries.js')+'</script>');
@@ -56,14 +62,15 @@ const modules=extras.map((f,j)=>{
    s=s.replace(v+'=new Set()',v+'=new Set('+saved+'.map((x,i)=>x?i:-1).filter(x=>x>=0))').replace(v+'.add(level);',v+'.add(level);parent.award('+j+',level);')
   }
   s=s.replace('href="../Inicio.html"','href="#" onclick="event.preventDefault();parent.home()"');
-  s=s.replace('</body>','<script>window.addEventListener("keydown",e=>{if(e.key==="Escape")parent.home()})</script></body>');
+  s=s.replace('</body>','<script>window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.repeat&&!e.defaultPrevented&&!document.querySelector("dialog[open]"))parent.home()})</script></body>');
   assert(s.includes('parent.award('+j+','));assert(s.includes(saved));assert(!s.includes('../Inicio.html'))
  }
  assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(s),'System speech detected in '+f);
- s=withIcons(s,true);
+ // The spaceport supplies its own localized interface and vector controls.
+ if(j!==12)s=withIcons(s,true);
  for(let m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1],{filename:f||'Garaje'});
  assert(!/<(?:img|script|link|audio|video)[^>]+(?:src|href)=["'](?:http|\/\/)/i.test(s));
- if(j!==11&&j!==9)assert(!s.includes('20'+'26')); // The library includes inventions from 2026.
+ if(j!==11&&j!==9&&j!==12)assert(!s.includes('20'+'26')); // The library includes inventions from 2026.
  return Buffer.from(s).toString('base64')
 });
 let src=withIcons(read('menu.html')).replace('__MODULES__',()=>JSON.stringify(modules)).replace('__INSIGNIAS__',()=>badges);
@@ -89,12 +96,13 @@ const drawings=[read('garage/vehicles.js'),fragment('flight/index.html','const c
  fragment('mouse-circuit/index.html','const pieces=','const tasks='),
  fragment('mouse-circuit/index.html','const icon={','function miniature(')].join('\n;\n');
 const resources={
+ GUIDE_THEME:read('laboratory/guide.css'),
  LOCALE:presentation+'\n'+read('i18n/selector.js'),MEDIA:require('../src/media/build.cjs')(),
  FAVICON:b64('images/icons/icon-192.png'),APPLEICON:b64('images/icons/apple-touch-icon.png'),
  VERSION:require('../package.json').version,VIDEO_CIELO:pwa?'':b64('video/pocket-sky.mp4'),
  VIDEO_TREN:pwa?'':b64('video/paper-train.mp4'),VIDEO_TINTA:pwa?'':b64('video/ink-city.mp4'),
 
- ESCENA:read('laboratory/lab.html'),LANGUAGE:read('i18n/selector.html'),ESTILOS:read('laboratory/lab.css')+'\n'+read('laboratory/atmosphere.css')+'\n'+read('laboratory/fair.css')+'\n'+read('i18n/selector.css'),LAB:read('stories/progress.js')+'\n;\n'+['lab','sounds','mysteries','lights','inventions','fair-challenges','platforms','characters','directions','observatory','tour','extra-reader','extra-missions','transfer','backup',...(pwa?[]:['updates'])].map(f=>read('laboratory/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratory/movement.wasm'),ATLAS:b64('images/laboratory/mysteries.png'),DIBUJOS:drawings,
+ ESCENA:read('laboratory/lab.html'),LANGUAGE:read('i18n/selector.html'),ESTILOS:read('laboratory/lab.css')+'\n'+read('laboratory/atmosphere.css')+'\n'+read('laboratory/fair.css')+'\n'+read('i18n/selector.css')+'\n'+read('laboratory/wardrobe.css'),LAB:read('stories/progress.js')+'\n;\n'+['lab','sounds','mysteries','lights','inventions','fair-challenges','platforms','characters','directions','observatory','tour','extra-reader','extra-missions','transfer','backup','wardrobe-art','wardrobe-progress','wardrobe','guide-lab','guide-games','guide-control','guide-stories','guide',...(pwa?[]:['updates'])].map(f=>read('laboratory/'+f+'.js')).join('\n;\n'),MOTOR:b64('../src/laboratory/movement.wasm'),ATLAS:b64('images/laboratory/mysteries.png'),DIBUJOS:drawings,
  VOICE_CUES:JSON.stringify(voiceCues),
  CLAVEMISIONES:JSON.stringify(require('./public-key.cjs')()),
  GESTOS:JSON.stringify([0,6,3,21,9,11,28,31].map(i=>b64(i?'images/laboratory/gesture-'+i+'.png':'images/laboratory/howard.png'))),

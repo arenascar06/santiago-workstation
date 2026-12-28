@@ -51,7 +51,7 @@ async function produce(){
  try{
   const pageData=await browser.newPage({offline:true});
   await pageData.setContent('<canvas id="santiago" width="492" height="612"></canvas><canvas id="pelicula" width="960" height="540"></canvas>');
-  await pageData.addScriptTag({content:['const $=id=>document.getElementById(id);',character,read('src/laboratory/characters.js'),read('scripts/intro/'+sceneName+'.js')].join('\n')});
+  await pageData.addScriptTag({content:['const $=id=>document.getElementById(id);',read('src/laboratory/wardrobe-art.js'),character,read('src/laboratory/characters.js'),read('scripts/intro/'+sceneName+'.js')].join('\n')});
   await pageData.evaluate(async ({background,characters})=>{
    const resources={},cinema=$('pelicula'),ctx=cinema.getContext('2d',{alpha:false,willReadFrequently:true});
    async function image(id,src){const img=new Image();img.src=src;await img.decode();resources[id]=img}

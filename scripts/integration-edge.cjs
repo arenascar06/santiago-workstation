@@ -31,7 +31,7 @@ function verify(){
   push('#clear');test('disassemble',st().auto.chasis<0);push('#undo');test('undo',st().auto.chasis>=0);
   push('#angle');test('exploded view',cu('#angle').textContent.includes('Juntar'));push('#angle');
   for(let i=0;i<6;i++){
-   wt.select('color');d.querySelectorAll('.item')[i].click();push('#save');act('escribir'+i);
+   wt.select('color');d.querySelectorAll('.item')[i].click();push('#book');act('escribir'+i);
    cu('#design').value='Auto '+i+' <&>';act('commit'+i);
    test('save slot '+i,st().fotos[i]?.nombre==='Auto '+i+' <&>');
   }

@@ -75,7 +75,7 @@ header.barraTaller select{border-radius:10px}
  #app #bench{zoom:1.45;align-self:center;flex:none}
  #app #info{height:auto;min-height:300px;width:100%;font-size:23px;gap:10px}
  #app #info :is(button,.require),#app #tip span{font-size:22px;line-height:1.25}
- #app #info .actions button,#app .tools button,#app #switch{min-height:58px}
+ #app #info .actions button,#app .tools button{min-height:58px}
  #app #info .actions{justify-content:flex-end}
  #app #requirements{grid-template-columns:repeat(2,1fr)}
  #app #rack{height:auto;padding-bottom:20px}

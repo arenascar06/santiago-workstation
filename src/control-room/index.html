@@ -117,9 +117,14 @@ nav button[aria-pressed=true]:hover:enabled{background:#ffda89;color:#153445}
 #accionesDiario li:last-child{padding-bottom:0}
 #accionesDiario p{font-size:16px;font-weight:500}
 #textoDiario{font-size:18px;line-height:30px;padding:5px 13px 5px 30px;min-height:194px;border-color:#b8cabb;background:linear-gradient(90deg,transparent 19px,#efb5a5 19px 21px,transparent 21px),repeating-linear-gradient(#fffdfa 0 29px,#c3dbdf 29px 30px) 0 5px}
-#estadoDiario{color:#12685b}
-@media(max-width:940px){#hojaDiario{grid-template-columns:1fr}}
-@media(max-width:580px){#fechaDiario{font-size:14px}}
+#guardarDiario{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+#guardarDiario svg{width:23px;height:23px}
+#estadoDiario{color:#12685b;flex:1 1 140px}
+#estadoDiario[data-warning]{color:#99371d}
+#contadorDiario{white-space:nowrap;font-variant-numeric:tabular-nums}
+#hojaDiario .paper{min-width:0}
+@media(max-width:940px){#hojaDiario{grid-template-columns:1fr}#hojaDiario .paper{grid-row:1}}
+@media(max-width:580px){#guardarDiario{width:100%}#fechaDiario{font-size:14px}}
 #salirJuego{flex:none;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid #f1b471;background:#703c30;color:#fff7e4;box-shadow:0 3px #092d39;font-size:16px}
 #salirJuego:hover{background:#934631}
 #salirJuego svg{width:32px;flex:none;color:#ffda85}
@@ -454,13 +459,16 @@ function confirmDeletion(){
   }
  }
 }
+function visitControlTab(p){
+ if(active!==p)show(p)
+}
 function show(p){
  releaseSheet();
  stop();active=p;
  const group=groups.find(g=>g.includes(p));
- $('nav').innerHTML=groups.map(g=>`<button data-page="${g[0]}" aria-pressed="${group===g}" onclick="show(${g[0]})">${icon(g[0])}${pages[g[0]]}</button>`).join('');
+ $('nav').innerHTML=groups.map(g=>`<button data-page="${g[0]}" aria-pressed="${group===g}" onclick="visitControlTab(${g[0]})">${icon(g[0])}${pages[g[0]]}</button>`).join('');
  $('live').textContent='';
- const sub=group.length===1?'':`<div class="row opcionesSala">${group.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="show(${i})">${icon(i)}${i===4?'Imágenes':i===8?'Máquinas en acción':pages[i]}</button>`).join('')}</div>`;
+ const sub=group.length===1?'':`<div class="row opcionesSala">${group.map(i=>`<button data-sub="${i}" aria-pressed="${p===i}" onclick="visitControlTab(${i})">${icon(i)}${i===4?'Imágenes':i===8?'Máquinas en acción':pages[i]}</button>`).join('')}</div>`;
  $('page').innerHTML=sub+[home,ideas,journal,null,album,glossary,historyPage,patent,experiments][p]();
  $('main').scrollTop=0;$('main').focus({preventScroll:true});
  if(p===2)prepareSheet()
@@ -582,7 +590,7 @@ function ideas(){
  return heading('Crear una idea','Elige una tarea, un lugar y una regla. Dibuja tu solución en la Mesa libre.')+
  `<div class="grid">${['¿Qué hace?','¿Dónde funciona?','¿Qué límite tiene?'].map((s,i)=>`<section class="paper stack"><span class="tag">${i+1} · ${s}</span><h3>${prompts[i][idea[i]]}</h3><button onclick="changeIdea(${i})">Cambiar ↻</button></section>`).join('')}</div>
  <div class="pad orange stack"><h3 id="challenge">${challenge()}</h3><div class="row"><button onclick="changeIdea(-1)">Combinar de nuevo</button></div></div>
- <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}${go(8,'Probar una máquina')}</div></div>`;
+ <div class="stack paper"><h3>De la idea a la prueba</h3><p>Elige un mecanismo que ya conozcas. Dibuja cómo se moverá. ¿Qué cambiarías para conseguir el mismo efecto con menos piezas?</p><div class="row">${jump(10,'Dibujar en la Mesa libre')}</div></div>`;
 }
 function changeIdea(i){
  for(let n=0;n<3;n++)if(i===n||i===-1)idea[n]=(idea[n]+1+(i===-1?Math.floor(Math.random()*(prompts[n].length-1)):0))%prompts[n].length;
@@ -598,11 +606,15 @@ function releaseSheet(){
  generationSheet++;
  releaseSheetLock?.();releaseSheetLock=null
 }
-async function prepareSheet(){
+async function prepareSheet(explicit=false){
  const localField=$('textoDiario');
- if(!localField||!globalThis.navigator?.locks||releaseSheetLock)return;
+ if(!localField||!parent.journalEnabled())return;
+ if(!globalThis.navigator?.locks||releaseSheetLock){
+  if(explicit)writeJournal(localField,true);
+  return
+ }
  localField.readOnly=true;
- localField.onfocus=prepareSheet;
+ localField.onfocus=()=>prepareSheet();
  localField.onblur=()=>{
   localField.readOnly=true;
   releaseSheet()
@@ -618,16 +630,24 @@ async function prepareSheet(){
    $('estadoDiario').textContent='Otra ventana está editando el diario. Cierra esa hoja y vuelve a abrir el diario aquí.';
    return
   }
+  // A click can blur the editor and release its lock before the save runs.
+  // Check the original text under the new lock before replacing anything.
+  if(explicit)return writeJournal(localField,true);
   const text=list('diario').find(e=>e.fecha===localField.dataset.fecha)?.texto||'';
   if(text!==localField.defaultValue)localField.value=localField.defaultValue=text;
   $('contadorDiario').textContent=text.length+' / 1200';
-  $('estadoDiario').textContent='Se guarda mientras escribes.';
+  $('guardarDiario').disabled=!text&&!parent.journalPending?.();
+  if(!parent.journalPending?.())$('estadoDiario').textContent='Se guarda mientras escribes.';
   localField.readOnly=false;
   return new Promise(resolve=>{releaseSheetLock=resolve})
  }).catch(()=>{if(localField.isConnected)$('estadoDiario').textContent='No se pudo abrir el diario para escribir.'})
 }
 function saveJournal(localField){
- if(!parent.journalEnabled()||globalThis.navigator?.locks&&!releaseSheetLock)return;
+ if(globalThis.navigator?.locks&&!releaseSheetLock)return;
+ writeJournal(localField,false)
+}
+function writeJournal(localField,explicit){
+ if(!parent.journalEnabled())return;
  const date=localField.dataset.fecha,text=localField.value,entries=list('diario');
  $('contadorDiario').textContent=text.length+' / 1200';
  const previous=entries.find(e=>e.fecha===date)?.texto||'';
@@ -640,21 +660,34 @@ function saveJournal(localField){
  if(text)newEntries.push({fecha:date,texto:text});
  const ok=save('diario',newEntries);
  localField.defaultValue=text;
- $('estadoDiario').textContent=ok?'✓ Guardado en este equipo':'Guardado temporal. Mantén el juego abierto.'
+ const status=$('estadoDiario');
+ status.textContent=!ok?'Guardado temporal. Mantén el juego abierto y vuelve a guardar.':
+  !text?'Esta página está en blanco.':explicit?'✓ Página guardada en mi diario.':'✓ Guardado en este equipo';
+ status.toggleAttribute('data-warning',!ok);
+ $('guardarDiario').disabled=ok&&!text;
+ const option=$('fechaDiario').selectedOptions[0];
+ if(option&&!!previous!==!!text)option.textContent=journalDate(date,!!text)
+}
+const journalDateFormat=new Intl.DateTimeFormat(parent.workshopLocale||'es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function journalDate(date,written){
+ const today=date===dateJournalLocal()?(parent.translateText?.('Hoy')||'Hoy')+' · ':'';
+ return (written?'✎ ':'')+today+journalDateFormat.format(new Date(date+'T12:00:00'))
 }
 function journalSheet(date,days=parent.dailyActivityLog?.()||[]){
  const actions=days.find(d=>d.fecha===date)?.acciones||[];
  const text=list('diario').find(e=>e.fecha===date)?.texto||'';
  const today=date===dateJournalLocal();
+ const pending=parent.journalPending?.();
  const summary=actions.length?actions.map(a=>`<li><strong>${esc(a.nombre)}</strong><p>${esc(a.detalle)}</p></li>`).join(''):
   `<li>${today?'Cuando juegues en el taller, aquí aparecerá un resumen de tu día.':'No hay actividades guardadas para este día.'}</li>`;
  return `<section class="pad stack"><h3>${icon(6)} Lo que hice</h3><ul id="accionesDiario">${summary}</ul></section>
  <section class="paper stack"><h3><svg viewBox="0 0 32 32" stroke="#173e4f" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
  <path fill="#ffca55" d="M3 29 6 19 24 1 31 8 13 26Z"/><path fill="#e9876b" d="M20 5 24 1 31 8 27 12Z"/><path fill="#fff2d1" d="M3 29 6 19 13 26Z"/><path fill="#173e4f" d="M3 29 5 24 8 27Z"/><path d="M10 22 23 9"/></svg>En mis palabras</h3>
- <label for="textoDiario">${today?'¿Cómo te sentiste hoy?':'¿Cómo te sentiste ese día?'} Si quieres, cuenta qué hiciste.</label>
- <textarea id="textoDiario" data-fecha="${esc(date)}" rows="6" maxlength="1200" oninput="saveJournal(this)" placeholder="Me sentí feliz cuando…">
+ <div class="row spread"><label for="textoDiario">Escribe una idea, algo que pasó o cómo te sentiste.</label><small id="contadorDiario">${text.length} / 1200</small></div>
+ <textarea id="textoDiario" data-fecha="${esc(date)}" rows="6" maxlength="1200" aria-describedby="contadorDiario" oninput="saveJournal(this)" placeholder="Se me ocurrió una idea…">
 ${esc(text)}</textarea>
- <div class="row spread"><small id="estadoDiario" role="status">Se guarda mientras escribes.</small><small id="contadorDiario">${text.length} / 1200</small></div></section>`
+ <div class="row spread"><small id="estadoDiario" role="status"${pending?' data-warning':''}>${pending?'Guardado temporal. Mantén el juego abierto y vuelve a guardar.':'Se guarda mientras escribes.'}</small>
+ <button class="sun" id="guardarDiario" onclick="prepareSheet(true)" ${!text&&!pending?'disabled':''}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 3h12l5 5v13H3V3Zm3 0v6h9V3M7 21v-8h10v8"/></svg>Guardar en mi diario</button></div></section>`
 }
 function changeDayJournal(date){
  releaseSheet();
@@ -664,14 +697,14 @@ function changeDayJournal(date){
 function journal(){
  if(!parent.journalEnabled())return heading('Diario desactivado','El panel familiar permite volver a ver lo que escribiste y tu actividad.');
  const today=dateJournalLocal(),days=new Set([today]),record=parent.dailyActivityLog?.()||[];
- for(const {fecha:date} of [...record,...list('diario')]){
+ const entries=list('diario'),written=new Set(entries.filter(e=>e.texto).map(e=>e.fecha));
+ for(const {fecha:date} of [...record,...entries]){
   if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<=today&&Number.isFinite(Date.parse(date)))days.add(date)
  }
- const dateLong=new Intl.DateTimeFormat('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const dates=[...days].sort().reverse().map(date=>`<option value="${date}">${date===today?'Hoy · ':''}${dateLong.format(new Date(date+'T12:00:00'))}</option>`);
+ const dates=[...days].sort().reverse().map(date=>`<option value="${date}">${esc(journalDate(date,written.has(date)))}</option>`);
  return `<div id="miDiario"><h2>Mi diario</h2>
  <section class="stack" id="paginaDiaria"><div class="row"><label for="fechaDiario">Ver día</label>
- <select id="fechaDiario" onchange="changeDayJournal(this.value)">${dates.join('')}</select></div>
+ <select id="fechaDiario" onchange="changeDayJournal(this.value)">${dates.join('')}</select><small>✎ Días en los que escribí</small></div>
  <div class="columns" id="hojaDiario">${journalSheet(today,record)}</div></section></div>`
 }
 function album(){
@@ -715,11 +748,16 @@ function register(){
   record[id]=$(id).value.trim();
   if(!record[id]){$(id).focus();$(id).placeholder='Completa este espacio';return}
  }
- patents.unshift(record);save('patentes',patents);sheetCard={};save('borradorFicha',sheetCard);show(7);certificate(0);
+ patents.unshift(record);
+ const saved=save('patentes',patents);
+ // Clearing a small draft can succeed even when the certificate exceeded quota.
+ if(saved){sheetCard={};save('borradorFicha',sheetCard)}
+ show(7);certificate(0,!saved);
 }
-function certificate(i){
+function certificate(i,temporary=false){
  const item=patents[i];
- modal(`<section class="cert stack"><div class="row spread"><span class="tag">Invento de Santiago</span><span class="seal">✓</span></div><h2 class="note">${esc(item.name)}</h2>${['problem','how','novel'].map((key,n)=>`<div><strong>${['Problema','Funcionamiento','Novedad'][n]}</strong><p class="note">${esc(item[key])}</p></div>`).join('')}<small>Certificado de juego · El taller de los inventos de Santiago</small></section><button class="warn" onclick="confirmDelete('patentes',${i})">Borrar certificado</button>`);
+ const warning=temporary?'<p role="status">Guardado temporal. Mantén el juego abierto.</p>':'';
+ modal(warning+`<section class="cert stack"><div class="row spread"><span class="tag">Invento de Santiago</span><span class="seal">✓</span></div><h2 class="note">${esc(item.name)}</h2>${['problem','how','novel'].map((key,n)=>`<div><strong>${['Problema','Funcionamiento','Novedad'][n]}</strong><p class="note">${esc(item[key])}</p></div>`).join('')}<small>Certificado de juego · El taller de los inventos de Santiago</small></section><button class="warn" onclick="confirmDelete('patentes',${i})">Borrar certificado</button>`);
 }
 const labs=['Engranajes','Polea fija','Cinta transportadora'];
 const goals=[[3,2,6],[16,24,8],['derecha','izquierda']];

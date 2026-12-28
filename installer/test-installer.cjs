@@ -6,7 +6,8 @@ const {generateKeyPairSync}=require('node:crypto');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'workshop-test-'));
 const exe=path.join(dir,'Instalar.exe');
 const pagePath=path.join(dir,'Juego','Santiago.html'),profile=path.join(dir,'Partida');
-const run=action=>execFileSync(exe,[dir,action],{windowsHide:true,stdio:'inherit',timeout:30000});
+// Include the time Windows takes to replace the previous 190 MB game file.
+const run=action=>execFileSync(exe,[dir,action],{windowsHide:true,stdio:'inherit',timeout:90000});
 function testWindowsSigning(){
  // An old file can remain after a failed build, but release preparation must reject it.
  fs.writeFileSync(exe,'previous');
@@ -37,7 +38,7 @@ function testWindowsSigning(){
 function testInstallerContents(){
  const powershell=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
  execFileSync(powershell,['-NoProfile','-NonInteractive','-File',path.join(__dirname,'test-signature.ps1'),
-  exe,html,require('../package.json').version+'.0'],{windowsHide:true,stdio:'inherit',timeout:30000});
+  exe,html,require('../package.json').version+'.0'],{windowsHide:true,stdio:'inherit',timeout:90000});
 }
 async function testInstallation(){
  testWindowsSigning();

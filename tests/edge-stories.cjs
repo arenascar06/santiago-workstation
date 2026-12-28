@@ -69,7 +69,9 @@ async function testStories(browser,dir){
   await click('[data-eleccion="TR01-A"]');
   await p.waitForFunction(()=>identityVoice==='Carlos'&&recording.currentTime>0&&recording.src.endsWith(howardHints['carlos-voz-tr01-a'][1]));
   await click('#avanzarHistoria');
-  await click('[data-banco=R01]');await click('#pistaReto');await click('#muestraReto');await click('#muestraReto');
+  await click('[data-banco=R01]');await click('#pistaReto');await click('#muestraReto');
+  await p.keyboard.press('Escape');
+  assert.equal(await w().evaluate(()=>exampleBook||elem('mesaHistoria').inert),false);
   assert.equal(await w().evaluate(()=>summaryBook().puntos),0);
   await w().evaluate(()=>{playChallenge('R01-04');setValue({fila:'XXXXX'});requestHint()});
   await back();await openPanel('tren');
@@ -78,6 +80,13 @@ async function testStories(browser,dir){
   await click('[data-eleccion="TR02-A"]');
   const digits=()=>w().evaluate(()=>{const r=summaryBook();return [r.capitulos,r.retos,r.puntos,r.logros.length]});
   assert.deepEqual(await digits(),[2,2,20,3]);
+  await w().evaluate(()=>{
+   playChallenge('R01-05');setValue({fila:'XXXXX'});
+   playChallenge('R01-04',true);setValue({});setValue(currentBook.solucion)
+  });
+  await back();await openPanel('tren');
+  assert.deepEqual(await w().evaluate(()=>[currentBook.id,currentGame()]),['R01-05',{fila:'XXXXX'}]);
+  assert.deepEqual(await digits(),[2,2,20,4],'A replay earns its badge without scoring the same challenge twice');
   await w().evaluate(()=>{playChallenge('L01-12');setValue({grupos:[]})});
   await back();await openPanel('tinta');await click('[data-eleccion="CI01-A"]');await click('#avanzarHistoria');
   await click('[data-banco=D01]');await photo('dibujo');

@@ -94,7 +94,7 @@
   height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))
  }
  #lab:not(.investigando){height:calc(768px + 2 * var(--extra));background-size:1366px 768px}
- #lab .instruccion,#lab.enCupula .touchEnter,#lab:not(.enCupula) .touchListen{display:none}
+ #lab .instruccion,#lab.enCupula .listenOnly .touchEnter,#lab:not(.enCupula) .touchListen,#lab.enCupula #enterTouch:not(.listenOnly) .touchListen{display:none}
  #lab:not(.investigando) #touchWalk{
   display:flex;gap:15px;position:absolute;bottom:calc(133px + .52 * var(--extra));
   left:50%;transform:translateX(-50%)

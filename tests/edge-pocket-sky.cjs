@@ -51,7 +51,10 @@ async function checkPocketSky(browser,dir){
   const before=await fr.locator('#estado').innerText();
   assert.equal(await fr.locator('#probar').count(),0);
   if(s==='M'){
-   await click('#demo');assert.equal(await fr.locator('#estado').innerText(),before);await click('#demo');
+   await click('#demo');assert.equal(await fr.locator('#estado').innerText(),before);
+   await page.keyboard.press('Escape');
+   assert.equal(await fr.locator('#demo').innerText(),'Ver solución');
+   assert.equal(await fr.locator('#estado').innerText(),before);
    await fr.getByRole('button',{name:'×2',exact:true}).click();await click('#previa');await click('#pausa');await click('#pista');await click('#pista');await click('#undo');assert.equal(await fr.locator('#estado').innerText(),before);
    await fr.getByRole('button',{name:'+2',exact:true}).click();
   }

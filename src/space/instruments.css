@@ -1,0 +1,36 @@
+/* Instrument touches stay inside the console. The scene has its own input. */
+.sm-mode-2 .sm-content>svg{cursor:grab;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.sm-mode-2 .sm-content>svg *{pointer-events:none}
+.sm-mode-2 .sm-content>svg:active{cursor:grabbing}
+.sm-panel .si-shutter{opacity:0}
+.sm-mode-2 .sm-result,.sm-mode-3 .sm-result,.sm-mode-4 .sm-result{line-height:1.18;text-wrap:balance}
+.sm-mode-3 .sm-ok span{color:var(--sm-mint)}
+.sm-mode-3 .sm-dial{padding:.22em .25em .35em;border-radius:11px;background:#0c293b;border:1px solid #467b90}
+.sm-mode-3 .sm-dial.sm-ok{background:#144046;border-color:#70dac0}
+.sm-mode-3 .sm-dial strong{flex-shrink:0}
+.sm-panel button[data-sm=pipe].si-interrupted{background:#543e38;color:#ffd58b;border-color:#ffc655}
+.sm-panel .sm-board .sm-plug svg{width:80%;height:80%;opacity:.75}
+.sm-mode-4 .sm-board>svg:first-child{background:radial-gradient(ellipse,#0ba7864a 10%,transparent 70%)}
+.sm-mode-4.sm-complete .sm-board>svg:last-child{background:radial-gradient(ellipse,#6efa9d75 8%,transparent 72%)}
+@media(prefers-reduced-motion:no-preference){
+ .si-radar{animation:si-sweep 2.6s linear infinite}
+ .si-static{animation:si-static .7s linear infinite}
+ .si-current{animation:si-flow .65s linear infinite}
+ .sm-panel .sm-board button.sm-on:not(.si-turn) svg{animation:none}
+ .sm-panel .sm-board button.si-turn svg{animation:si-rotate .19s ease-out}
+ .si-spin{animation:si-spin 9s linear infinite}
+ .si-pulse{animation:si-pulse 2s ease-in-out infinite alternate}
+ .si-transit{animation:si-transit 4s ease-in-out infinite alternate}
+ .si-stream{animation:si-flow .8s linear infinite}
+ .sm-panel .si-shutter{animation:si-snap .34s ease-out}
+ .sm-panel .sm-dial.sm-ok strong{animation:si-confirm .35s ease-out}
+ @keyframes si-sweep{to{transform:translateX(223px)}}
+ @keyframes si-static{to{stroke-dashoffset:-27}}
+ @keyframes si-flow{to{stroke-dashoffset:-24}}
+ @keyframes si-rotate{from{transform:rotate(-90deg)}}
+ @keyframes si-spin{to{transform:rotate(360deg)}}
+ @keyframes si-pulse{to{transform:scale(1.12)}}
+ @keyframes si-transit{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+ @keyframes si-snap{from{opacity:.62}to{opacity:0}}
+ @keyframes si-confirm{50%{transform:scale(1.16)}}
+}

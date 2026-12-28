@@ -25,7 +25,7 @@ const raw=additional?{}:read();
 let car=organized(raw.auto),id=additional?prepareAdditional(additional):Number.isInteger(raw.id)&&missions[raw.id]?raw.id:0,sel='chasis',localAxes='ambos',subsection=false,voice=false;
 if(additional){
  $('app').dataset.extra=additional.id;
- for(const control of ['free','missions','book','sprint','foto','switch','save'])shown(control,false);
+ for(const control of ['free','missions','book','sprint','foto'])shown(control,false);
 }
 const wins=Array.from({length:5},(_,i)=>!!raw.victorias?.[i]||!!(!additional&&localActive()&&parent.progress(0)[i]));
 const notes=Array.isArray(raw.notas)?raw.notas.slice(0,6).map(o=>o&&o.a&&[o.s,o.pico,o.uso,o.kg].every(Number.isFinite)?{...o,a:organized(o.a)}:null):[];

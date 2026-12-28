@@ -1,13 +1,13 @@
 'use strict';
 // Run node test-delivery.cjs
-// Use only the adjacent HTML file and Node's standard library. Run without a browser.
+// Use local route data, the HTML file and Node's standard library. Run without a browser.
 const fs=require('node:fs'), vm=require('node:vm'), path=require('node:path'), assert=require('node:assert/strict');
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 assert(html.includes('href="../Inicio.html"'));
 assert(source.includes('stars=new Set()')&&source.includes('stars.add(level);'));
 
-function sandbox(reduce=false){
+function sandbox(reduce=false,deliveries=[]){
  const elements=new Map(),queue=new Map();let id=0;
  function elem(){
   const e={children:[],style:{},className:'',disabled:false,innerHTML:'',textContent:'',
@@ -18,7 +18,7 @@ function sandbox(reduce=false){
  }
  const lookup=k=>{if(!elements.has(k))elements.set(k,elem());return elements.get(k)};
  const env={document:{querySelector:lookup,getElementById:lookup,createElement:elem},
-   innerWidth:1366,innerHeight:768,matchMedia:()=>({matches:reduce}),addEventListener(){},
+   deliveries,parent:{},innerWidth:1366,innerHeight:768,matchMedia:()=>({matches:reduce}),addEventListener(){},
    setTimeout(fn,ms){queue.set(++id,{fn,ms});return id},clearTimeout(i){queue.delete(i)}};
  const api=vm.runInNewContext(source+'\n;({levels,plan,movement,tiles,stars,taken,place,choose,get state(){return {a,level,map,hist,tool,run,next,speed}}})',env,{filename:'index.html',timeout:2500});
  const tick=()=>{assert.equal(queue.size,1,'Debe quedar un solo temporizador');const [key,item]=queue.entries().next().value;queue.delete(key);item.fn();return item.ms};
@@ -243,6 +243,27 @@ function clicks(reduce){
  }
 }
 clicks(false);clicks(true);
+// Route 7 starts one turn away from parcel 2. Passing it early must leave it on the board.
+{
+ const extra=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'deliveries.js'),'utf8')+'\ndeliveries');
+ const {api,el,drain}=sandbox(false,extra);
+ el('ruta').value='6';el('ruta').onchange();
+ api.choose('D');api.tiles[2].click();
+ el('play').click();drain();
+ assert(api.tiles[6].classList.contains('bad'));
+ assert.equal(api.taken.size,0,'No recoger el segundo paquete antes del primero');
+ assert.match(api.tiles[10]['aria-label'],/Paquete 2/);
+ assert.equal(api.stars.size,0);
+ el('undo').click();
+ assert(!api.tiles[6].classList.contains('bad'));
+ for(const [j,solution] of require('./solutions.json').entries()){
+  el('ruta').value=String(j+3);el('ruta').onchange();
+  for(const [i,d] of Object.entries(solution)){api.choose(d);api.tiles[i].click()}
+  el('play').click();drain();
+  assert(api.stars.has(j+3),'Entrega '+(j+4));
+  assert.equal(api.taken.size,api.state.a.boxes.length);
+ }
+}
 for(const order of [[2,0,1],[1,2,0],[1,0,2],[0,2,1],[2,1,0]]){
  const {api,el,drain}=sandbox();
  for(let n of order){

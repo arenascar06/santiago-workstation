@@ -1,6 +1,6 @@
 {
   "name": "santiago-workstation",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "license": "SEE LICENSE IN LICENSE.md",
   "private": true,
   "description": "Santiago’s Invention Workshop, an offline educational game for desktop and tablets in Spanish, English and Portuguese",
@@ -14,6 +14,9 @@
     "preview:pwa": "node scripts/preview-pwa.cjs",
     "test:pwa": "npm run build:pwa && npm run build:store && node tests/pwa-identity.cjs && node tests/pwa.cjs",
     "test:tablets": "npm run build:pwa && node tests/edge-tablet-controls.cjs && node tests/edge-tablet-controls.cjs --webkit",
+    "test:space": "npm run build && node tests/space-routes.cjs && node tests/space-missions.cjs && node tests/space-missions.cjs --webkit && node tests/edge-space.cjs && node tests/edge-space.cjs --webkit",
+    "test:guides": "npm run build && node tests/edge-howard-games.cjs && node tests/edge-howard-stories.cjs && node tests/edge-howard-control.cjs",
+    "test:profile": "npm run build && node tests/wardrobe-progress.cjs && node tests/edge-wardrobe.cjs && node tests/edge-journal.cjs",
     "test:transfer": "npm run build && npm run build:pwa && node tests/edge-transfer.cjs && node tests/edge-transfer.cjs --webkit",
     "test:store": "npm run build:store && node scripts/store-check.cjs",
     "test": "node tests/run.cjs",

@@ -1,0 +1,57 @@
+/* Touch instruments for the expedition console. Parent owns the viewport and scene. */
+.sm-panel,.sm-panel *{box-sizing:border-box}
+.sm-panel{
+ --sm-mint:#7feec9;--sm-gold:#ffd072;--sm-line:#458198;
+ width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ gap:8px;padding:clamp(10px,1.25vw,18px);background:linear-gradient(135deg,#173f56f7,#092132fb);
+ color:#f5fafc;border:2px solid #558a99;border-radius:22px;box-shadow:inset 0 0 0 4px #092537,0 6px 0 #071e2cc9,0 12px 22px #04142150;
+ font-size:clamp(15px,1.24vw,21px);line-height:1.28;outline:none;text-align:center;
+}
+.sm-panel p.sm-tip{margin:0;color:#fff6d8;font:inherit;font-weight:600;text-wrap:balance}
+.sm-panel .sm-result{font-size:.95em;font-weight:700;min-height:1.8em;line-height:1.35;display:flex;align-items:center;justify-content:center;gap:.55em;color:var(--sm-mint)}
+.sm-panel.sm-complete{border-color:var(--sm-mint)}
+.sm-panel.sm-complete .sm-board>svg:last-child path{stroke:var(--sm-mint)}
+.sm-panel .sm-count{font-weight:800;padding:.16em .6em;border-radius:1em;white-space:nowrap;color:var(--sm-gold);background:#061e31;letter-spacing:.02em}
+.sm-panel .sm-stage{grid-row:2;min-height:0;min-width:0;position:relative;container-type:size}
+.sm-panel .sm-content{position:absolute;inset:0;min-height:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.sm-panel svg{display:block;pointer-events:none;margin:0;width:100%;height:100%;min-height:0}
+.sm-panel .sm-content>svg{flex:1;border-radius:14px;border:1px solid #356378;
+ background:radial-gradient(ellipse at center bottom,#2462857a,transparent 70%),linear-gradient(transparent 95%,#25495d55 95%),linear-gradient(90deg,transparent 95%,#25495d55 95%),#061c30;
+ background-size:cover,22px 22px,22px 22px,cover}
+.sm-panel .sm-row,.sm-panel .sm-dial>div{display:flex;gap:8px;align-items:stretch;justify-content:center}
+.sm-panel button[data-sm]{
+ box-sizing:border-box;display:flex;justify-content:center;align-items:center;margin:0;min-width:0;min-height:42px;height:auto;
+ padding:5px 7px;flex:1 0 0;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none;
+ font:inherit;font-weight:750;letter-spacing:normal;color:#fffbef;text-shadow:none;background:linear-gradient(#28637b,#16425b);
+ border:1.5px solid #6197a9;border-radius:12px;box-shadow:0 3px 0 #041721;white-space:nowrap;
+}
+.sm-panel button.sm-primary{background:linear-gradient(#ffe3a0,#ffbf49);color:#17364c;border-color:#ffebad;flex:1 0 auto}
+.sm-panel button.sm-arrow,.sm-panel .sm-dial button{font-size:1.42em;line-height:1.1;padding:0;font-weight:800}
+.sm-panel .sm-photo{gap:5px}
+.sm-panel button[data-sm]:disabled{opacity:.55;cursor:default;box-shadow:none}
+.sm-panel button[data-sm]:enabled:active{transform:translateY(2px);box-shadow:none}
+.sm-panel button[data-sm]:focus-visible{outline:3px solid #ffcc58;outline-offset:2px;z-index:2}
+@media(hover:hover){.sm-panel button[data-sm]:enabled:hover{filter:brightness(1.18);border-color:#ffe2a1}}
+.sm-panel .sm-grid{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:7px;flex:1;min-width:0}
+.sm-panel .sm-knobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sm-panel .sm-dial{font-size:.94em;font-weight:600;color:#bce0ef}
+.sm-panel .sm-dial>div{margin-top:3px;align-items:center;gap:0}
+.sm-panel .sm-dial strong{font-size:1.12em;width:1.45em;color:var(--sm-gold)}
+.sm-panel .sm-ok strong,.sm-panel .sm-ok span{color:var(--sm-mint)}
+.sm-panel .sm-board{display:flex;align-items:stretch;align-self:center;width:100%;height:100%;max-width:490px}
+.sm-panel .sm-board>svg{width:18%;align-self:flex-start;height:33.333%}
+.sm-panel .sm-board>svg:last-child{align-self:flex-end}
+.sm-panel .sm-board .sm-grid{gap:4px;background:#082335;border-radius:14px;box-shadow:0 0 0 4px #082335}
+.sm-panel button[data-sm=pipe],.sm-panel .sm-plug{min-height:0;padding:0;background:#153e57;border:1px solid #396780;border-radius:9px;box-shadow:none;color:#98abc0}
+.sm-panel .sm-plug{background:#0b293c;color:#325b70;display:grid;place-items:center;font-size:1.55em;border-color:#1e4659}
+.sm-panel button[data-sm=pipe].sm-on{background:#12485a;border-color:#56b99b;color:var(--sm-mint)}
+@supports (width:1cqh){
+ .sm-panel .sm-board{width:min(100%,151cqh);height:min(100%,66cqw);max-width:none}
+ .sm-panel .sm-photo{gap:clamp(4px,1.4cqw,9px)}
+ .sm-panel button.sm-arrow,.sm-panel .sm-dial button{min-height:clamp(40px,15cqh,52px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sm-panel button.sm-on svg{animation:sm-power .38s ease-out}
+ @keyframes sm-power{from{opacity:.38}}
+}
+@media(max-width:850px),(max-height:600px){.sm-panel{padding:10px;gap:6px;border-radius:16px}.sm-panel .sm-knobs{gap:6px}}
