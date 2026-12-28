@@ -38,7 +38,7 @@ function checkChannel(store) {
   const ico = fs.readFileSync(path.join(dir, 'favicon.ico'));
   assert.equal(ico.readUInt32LE(0), 0x10000);
   assert.ok(ico.readUInt16LE(4) > 1);
-  for (const base of ['/', '/kids/game/', '/games/2.2.0/', '/games/2.3.0/']) {
+  for (const base of ['/', '/kids/game/', '/games/2.2.0/', '/games/2.3.0/', '/games/' + require('../package.json').version + '/']) {
     const url = new URL('https://example.invalid' + base + 'manifest.webmanifest');
     assert.equal(new URL(manifest.id, url).href, url.origin + manifest.id);
     for (const field of ['start_url', 'scope']) assert.equal(new URL(manifest[field], url).href, url.origin + base);
