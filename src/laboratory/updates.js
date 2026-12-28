@@ -60,6 +60,7 @@ window.actualizaciones=(()=>{
  }
  function manual(v){
   verify(v);
+  if(!offer.compatible)throw Error('Esta versión no tiene una descarga compatible con tu taller. Puedes seguir jugando.');
   return 'Taller-Santiago-v'+v+'.html'
  }
  async function downloadPortable(v,progress){
@@ -93,7 +94,7 @@ window.actualizaciones=(()=>{
  }
  async function install(v){
   verify(v);
-  if(occupied||window.backup?.ocupado||!local||!offer.compatible)throw Error('Pide ayuda a un adulto para usar el instalador.');
+  if(occupied||window.backup?.ocupado||!local||!offer.compatible)throw Error('No se pudo iniciar la actualización. Puedes seguir jugando e intentarlo más tarde.');
   if(!saveJourney()||!retrySaved())throw Error('Primero guarda tu partida. No se reemplazó el juego.');
   occupied=true;
   try{

@@ -49,6 +49,25 @@ async function verifyInstalledErrors(){
  const name='Taller-Santiago-v2.2.0.html',url='https://github.com/arenascar06/santiago-workstation/releases/download/v2.2.0/';
  const asset={name,browser_download_url:url+name,state:'uploaded',size:167228669,digest:'sha256:'+'a'.repeat(64)};
  const release={tag_name:'v2.2.0',draft:false,prerelease:false,assets:[asset]};
+ // A release without a validated asset cannot supply a manual download.
+ const testWindow={};
+ vm.runInNewContext(updates,{window:testWindow,document:{querySelector:()=>({content:'1.8.0'})},
+  location:{protocol:'file:',hash:'#taller=4040.'+'a'.repeat(64)},AbortController,setTimeout,clearTimeout,
+  fetch:async()=>({ok:true,json:async()=>[{...release,assets:[]}]})
+ });
+ const missing=room(testWindow.actualizaciones);
+ await missing.pulsar('buscarActualizacion');
+ const warning=missing.el('textoActualizacion').textContent;
+ assert.match(warning,/compatible/);
+ assert.doesNotMatch(warning,/instalador/i);
+ assert.throws(()=>testWindow.actualizaciones.manual('2.2.0'),/compatible/);
+ await missing.pulsar('descargaManual');
+ const help=missing.el('textoActualizacion').textContent;
+ assert.match(help,/publicación oficial/);
+ for(const text of [warning,help]){
+  assert.doesNotMatch(text,/instalador|Taller-Santiago-|https?:/i);
+  for(const translate of translations)assert.notEqual(translate(text),text);
+ }
  const cases=['metadata','index','download','timeout','validation','storage','replace','startup','unknown'];
  for(const duringStartup of [true,false])for(const [reply,expected] of [
   ...cases.map(code=>[{ok:false,code},code]),[{ok:false},'legacy'],
@@ -269,7 +288,7 @@ async function verify(){
   }
   assert(!s.el('descargaManual').hidden&&s.el('instalarActualizacion').hidden);
   assert.deepEqual(actions,[]);
-  await s.pulsar('descargaManual');assert.deepEqual(actions,installed?['manual '+offer.version]:[]);
+  await s.pulsar('descargaManual');assert.deepEqual(actions,installed&&compatible?['manual '+offer.version]:[]);
   if(!installed)assert.doesNotMatch(s.el('textoActualizacion').textContent,/https?:|github/i);
   s.esc();assert(!s.el('actualizacion').open);
  }

@@ -181,7 +181,7 @@ static class Launcher {
                 return 0;
             }catch(Exception){
 #if !TEST_BUILD
-                MessageBox.Show("No se pudo abrir el taller. Cierra el juego y vuelve a abrirlo. Si sigue fallando, pide ayuda para usar el instalador.","Taller de Santiago");
+                MessageBox.Show("No se pudo abrir el taller. Cierra el juego y vuelve a abrirlo. Si sigue fallando, pide a un adulto que revise la instalación sin borrar tu partida.","Taller de Santiago");
 #endif
                 return 1;
             }finally{listener.Stop();mutex.ReleaseMutex();}

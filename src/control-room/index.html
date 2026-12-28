@@ -1221,12 +1221,10 @@ $('cerrarActualizacion').onclick=()=>{
 };
 panelUpdate.oncancel=e=>{e.preventDefault();closeUpdate()};
 function showOffer(){
+ if(!bundle.compatible)return stateUpdate('oferta','Se necesita ayuda de un adulto','Esta versión no tiene una descarga compatible con tu taller. Puedes seguir jugando.');
  if(!updater.instalado)return stateUpdate('oferta','Se necesita ayuda de un adulto',
-  !bundle.compatible?'Esta versión no tiene una descarga compatible con tu taller. Puedes seguir jugando.':
   'Esta copia no admite actualizaciones firmadas. Puedes seguir jugando con la versión actual.');
- stateUpdate('oferta','Hay una nueva versión',!bundle.compatible?
-  'Esta versión necesita el instalador de Windows. Pide ayuda a un adulto para descargarlo de la página oficial.':
-  'Puedes instalarla ahora o cerrar esta ventana y seguir jugando.')
+ stateUpdate('oferta','Hay una nueva versión','Puedes instalarla ahora o cerrar esta ventana y seguir jugando.')
 }
 function failureUpdate(error,title){
  bundle=null;
@@ -1267,6 +1265,7 @@ $('buscarActualizacion').onclick=async()=>{
 };
 $('descargaManual').onclick=async()=>{
  if(phaseUpdate!=='errorInstalacion'&&(phaseUpdate!=='oferta'||updater.instalado&&bundle.compatible))return;
+ if(!bundle.compatible)return stateUpdate('manual','Ayuda para un adulto','Conserva la copia actual. Revisa la publicación oficial y confirma que haya una descarga compatible antes de actualizar.');
  if(!updater.instalado)return stateUpdate('manual','Ayuda para un adulto',
   'Comprueba si hay una versión portátil oficial firmada. Haz una copia de la partida antes de actualizar y conserva la carpeta, el nombre del archivo y el perfil del navegador.');
  const id=++request;
